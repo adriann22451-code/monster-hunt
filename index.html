@@ -268,6 +268,7 @@
   .hero-stats-scroll{ flex:1; overflow-y:auto; display:flex; flex-direction:column; }
   .quest-card{ display:flex; align-items:center; gap:10px; background:var(--panel); border:2px solid var(--line); padding:10px; cursor:pointer; }
   .quest-card.locked{ opacity:0.45; cursor:default; }
+  .quest-card.selected{ border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset; }
   .quest-icon{ width:42px; height:42px; background:var(--panel-2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
   .quest-mid{ flex:1; min-width:0; }
   .quest-name{ font-family:'Press Start 2P', monospace; font-size:10px; color:var(--bone); }
@@ -1051,7 +1052,7 @@
   <div class="screen active" id="screen-menu">
     <div class="topbar">
       <div class="currency">
-        <div class="chip currency-chip" data-currency="gold"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="goldAmount">245</span></div>
+        <div class="chip currency-chip" data-currency="gold"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="goldAmount">0</span></div>
         <div class="chip currency-chip" data-currency="crystal"><span class="icon icon-img" style="background-image:url('assets/gem_premium.webp')"></span><span id="crystalAmount">0</span></div>
         <div class="chip currency-chip" data-currency="ticket"><span class="icon">🎫</span><span class="ticket-amount" id="ticketAmount">5</span></div>
       </div>
@@ -1143,7 +1144,7 @@
         <div class="header-title">QUEST BOARD</div>
         <div class="header-sub">Emberfall Village</div>
       </div>
-      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span>245</div>
+      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="questGoldAmount">0</span></div>
       <div class="chip"><span class="icon">🎫</span><span class="ticket-amount" id="questTicketAmount">5</span></div>
     </div>
 
@@ -1465,7 +1466,7 @@
         <div class="header-title">SHOP</div>
         <div class="header-sub">Emberfall Trading Post</div>
       </div>
-      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="shopGoldAmount">245</span></div>
+      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="shopGoldAmount">0</span></div>
       <div class="chip"><span class="icon icon-img" style="background-image:url('assets/gem_premium.webp')"></span><span id="shopCrystalAmount">0</span></div>
     </div>
 
@@ -2191,6 +2192,8 @@
       if(typeof data.gold === 'number'){
         const goldEl = document.getElementById('goldAmount');
         if(goldEl) goldEl.textContent = data.gold;
+        const questGoldEl = document.getElementById('questGoldAmount');
+        if(questGoldEl) questGoldEl.textContent = data.gold;
       }
 
       // same pattern as gold: playerCrystal reads its starting value from
@@ -3688,19 +3691,16 @@
     if(sub) sub.textContent = 'Tier ' + tier + ' — ' + titleCase(fName) + ' awaits';
   }
 
-  function renderQuestBoard(tier){
-    const data = QUEST_TIERS[tier];
-    if(!data) return;
-    currentTier = tier;
-
-    document.querySelectorAll('#screen-quest .tab').forEach(t=>{
-      t.classList.toggle('active', t.dataset.tier === tier);
-    });
-
-    const fMonster = data.featured.monster ? MONSTERS[data.featured.monster] : null;
+  // Fills the featured panel (icon/name/element/desc/stats + the HUNT NOW
+  // button's target) for a given monster, without navigating anywhere.
+  // Used both for the tier's default event and for previewing whichever
+  // quest card the player taps in the list below.
+  function renderFeaturedMonster(monsterKey, fallback){
+    fallback = fallback || {};
+    const fMonster = monsterKey ? MONSTERS[monsterKey] : null;
     const fElem = fMonster ? ELEM_INFO[fMonster.element] : null;
 
-    document.getElementById('questTag').textContent = data.featured.tag || '★ QUEST EVENT';
+    document.getElementById('questTag').textContent = fallback.tag || '★ QUEST EVENT';
     const featuredIconEl = document.getElementById('featuredMonsterIcon');
     const fIcon = fMonster ? (fMonster.icon || (fMonster.anims && fMonster.anims.idle && fMonster.anims.idle.url)) : null;
     if(fIcon){
@@ -3710,13 +3710,13 @@
     } else {
       featuredIconEl.classList.remove('monster-art');
       featuredIconEl.style.backgroundImage = '';
-      featuredIconEl.textContent = fMonster ? fMonster.emojiFallback : (data.featured.emoji || '❓');
+      featuredIconEl.textContent = fMonster ? fMonster.emojiFallback : (fallback.emoji || '❓');
     }
     const oldBadge = featuredIconEl.parentElement.querySelector('.tier-badge');
     if(oldBadge) oldBadge.remove();
     if(fMonster) featuredIconEl.insertAdjacentHTML('afterend', tierBadgeHtml(fMonster));
-    document.getElementById('featuredName').textContent = fMonster ? fMonster.name : (data.featured.name || '???');
-    document.getElementById('featuredElem').textContent = fElem ? (fElem.emoji + ' ' + fElem.label + ' Element') : (data.featured.elemLabel || 'Secret');
+    document.getElementById('featuredName').textContent = fMonster ? fMonster.name : (fallback.name || '???');
+    document.getElementById('featuredElem').textContent = fElem ? (fElem.emoji + ' ' + fElem.label + ' Element') : (fallback.elemLabel || 'Secret');
     document.getElementById('featuredStars').innerHTML = fMonster ? 'TIER ' + fMonster.tier : '???';
 
     document.getElementById('featuredDesc').textContent = fMonster ? (fMonster.desc || 'No records of this beast exist yet.') : 'A mystery lurks beyond the mist. Return once this event unlocks.';
@@ -3725,16 +3725,32 @@
     document.getElementById('featuredDef').textContent = (fMonster && typeof fMonster.def === 'number') ? fMonster.def : '—';
 
     const goBtn = document.getElementById('featuredGoBtn');
-    if(data.featured.locked || !data.featured.monster){
+    if(fallback.locked || !fMonster){
       goBtn.textContent = 'LOCKED';
       goBtn.style.opacity = '0.4';
       goBtn.style.pointerEvents = 'none';
     } else {
       goBtn.textContent = 'HUNT NOW';
-      goBtn.dataset.monster = data.featured.monster;
+      goBtn.dataset.monster = monsterKey;
       goBtn.style.opacity = '';
       goBtn.style.pointerEvents = '';
     }
+
+    // highlight whichever quest card matches the monster now shown up top,
+    // so it's clear what HUNT NOW is about to start
+    document.querySelectorAll('#questList .quest-card').forEach(function(card){
+      card.classList.toggle('selected', !!monsterKey && card.dataset.monster === monsterKey);
+    });
+  }
+
+  function renderQuestBoard(tier){
+    const data = QUEST_TIERS[tier];
+    if(!data) return;
+    currentTier = tier;
+
+    document.querySelectorAll('#screen-quest .tab').forEach(t=>{
+      t.classList.toggle('active', t.dataset.tier === tier);
+    });
 
     document.getElementById('questListLabel').textContent = 'ALL QUESTS — TIER ' + tier;
     document.getElementById('questListCount').textContent = data.quests.length + ' quests';
@@ -3744,8 +3760,10 @@
       const mm = q.monster ? MONSTERS[q.monster] : null;
       const elem = mm ? ELEM_INFO[mm.element] : null;
       const metaLabel = elem ? (elem.emoji + ' ' + elem.label) : (q.elemLabel || 'Secret');
-      const goAttr = (!q.locked && q.monster) ? (' data-goto="screen-combat" data-monster="' + q.monster + '"') : '';
-      return '<div class="quest-card' + (q.locked ? ' locked' : '') + '"' + goAttr + '>'
+      // no data-goto here anymore — tapping a card only previews it up top
+      // in the featured panel; it no longer jumps straight into battle.
+      const selectAttr = (!q.locked && q.monster) ? (' data-monster="' + q.monster + '"') : '';
+      return '<div class="quest-card' + (q.locked ? ' locked' : '') + '"' + selectAttr + '>'
         + questIconHtml(q)
         + '<div class="quest-mid"><div class="quest-name">' + q.name + '</div>'
         + '<div class="quest-meta">' + metaLabel + '</div></div>'
@@ -3753,15 +3771,14 @@
         + '</div>';
     }).join('');
 
-    // dynamically-created cards need their own listeners — the page-load-time
-    // generic [data-goto] listeners only ever attached to the original static cards
-    list.querySelectorAll('[data-goto]').forEach(el=>{
-      el.addEventListener('click', ()=>{
-        loadMonster(el.dataset.monster || 'grubling');
-        resetCombat(); // sync HP/stamina bars + numbers to this monster's real stats
-        goTo(el.dataset.goto);
-      });
+    // tapping a card just swaps the featured panel to preview that monster —
+    // HUNT NOW (wired separately, once, at page load) is the only way in.
+    list.querySelectorAll('[data-monster]').forEach(el=>{
+      el.addEventListener('click', ()=> renderFeaturedMonster(el.dataset.monster));
     });
+
+    // show the tier's default event up top (or the locked/secret placeholder)
+    renderFeaturedMonster(data.featured.monster, data.featured);
 
     updateMenuEvent(tier);
     saveGame();
@@ -3854,6 +3871,11 @@
   function updateGoldChip(){
     const el = document.getElementById('goldAmount');
     if(el) el.textContent = playerGold;
+    // Quest Board has its own gold chip (separate element, same value) —
+    // it used to be static markup that never updated; keep it in sync here
+    // too so it always matches the real total instead of a stale number.
+    const questEl = document.getElementById('questGoldAmount');
+    if(questEl) questEl.textContent = playerGold;
   }
 
   function updateCrystalChip(){
