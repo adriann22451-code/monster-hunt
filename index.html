@@ -3530,7 +3530,21 @@
         { key:'material_monster_bone',     chance:0.22, min:1, max:1 },
         { key:'material_aquafin_membrane', chance:0.15, min:1, max:1 }
       ],
-      anims: { idle: { url: 'assets/aquafin.webp', frameW: 256, frameH: 196, bgSize: '256px 196px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } }
+      anims: { idle: { url: 'assets/aquafin.webp', frameW: 256, frameH: 196, bgSize: '256px 196px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } },
+    brinefang: { name: 'BRINEFANG', part: '🌊 Scales intact',        emojiFallback: '🐊', icon: 'assets/brinefang.webp',
+      tier: 'B',
+      desc: 'A deep-current predator that rides the flood surges into Emberfall\'s lower river. It strikes in a single coiling lunge, then vanishes back into the churn.',
+      hp: 1380, atk: { min:16, max:25 }, def: 14, element: 'water',
+      // weakness to Wind (Wind beats Water) comes from the elemental wheel
+      resist: { water:37 },
+      goldMin: 150, goldMax: 210,
+      loot: [
+        { key:'material_ripfin_fang',      chance:1,    min:2, max:4 },
+        { key:'material_monster_bone',     chance:0.25, min:1, max:2 },
+        { key:'material_aquafin_scale',    chance:0.3,  min:1, max:2 },
+        { key:'material_aquafin_membrane', chance:0.15, min:1, max:1 }
+      ],
+      anims: { idle: { url: 'assets/brinefang.webp', frameW: 243, frameH: 256, bgSize: '243px 256px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } }
   };
 
   // ================= SPRITE ANIMATOR (generic, dipakai semua monster) =================
