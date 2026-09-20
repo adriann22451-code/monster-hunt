@@ -22,6 +22,12 @@
     display:flex; align-items:center; justify-content:center;
     font-family:'VT323', monospace;
     overflow:hidden;
+    /* Blocks pinch-zoom and double-tap-zoom at the CSS level. This matters
+       because the viewport meta tag's user-scalable=no is unreliable —
+       many browsers ignore it outright, and "Desktop site" mode on mobile
+       browsers ignores it entirely, which is what let taps on the combat
+       buttons get swallowed as a zoom gesture instead of a click. */
+    touch-action: pan-y;
   }
 
   /* ---------- responsive scaling ----------
@@ -120,7 +126,7 @@
   .chip{ display:flex; align-items:center; gap:6px; background:var(--panel); border:2px solid var(--line); padding:5px 10px; font-size:16px; color:var(--bone); }
   .chip .icon{ color:var(--amber); font-size:13px; }
 
-  .tabs{ display:flex; gap:8px; padding:14px 14px 0 14px; overflow-x:auto; }
+  .tabs{ display:flex; gap:8px; padding:14px 14px 0 14px; overflow-x:auto; touch-action: pan-x; }
   .tab{ flex-shrink:0; text-align:center; font-family:'Press Start 2P', monospace; font-size:9px; padding:9px 8px; background:var(--panel); border:2px solid var(--line); color:var(--bone-dim); cursor:pointer; }
   .tab.active{ background: linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; border-color:#000; }
 
@@ -303,7 +309,7 @@
   .loadout .slot-cell .rarity-label{ font-size:7px; letter-spacing:0.4px; color:var(--rc, var(--bone-dim)); max-width:78px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; }
   .loadout .slot-cell.empty .name{ color:var(--bone-dim); }
 
-  .filter-row{ display:flex; gap:8px; padding:10px 14px 0 14px; overflow-x:auto; }
+  .filter-row{ display:flex; gap:8px; padding:10px 14px 0 14px; overflow-x:auto; touch-action: pan-x; }
   .filter-chip{ flex-shrink:0; font-size:14px; color:var(--bone-dim); background:var(--panel); border:1px solid var(--line); padding:4px 10px; cursor:pointer; }
   .filter-chip.active{ color:var(--amber); border-color:var(--amber); }
 
@@ -624,6 +630,7 @@
     display:flex; flex-direction:column; align-items:center; gap:4px;
     cursor:pointer;
     user-select:none;
+    touch-action: none; /* combat buttons only ever need a tap, so kill every other gesture on them */
   }
   .action-btn .circle{
     width:56px; height:56px; border-radius:50%;
@@ -889,6 +896,24 @@
     window.addEventListener('resize', applyScale);
     window.addEventListener('orientationchange', applyScale);
     if(window.visualViewport){ window.visualViewport.addEventListener('resize', applyScale); }
+  })();
+
+  // Extra safety net on top of the touch-action CSS above. touch-action
+  // stops most browsers from turning a tap/pinch on the game into a zoom,
+  // but two cases slip past it: Safari's non-standard pinch gesture
+  // (gesturestart/change/end, which ignores touch-action entirely) and
+  // "double-tap-to-zoom" on browsers that don't fully honor touch-action
+  // once a page is rendered in Desktop Site mode. Both are blocked here
+  // directly so a quick double-tap on a combat button can never zoom.
+  (function(){
+    document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+    document.addEventListener('gesturechange', function(e){ e.preventDefault(); });
+    var lastTouchEnd = 0;
+    document.addEventListener('touchend', function(e){
+      var now = Date.now();
+      if(now - lastTouchEnd <= 350){ e.preventDefault(); }
+      lastTouchEnd = now;
+    }, { passive:false });
   })();
 </script>
 </head>
