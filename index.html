@@ -595,6 +595,62 @@
   }
   .dodge-flash.show{ opacity:1; }
 
+  /* ---------- hero skill cast: colored flash + icon burst + bigger shake ---------- */
+  /* --skill-color is set inline on #combatArena right before a skill fires,
+     so every piece below just inherits whichever element's color is live */
+  .skill-flash{
+    position:absolute; inset:0; z-index:6;
+    background: var(--skill-color, #fff);
+    opacity:0; pointer-events:none; mix-blend-mode:screen;
+  }
+  .skill-flash.show{ animation: skillFlashPulse 0.5s ease; }
+  @keyframes skillFlashPulse{
+    0%{ opacity:0; }
+    18%{ opacity:0.6; }
+    100%{ opacity:0; }
+  }
+
+  .skill-burst{
+    position:absolute; right:8%; bottom:34%; z-index:7;
+    font-size:56px; line-height:1; opacity:0; pointer-events:none;
+    transform: translate(50%,50%) scale(0.3);
+    filter: drop-shadow(0 0 16px var(--skill-color, #fff));
+  }
+  .skill-burst.show{ animation: skillBurstPop 0.6s ease; }
+  @keyframes skillBurstPop{
+    0%{ opacity:0; transform: translate(50%,50%) scale(0.2) rotate(-15deg); }
+    25%{ opacity:1; transform: translate(50%,50%) scale(1.3) rotate(8deg); }
+    55%{ opacity:1; transform: translate(50%,50%) scale(1.05) rotate(-3deg); }
+    100%{ opacity:0; transform: translate(50%,50%) scale(1.5) rotate(0deg); }
+  }
+
+  .arena-shake-skill{ animation: arenaShakeSkill 0.45s ease; }
+  @keyframes arenaShakeSkill{
+    0%,100%{ transform: translate(0,0) rotate(0deg); }
+    15%{ transform: translate(-10px,3px) rotate(-1deg); }
+    30%{ transform: translate(9px,-3px) rotate(1deg); }
+    45%{ transform: translate(-8px,2px) rotate(-1deg); }
+    60%{ transform: translate(7px,-2px) rotate(1deg); }
+    80%{ transform: translate(-4px,1px) rotate(0deg); }
+  }
+
+  .arena-monster.flash-skill .arena-monster-sprite,
+  .arena-monster.flash-skill span{ animation: flashSkillColor 0.4s ease; }
+  @keyframes flashSkillColor{
+    0%{ filter: brightness(1); }
+    35%{ filter: brightness(2.3) drop-shadow(0 0 18px var(--skill-color, #fff)) saturate(1.4); }
+    100%{ filter: brightness(1); }
+  }
+
+  /* hero winds up with a colored glow the instant a skill fires */
+  .arena-hero.cast-skill{ animation: heroCastGlow 0.4s ease; }
+  .arena-hero.cast-skill .arena-hero-sprite{ filter: drop-shadow(0 0 22px var(--skill-color, #fff)) brightness(1.3); }
+  @keyframes heroCastGlow{
+    0%{ transform: scale(1); }
+    50%{ transform: scale(1.06); }
+    100%{ transform: scale(1); }
+  }
+
   .player-hud{ position:relative; z-index:5; margin:0 14px 8px 14px; }
   .status-badges{ display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap; min-height:0; }
   .status-badge{
@@ -1356,6 +1412,8 @@
         <div class="arena-hero-slash">⚔</div>
       </div>
       <div class="arena-monster" id="arenaMonster"><div class="arena-monster-sprite" id="arenaMonsterSprite"></div><span id="arenaMonsterEmoji" style="display:none;"></span></div>
+      <div class="skill-flash" id="skillFlash"></div>
+      <div class="skill-burst" id="skillBurst"></div>
     </div>
 
     <div class="dodge-flash" id="dodgeFlash"></div>
@@ -3824,6 +3882,8 @@
   const combatArena = document.getElementById('combatArena');
   const combatLog = document.getElementById('combatLog');
   const dodgeFlash = document.getElementById('dodgeFlash');
+  const skillFlash = document.getElementById('skillFlash');
+  const skillBurst = document.getElementById('skillBurst');
   const telegraphBadge = document.getElementById('telegraphBadge');
   const victoryOverlay = document.getElementById('victoryOverlay');
   const defeatOverlay = document.getElementById('defeatOverlay');
@@ -3862,6 +3922,36 @@
     light: { name:'PURIFY STRIKE', icon:'✨', minRatio:0.45, maxRatio:0.70, staminaCost:25, cooldown:3,
              desc:'Deal light damage, cure poison, and grant elemental resist.' }
   };
+
+  // tints the flash/burst/glow effects below to match whichever element is casting
+  const ELEMENT_SKILL_COLORS = {
+    fire:  'rgba(255,106,43,0.9)',
+    water: 'rgba(58,208,255,0.9)',
+    wind:  'rgba(201,245,232,0.9)',
+    earth: 'rgba(139,209,90,0.9)',
+    dark:  'rgba(154,79,224,0.9)',
+    light: 'rgba(255,226,122,0.9)'
+  };
+
+  // the full skill-cast visual: colored screen flash, an icon burst over the
+  // monster, a bigger screen shake, a colored flash on the monster sprite,
+  // and a glowing wind-up pulse on the hero — all tinted to the element firing
+  function playSkillCastAnimation(elementKey, icon){
+    const color = ELEMENT_SKILL_COLORS[elementKey] || 'rgba(255,255,255,0.9)';
+    combatArena.style.setProperty('--skill-color', color);
+
+    skillBurst.textContent = icon;
+    skillFlash.classList.remove('show'); void skillFlash.offsetWidth; skillFlash.classList.add('show');
+    skillBurst.classList.remove('show'); void skillBurst.offsetWidth; skillBurst.classList.add('show');
+
+    arenaHero.classList.remove('cast-skill'); void arenaHero.offsetWidth; arenaHero.classList.add('cast-skill');
+
+    arenaMonster.classList.remove('flash-skill'); void arenaMonster.offsetWidth; arenaMonster.classList.add('flash-skill');
+
+    combatArena.classList.remove('arena-shake', 'arena-shake-heavy', 'arena-shake-skill');
+    void combatArena.offsetWidth;
+    combatArena.classList.add('arena-shake-skill');
+  }
 
   // redraws the little buff/debuff chips over the player HUD from current state
   function renderStatusBadges(){
@@ -4320,7 +4410,7 @@
     arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
     arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
     arenaHero.classList.add('attack-heavy', 'show-slash');
-    flashMonsterHit(true);
+    playSkillCastAnimation(elementKey, skill.icon);
     spawnDamage(totalDmg, anyCrit, superEffective);
     SFX.swing(); SFX.crit();
     logMsg(skill.icon + ' ' + skill.name + '! ' + (superEffective ? 'Super effective! ' : '') + '-' + totalDmg + ' HP');
