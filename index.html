@@ -604,6 +604,8 @@
   }
   .status-badge.poison{ background: linear-gradient(180deg, #5a3d7a, #35204a); }
   .status-badge.resist{ background: linear-gradient(180deg, #2b6b7a, #17383f); }
+  .status-badge.burn{ background: linear-gradient(180deg, #a3401f, #5c1f0d); }
+  .status-badge.weaken{ background: linear-gradient(180deg, #6b5a2b, #3f3417); }
   @keyframes badgeIn{ 0%{ transform: scale(0.7); opacity:0; } 100%{ transform: scale(1); opacity:1; } }
   .stamina-row{ display:flex; align-items:center; gap:8px; margin-bottom:6px; }
   .stamina-label{ font-size:13px; color:var(--bone-dim); width:56px; flex-shrink:0; }
@@ -643,6 +645,7 @@
   .action-btn.heavy .circle{ background: linear-gradient(180deg, var(--blood), #6e2015); color:var(--bone); }
   .action-btn.dodge .circle{ background: linear-gradient(180deg, var(--frost), #3d7f92); color:#0e2027; width:48px; height:48px; }
   .action-btn.item .circle{ background: linear-gradient(180deg, #4f9457, #2b5233); color:var(--bone); width:48px; height:48px; }
+  .action-btn.skill .circle{ background: linear-gradient(180deg, #8a5fc7, #4a2d6e); color:var(--bone); width:48px; height:48px; }
   .combat-item-row{ display:flex; align-items:center; gap:10px; background:var(--panel); border:2px solid var(--line); padding:10px; cursor:pointer; margin-bottom:8px; }
   .combat-item-row.disabled{ opacity:0.4; cursor:default; }
   .combat-item-icon{ width:38px; height:38px; background:var(--panel-2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; image-rendering:pixelated; background-size:cover; background-position:center; }
@@ -1341,6 +1344,7 @@
       <div class="monster-hud-stats"><span>ATK <b id="monsterHudAtk">—</b></span><span>DEF <b id="monsterHudDef">—</b></span><span class="hp-number" id="monsterHpNumber">100/100</span></div>
       <div class="hp-bar-track"><div class="hp-bar-fill" id="monsterHpFill"></div></div>
       <div class="hp-notches"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="status-badges" id="monsterStatusBadges"></div>
     </div>
 
     <div class="combat-log" id="combatLog"></div>
@@ -1376,6 +1380,10 @@
       <div class="action-btn flee" id="btnFlee">
         <div class="circle">🏃</div>
         <div class="tag">FLEE</div>
+      </div>
+      <div class="action-btn skill" id="btnSkill">
+        <div class="circle" id="skillCircle">✨</div>
+        <div class="tag" id="skillTag">SKILL</div>
       </div>
       <div class="action-cluster">
         <div class="action-btn item" id="btnItem">
@@ -3824,12 +3832,36 @@
   const btnHeavy = document.getElementById('btnHeavy');
   const btnDodge = document.getElementById('btnDodge');
   const btnItem = document.getElementById('btnItem');
+  const btnSkill = document.getElementById('btnSkill');
   const playerStatusBadges = document.getElementById('playerStatusBadges');
 
   let monsterHp = 100, monsterMaxHp = 100, stamina = 100, playerHp = 100, playerMaxHp = 100, playerMaxStamina = 100, fightOver = false;
   // status effects: poison ticks HP down at the start of each of your turns;
   // the elemental resist buff temporarily adds to heroStats.resist for that element
   let poisonTurnsLeft = 0, poisonDmgPerTurn = 0, resistBuffTurnsLeft = 0, resistBuffAmount = 0;
+  // ---------- hero skill system ----------
+  // one active Skill slot, determined by whichever weapon element is
+  // currently equipped (fire/water/wind/earth/dark/light). Shares the
+  // stamina pool but also has its own multi-turn cooldown.
+  let skillCooldownLeft = 0;
+  let monsterBurnTurnsLeft = 0, monsterBurnDmgPerTurn = 0;       // Ignite (fire)
+  let monsterDefDownTurnsLeft = 0, monsterDefDownAmount = 0;     // Seismic Slam (earth)
+  let monsterAtkDownTurnsLeft = 0, monsterAtkDownAmount = 0;     // Riptide (water)
+
+  const ELEMENT_SKILLS = {
+    fire:  { name:'IGNITE',        icon:'🔥', minRatio:0.50, maxRatio:0.75, staminaCost:25, cooldown:3,
+             desc:'Deal fire damage and burn the monster for 3 turns.' },
+    water: { name:'RIPTIDE',       icon:'🌊', minRatio:0.55, maxRatio:0.80, staminaCost:25, cooldown:3,
+             desc:'Deal water damage and weaken the monster\'s next attacks.' },
+    wind:  { name:'GALE FLURRY',   icon:'💨', minRatio:0.60, maxRatio:0.85, staminaCost:25, cooldown:3, hits:3,
+             desc:'Strike three times in a flurry of wind.' },
+    earth: { name:'SEISMIC SLAM',  icon:'🪨', minRatio:0.40, maxRatio:0.60, staminaCost:25, cooldown:3,
+             desc:'Deal earth damage and shatter the monster\'s defense.' },
+    dark:  { name:'DRAIN STRIKE',  icon:'🌑', minRatio:0.50, maxRatio:0.75, staminaCost:25, cooldown:3,
+             desc:'Deal dark damage and drain some HP back to yourself.' },
+    light: { name:'PURIFY STRIKE', icon:'✨', minRatio:0.45, maxRatio:0.70, staminaCost:25, cooldown:3,
+             desc:'Deal light damage, cure poison, and grant elemental resist.' }
+  };
 
   // redraws the little buff/debuff chips over the player HUD from current state
   function renderStatusBadges(){
@@ -3842,6 +3874,24 @@
       html += '<div class="status-badge resist">🛡 RESIST +' + resistBuffAmount + '% x' + resistBuffTurnsLeft + '</div>';
     }
     playerStatusBadges.innerHTML = html;
+  }
+
+  // redraws the little buff/debuff chips over the monster HUD — the
+  // monster-side counterparts to renderStatusBadges() above
+  function renderMonsterStatusBadges(){
+    const el = document.getElementById('monsterStatusBadges');
+    if(!el) return;
+    let html = '';
+    if(monsterBurnTurnsLeft > 0){
+      html += '<div class="status-badge burn">🔥 BURN x' + monsterBurnTurnsLeft + '</div>';
+    }
+    if(monsterDefDownTurnsLeft > 0){
+      html += '<div class="status-badge weaken">🪨 DEF DOWN x' + monsterDefDownTurnsLeft + '</div>';
+    }
+    if(monsterAtkDownTurnsLeft > 0){
+      html += '<div class="status-badge weaken">🌊 ATK DOWN x' + monsterAtkDownTurnsLeft + '</div>';
+    }
+    el.innerHTML = html;
   }
 
   // resolves poison at the start of a player turn: ticks damage down (through
@@ -3976,7 +4026,7 @@
   }
 
   function setButtonsEnabled(enabled){
-    [btnLight, btnHeavy, btnDodge, btnItem].forEach(btn => btn.classList.toggle('turn-disabled', !enabled));
+    [btnLight, btnHeavy, btnDodge, btnItem, btnSkill].forEach(btn => btn.classList.toggle('turn-disabled', !enabled));
   }
 
   function resetCombat(){
@@ -3995,11 +4045,17 @@
     monsterHp = monsterMaxHp; stamina = playerMaxStamina; playerHp = playerMaxHp; fightOver = false;
     turn = 'player'; playerDodging = false;
     poisonTurnsLeft = 0; poisonDmgPerTurn = 0; resistBuffTurnsLeft = 0; resistBuffAmount = 0;
+    skillCooldownLeft = 0;
+    monsterBurnTurnsLeft = 0; monsterBurnDmgPerTurn = 0;
+    monsterDefDownTurnsLeft = 0; monsterDefDownAmount = 0;
+    monsterAtkDownTurnsLeft = 0; monsterAtkDownAmount = 0;
     huntTurnCount = 1; monsterTurnCount = 0; telegraphPending = false;
     const turnCounterEl = document.getElementById('combatTurnCounter');
     if(turnCounterEl) turnCounterEl.textContent = 'TURN 1/' + MAX_HUNT_TURNS;
     telegraphBadge.classList.remove('show');
     renderStatusBadges();
+    renderMonsterStatusBadges();
+    updateSkillButton();
     monsterHpFill.style.width = '100%';
     staminaFill.style.width = '100%';
     playerHpFill.style.width = '100%';
@@ -4108,9 +4164,31 @@
       dmg += Math.max(0, heroStats.weaponElementAmount * (1 - totalResist/100));
     }
 
-    const monsterDef = currentMonster.def || 0;
+    // Seismic Slam (Earth skill) temporarily shatters the monster's defense
+    const monsterDef = Math.max(0, (currentMonster.def || 0) - (monsterDefDownTurnsLeft > 0 ? monsterDefDownAmount : 0));
     const mitigation = 100 / (100 + monsterDef * 4);
     return Math.max(1, Math.round(dmg * mitigation));
+  }
+
+  // ---------- shared victory sequence ----------
+  // pulled out of doAttack so useSkill() and the burn damage-over-time tick
+  // can end the fight the exact same way, instead of three copies drifting apart
+  function triggerVictory(){
+    fightOver = true; turn = 'over';
+    setButtonsEnabled(false);
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash');
+    void arenaHero.offsetWidth;
+    arenaHero.classList.add('hero-victory');
+    animator.play('defeat', { onComplete: ()=>{} }); // stop on the last frame, don't return to idle
+    SFX.victory();
+    document.getElementById('victorySub').textContent = currentMonster.name + ' defeated';
+
+    // roll & grant the actual haul for THIS monster, then build the reward screen from it
+    const loot = generateLoot(currentMonsterKey);
+    grantLoot(loot);
+    renderReward(currentMonsterKey, loot);
+
+    setTimeout(()=> victoryOverlay.classList.add('show'), 400);
   }
 
   function doAttack(minRatio, maxRatio, staminaCost, btn){
@@ -4146,23 +4224,116 @@
     setTimeout(()=> btn.classList.remove('on-cooldown'), sp(350));
 
     if(monsterHp <= 0 && !fightOver){
-      fightOver = true; turn = 'over';
-      setButtonsEnabled(false);
-      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash');
-      void arenaHero.offsetWidth;
-      arenaHero.classList.add('hero-victory');
-      animator.play('defeat', { onComplete: ()=>{} }); // stop on the last frame, don't return to idle
-      SFX.victory();
-      document.getElementById('victorySub').textContent = currentMonster.name + ' defeated';
-
-      // roll & grant the actual haul for THIS monster, then build the reward screen from it
-      const loot = generateLoot(currentMonsterKey);
-      grantLoot(loot);
-      renderReward(currentMonsterKey, loot);
-
-      setTimeout(()=> victoryOverlay.classList.add('show'), 400);
+      triggerVictory();
     } else {
       animator.play('hit'); // automatically returns to idle when finished
+      endPlayerTurn();
+    }
+  }
+
+  // ---------- hero skill: uses whichever element the equipped weapon carries ----------
+  // updates the skill button's icon/label/cooldown-dim state to match the
+  // currently equipped weapon — call whenever gear or cooldown state changes
+  function updateSkillButton(){
+    const btn = document.getElementById('btnSkill');
+    const circle = document.getElementById('skillCircle');
+    const tag = document.getElementById('skillTag');
+    if(!btn || !circle || !tag) return;
+    const skill = heroStats.weaponElement && ELEMENT_SKILLS[heroStats.weaponElement];
+    if(!skill){
+      circle.textContent = '✨';
+      tag.textContent = 'SKILL';
+      btn.classList.add('on-cooldown'); // no elemental weapon equipped — nothing to use yet
+      return;
+    }
+    circle.textContent = skill.icon;
+    tag.textContent = skill.name.split(' ')[0];
+    btn.classList.toggle('on-cooldown', skillCooldownLeft > 0);
+  }
+
+  // applies each element's special effect on top of the damage the skill
+  // already dealt — this is what makes each element's skill feel different
+  // beyond just its numbers
+  function applySkillEffect(elementKey, dmgDealt){
+    if(elementKey === 'fire'){
+      monsterBurnTurnsLeft = 3;
+      monsterBurnDmgPerTurn = Math.max(3, Math.round(dmgDealt * 0.25));
+      logMsg(currentMonster.name + ' is set ablaze!');
+    } else if(elementKey === 'water'){
+      monsterAtkDownTurnsLeft = 2;
+      monsterAtkDownAmount = 25;
+      logMsg(currentMonster.name + "'s next attacks are weakened!");
+    } else if(elementKey === 'earth'){
+      monsterDefDownTurnsLeft = 3;
+      monsterDefDownAmount = Math.round((currentMonster.def || 0) * 0.35);
+      logMsg(currentMonster.name + "'s defense is shattered!");
+    } else if(elementKey === 'dark'){
+      const heal = Math.round(dmgDealt * 0.4);
+      playerHp = Math.min(playerMaxHp, playerHp + heal);
+      playerHpFill.style.width = (playerHp / playerMaxHp * 100) + '%';
+      playerHpNumber.textContent = playerHp + '/' + playerMaxHp;
+      logMsg('You drain ' + heal + ' HP!');
+    } else if(elementKey === 'light'){
+      if(poisonTurnsLeft > 0){
+        poisonTurnsLeft = 0; poisonDmgPerTurn = 0;
+        logMsg('The poison is purified!');
+      }
+      resistBuffTurnsLeft = Math.max(resistBuffTurnsLeft, 2);
+      resistBuffAmount = Math.max(resistBuffAmount, 20);
+      logMsg('You feel purified — elemental resist +20% for 2 turns!');
+    }
+    // wind's Gale Flurry has no extra status effect — its 3-hit flurry is the effect
+    renderMonsterStatusBadges();
+    renderStatusBadges();
+  }
+
+  function useSkill(){
+    if(fightOver || turn !== 'player') return;
+    const elementKey = heroStats.weaponElement;
+    const skill = elementKey && ELEMENT_SKILLS[elementKey];
+    if(!skill){ logMsg('Equip an elemental weapon to use a Skill!'); return; }
+    if(skillCooldownLeft > 0){ logMsg(skill.name + ' is on cooldown (' + skillCooldownLeft + ' more turn' + (skillCooldownLeft===1?'':'s') + ').'); return; }
+    if(stamina < skill.staminaCost){ logMsg('Not enough stamina!'); return; }
+
+    stamina = Math.max(0, stamina - skill.staminaCost);
+    staminaFill.style.width = (stamina / playerMaxStamina * 100) + '%';
+    staminaNumber.textContent = stamina + '/' + playerMaxStamina;
+
+    const hits = skill.hits || 1;
+    const critChance = 0.18 + (heroStats.luck || 0) / 200;
+    let totalDmg = 0;
+    let anyCrit = false;
+    for(let i=0; i<hits; i++){
+      const dmg = computeAttackDamage(skill.minRatio / hits, skill.maxRatio / hits);
+      const crit = Math.random() < critChance;
+      const finalDmg = crit ? Math.floor(dmg*1.5) : dmg;
+      totalDmg += finalDmg;
+      anyCrit = anyCrit || crit;
+      monsterHp = Math.max(0, monsterHp - finalDmg);
+    }
+    const superEffective = !!(elementKey && currentMonster.element
+      && elementAdvantage(elementKey, currentMonster.element) === 1);
+
+    monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
+    monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
+
+    arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
+    arenaHero.classList.add('attack-heavy', 'show-slash');
+    flashMonsterHit(true);
+    spawnDamage(totalDmg, anyCrit, superEffective);
+    SFX.swing(); SFX.crit();
+    logMsg(skill.icon + ' ' + skill.name + '! ' + (superEffective ? 'Super effective! ' : '') + '-' + totalDmg + ' HP');
+
+    applySkillEffect(elementKey, totalDmg);
+
+    skillCooldownLeft = skill.cooldown;
+    updateSkillButton();
+
+    if(monsterHp <= 0 && !fightOver){
+      triggerVictory();
+    } else {
+      animator.play('hit');
       endPlayerTurn();
     }
   }
@@ -4186,6 +4357,16 @@
     turnBanner.classList.remove('monster-turn');
     setButtonsEnabled(true);
     animator.play('idle');
+
+    // Skill cooldown and Seismic Slam's def-down debuff both count down
+    // once per player turn
+    if(skillCooldownLeft > 0) skillCooldownLeft -= 1;
+    if(monsterDefDownTurnsLeft > 0){
+      monsterDefDownTurnsLeft -= 1;
+      if(monsterDefDownTurnsLeft === 0) logMsg(currentMonster.name + "'s defense recovers.");
+    }
+    updateSkillButton();
+    renderMonsterStatusBadges();
 
     huntTurnCount += 1;
     const turnCounterEl = document.getElementById('combatTurnCounter');
@@ -4211,6 +4392,24 @@
     if(fightOver) return;
     monsterTurnCount += 1;
 
+    // Ignite (fire skill) burn: ticks once per monster turn, same cadence as
+    // the monster's own telegraph/attack turns, and can finish the fight on
+    // its own — checked before anything else this turn happens.
+    if(monsterBurnTurnsLeft > 0){
+      monsterBurnTurnsLeft -= 1;
+      const burnDmg = monsterBurnDmgPerTurn;
+      monsterHp = Math.max(0, monsterHp - burnDmg);
+      monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
+      monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
+      logMsg(currentMonster.name + ' takes ' + burnDmg + ' burn damage!');
+      if(monsterBurnTurnsLeft === 0) logMsg('The burning fades.');
+      renderMonsterStatusBadges();
+      if(monsterHp <= 0 && !fightOver){
+        triggerVictory();
+        return;
+      }
+    }
+
     // Every 4th monster turn (when nothing is already telegraphed), the monster
     // winds up instead of attacking: no damage this turn, but the player gets
     // an extra turn to dodge/heal before the empowered strike lands next.
@@ -4233,6 +4432,8 @@
     const mAtk = currentMonster.atk || { min:8, max:18 };
     let mDmg = mAtk.min + Math.random()*(mAtk.max - mAtk.min);
     if(empowered) mDmg *= 1.7;
+    // Riptide (water skill) weakens the monster's next attacks
+    if(monsterAtkDownTurnsLeft > 0) mDmg *= (1 - monsterAtkDownAmount/100);
     const mitigation = 100 / (100 + heroStats.def * 4);
     mDmg = mDmg * mitigation;
     let heroResist = (currentMonster.element && heroStats.resist[currentMonster.element]) || 0;
@@ -4277,6 +4478,12 @@
         resistBuffTurnsLeft -= 1;
         if(resistBuffTurnsLeft === 0) logMsg('Your elemental resistance fades.');
       }
+      // Riptide's atk-down debuff burns down the same way, one attack at a time
+      if(monsterAtkDownTurnsLeft > 0){
+        monsterAtkDownTurnsLeft -= 1;
+        if(monsterAtkDownTurnsLeft === 0) logMsg(currentMonster.name + "'s attacks return to full strength.");
+        renderMonsterStatusBadges();
+      }
 
       let result = 'alive';
 
@@ -4316,6 +4523,7 @@
 
   btnLight.addEventListener('click', ()=> doAttack(0.35, 0.6, 15, btnLight));
   btnHeavy.addEventListener('click', ()=> doAttack(0.85, 1.25, 30, btnHeavy));
+  btnSkill.addEventListener('click', useSkill);
 
   btnDodge.addEventListener('click', ()=>{
     if(fightOver || turn !== 'player') return;
