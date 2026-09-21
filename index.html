@@ -1428,6 +1428,10 @@
       "assets/material_stormwing_crystal.webp","assets/material_stormwing_feather.webp","assets/potion_antidote.webp",
       "assets/potion_elemental_resist.webp","assets/potion_health.webp","assets/potion_health_greater.webp","assets/potion_phoenix.webp",
       "assets/potion_stamina.webp","assets/quest_board.webp","assets/rockhide.webp","assets/stormwing.webp",
+      "assets/galehorn.webp","assets/deepmaw.webp","assets/skyrender.webp",
+      "assets/material_galehorn_horn.webp","assets/material_tempest_fleece.webp","assets/material_cyclone_heart.webp",
+      "assets/material_deepmaw_plate.webp","assets/material_abyssal_pearl.webp","assets/material_tidal_core.webp",
+      "assets/material_skyrender_scale.webp","assets/material_thunderglass_shard.webp","assets/material_eye_of_the_storm.webp",
       "assets/talisman_dark.webp","assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
       "assets/talisman_wind.webp","assets/village_bg.webp","assets/village_bg_dark.webp","assets/village_bg_dragon.webp",
       "assets/village_bg_earth.webp","assets/village_bg_fire.webp","assets/village_bg_light.webp","assets/village_bg_water.webp",
@@ -2626,7 +2630,19 @@
       { key:'material_ripfin_fang',      name:'Ripfin Fang',        sub:'Monster Material', icon:'🦷', img:'assets/material_ripfin_fang.webp',      rarity:'common',    atk:'—', elem:'—', qty:0, desc:'A serrated fang, still slick with river water.', locked:false },
       { key:'material_sparkmite_dust',   name:'Sparkmite Static Dust', sub:'Monster Material', icon:'💨', img:'assets/material_sparkmite_dust.webp', rarity:'common', atk:'—', elem:'—', qty:0, desc:'Wing fragments that crackle faintly with static charge.', locked:false },
       { key:'material_emberfang_fang',   name:'Emberfang Fang',     sub:'Monster Material', icon:'🦴', img:'assets/material_emberfang_fang.webp',   rarity:'common',    atk:'—', elem:'—', qty:0, desc:'A canine fang still smoldering faintly with inner heat.', locked:false },
-      { key:'material_brinefang_tooth',  name:'Brinefang Tooth',    sub:'Monster Material', icon:'🦷', img:'assets/material_brinefang_tooth.webp',  rarity:'common',    atk:'—', elem:'—', qty:0, desc:'A serrated tooth still humming with current, veined with faint bioluminescent light.', locked:false }
+      { key:'material_brinefang_tooth',  name:'Brinefang Tooth',    sub:'Monster Material', icon:'🦷', img:'assets/material_brinefang_tooth.webp',  rarity:'common',    atk:'—', elem:'—', qty:0, desc:'A serrated tooth still humming with current, veined with faint bioluminescent light.', locked:false },
+      // --- Galehorn (Wind, Tier C) ---
+      { key:'material_galehorn_horn',     name:'Galehorn Horn Fragment', sub:'Monster Material', icon:'🐏', img:'assets/material_galehorn_horn.webp',     rarity:'common',    atk:'—', elem:'—', qty:0, desc:'A broken spiral of ram horn, still humming with a thin curl of wind.', locked:false },
+      { key:'material_tempest_fleece',    name:'Tempest Fleece',         sub:'Rare Material',    icon:'☁️', img:'assets/material_tempest_fleece.webp',    rarity:'rare',      atk:'—', elem:'—', qty:0, crystalPrice:3,  desc:'A bundle of storm-cloud wool, static crackling through every strand.', locked:false },
+      { key:'material_cyclone_heart',     name:'Cyclone Heart',          sub:'Epic Material',    icon:'🌀', img:'assets/material_cyclone_heart.webp',     rarity:'epic',      atk:'—', elem:'—', qty:0, crystalPrice:6,  desc:'A tornado caught in glass and cradled in bone claws. It never stops spinning.', locked:false },
+      // --- Deepmaw (Water, Tier A) ---
+      { key:'material_deepmaw_plate',     name:'Deepmaw Barnacle Plate', sub:'Monster Material', icon:'🐚', img:'assets/material_deepmaw_plate.webp',     rarity:'common',    atk:'—', elem:'—', qty:0, desc:'A slab of abyssal shell crusted with barnacles. Cold and heavy, and it never quite dries.', locked:false },
+      { key:'material_abyssal_pearl',     name:'Abyssal Lure Pearl',     sub:'Rare Material',    icon:'🫧', img:'assets/material_abyssal_pearl.webp',     rarity:'rare',      atk:'—', elem:'—', qty:0, crystalPrice:3,  desc:'The glowing bulb from a Deepmaw\'s lure stalk. It drips even in a dry pack.', locked:false },
+      { key:'material_tidal_core',        name:'Tidal Core',             sub:'Epic Material',    icon:'🌊', img:'assets/material_tidal_core.webp',        rarity:'legendary', atk:'—', elem:'—', qty:0, crystalPrice:12, desc:'A sphere of deep-sea water that holds a whirlpool inside. Hunters swear it pulls at the tide.', locked:false },
+      // --- Skyrender (Wind, Tier S) ---
+      { key:'material_skyrender_scale',   name:'Skyrender Storm Scale',  sub:'Monster Material', icon:'🐉', img:'assets/material_skyrender_scale.webp',   rarity:'common',    atk:'—', elem:'—', qty:0, desc:'A slate-silver dragon scale with lightning still running along its edge.', locked:false },
+      { key:'material_thunderglass_shard',name:'Thunderglass Shard',     sub:'Rare Material',    icon:'⚡', img:'assets/material_thunderglass_shard.webp', rarity:'rare',      atk:'—', elem:'—', qty:0, crystalPrice:3,  desc:'Lightning that struck something and turned to glass, the bolt still frozen inside.', locked:false },
+      { key:'material_eye_of_the_storm',  name:'Eye of the Storm',       sub:'Epic Material',    icon:'👁️', img:'assets/material_eye_of_the_storm.webp',  rarity:'legendary', atk:'—', elem:'—', qty:0, crystalPrice:12, desc:'A calm white eye ringed by a raging storm. Looking into it feels like being watched back.', locked:false }
     ],
     potion: [
       { key:'potion_health',         name:'Health Potion',           sub:'Recovery Item', icon:'🧪', img:'assets/potion_health.webp',         rarity:'common',    atk:'—', elem:'—', qty:0, shopPrice:28,  desc:'Restores a moderate amount of health. Every hunter carries a few.', locked:false },
@@ -5120,7 +5136,52 @@
         { key:'material_aquafin_scale',    chance:0.3,  min:1, max:2 },
         { key:'material_aquafin_membrane', chance:0.15, min:1, max:1 }
       ],
-      anims: { idle: { url: 'assets/brinefang.webp', frameW: 243, frameH: 256, bgSize: '243px 256px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } }
+      anims: { idle: { url: 'assets/brinefang.webp', frameW: 243, frameH: 256, bgSize: '243px 256px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } },
+    galehorn:  { name: 'GALEHORN',  part: '🌀 Horns intact',         emojiFallback: '🐏', icon: 'assets/galehorn.webp',
+      tier: 'C',
+      desc: 'A storm-fleeced ram that grazes the wind-scoured ridges above Emberfall. Its spiral horns spin up gales, and it charges the moment a hunter crosses its ridgeline.',
+      hp: 1200, atk: { min:14, max:21 }, def: 13, element: 'wind',
+      // weakness to Earth (Earth beats Wind) comes from the elemental wheel
+      resist: { wind:35 },
+      goldMin: 125, goldMax: 175,
+      loot: [
+        { key:'material_galehorn_horn',  chance:1,    min:2, max:4 },
+        { key:'material_monster_bone',   chance:0.4,  min:1, max:2 },
+        { key:'material_beast_hide',     chance:0.25, min:1, max:2 },
+        { key:'material_tempest_fleece', chance:0.15, min:1, max:1 },
+        { key:'material_cyclone_heart',  chance:0.05, min:1, max:1 }
+      ],
+      anims: { idle: { url: 'assets/galehorn.webp', frameW: 256, frameH: 274, bgSize: '256px 274px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } },
+    deepmaw:   { name: 'DEEPMAW',   part: '🐚 Shell intact',         emojiFallback: '🦀', icon: 'assets/deepmaw.webp',
+      tier: 'A',
+      desc: 'An abyssal angler-crab dragged up from the drowned trenches by the flood surges. It dangles a glowing lure to draw prey in, then the jaws close.',
+      hp: 1750, atk: { min:17, max:25 }, def: 21, element: 'water',
+      // weakness to Wind (Wind beats Water) comes from the elemental wheel
+      resist: { water:40 },
+      goldMin: 165, goldMax: 225,
+      loot: [
+        { key:'material_deepmaw_plate',  chance:1,    min:2, max:4 },
+        { key:'material_monster_bone',   chance:0.35, min:1, max:2 },
+        { key:'material_aquafin_membrane', chance:0.2, min:1, max:1 },
+        { key:'material_abyssal_pearl',  chance:0.25, min:1, max:2 },
+        { key:'material_tidal_core',     chance:0.08, min:1, max:1 }
+      ],
+      anims: { idle: { url: 'assets/deepmaw.webp', frameW: 256, frameH: 282, bgSize: '256px 282px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } },
+    skyrender: { name: 'SKYRENDER', part: '⚡ Storm scales intact',  emojiFallback: '🐉', icon: 'assets/skyrender.webp',
+      tier: 'S',
+      desc: 'A storm dragon that tears the sky open wherever it flies, its cyclone heart burning through cracks in its chest. Hunters who saw it up close say the clouds followed it in.',
+      hp: 2550, atk: { min:25, max:35 }, def: 29, element: 'wind',
+      // weakness to Earth (Earth beats Wind) comes from the elemental wheel
+      resist: { wind:50 },
+      goldMin: 255, goldMax: 335,
+      loot: [
+        { key:'material_skyrender_scale',    chance:1,    min:3, max:5 },
+        { key:'material_beast_hide',         chance:0.25, min:1, max:2 },
+        { key:'material_thunderglass_shard', chance:0.3,  min:1, max:2 },
+        { key:'material_eye_of_the_storm',   chance:0.1,  min:1, max:1 },
+        { key:'material_singularity_shard',  chance:0.15, min:1, max:2 }
+      ],
+      anims: { idle: { url: 'assets/skyrender.webp', frameW: 256, frameH: 384, bgSize: '256px 384px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } }
   };
 
   // ================= SPRITE ANIMATOR (generic, dipakai semua monster) =================
