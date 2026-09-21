@@ -1209,11 +1209,13 @@
     var fillEl = document.getElementById('loadingBarFill');
     var percentEl = document.getElementById('loadingPercent');
     var tipEl = document.getElementById('loadingTip');
-    var bgMusicEl = document.getElementById('bgMusic');
+    var MUSIC_IDS = ['bgMusic', 'battleMusic'];
+    var musicEls = MUSIC_IDS.map(function(id){ return document.getElementById(id); }).filter(Boolean);
 
-    // The music file counts as one more "asset" so the bar only reaches
-    // 100% once it's actually ready to play instantly, no buffering hitch.
-    var total = ASSETS.length + (bgMusicEl ? 1 : 0);
+    // Each music file counts as one more "asset" so the bar only reaches
+    // 100% once both tracks are actually ready to play instantly — no
+    // buffering hitch on first entry, and none when a hunt starts either.
+    var total = ASSETS.length + musicEls.length;
     if(total === 0) total = 1;
     var loaded = 0;
     var readyForEntry = false;
@@ -1246,23 +1248,23 @@
       img.src = src;
     });
 
-    // Preload the background music itself, not just images — this is what
-    // makes it play the instant the player taps in, instead of needing a
-    // second tap on the music toggle before it audibly kicks in.
-    if(bgMusicEl){
-      var musicSettled = false;
-      function onMusicSettled(){
-        if(musicSettled) return;
-        musicSettled = true;
+    // Preload the music itself, not just images — this is what makes both
+    // the ambient theme and the battle theme play instantly the moment
+    // they're needed, instead of stalling on first use.
+    musicEls.forEach(function(el){
+      var settled = false;
+      function onSettled(){
+        if(settled) return;
+        settled = true;
         onAssetDone();
       }
-      bgMusicEl.addEventListener('canplaythrough', onMusicSettled, { once:true });
-      bgMusicEl.addEventListener('error', onMusicSettled, { once:true }); // offline/blocked host shouldn't trap loading either
-      bgMusicEl.preload = 'auto';
-      bgMusicEl.load();
+      el.addEventListener('canplaythrough', onSettled, { once:true });
+      el.addEventListener('error', onSettled, { once:true }); // offline/blocked host shouldn't trap loading either
+      el.preload = 'auto';
+      el.load();
       // external host may be slow — don't hold the whole game hostage for it
-      setTimeout(onMusicSettled, 5000);
-    }
+      setTimeout(onSettled, 5000);
+    });
 
     function allReady(){
       if(readyForEntry) return;
@@ -1823,9 +1825,19 @@
        "Sirens in Darkness" by The Cynic Project (cynicmusic.com /
        pixelsphere.org), CC0 but attribution requested — see credit line
        in the Settings sheet below. Ethereal, pensive ambient pads + piano.
+       Plays everywhere except inside a hunt.
        Source: https://opengameart.org/content/sirens-in-darkness -->
   <audio id="bgMusic" loop preload="none">
     <source src="https://opengameart.org/sites/default/files/012_Sirens_in_Darkness_0.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- ---------- BATTLE MUSIC ----------
+       "Battle Theme A" by The Cynic Project (same composer/soundtrack as
+       the ambient track above), CC0 but attribution requested. Epic
+       strings + horns. Swaps in automatically for screen-combat.
+       Source: https://opengameart.org/content/battle-theme-a -->
+  <audio id="battleMusic" loop preload="none">
+    <source src="https://opengameart.org/sites/default/files/battleThemeA.mp3" type="audio/mpeg">
   </audio>
 
   <!-- ---------- SETTINGS SHEET ---------- -->
@@ -1841,7 +1853,7 @@
         <span class="settings-label">Music</span>
         <div class="toggle-switch" id="settingsMusicToggle"><div class="knob"></div></div>
       </div>
-      <div style="font-size:11px; color:var(--bone-dim); padding:0 0 8px; text-align:right;">Music: "Sirens in Darkness" by The Cynic Project (cynicmusic.com)</div>
+      <div style="font-size:11px; color:var(--bone-dim); padding:0 0 8px; text-align:right;">Music: "Sirens in Darkness" &amp; "Battle Theme A" by The Cynic Project (cynicmusic.com)</div>
       <div class="settings-row" style="display:block;">
         <span class="settings-label">Menu Background</span>
         <div class="bg-picker" id="bgPicker"></div>
@@ -1947,6 +1959,7 @@
   // ---------- navigation ----------
   const FULLSCREEN_IDS = ['screen-combat', 'screen-reward']; // these hide the bottom nav (immersive, own controls)
   function goTo(id){
+    const wasInCombat = document.getElementById('screen-combat').classList.contains('active');
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     document.querySelectorAll('.nav-item').forEach(n => {
@@ -1958,6 +1971,13 @@
     // use, etc) are reflected immediately, including the slot count chip
     if(id === 'screen-inventory') renderInventory(currentCategory);
     if(id === 'screen-craft') renderCraftList();
+    // swap the soundtrack the instant a hunt starts or ends — screen-reward
+    // (the loot screen right after a win) still counts as "not combat" so
+    // the ambient track is back by the time the player sees their spoils
+    const nowInCombat = id === 'screen-combat';
+    if(nowInCombat !== wasInCombat && typeof window.setCombatMusic === 'function'){
+      window.setCombatMusic(nowInCombat);
+    }
   }
   document.querySelectorAll('[data-goto]').forEach(el=>{
     el.addEventListener('click', ()=> goTo(el.dataset.goto));
@@ -1984,34 +2004,42 @@
   settingsSoundToggle.addEventListener('click', ()=> setSound(!soundOn));
   renderSoundState();
 
-  // ---------- background music (persisted) ----------
+  // ---------- background & battle music (persisted) ----------
   // Browsers block audio.play() until a genuine user gesture. We expose one
   // shared function so every entry point (the loading screen's tap-to-enter,
   // the footer toggle, the settings toggle) all funnel through the same
   // logic instead of relying on a single early document-level listener.
   let musicOn = localStorage.getItem('pixelhunt_music') !== 'off';
   const bgMusic = document.getElementById('bgMusic');
+  const battleMusic = document.getElementById('battleMusic');
   const musicToggleBtn = document.getElementById('musicToggleBtn');
   const settingsMusicToggle = document.getElementById('settingsMusicToggle');
   bgMusic.volume = 0.32;
+  battleMusic.volume = 0.38;
+  let inCombatMusic = false; // which of the two tracks should currently be playing
+  function activeTrack(){ return inCombatMusic ? battleMusic : bgMusic; }
+  function inactiveTrack(){ return inCombatMusic ? bgMusic : battleMusic; }
   function renderMusicState(){
     musicToggleBtn.textContent = '🎵';
     musicToggleBtn.style.opacity = musicOn ? '1' : '0.4';
     settingsMusicToggle.classList.toggle('on', musicOn);
   }
+  function playSafe(el){
+    const p = el.play();
+    if(p && p.catch) p.catch(function(err){ console.warn((el === battleMusic ? 'battleMusic' : 'bgMusic') + ' play() blocked:', err && err.name); });
+  }
   // Call this from directly inside a real click handler (not a timer, not
   // an async callback) so the browser still counts it as user-initiated.
   window.startBgMusic = function(){
     if(!musicOn) return;
-    const p = bgMusic.play();
-    if(p && p.catch) p.catch(function(err){ console.warn('bgMusic play() blocked:', err && err.name); });
+    playSafe(activeTrack());
   };
   function setMusic(on){
     musicOn = on;
     localStorage.setItem('pixelhunt_music', musicOn ? 'on' : 'off');
     renderMusicState();
-    if(musicOn){ window.startBgMusic(); }
-    else{ bgMusic.pause(); }
+    if(musicOn){ playSafe(activeTrack()); }
+    else{ bgMusic.pause(); battleMusic.pause(); }
   }
   musicToggleBtn.addEventListener('click', ()=> setMusic(!musicOn));
   settingsMusicToggle.addEventListener('click', ()=> setMusic(!musicOn));
@@ -2027,6 +2055,18 @@
     window.startBgMusic();
     document.removeEventListener('click', once);
   }, { once:true });
+
+  // Swaps the playing track when entering/leaving a hunt. Exposed on window
+  // so goTo() (declared earlier in this file) can call it — function
+  // declarations are hoisted, and by the time a player actually navigates,
+  // this whole script has long since finished running, so the call order
+  // in the file doesn't matter.
+  window.setCombatMusic = function(active){
+    if(active === inCombatMusic) return; // already in the right state
+    inCombatMusic = active;
+    inactiveTrack().pause();
+    if(musicOn) playSafe(activeTrack());
+  };
 
 
   // ---------- menu background setting (persisted) ----------
