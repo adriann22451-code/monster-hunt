@@ -1725,12 +1725,12 @@
   </div>
 
   <!-- ---------- BACKGROUND MUSIC ----------
-       "Forgoten tomb ambience" by kindland, CC0 (public domain, no
-       attribution required). Dark, moody dungeon/tomb ambience — atmospheric
-       rather than melodic, meant to sit low under gameplay.
-       Source: https://opengameart.org/content/forgoten-tomb-ambience -->
+       "Sirens in Darkness" by The Cynic Project (cynicmusic.com /
+       pixelsphere.org), CC0 but attribution requested — see credit line
+       in the Settings sheet below. Ethereal, pensive ambient pads + piano.
+       Source: https://opengameart.org/content/sirens-in-darkness -->
   <audio id="bgMusic" loop preload="none">
-    <source src="https://opengameart.org/sites/default/files/Forgoten_tombs_1.mp3" type="audio/mpeg">
+    <source src="https://opengameart.org/sites/default/files/012_Sirens_in_Darkness_0.mp3" type="audio/mpeg">
   </audio>
 
   <!-- ---------- SETTINGS SHEET ---------- -->
@@ -1746,6 +1746,7 @@
         <span class="settings-label">Music</span>
         <div class="toggle-switch" id="settingsMusicToggle"><div class="knob"></div></div>
       </div>
+      <div style="font-size:11px; color:var(--bone-dim); padding:0 0 8px; text-align:right;">Music: "Sirens in Darkness" by The Cynic Project (cynicmusic.com)</div>
       <div class="settings-row" style="display:block;">
         <span class="settings-label">Menu Background</span>
         <div class="bg-picker" id="bgPicker"></div>
@@ -1896,7 +1897,7 @@
   const bgMusic = document.getElementById('bgMusic');
   const musicToggleBtn = document.getElementById('musicToggleBtn');
   const settingsMusicToggle = document.getElementById('settingsMusicToggle');
-  bgMusic.volume = 0.22;
+  bgMusic.volume = 0.32;
   function renderMusicState(){
     musicToggleBtn.textContent = '🎵';
     musicToggleBtn.style.opacity = musicOn ? '1' : '0.4';
