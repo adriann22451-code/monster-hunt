@@ -362,6 +362,17 @@
   .sheet-dura-fill.dura-low{ background:var(--blood); }
   .sheet-btn.close{ background:var(--panel); color:var(--bone-dim); border-color: var(--line); }
 
+  /* ---------- ELEMENT CHART (codex, monster tab) ---------- */
+  .elem-chart{ margin:14px 14px 0 14px; background:var(--panel); border:2px solid var(--line); padding:12px 14px; flex-shrink:0; }
+  .elem-chart-title{ font-family:'Press Start 2P', monospace; font-size:10px; color:var(--amber); letter-spacing:0.5px; margin-bottom:10px; }
+  .elem-chart-row{ display:flex; align-items:center; gap:8px; font-size:14px; color:var(--bone); padding:6px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .elem-chart-row:last-child{ border-bottom:none; }
+  .elem-chart-arrow{ color:var(--moss); font-size:13px; flex-shrink:0; }
+  .elem-chart-arrow.mutual{ color:var(--frost); }
+  .elem-chart-tag{ font-size:11px; color:var(--bone-dim); }
+  .elem-chart-tag.mutual{ color:var(--frost); }
+  .elem-chart-note{ font-size:12px; color:var(--bone-dim); margin-top:10px; line-height:1.5; }
+
   /* ---------- BESTIARY ---------- */
   .bestiary-list{ flex:1; min-height:0; padding:14px; display:flex; flex-direction:column; gap:10px; overflow-y:auto; }
   .beast-card{ display:flex; align-items:center; gap:12px; background:var(--panel); border:2px solid var(--line); padding:10px 12px; cursor:pointer; transition: border-color 0.2s, box-shadow 0.2s; }
@@ -1426,6 +1437,11 @@
       <div class="filter-chip" data-filter="earth">Earth</div>
       <div class="filter-chip" data-filter="dark">Dark</div>
       <div class="filter-chip" data-filter="light">Light</div>
+    </div>
+    <div class="elem-chart" id="codexElementChart" style="display:none;">
+      <div class="elem-chart-title">ELEMENTAL WEAKNESS CHART</div>
+      <div id="codexElementChartBody"></div>
+      <div class="elem-chart-note">Attack a monster with the element it's weak to for bonus damage. Get hit with your own weak element and you'll take extra damage too — gear Resist stats to blunt that.</div>
     </div>
     <div class="bestiary-list" id="bestiaryList"></div>
 
@@ -2748,6 +2764,36 @@
     return 0;
   }
 
+  // Builds the human-readable "who's strong against who" chart shown at the
+  // top of the Codex's Monster tab. Walks ELEMENT_WHEEL for the 4-way cycle,
+  // then pairs up any remaining elements (Dark/Light) that beat each other
+  // both ways — built from the live advantage data so it can never drift out
+  // of sync with elementAdvantage() itself.
+  function buildElementChartHtml(){
+    let rows = '';
+    Object.keys(ELEMENT_WHEEL).forEach(function(atk){
+      const def = ELEMENT_WHEEL[atk];
+      rows += '<div class="elem-chart-row">' + ELEMENT_LABELS[atk]
+        + ' <span class="elem-chart-arrow">➜ strong vs</span> ' + ELEMENT_LABELS[def]
+        + ' <span class="elem-chart-tag">+' + ELEMENT_ADVANTAGE_PCT + '% dmg dealt</span></div>';
+    });
+    const wheelEls = Object.keys(ELEMENT_WHEEL);
+    const others = Object.keys(ELEMENT_LABELS).filter(function(el){ return wheelEls.indexOf(el) === -1; });
+    const shown = {};
+    others.forEach(function(a){
+      others.forEach(function(b){
+        if(a === b || shown[a] || shown[b]) return;
+        if(elementAdvantage(a, b) === 1 && elementAdvantage(b, a) === 1){
+          rows += '<div class="elem-chart-row">' + ELEMENT_LABELS[a]
+            + ' <span class="elem-chart-arrow mutual">⇄ strong vs each other</span> ' + ELEMENT_LABELS[b]
+            + ' <span class="elem-chart-tag mutual">+' + ELEMENT_ADVANTAGE_PCT + '% dmg both ways</span></div>';
+          shown[a] = true; shown[b] = true;
+        }
+      });
+    });
+    return rows;
+  }
+
   // Reads an item's "elem" display string (e.g. "Fire +12", "DEF +18",
   // "Fire Res +15", "Luck +10") and pulls out a structured stat from it.
   function parseStatString(str){
@@ -2954,6 +3000,17 @@
     filtersEl.style.display = filterable ? '' : 'none';
     if(filterable && codexFilter !== 'all'){
       entries = entries.filter(function(it){ return !!it.elem && it.elem.toLowerCase().indexOf(codexFilter) !== -1; });
+    }
+
+    // the weakness chart is only relevant while browsing monsters — build it
+    // once per visit to the tab rather than on every render call
+    const chartEl = document.getElementById('codexElementChart');
+    if(chartEl){
+      chartEl.style.display = codexCategory === 'monster' ? '' : 'none';
+      if(codexCategory === 'monster'){
+        const chartBody = document.getElementById('codexElementChartBody');
+        if(chartBody && !chartBody.innerHTML) chartBody.innerHTML = buildElementChartHtml();
+      }
     }
 
     // The Codex is a reference log: every entry is shown with its real name,
