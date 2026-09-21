@@ -96,7 +96,7 @@
   .loading-tagline{
     margin-top:12px; font-size:16px; color:var(--bone-dim); letter-spacing:2px; position:relative; z-index:1;
   }
-  .loading-bar-wrap{ width:230px; margin-top:46px; position:relative; z-index:1; transition: opacity 0.3s ease; }
+  .loading-bar-wrap{ width:230px; margin-top:46px; position:relative; z-index:1; transition: opacity 0.25s ease; }
   .loading-bar-track{
     height:16px; background:#000; border:2px solid var(--line); position:relative; overflow:hidden;
   }
@@ -121,8 +121,14 @@
   }
   .loading-tip{
     margin-top:26px; font-size:14px; color:var(--bone-dim); text-align:center; padding:0 34px; min-height:20px;
-    position:relative; z-index:1; transition: opacity 0.3s ease;
+    position:relative; z-index:1; transition: opacity 0.25s ease;
   }
+  /* When ready, the bar/tip are removed from layout (not just faded) via
+     the .is-collapsed helper class added in JS right after their fade-out
+     finishes — that's what keeps the enter button vertically centered
+     instead of sitting low, underneath the now-invisible-but-still-present
+     bar and tip. */
+  .is-collapsed{ display:none !important; }
   .loading-enter{
     margin-top:32px; position:relative; z-index:1;
     opacity:0; transform:translateY(6px); pointer-events:none;
@@ -1272,15 +1278,30 @@
     function showEnterPrompt(){
       if(!screenEl) return;
       screenEl.classList.add('is-ready');
+      // let the fade-out play, then fully remove the bar/tip from layout
+      // so the enter button re-centers instead of sitting low beneath them
+      setTimeout(function(){
+        var barWrap = document.getElementById('loadingBarWrap');
+        if(barWrap) barWrap.classList.add('is-collapsed');
+        if(tipEl) tipEl.classList.add('is-collapsed');
+      }, 260);
       var dismissed = false;
       function onEnter(){
         if(dismissed) return;
         dismissed = true;
+        // Attempt playback FIRST, synchronously inside this real click
+        // handler — this is the one moment browsers treat as a trusted
+        // user gesture. Only after that do we touch layout/visibility,
+        // so nothing here can interfere with the click itself.
+        if(typeof window.startBgMusic === 'function') window.startBgMusic();
         screenEl.classList.add('is-hidden');
         setTimeout(function(){ if(screenEl) screenEl.remove(); }, 650);
       }
+      // Deliberately 'click' only (not 'touchstart'): click is the one
+      // event every mobile browser — including in-app webviews — reliably
+      // treats as sufficient to unlock audio. It still fires almost
+      // instantly after a tap.
       screenEl.addEventListener('click', onEnter, { once:true });
-      screenEl.addEventListener('touchstart', onEnter, { once:true, passive:true });
       // failsafe: don't leave anyone stranded on an unattended screen forever
       setTimeout(onEnter, 6000);
     }
@@ -1964,9 +1985,10 @@
   renderSoundState();
 
   // ---------- background music (persisted) ----------
-  // Browsers block audio.play() until the user has interacted with the
-  // page at least once, so we don't call play() on load — we start it on
-  // the first tap/click anywhere, same pattern as the SFX AudioContext above.
+  // Browsers block audio.play() until a genuine user gesture. We expose one
+  // shared function so every entry point (the loading screen's tap-to-enter,
+  // the footer toggle, the settings toggle) all funnel through the same
+  // logic instead of relying on a single early document-level listener.
   let musicOn = localStorage.getItem('pixelhunt_music') !== 'off';
   const bgMusic = document.getElementById('bgMusic');
   const musicToggleBtn = document.getElementById('musicToggleBtn');
@@ -1977,24 +1999,35 @@
     musicToggleBtn.style.opacity = musicOn ? '1' : '0.4';
     settingsMusicToggle.classList.toggle('on', musicOn);
   }
+  // Call this from directly inside a real click handler (not a timer, not
+  // an async callback) so the browser still counts it as user-initiated.
+  window.startBgMusic = function(){
+    if(!musicOn) return;
+    const p = bgMusic.play();
+    if(p && p.catch) p.catch(function(err){ console.warn('bgMusic play() blocked:', err && err.name); });
+  };
   function setMusic(on){
     musicOn = on;
     localStorage.setItem('pixelhunt_music', musicOn ? 'on' : 'off');
     renderMusicState();
-    if(musicOn){ bgMusic.play().catch(()=>{}); }
+    if(musicOn){ window.startBgMusic(); }
     else{ bgMusic.pause(); }
   }
   musicToggleBtn.addEventListener('click', ()=> setMusic(!musicOn));
   settingsMusicToggle.addEventListener('click', ()=> setMusic(!musicOn));
   renderMusicState();
-  // one-time unlock: start music (if enabled) on the first user gesture
-  function unlockMusicOnce(){
-    if(musicOn) bgMusic.play().catch(()=>{});
-    document.removeEventListener('click', unlockMusicOnce);
-    document.removeEventListener('touchstart', unlockMusicOnce);
-  }
-  document.addEventListener('click', unlockMusicOnce, { once:true });
-  document.addEventListener('touchstart', unlockMusicOnce, { once:true });
+  // Fallback safety net only — the loading screen's "TAP TO ENTER" button is
+  // the primary, reliable trigger (see its own handler). This just covers
+  // the rare case where that screen is skipped entirely. 'click' only —
+  // deliberately NOT 'touchstart', because on strict mobile browsers a
+  // touchstart-triggered play() can silently fail, and if anything nearby
+  // reacts to that same touchstart by hiding/disabling its target element,
+  // it can suppress the synthetic 'click' that would otherwise have worked.
+  document.addEventListener('click', function once(){
+    window.startBgMusic();
+    document.removeEventListener('click', once);
+  }, { once:true });
+
 
   // ---------- menu background setting (persisted) ----------
   // data-driven so adding another wallpaper later is just one more entry here
