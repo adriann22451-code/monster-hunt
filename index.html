@@ -1012,6 +1012,41 @@
   .hero-level-track{ height:12px; margin-top:8px; background:#000; border:2px solid var(--line); overflow:hidden; }
   .hero-level-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--ember), var(--amber)); box-shadow:0 0 8px rgba(242,169,59,0.45); transition:width 0.4s ease; }
   .hero-level-next{ font-size:14px; color:var(--moss); margin-top:6px; }
+  /* ---------- achievements ---------- */
+  .ach-list{ flex:1; overflow-y:auto; padding:0 14px 14px 14px; display:flex; flex-direction:column; gap:8px; }
+  .ach-list .list-label{ padding:14px 0 2px 0; }
+  .ach-card{ display:flex; gap:10px; background:var(--panel-2); border:2px solid var(--line); padding:10px; }
+  .ach-card.done{ border-color:rgba(242,169,59,0.45); }
+  .ach-card.pending{ border-color:var(--amber); box-shadow:0 0 8px -2px var(--amber); cursor:pointer; }
+  .ach-icon{ width:40px; height:40px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:22px; background:var(--void); border:2px solid var(--line); filter:grayscale(1) brightness(0.7); }
+  .ach-card.done .ach-icon{ filter:none; border-color:var(--amber); }
+  .ach-mid{ flex:1; min-width:0; }
+  .ach-name{ font-size:17px; color:var(--bone); display:flex; justify-content:space-between; align-items:center; gap:6px; }
+  .ach-card.done .ach-name{ color:var(--amber); }
+  .ach-status{ font-family:'Press Start 2P', monospace; font-size:7px; padding:4px 5px; flex-shrink:0; }
+  .ach-status.inbox{ background:var(--amber); color:#1a1006; }
+  .ach-status.claimed{ color:var(--moss); }
+  .ach-desc{ font-size:14px; color:var(--bone-dim); line-height:1.25; margin-top:1px; }
+  .ach-track{ height:8px; margin-top:6px; background:#000; border:2px solid var(--line); overflow:hidden; }
+  .ach-fill{ height:100%; background:linear-gradient(90deg, var(--ember), var(--amber)); }
+  .ach-card.done .ach-fill{ background:var(--moss); }
+  .ach-prog{ font-size:13px; color:var(--bone-dim); margin-top:2px; }
+  .ach-rewards{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px; }
+  .ach-rw{ display:inline-flex; align-items:center; gap:4px; font-size:13px; color:var(--amber); }
+  .ach-rw i{ width:14px; height:14px; background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; display:inline-block; }
+  .ach-toast{
+    position:absolute; top:12px; left:14px; right:14px; z-index:55;
+    background:var(--panel-2); border:2px solid var(--amber); padding:10px 12px;
+    display:flex; align-items:center; gap:10px;
+    opacity:0; pointer-events:none; transform:translateY(-10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow:0 6px 16px rgba(0,0,0,0.55);
+  }
+  .ach-toast.show{ opacity:1; transform:translateY(0); }
+  .ach-toast-icon{ font-size:26px; }
+  .ach-toast-title{ font-family:'Press Start 2P', monospace; font-size:8px; color:var(--amber); }
+  .ach-toast-name{ font-size:20px; color:var(--bone); margin-top:3px; }
+  .ach-toast-sub{ font-size:13px; color:var(--bone-dim); }
   .reward-row.levelup{ border-color:var(--amber); background:linear-gradient(90deg, rgba(242,169,59,0.16), var(--panel)); }
   .reward-row.levelup .name{ color:var(--amber); }
   .reward-row .name small{ display:block; font-size:13px; color:var(--bone-dim); }
@@ -1336,6 +1371,7 @@
         <div class="chip currency-chip" data-currency="ticket"><span class="icon">🎫</span><span class="ticket-amount" id="ticketAmount">5</span></div>
       </div>
       <div class="topbar-actions">
+        <div class="settings-btn" id="achBtn">🏆</div>
         <div class="settings-btn inbox-btn" id="inboxBtn">✉<span class="inbox-badge" id="inboxBadge"></span></div>
         <div class="settings-btn" id="settingsBtn">⚙</div>
       </div>
@@ -1814,6 +1850,21 @@
     <div style="height:76px; flex-shrink:0;"></div>
   </div>
 
+  <!-- ================= SCREEN: ACHIEVEMENTS ================= -->
+  <div class="screen" id="screen-achievements">
+    <div class="header">
+      <div class="back-btn" data-goto="screen-menu">◀</div>
+      <div>
+        <div class="header-title">ACHIEVEMENTS</div>
+        <div class="header-sub" id="achCount">0 / 0 unlocked</div>
+      </div>
+    </div>
+
+    <div class="ach-list" id="achList"></div>
+
+    <div style="height:76px; flex-shrink:0;"></div>
+  </div>
+
   <!-- ---------- DETAIL SHEET (shared, sits above inventory) ---------- -->
   <div class="sheet-overlay" id="sheetOverlay">
     <div class="sheet pixel-frame">
@@ -1973,6 +2024,7 @@
   </div>
 
   <div class="noise"></div>
+  <div class="ach-toast" id="achToast"></div>
   <div class="vignette"></div>
 </div>
 
@@ -2169,6 +2221,7 @@
     hurt(){ this._play(t => playTone(220, 0.12, 'sawtooth', t, 0.16)); },
     victory(){ this._play(t => [523,659,784,1047].forEach((f,i)=> playTone(f, 0.14, 'square', t+i*0.09, 0.14))); },
     defeat(){ this._play(t => [392,330,262].forEach((f,i)=> playTone(f, 0.2, 'triangle', t+i*0.13, 0.14))); },
+    achieve(){ this._play(t => { playTone(784, 0.09, 'square', t, 0.12); playTone(1175, 0.16, 'square', t+0.09, 0.12); }); },
     levelUp(){ this._play(t => [659,784,988,1319,1568].forEach((f,i)=> playTone(f, 0.12, 'square', t+i*0.07, 0.14))); }
   };
 
@@ -2408,6 +2461,7 @@
   let heroXp = 0; // progress toward the NEXT level; resets to 0 on each level-up
   // XP needed to go from `level` to `level + 1`
   function xpToNext(level){ const k = level - 1; return 35 + 25*k + 2*k*k; }
+  // (achievements module follows the hero-level helpers below)
   // total stat bonus a hunter of `level` gets from levelling alone
   function heroLevelBonus(level){
     const lv = Math.max(0, level - 1);
@@ -2427,6 +2481,244 @@
   // (any category), counted regardless of stack qty — this is the number
   // shown in the header chip and is what caps how many distinct items a
   // hunter can hold across weapon/armor/accessory/material/potion combined.
+  // ================= ACHIEVEMENTS =================
+  // Progress counters live in achStats, and hooks elsewhere call trackStat()
+  // / recordKill(). When a goal is reached, the reward is mailed to the
+  // Inbox (claimed there) and a toast pops up. No tickets are offered as
+  // rewards on purpose: refreshDailyTickets() resets tickets to the daily
+  // amount every new day, so extra ones would just evaporate.
+  //
+  // reward: { gold, crystal, items:[{category,key,qty}] }
+  // stat:   'kills' | 'distinct' | 'tier:X' | 'level' | any achStats counter
+  // goal:   a number, or 'all' (= every monster in the bestiary)
+  const ACH_CATEGORIES = [
+    { id:'hunt',   label:'HUNTING' },
+    { id:'codex',  label:'BESTIARY & RANKS' },
+    { id:'combat', label:'COMBAT' },
+    { id:'craft',  label:'CRAFT & WEALTH' },
+    { id:'level',  label:'HUNTER LEVEL' }
+  ];
+  const ACHIEVEMENTS = [
+    // ---- hunting ----
+    { id:'first_blood', cat:'hunt', icon:'⚔️', name:'First Blood',       desc:'Defeat your first monster.',        stat:'kills', goal:1,   reward:{ gold:100 } },
+    { id:'hunter_10',   cat:'hunt', icon:'🗡️', name:'Journeyman',        desc:'Defeat 10 monsters.',               stat:'kills', goal:10,  reward:{ gold:300, items:[{category:'potion', key:'potion_health', qty:3}] } },
+    { id:'hunter_50',   cat:'hunt', icon:'🛡️', name:'Seasoned Hunter',   desc:'Defeat 50 monsters.',               stat:'kills', goal:50,  reward:{ gold:800, crystal:2 } },
+    { id:'hunter_150',  cat:'hunt', icon:'💀', name:'Monster Bane',      desc:'Defeat 150 monsters.',              stat:'kills', goal:150, reward:{ gold:2500, crystal:3 } },
+    { id:'bounty_5',    cat:'hunt', icon:'🏆', name:'Bounty Collector',  desc:'Complete 5 bounty hunts.',          stat:'bountyKills', goal:5,  reward:{ gold:500, items:[{category:'potion', key:'potion_stamina', qty:3}] } },
+    { id:'bounty_25',   cat:'hunt', icon:'📜', name:'Guild Favorite',    desc:'Complete 25 bounty hunts.',         stat:'bountyKills', goal:25, reward:{ gold:1500, crystal:2 } },
+    // ---- bestiary & ranks ----
+    { id:'codex_5',     cat:'codex', icon:'📖', name:'Field Guide',       desc:'Defeat 5 different monsters.',     stat:'distinct', goal:5,     reward:{ gold:400 } },
+    { id:'codex_all',   cat:'codex', icon:'🧭', name:'Master Naturalist', desc:'Defeat every monster in the bestiary.', stat:'distinct', goal:'all', reward:{ crystal:4, items:[{category:'potion', key:'potion_phoenix', qty:1}] } },
+    { id:'tier_c',      cat:'codex', icon:'🥉', name:'Into the Deep',     desc:'Defeat a C-tier monster.',         stat:'tier:C', goal:1, reward:{ gold:400 } },
+    { id:'tier_a',      cat:'codex', icon:'🥈', name:'Elite Prey',        desc:'Defeat an A-tier monster.',        stat:'tier:A', goal:1, reward:{ gold:1000, items:[{category:'potion', key:'potion_health_greater', qty:2}] } },
+    { id:'tier_s',      cat:'codex', icon:'🥇', name:'Apex Slayer',       desc:'Defeat an S-tier monster.',        stat:'tier:S', goal:1, reward:{ gold:2500, crystal:2 } },
+    // ---- combat ----
+    { id:'untouched_1',  cat:'combat', icon:'✨', name:'Untouched',        desc:'Win a hunt without taking any damage.', stat:'flawless', goal:1, reward:{ gold:200 } },
+    { id:'untouched_10', cat:'combat', icon:'👻', name:'Ghost of the Wilds', desc:'Win 10 flawless hunts against C-tier or higher.', stat:'flawlessHigh', goal:10, reward:{ gold:1200, crystal:2 } },
+    { id:'stoic_10',     cat:'combat', icon:'🧘', name:'Iron Will',        desc:'Win 10 hunts against C-tier or higher without using an item.', stat:'noItemHigh', goal:10, reward:{ gold:800, items:[{category:'potion', key:'potion_elemental_resist', qty:1}] } },
+    { id:'dodge_25',     cat:'combat', icon:'💨', name:'Nimble',           desc:'Fully dodge 25 attacks.',          stat:'dodges', goal:25,  reward:{ gold:250, items:[{category:'potion', key:'potion_stamina', qty:2}] } },
+    { id:'dodge_100',    cat:'combat', icon:'🌪️', name:'Wind Dancer',      desc:'Fully dodge 100 attacks.',         stat:'dodges', goal:100, reward:{ gold:900, crystal:1 } },
+    { id:'skill_25',     cat:'combat', icon:'🔥', name:'Elementalist',     desc:'Cast your elemental skill 25 times.', stat:'skillsCast', goal:25, reward:{ gold:400, items:[{category:'potion', key:'potion_antidote', qty:2}] } },
+    // ---- craft & wealth ----
+    { id:'craft_1',   cat:'craft', icon:'🔨', name:'First Forge',   desc:'Craft your first piece of gear.', stat:'crafts', goal:1,  reward:{ gold:150 } },
+    { id:'craft_10',  cat:'craft', icon:'⚒️', name:'Journeyman Smith', desc:'Craft 10 pieces of gear.',     stat:'crafts', goal:10, reward:{ gold:600, crystal:1 } },
+    { id:'craft_25',  cat:'craft', icon:'🏭', name:'Master Smith',  desc:'Craft 25 pieces of gear.',        stat:'crafts', goal:25, reward:{ gold:1500, items:[{category:'potion', key:'potion_health_greater', qty:2}] } },
+    { id:'gold_5k',   cat:'craft', icon:'💰', name:'Coin Purse',    desc:'Earn 5,000 gold from hunts.',     stat:'goldEarned', goal:5000,  reward:{ crystal:1 } },
+    { id:'gold_50k',  cat:'craft', icon:'🏦', name:"Dragon's Hoard", desc:'Earn 50,000 gold from hunts.',   stat:'goldEarned', goal:50000, reward:{ gold:5000, crystal:3 } },
+    // ---- hunter level ----
+    { id:'lv_5',  cat:'level', icon:'⭐', name:'Rookie No More', desc:'Reach hunter level 5.',  stat:'level', goal:5,  reward:{ gold:300 } },
+    { id:'lv_10', cat:'level', icon:'🌟', name:'Veteran',        desc:'Reach hunter level 10.', stat:'level', goal:10, reward:{ gold:800, items:[{category:'potion', key:'potion_health_greater', qty:2}] } },
+    { id:'lv_20', cat:'level', icon:'💫', name:'Elite Hunter',   desc:'Reach hunter level 20.', stat:'level', goal:20, reward:{ gold:2000, crystal:2 } },
+    { id:'lv_30', cat:'level', icon:'👑', name:'Legend of the Hunt', desc:'Reach the maximum hunter level.', stat:'level', goal:30, reward:{ gold:5000, crystal:4, items:[{category:'potion', key:'potion_phoenix', qty:1}] } }
+  ];
+
+  const ACH_HIGH_TIERS = { C:1, B:1, A:1, S:1 };
+  const achStats = {
+    kills:0, bountyKills:0, flawless:0, flawlessHigh:0, noItemHigh:0,
+    dodges:0, skillsCast:0, potionsUsed:0, crafts:0, goldEarned:0,
+    killsByMonster:{}, killsByTier:{}
+  };
+  const achUnlocked = {};   // id -> true once the goal has been reached
+
+  function trackStat(key, amount){
+    if(typeof achStats[key] !== 'number') return;
+    achStats[key] += (amount === undefined ? 1 : amount);
+    checkAchievements();
+  }
+
+  function achProgress(def){
+    const st = def.stat;
+    if(st === 'level') return heroLevel;
+    if(st === 'distinct') return Object.keys(achStats.killsByMonster).length;
+    if(st.indexOf('tier:') === 0) return achStats.killsByTier[st.slice(5)] || 0;
+    return achStats[st] || 0;
+  }
+  function achGoal(def){
+    return def.goal === 'all' ? Math.max(1, Object.keys(MONSTERS).length) : def.goal;
+  }
+
+  // Called once per victory (before the reward screen is built). Returns the
+  // achievements this kill unlocked; the reward screen lists them itself, so
+  // no toast is shown for these.
+  function recordKill(monsterKey, info){
+    const mm = MONSTERS[monsterKey];
+    const tier = mm && mm.tier;
+    achStats.kills += 1;
+    achStats.killsByMonster[monsterKey] = (achStats.killsByMonster[monsterKey] || 0) + 1;
+    if(tier) achStats.killsByTier[tier] = (achStats.killsByTier[tier] || 0) + 1;
+    if(info.bounty) achStats.bountyKills += 1;
+    if(info.flawless) achStats.flawless += 1;
+    const high = !!(tier && ACH_HIGH_TIERS[tier]);
+    if(high && info.flawless) achStats.flawlessHigh += 1;
+    if(high && info.noItems) achStats.noItemHigh += 1;
+    return checkAchievements({ silent:true });
+  }
+
+  function checkAchievements(opts){
+    const notify = !(opts && opts.silent);
+    const fresh = [];
+    ACHIEVEMENTS.forEach(def => {
+      if(achUnlocked[def.id]) return;
+      if(achProgress(def) < achGoal(def)) return;
+      achUnlocked[def.id] = true;
+      sendAchievementMail(def);
+      fresh.push(def);
+      if(notify) showAchToast(def);
+    });
+    if(fresh.length){
+      updateInboxBadge();
+      saveGame();
+    }
+    return fresh;
+  }
+
+  // rewards as a flat list for display: [{ img?, emoji?, label }]
+  function bundleEntries(bundle){
+    const out = [];
+    if(!bundle) return out;
+    if(bundle.gold) out.push({ img:'assets/gold_coin.webp', label:'+' + bundle.gold.toLocaleString('en-US') + ' Gold' });
+    if(bundle.crystal) out.push({ img:'assets/gem_premium.webp', label:'+' + bundle.crystal + ' Crystal' });
+    (bundle.items || []).forEach(r => {
+      const item = (ITEMS[r.category] || []).find(i => i.key === r.key);
+      if(item) out.push({ img:item.img, label:item.name + ' x' + r.qty });
+    });
+    return out;
+  }
+
+  function sendAchievementMail(def){
+    const id = 'ach_' + def.id;
+    if(MAILBOX.some(m => m.id === id)) return;
+    MAILBOX.push({
+      id: id,
+      title: '🏆 ' + def.name,
+      desc: 'Achievement unlocked — ' + def.desc,
+      claimed: false,
+      rewards: [],
+      bundle: def.reward
+    });
+  }
+
+  function grantBundle(bundle){
+    if(!bundle) return;
+    if(bundle.gold){ playerGold += bundle.gold; updateGoldChip(); }
+    if(bundle.crystal){ playerCrystal += bundle.crystal; updateCrystalChip(); }
+    (bundle.items || []).forEach(r => {
+      const item = (ITEMS[r.category] || []).find(i => i.key === r.key);
+      if(item) item.qty = (item.qty || 0) + r.qty;
+    });
+  }
+
+  function restoreAchievements(saved){
+    if(!saved || typeof saved !== 'object') return;
+    if(saved.stats && typeof saved.stats === 'object'){
+      Object.keys(achStats).forEach(k => {
+        const v = saved.stats[k];
+        if(k === 'killsByMonster' || k === 'killsByTier'){
+          if(v && typeof v === 'object') Object.keys(v).forEach(m => { if(typeof v[m] === 'number') achStats[k][m] = v[m]; });
+        } else if(typeof v === 'number'){
+          achStats[k] = v;
+        }
+      });
+    }
+    if(saved.unlocked && typeof saved.unlocked === 'object'){
+      ACHIEVEMENTS.forEach(def => {
+        if(saved.unlocked[def.id]){ achUnlocked[def.id] = true; sendAchievementMail(def); }
+      });
+    }
+  }
+
+  // ---- unlock toast (queued so several unlocks don't overwrite each other) ----
+  const achToastQueue = [];
+  let achToastBusy = false;
+  function showAchToast(def){
+    achToastQueue.push(def);
+    if(!achToastBusy) nextAchToast();
+  }
+  function nextAchToast(){
+    const el = document.getElementById('achToast');
+    const def = achToastQueue.shift();
+    if(!el || !def){
+      achToastBusy = false;
+      if(el) el.classList.remove('show');
+      return;
+    }
+    achToastBusy = true;
+    el.innerHTML = '<span class="ach-toast-icon">' + def.icon + '</span>'
+      + '<div class="ach-toast-body"><div class="ach-toast-title">ACHIEVEMENT UNLOCKED</div>'
+      + '<div class="ach-toast-name">' + def.name + '</div>'
+      + '<div class="ach-toast-sub">Reward sent to your inbox</div></div>';
+    el.classList.add('show');
+    SFX.achieve();
+    setTimeout(()=>{
+      el.classList.remove('show');
+      setTimeout(nextAchToast, 350);
+    }, 2600);
+  }
+
+  // ---- Achievements screen ----
+  function renderAchievements(){
+    const list = document.getElementById('achList');
+    if(!list) return;
+    const unlockedCount = ACHIEVEMENTS.filter(d => achUnlocked[d.id]).length;
+    const countEl = document.getElementById('achCount');
+    if(countEl) countEl.textContent = unlockedCount + ' / ' + ACHIEVEMENTS.length + ' unlocked';
+
+    let html = '';
+    ACH_CATEGORIES.forEach(cat => {
+      const defs = ACHIEVEMENTS.filter(d => d.cat === cat.id);
+      if(!defs.length) return;
+      html += '<div class="list-label"><span>' + cat.label + '</span><span>'
+        + defs.filter(d => achUnlocked[d.id]).length + '/' + defs.length + '</span></div>';
+      defs.forEach(def => {
+        const goal = achGoal(def);
+        const prog = Math.min(achProgress(def), goal);
+        const done = !!achUnlocked[def.id];
+        const mail = MAILBOX.find(m => m.id === 'ach_' + def.id);
+        const claimed = done && mail && mail.claimed;
+        const pct = Math.round(prog / goal * 100);
+        const rewardHtml = bundleEntries(def.reward).map(e =>
+          '<span class="ach-rw"><i style="background-image:url(\'' + e.img + '\')"></i>' + e.label + '</span>').join('');
+        const status = !done ? '' : (claimed
+          ? '<span class="ach-status claimed">✓ CLAIMED</span>'
+          : '<span class="ach-status inbox">CLAIM IN INBOX</span>');
+        html += '<div class="ach-card' + (done ? ' done' : '') + (done && !claimed ? ' pending' : '') + '"'
+          + (done && !claimed ? ' data-open-inbox="1"' : '') + '>'
+          + '<div class="ach-icon">' + def.icon + '</div>'
+          + '<div class="ach-mid">'
+          +   '<div class="ach-name">' + def.name + status + '</div>'
+          +   '<div class="ach-desc">' + def.desc + '</div>'
+          +   '<div class="ach-track"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
+          +   '<div class="ach-prog">' + prog.toLocaleString('en-US') + ' / ' + goal.toLocaleString('en-US') + '</div>'
+          +   '<div class="ach-rewards">' + rewardHtml + '</div>'
+          + '</div></div>';
+      });
+    });
+    list.innerHTML = html;
+    list.querySelectorAll('[data-open-inbox]').forEach(card => {
+      card.addEventListener('click', ()=>{ goTo('screen-inbox'); renderInbox(); });
+    });
+  }
+
   const BASE_INVENTORY_CAPACITY = 30;
   const MAX_INVENTORY_CAPACITY = 100;
   const INVENTORY_EXPAND_STEP = 5;
@@ -2562,8 +2854,16 @@
     if(!list) return;
 
     let html = '';
-    MAILBOX.forEach(mail => {
+    // unclaimed mail first so fresh rewards are never buried under old ones
+    const orderedMail = MAILBOX.filter(m => !m.claimed).concat(MAILBOX.filter(m => m.claimed));
+    orderedMail.forEach(mail => {
       let rewardsHtml = '';
+      bundleEntries(mail.bundle).forEach(e => {
+        rewardsHtml += '<div class="mail-reward-item">'
+          + '<div class="mail-reward-icon" style="background-image:url(\'' + e.img + '\')"></div>'
+          + '<div class="mail-reward-name">' + e.label + '</div>'
+          + '</div>';
+      });
       mail.rewards.forEach(r => {
         const item = (ITEMS[r.category] || []).find(i => i.key === r.key);
         if(!item) return;
@@ -2603,6 +2903,7 @@
       // starter weapon/armor/accessory become the hunter's first loadout
       item.equipped = true;
     });
+    if(mail.bundle) grantBundle(mail.bundle);
     mail.claimed = true;
     SFX.buy();
 
@@ -2613,6 +2914,11 @@
     saveGame();
   }
 
+  document.getElementById('achBtn').addEventListener('click', ()=>{
+    goTo('screen-achievements');
+    renderAchievements();
+  });
+
   document.getElementById('inboxBtn').addEventListener('click', ()=>{
     goTo('screen-inbox');
     renderInbox();
@@ -2620,7 +2926,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -2656,6 +2962,9 @@
           });
         });
       }
+
+      // achievement mails have to exist before their claimed flags are applied below
+      restoreAchievements(data.ach);
 
       if(data.mail){
         MAILBOX.forEach(m => { m.claimed = !!data.mail[m.id]; });
@@ -4592,6 +4901,8 @@
   let heroStats = computeHeroStats();
   let turn = 'player'; // 'player' | 'monster' | 'over' — whose move it is right now
   let playerDodging = false; // true when the player spent their turn bracing to dodge
+  // per-fight flags for achievements (reset in resetCombat)
+  let fightTookDamage = false, fightUsedItem = false;
 
   // ---------- turn counter (replaces the old real-time countdown) ----------
   // a hunt has a turn budget instead of a wall-clock timer, so the pressure
@@ -4682,13 +4993,14 @@
       if(item) item.qty = (item.qty || 0) + d.qty;
     });
     playerGold += loot.gold;
+    achStats.goldEarned += loot.gold; // counted toward achievements; checked in recordKill()
     playerCrystal += loot.crystal || 0;
     updateGoldChip();
     updateCrystalChip();
     saveGame();
   }
 
-  function renderReward(monsterKey, loot, xpResult){
+  function renderReward(monsterKey, loot, xpResult, newAchievements){
     const mm = MONSTERS[monsterKey] || MONSTERS.grubling;
     document.getElementById('rewardTitle').textContent = mm.name + ' DEFEATED';
     const rewardMonsterEl = document.getElementById('rewardMonster');
@@ -4721,6 +5033,11 @@
           + '<small>' + xpResult.gainText + '</small></span><span class="amount">Lv ' + xpResult.newLevel + '</span></div>';
       }
     }
+    (newAchievements || []).forEach(def => {
+      html += '<div class="reward-row levelup"><div class="rarity-bar r-legendary"></div><span class="icon">' + def.icon + '</span>'
+        + '<span class="name">ACHIEVEMENT: ' + def.name + '<small>Reward sent to your inbox</small></span>'
+        + '<span class="amount">🏆</span></div>';
+    });
     document.getElementById('rewardList').innerHTML = html;
   }
 
@@ -4743,6 +5060,7 @@
 
     monsterHp = monsterMaxHp; stamina = playerMaxStamina; playerHp = playerMaxHp; fightOver = false;
     turn = 'player'; playerDodging = false;
+    fightTookDamage = false; fightUsedItem = false;
     poisonTurnsLeft = 0; poisonDmgPerTurn = 0; resistBuffTurnsLeft = 0; resistBuffAmount = 0;
     skillCooldownLeft = 0;
     monsterBurnTurnsLeft = 0; monsterBurnDmgPerTurn = 0;
@@ -4781,6 +5099,7 @@
   // to be selected manually from the item menu.
   function applyDamageToPlayer(amount){
     if(amount > 0){
+      fightTookDamage = true;
       playerHp = Math.max(0, playerHp - amount);
       playerHpFill.style.width = (playerHp / playerMaxHp * 100) + '%';
       playerHpNumber.textContent = playerHp + '/' + playerMaxHp;
@@ -4791,6 +5110,7 @@
     const phoenix = ITEMS.potion.find(i => i.key === 'potion_phoenix');
     if(phoenix && (phoenix.qty || 0) > 0){
       phoenix.qty -= 1;
+      fightUsedItem = true;
       playerHp = Math.max(1, Math.ceil(playerMaxHp * 0.5));
       playerHpFill.style.width = (playerHp / playerMaxHp * 100) + '%';
       playerHpNumber.textContent = playerHp + '/' + playerMaxHp;
@@ -4886,7 +5206,10 @@
     const loot = generateLoot(currentMonsterKey);
     grantLoot(loot);
     const xpResult = grantXp(currentMonsterKey, loot.bounty);
-    renderReward(currentMonsterKey, loot, xpResult);
+    const newAchievements = recordKill(currentMonsterKey, {
+      bounty: loot.bounty, flawless: !fightTookDamage, noItems: !fightUsedItem
+    });
+    renderReward(currentMonsterKey, loot, xpResult, newAchievements);
     if(xpResult.leveledUp){
       document.getElementById('victorySub').textContent = currentMonster.name + ' defeated · LEVEL UP!';
       setTimeout(()=> SFX.levelUp(), 700);
@@ -5050,6 +5373,7 @@
     applySkillEffect(elementKey, totalDmg);
 
     skillCooldownLeft = skill.cooldown;
+    trackStat('skillsCast');
     updateSkillButton();
 
     if(monsterHp <= 0 && !fightOver){
@@ -5221,6 +5545,7 @@
       let result = 'alive';
 
       if(fullyDodged){
+        trackStat('dodges');
         arenaHero.classList.remove('hero-dodge'); void arenaHero.offsetWidth; arenaHero.classList.add('hero-dodge');
         dodgeFlash.classList.add('show');
         setTimeout(()=> dodgeFlash.classList.remove('show'), sp(150));
@@ -5336,6 +5661,8 @@
     if(def.curePoison && poisonTurnsLeft <= 0) return; // nothing to cure — don't burn it for nothing
 
     item.qty -= 1;
+    fightUsedItem = true;
+    trackStat('potionsUsed');
 
     if(def.restoreHp){
       playerHp = Math.min(playerMaxHp, playerHp + def.restoreHp);
@@ -5483,6 +5810,7 @@
       scrollItem.qty -= 1;
       item.locked = false;
       SFX.buy();
+      trackStat('crafts');
 
       updateGoldChip();
       renderCraftList();
