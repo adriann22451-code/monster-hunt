@@ -1300,6 +1300,7 @@
     <div class="footer">
       <span class="version">v0.1.0</span>
       <div class="sound-toggle">
+        <div class="icon-btn" id="musicToggleBtn">🎵</div>
         <div class="icon-btn" id="soundToggleBtn">🔊</div>
         <div class="icon-btn" id="menuToggleBtn">☰</div>
       </div>
@@ -1723,6 +1724,13 @@
     </div>
   </div>
 
+  <!-- ---------- BACKGROUND MUSIC ----------
+       "Zelda Style 8-bit Boss Theme" by HydroGene, CC0 (public domain, no
+       attribution required). Source: https://opengameart.org/content/zelda-style-8-bit-boss-theme -->
+  <audio id="bgMusic" loop preload="none">
+    <source src="https://opengameart.org/sites/default/files/8bit_jrpg_boss_battle.mp3" type="audio/mpeg">
+  </audio>
+
   <!-- ---------- SETTINGS SHEET ---------- -->
   <div class="sheet-overlay" id="settingsOverlay">
     <div class="sheet pixel-frame">
@@ -1731,6 +1739,10 @@
       <div class="settings-row">
         <span class="settings-label">Sound Effects</span>
         <div class="toggle-switch" id="settingsSoundToggle"><div class="knob"></div></div>
+      </div>
+      <div class="settings-row">
+        <span class="settings-label">Music</span>
+        <div class="toggle-switch" id="settingsMusicToggle"><div class="knob"></div></div>
       </div>
       <div class="settings-row" style="display:block;">
         <span class="settings-label">Menu Background</span>
@@ -1873,6 +1885,39 @@
   soundToggleBtn.addEventListener('click', ()=> setSound(!soundOn));
   settingsSoundToggle.addEventListener('click', ()=> setSound(!soundOn));
   renderSoundState();
+
+  // ---------- background music (persisted) ----------
+  // Browsers block audio.play() until the user has interacted with the
+  // page at least once, so we don't call play() on load — we start it on
+  // the first tap/click anywhere, same pattern as the SFX AudioContext above.
+  let musicOn = localStorage.getItem('pixelhunt_music') !== 'off';
+  const bgMusic = document.getElementById('bgMusic');
+  const musicToggleBtn = document.getElementById('musicToggleBtn');
+  const settingsMusicToggle = document.getElementById('settingsMusicToggle');
+  bgMusic.volume = 0.35;
+  function renderMusicState(){
+    musicToggleBtn.textContent = '🎵';
+    musicToggleBtn.style.opacity = musicOn ? '1' : '0.4';
+    settingsMusicToggle.classList.toggle('on', musicOn);
+  }
+  function setMusic(on){
+    musicOn = on;
+    localStorage.setItem('pixelhunt_music', musicOn ? 'on' : 'off');
+    renderMusicState();
+    if(musicOn){ bgMusic.play().catch(()=>{}); }
+    else{ bgMusic.pause(); }
+  }
+  musicToggleBtn.addEventListener('click', ()=> setMusic(!musicOn));
+  settingsMusicToggle.addEventListener('click', ()=> setMusic(!musicOn));
+  renderMusicState();
+  // one-time unlock: start music (if enabled) on the first user gesture
+  function unlockMusicOnce(){
+    if(musicOn) bgMusic.play().catch(()=>{});
+    document.removeEventListener('click', unlockMusicOnce);
+    document.removeEventListener('touchstart', unlockMusicOnce);
+  }
+  document.addEventListener('click', unlockMusicOnce, { once:true });
+  document.addEventListener('touchstart', unlockMusicOnce, { once:true });
 
   // ---------- menu background setting (persisted) ----------
   // data-driven so adding another wallpaper later is just one more entry here
