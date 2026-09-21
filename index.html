@@ -235,6 +235,21 @@
   .mail-claim-btn{ text-align:center; font-family:'Press Start 2P', monospace; font-size:11px; padding:10px; border:2px solid #000; cursor:pointer; background: linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; }
   .mail-claim-btn.claimed{ background:var(--panel); color:var(--bone-dim); border-color:var(--line); cursor:default; }
   .mail-empty{ text-align:center; color:var(--bone-dim); font-size:14px; padding:30px 10px; }
+  /* delete-claimed controls */
+  .mail-toolbar{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px 0 14px; }
+  .mail-toolbar[hidden]{ display:none; }
+  .mail-toolbar-count{ font-size:14px; color:var(--bone-dim); }
+  .mail-clear-btn, .mail-delete-btn{
+    font-family:'Press Start 2P', monospace; cursor:pointer; user-select:none;
+    border:2px solid #000; color:var(--bone);
+    background: linear-gradient(180deg, var(--blood), #6e2015);
+  }
+  .mail-clear-btn{ font-size:9px; padding:8px 10px; }
+  .mail-clear-btn.armed{ background: linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; }
+  .mail-delete-btn{ font-size:12px; padding:0 14px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .mail-clear-btn:active, .mail-delete-btn:active{ transform: translateY(1px); }
+  .mail-claimed-row{ display:flex; gap:8px; align-items:stretch; }
+  .mail-claimed-row .mail-claim-btn{ flex:1; }
 
   .ribbon-wrap{ margin:12px 14px 0 14px; }
   .ribbon{ background: linear-gradient(180deg, var(--blood), #7a2317); border:2px solid #000; padding:7px 10px; display:flex; align-items:center; gap:8px; font-family:'Press Start 2P', monospace; font-size:8px; color:var(--bone); letter-spacing:0.5px; }
@@ -945,6 +960,57 @@
   .turn-banner.monster-turn{ color:var(--blood); border-color:rgba(156,47,31,0.5); }
   .action-btn.turn-disabled{ pointer-events:none; opacity:0.35; }
   .action-btn.turn-disabled .circle{ filter:grayscale(0.6); }
+
+  /* ---------- RPG thumb-arc layout ----------
+     Two pads, one per thumb, like a mobile action RPG:
+       left  = movement-side utilities (DODGE big, ITEM beside it, FLEE far corner)
+       right = attack cluster (HEAVY big in the corner, LIGHT beside it, the two
+               skills fanning out above in an arc)
+     Every button is absolutely positioned inside its pad; offsets are measured
+     from the bottom edge of the pad. IDs/classes are unchanged, so the combat
+     JS is untouched. */
+  .combat-controls{
+    position:relative; z-index:5; flex-shrink:0;
+    height:178px; padding:0; display:block;
+    background: linear-gradient(180deg, rgba(10,7,5,0) 0%, rgba(10,7,5,0.55) 100%);
+  }
+  .combat-pad{ position:absolute; top:0; bottom:10px; width:50%; }
+  .combat-pad-left{ left:0; }
+  .combat-pad-right{
+    right:0;
+    /* soft glow behind the main attack button to anchor the arc */
+    background: radial-gradient(circle 120px at right 46px bottom 62px, rgba(242,169,59,0.10), transparent 70%);
+  }
+  .combat-controls .action-btn{ position:absolute; gap:3px; }
+  .combat-controls .action-btn .tag{ color:var(--bone); text-shadow:1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+  .combat-controls .action-btn .circle{ border-width:3px; box-shadow:0 3px 0 rgba(0,0,0,0.55); }
+
+  /* right pad — coordinates are relative to the pad's bottom-right */
+  .combat-controls #btnHeavy{ right:6px; bottom:0; width:76px; }
+  .combat-controls #btnHeavy .circle{ width:72px; height:72px; font-size:32px; }
+  .combat-controls #btnLight{ right:88px; bottom:0; width:64px; }
+  .combat-controls #btnLight .circle{ width:54px; height:54px; font-size:23px; }
+  .combat-controls #btnSkill{ right:84px; bottom:76px; width:60px; }
+  .combat-controls #btnSkill2{ right:20px; bottom:98px; width:60px; }
+  .combat-controls #btnSkill .circle,
+  .combat-controls #btnSkill2 .circle{ width:48px; height:48px; font-size:21px; }
+  /* cooldown number sits in the middle of the (now 48px) circle */
+  .combat-controls .action-btn.skill .cd-num{ top:17px; }
+
+  /* left pad — coordinates are relative to the pad's bottom-left */
+  .combat-controls #btnDodge{ left:12px; bottom:0; width:68px; }
+  .combat-controls #btnDodge .circle{ width:60px; height:60px; font-size:26px; }
+  .combat-controls #btnItem{ left:84px; bottom:52px; width:60px; }
+  .combat-controls #btnItem .circle{ width:48px; height:48px; font-size:21px; }
+  /* the ITEM button also carries the inventory-card class ".item" (border,
+     square aspect ratio, clipped overflow) — neutralise it so it renders as
+     a plain round button like the others */
+  .combat-controls .action-btn.item{
+    aspect-ratio:auto; background:none; border:0; box-shadow:none;
+    overflow:visible; justify-content:flex-start; cursor:pointer;
+  }
+  .combat-controls #btnFlee{ left:8px; bottom:96px; width:52px; }
+  .combat-controls #btnFlee .circle{ width:38px; height:38px; font-size:17px; }
 
   /* ================= SCREEN 5: REWARD ================= */
   #screen-reward{
@@ -1795,21 +1861,13 @@
     <div class="turn-banner" id="turnBanner">YOUR TURN</div>
 
     <div class="combat-controls">
-      <div class="action-btn flee" id="btnFlee">
-        <div class="circle">🏃</div>
-        <div class="tag">FLEE</div>
-      </div>
-      <div class="action-btn skill" id="btnSkill">
-        <div class="circle" id="skillCircle">✨</div>
-        <span class="cd-num" id="skillCd"></span>
-        <div class="tag" id="skillTag">SKILL</div>
-      </div>
-      <div class="action-btn skill" id="btnSkill2">
-        <div class="circle" id="skill2Circle">🔒</div>
-        <span class="cd-num" id="skill2Cd"></span>
-        <div class="tag" id="skill2Tag">SKILL 2</div>
-      </div>
-      <div class="action-cluster">
+      <!-- LEFT PAD (left thumb): dodge is the main button, item beside it,
+           flee tucked away in the far corner so it's hard to hit by accident -->
+      <div class="combat-pad combat-pad-left">
+        <div class="action-btn flee" id="btnFlee">
+          <div class="circle">🏃</div>
+          <div class="tag">FLEE</div>
+        </div>
         <div class="action-btn item" id="btnItem">
           <div class="circle">🧪</div>
           <div class="tag">ITEM</div>
@@ -1817,6 +1875,21 @@
         <div class="action-btn dodge" id="btnDodge">
           <div class="circle">💨</div>
           <div class="tag">DODGE</div>
+        </div>
+      </div>
+
+      <!-- RIGHT PAD (right thumb): HEAVY is the big main attack in the corner,
+           LIGHT beside it, and the two skills fan out in an arc above -->
+      <div class="combat-pad combat-pad-right">
+        <div class="action-btn skill" id="btnSkill2">
+          <div class="circle" id="skill2Circle">🔒</div>
+          <span class="cd-num" id="skill2Cd"></span>
+          <div class="tag" id="skill2Tag">SKILL 2</div>
+        </div>
+        <div class="action-btn skill" id="btnSkill">
+          <div class="circle" id="skillCircle">✨</div>
+          <span class="cd-num" id="skillCd"></span>
+          <div class="tag" id="skillTag">SKILL</div>
         </div>
         <div class="action-btn light" id="btnLight">
           <div class="circle">⚔</div>
@@ -1944,6 +2017,11 @@
         <div class="header-title">INBOX</div>
         <div class="header-sub">Mail & rewards</div>
       </div>
+    </div>
+
+    <div class="mail-toolbar" id="inboxToolbar" hidden>
+      <div class="mail-toolbar-count" id="inboxClaimedCount">0 claimed</div>
+      <div class="mail-clear-btn" id="inboxClearBtn">🗑 DELETE CLAIMED</div>
     </div>
 
     <div class="mail-list" id="inboxList"></div>
@@ -2782,8 +2860,16 @@
     return out;
   }
 
+  // ids of mails the player deleted from the Inbox. Saved with the game so a
+  // deleted mail can't come back after a reload: achievement mails are rebuilt
+  // from the unlocked list on load and the starter pack lives in MAILBOX
+  // itself, so without this a deleted mail would reappear as unclaimed and
+  // could be claimed a second time.
+  const MAIL_DELETED = {};
+
   function sendAchievementMail(def){
     const id = 'ach_' + def.id;
+    if(MAIL_DELETED[id]) return;
     if(MAILBOX.some(m => m.id === id)) return;
     MAILBOX.push({
       id: id,
@@ -2871,7 +2957,8 @@
         const prog = Math.min(achProgress(def), goal);
         const done = !!achUnlocked[def.id];
         const mail = MAILBOX.find(m => m.id === 'ach_' + def.id);
-        const claimed = done && mail && mail.claimed;
+        // a mail can only be deleted after it was claimed, so "no mail" means claimed
+        const claimed = done && (!mail || mail.claimed);
         const pct = Math.round(prog / goal * 100);
         const rewardHtml = bundleEntries(def.reward).map(e =>
           '<span class="ach-rw"><i style="background-image:url(\'' + e.img + '\')"></i>' + e.label + '</span>').join('');
@@ -3266,7 +3353,10 @@
         + '<div class="mail-desc">' + mail.desc + '</div>'
         + '<div class="mail-rewards">' + rewardsHtml + '</div>'
         + (mail.claimed
-            ? '<div class="mail-claim-btn claimed">CLAIMED ✓</div>'
+            ? '<div class="mail-claimed-row">'
+              + '<div class="mail-claim-btn claimed">CLAIMED ✓</div>'
+              + '<div class="mail-delete-btn" data-delete-mail="' + mail.id + '" aria-label="Delete mail">🗑</div>'
+              + '</div>'
             : '<div class="mail-claim-btn" data-claim-mail="' + mail.id + '">CLAIM</div>')
         + '</div>';
     });
@@ -3276,9 +3366,65 @@
     list.querySelectorAll('[data-claim-mail]').forEach(btn=>{
       btn.addEventListener('click', ()=> claimMail(btn.dataset.claimMail));
     });
+    list.querySelectorAll('[data-delete-mail]').forEach(btn=>{
+      btn.addEventListener('click', ()=> deleteMail(btn.dataset.deleteMail));
+    });
+
+    // "delete claimed" bar only shows while there is something to delete
+    const claimedCount = MAILBOX.filter(m => m.claimed).length;
+    const bar = document.getElementById('inboxToolbar');
+    if(bar){
+      bar.hidden = claimedCount === 0;
+      document.getElementById('inboxClaimedCount').textContent = claimedCount + ' claimed';
+    }
+    resetClearBtn();
 
     updateInboxBadge();
   }
+
+  // ---------- deleting claimed mail ----------
+  // Only mail whose reward was already claimed can be deleted, so a reward
+  // can never be lost by accident. Deleting is remembered in MAIL_DELETED.
+  function removeMail(mailId){
+    const idx = MAILBOX.findIndex(m => m.id === mailId);
+    if(idx === -1 || !MAILBOX[idx].claimed) return false;
+    MAILBOX.splice(idx, 1);
+    MAIL_DELETED[mailId] = true;
+    return true;
+  }
+
+  function deleteMail(mailId){
+    if(!removeMail(mailId)) return;
+    SFX.buy();
+    renderInbox();
+    saveGame();
+  }
+
+  // "delete all claimed" asks for a second tap within 3s, so one stray tap
+  // can't wipe the whole list
+  let clearArmTimer = null;
+  function resetClearBtn(){
+    clearTimeout(clearArmTimer);
+    const btn = document.getElementById('inboxClearBtn');
+    if(!btn) return;
+    btn.classList.remove('armed');
+    btn.textContent = '🗑 DELETE CLAIMED';
+  }
+
+  document.getElementById('inboxClearBtn').addEventListener('click', ()=>{
+    const btn = document.getElementById('inboxClearBtn');
+    if(!btn.classList.contains('armed')){
+      btn.classList.add('armed');
+      btn.textContent = 'TAP AGAIN TO CONFIRM';
+      clearTimeout(clearArmTimer);
+      clearArmTimer = setTimeout(resetClearBtn, 3000);
+      return;
+    }
+    MAILBOX.filter(m => m.claimed).map(m => m.id).forEach(removeMail);
+    SFX.buy();
+    renderInbox();
+    saveGame();
+  });
 
   function claimMail(mailId){
     const mail = MAILBOX.find(m => m.id === mailId);
@@ -3332,6 +3478,7 @@
         }));
       });
       MAILBOX.forEach(m => { data.mail[m.id] = !!m.claimed; });
+      data.mailDeleted = Object.keys(MAIL_DELETED);
       localStorage.setItem(SAVE_KEY, JSON.stringify(data));
     } catch(e){
       console.warn('pixelhunt: failed to save progress', e);
@@ -3359,6 +3506,15 @@
             applyEnchantStats(item);
           });
         });
+      }
+
+      // deleted mails must be known BEFORE achievements are restored, otherwise
+      // restoreAchievements() would recreate them as unclaimed mail
+      if(Array.isArray(data.mailDeleted)){
+        data.mailDeleted.forEach(id => { if(typeof id === 'string') MAIL_DELETED[id] = true; });
+      }
+      for(let i = MAILBOX.length - 1; i >= 0; i--){
+        if(MAIL_DELETED[MAILBOX[i].id]) MAILBOX.splice(i, 1);
       }
 
       // achievement mails have to exist before their claimed flags are applied below
