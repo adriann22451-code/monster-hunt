@@ -248,6 +248,8 @@
 
   .featured{ margin:14px 14px 0 14px; position:relative; background: linear-gradient(180deg, rgba(10,7,5,0.15), rgba(10,7,5,0.85)), linear-gradient(135deg, #2a1c12, #1a1109); border:2px solid #000; padding:14px; overflow:hidden; }
   .featured .tag{ display:inline-block; font-family:'Press Start 2P', monospace; font-size:8px; color:var(--blood); background: rgba(156,47,31,0.15); border:1px solid var(--blood); padding:3px 6px; margin-bottom:8px; }
+  .featured .tag.bounty{ color:var(--amber); background: rgba(242,169,59,0.14); border-color:var(--amber); }
+  .featured-bonus{ display:block; font-size:12px; color:var(--amber); margin-top:6px; }
   .featured-row{ display:flex; align-items:center; gap:12px; }
   .featured-monster{ font-size:48px; filter: drop-shadow(0 0 10px rgba(224,105,42,0.4)); width:72px; height:72px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
   .featured-monster.monster-art{ background-size:contain; background-position:center; background-repeat:no-repeat; image-rendering:pixelated; font-size:0; border:2px solid var(--line); }
@@ -269,6 +271,8 @@
   .quest-card{ display:flex; align-items:center; gap:10px; background:var(--panel); border:2px solid var(--line); padding:10px; cursor:pointer; }
   .quest-card.locked{ opacity:0.45; cursor:default; }
   .quest-card.selected{ border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset; }
+  .quest-card.bounty{ border-color:rgba(242,169,59,0.5); }
+  .quest-card.bounty .quest-reward{ text-shadow:0 0 6px rgba(242,169,59,0.5); }
   .quest-icon{ width:42px; height:42px; background:var(--panel-2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
   .quest-mid{ flex:1; min-width:0; }
   .quest-name{ font-family:'Press Start 2P', monospace; font-size:10px; color:var(--bone); }
@@ -1194,7 +1198,7 @@
     <div class="ribbon-wrap">
       <div class="ribbon pixel-frame">
         <span class="dot"></span>
-        EVENT: RED FLARECLAW HAS APPEARED
+        BOUNTY: RED FLARECLAW — +50% GOLD
       </div>
     </div>
 
@@ -1279,7 +1283,7 @@
     </div>
 
     <div class="featured pixel-frame">
-      <span class="tag" id="questTag">★ QUEST EVENT</span>
+      <span class="tag bounty" id="questTag">🏆 FEATURED BOUNTY</span>
       <div class="featured-row">
         <div class="featured-monster" id="featuredMonsterIcon">🐉</div>
         <div class="featured-info">
@@ -1289,6 +1293,7 @@
         </div>
       </div>
       <div class="featured-desc" id="featuredDesc">A fearsome beast stalks the wilds beyond Emberfall.</div>
+      <div class="featured-bonus" id="featuredBonus">🏆 +50% Gold while featured</div>
       <div class="featured-stats">
         <div class="featured-stat"><div class="fs-label">HP</div><div class="fs-value" id="featuredHp">—</div></div>
         <div class="featured-stat"><div class="fs-label">ATK</div><div class="fs-value" id="featuredAtk">—</div></div>
@@ -3844,26 +3849,49 @@
   // Quest board is now built automatically from each monster's `tier` field
   // instead of a hand-maintained per-rank list — add/change a monster's tier
   // in MONSTERS and this regenerates on its own, no duplicate bookkeeping.
+  // The "featured" monster per tier now works as a rotating bounty rather
+  // than a one-off event — it's still the first monster unlocked in that
+  // tier, but hunting it (from any tier tab, any time) pays out bonus gold
+  // instead of implying it's the only thing available to fight.
+  const BOUNTY_GOLD_BONUS_PCT = 50;
   const TIER_ORDER = ['E','D','C','B','A','S'];
 
   function buildQuestTiers(){
     const board = {};
     TIER_ORDER.forEach(tier=>{
       const monsterKeys = Object.keys(MONSTERS).filter(k => MONSTERS[k].tier === tier);
+      const bountyKey = monsterKeys.length ? monsterKeys[0] : null;
       const quests = monsterKeys.map(k=>{
         const m = MONSTERS[k];
-        return { monster:k, name:'HUNT ' + m.name, reward: Math.round((m.goldMin + m.goldMax) / 2) };
+        const baseReward = Math.round((m.goldMin + m.goldMax) / 2);
+        const isBounty = k === bountyKey;
+        return {
+          monster:k,
+          name:'HUNT ' + m.name,
+          reward: isBounty ? Math.round(baseReward * (1 + BOUNTY_GOLD_BONUS_PCT / 100)) : baseReward,
+          bounty: isBounty
+        };
       });
       board[tier] = {
         featured: quests.length
-          ? { monster: quests[0].monster, tag:'★ QUEST EVENT' }
-          : { name:'VOIDFANG — ???', emoji:'🌑', tag:'★ SECRET EVENT', locked:true, elemLabel:'Secret' },
+          ? { monster: bountyKey, tag:'🏆 FEATURED BOUNTY' }
+          : { name:'VOIDFANG — ???', emoji:'🌑', tag:'★ SECRET HUNT', locked:true, elemLabel:'Secret' },
         quests: quests.length ? quests : [{ name:'VOIDFANG — ???', locked:true, elemLabel:'Secret' }]
       };
     });
     return board;
   }
   const QUEST_TIERS = buildQuestTiers();
+
+  // true if this monster is the currently-featured bounty for its own tier —
+  // checked straight off the data model (not whichever tab happens to be
+  // open), so the gold bonus always matches what the player actually fought
+  function isBountyMonster(monsterKey){
+    const mm = MONSTERS[monsterKey];
+    if(!mm || !mm.tier) return false;
+    const data = QUEST_TIERS[mm.tier];
+    return !!(data && data.featured && data.featured.monster === monsterKey);
+  }
 
   function titleCase(str){
     return str.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
@@ -3877,8 +3905,8 @@
     return '<div class="quest-icon">' + badge + (mm ? mm.emojiFallback : '🔒') + '</div>';
   }
 
-  // updates the main-menu ribbon + "Tier X — ... awaits" line to match
-  // whichever tier's event is currently featured on the Quest Board.
+  // updates the main-menu ribbon + "Tier X — ... " line to match whichever
+  // tier's bounty is currently featured on the Quest Board.
   function updateMenuEvent(tier){
     const data = QUEST_TIERS[tier];
     if(!data) return;
@@ -3886,10 +3914,12 @@
     const fName = fMonster ? fMonster.name : (data.featured.name || '???');
 
     const ribbon = document.querySelector('#screen-menu .ribbon');
-    if(ribbon) ribbon.innerHTML = '<span class="dot"></span>EVENT: ' + fName + (fMonster ? ' HAS APPEARED' : ' AWAITS');
+    if(ribbon) ribbon.innerHTML = '<span class="dot"></span>' + (fMonster
+      ? ('BOUNTY: ' + fName + ' — +' + BOUNTY_GOLD_BONUS_PCT + '% GOLD')
+      : (fName + ' AWAITS'));
 
     const sub = document.querySelector('#screen-menu .btn.primary .sub');
-    if(sub) sub.textContent = 'Tier ' + tier + ' — ' + titleCase(fName) + ' awaits';
+    if(sub) sub.textContent = 'Tier ' + tier + ' — Bounty: ' + titleCase(fName) + (fMonster ? ' (+Gold)' : '');
   }
 
   // Fills the featured panel (icon/name/element/desc/stats + the HUNT NOW
@@ -3901,7 +3931,15 @@
     const fMonster = monsterKey ? MONSTERS[monsterKey] : null;
     const fElem = fMonster ? ELEM_INFO[fMonster.element] : null;
 
-    document.getElementById('questTag').textContent = fallback.tag || '★ QUEST EVENT';
+    const isBounty = fMonster && isBountyMonster(monsterKey);
+    const tagEl = document.getElementById('questTag');
+    tagEl.textContent = fallback.tag || (isBounty ? '🏆 FEATURED BOUNTY' : '★ QUEST TARGET');
+    tagEl.classList.toggle('bounty', !!isBounty);
+    const bonusEl = document.getElementById('featuredBonus');
+    if(bonusEl){
+      bonusEl.style.display = isBounty ? '' : 'none';
+      bonusEl.textContent = '🏆 +' + BOUNTY_GOLD_BONUS_PCT + '% Gold while featured';
+    }
     const featuredIconEl = document.getElementById('featuredMonsterIcon');
     const fIcon = fMonster ? (fMonster.icon || (fMonster.anims && fMonster.anims.idle && fMonster.anims.idle.url)) : null;
     if(fIcon){
@@ -3964,9 +4002,9 @@
       // no data-goto here anymore — tapping a card only previews it up top
       // in the featured panel; it no longer jumps straight into battle.
       const selectAttr = (!q.locked && q.monster) ? (' data-monster="' + q.monster + '"') : '';
-      return '<div class="quest-card' + (q.locked ? ' locked' : '') + '"' + selectAttr + '>'
+      return '<div class="quest-card' + (q.locked ? ' locked' : '') + (q.bounty ? ' bounty' : '') + '"' + selectAttr + '>'
         + questIconHtml(q)
-        + '<div class="quest-mid"><div class="quest-name">' + q.name + '</div>'
+        + '<div class="quest-mid"><div class="quest-name">' + q.name + (q.bounty ? ' <span title="Featured bounty — bonus gold">🏆</span>' : '') + '</div>'
         + '<div class="quest-meta">' + metaLabel + '</div></div>'
         + (q.locked ? '<div class="lock-icon">🔒</div>' : '<div class="quest-reward"><span class="icon-img" style="width:14px; height:14px; background-image:url(\'assets/gold_coin.webp\')"></span>' + q.reward + '</div>')
         + '</div>';
@@ -4231,7 +4269,15 @@
     const crystalChance = CRYSTAL_CHANCE_BY_TIER[mm.tier] || 0.02;
     const crystal = Math.random() < crystalChance ? 1 : 0;
 
-    return { gold: rollQty(mm.goldMin || 15, mm.goldMax || 30), drops: drops, crystal: crystal };
+    // Featured Bounty passive: whichever monster is currently the featured
+    // pick for its own tier always pays out bonus gold, on top of anything
+    // else — no need to have come from the Quest Board's featured panel to
+    // get it, since the player can jump straight into any hunt they like.
+    let gold = rollQty(mm.goldMin || 15, mm.goldMax || 30);
+    const bounty = isBountyMonster(monsterKey);
+    if(bounty) gold = Math.round(gold * (1 + BOUNTY_GOLD_BONUS_PCT / 100));
+
+    return { gold: gold, drops: drops, crystal: crystal, bounty: bounty };
   }
 
   // actually add the rolled loot into the player's material stack + gold total
@@ -4261,7 +4307,7 @@
       rewardMonsterEl.textContent = mm.emojiFallback || '❓';
     }
 
-    let html = '<div class="reward-row"><div class="rarity-bar r-common"></div><span class="icon icon-img" style="background-image:url(\'assets/gold_coin.webp\')"></span><span class="name">Gold</span><span class="amount">+' + loot.gold + '</span></div>';
+    let html = '<div class="reward-row"><div class="rarity-bar r-common"></div><span class="icon icon-img" style="background-image:url(\'assets/gold_coin.webp\')"></span><span class="name">Gold' + (loot.bounty ? ' <span style="color:var(--amber);">🏆 Bounty +' + BOUNTY_GOLD_BONUS_PCT + '%</span>' : '') + '</span><span class="amount">+' + loot.gold + '</span></div>';
     if(loot.crystal){
       html += '<div class="reward-row"><div class="rarity-bar r-epic"></div><span class="icon icon-img" style="background-image:url(\'assets/gem_premium.webp\')"></span><span class="name">Crystal</span><span class="amount">+' + loot.crystal + '</span></div>';
     }
