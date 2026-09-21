@@ -214,9 +214,39 @@
       linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
       url('assets/village_bg_dragon.webp');
   }
+  #screen-menu.bg-fire{
+    background-image:
+      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
+      url('assets/village_bg_fire.webp');
+  }
+  #screen-menu.bg-water{
+    background-image:
+      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
+      url('assets/village_bg_water.webp');
+  }
+  #screen-menu.bg-wind{
+    background-image:
+      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
+      url('assets/village_bg_wind.webp');
+  }
+  #screen-menu.bg-earth{
+    background-image:
+      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
+      url('assets/village_bg_earth.webp');
+  }
+  #screen-menu.bg-dark{
+    background-image:
+      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
+      url('assets/village_bg_dark.webp');
+  }
+  #screen-menu.bg-light{
+    background-image:
+      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
+      url('assets/village_bg_light.webp');
+  }
 
   /* ---------- background picker (Settings sheet) ---------- */
-  .bg-picker{ display:flex; gap:10px; margin-top:10px; }
+  .bg-picker{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:10px; }
   .bg-swatch{ flex:1; height:64px; border:2px solid var(--line); background-size:cover; background-position:center; cursor:pointer; position:relative; }
   .bg-swatch.selected{ border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset; }
   .bg-swatch .bg-swatch-label{ position:absolute; left:0; right:0; bottom:0; font-size:10px; text-align:center; color:var(--bone); background:rgba(0,0,0,0.55); padding:2px 0; }
@@ -351,7 +381,7 @@
 
   .sheet-overlay{ position:absolute; inset:0; background: rgba(0,0,0,0.6); z-index:40; display:flex; align-items:flex-end; opacity:0; pointer-events:none; transition: opacity 0.2s; }
   .sheet-overlay.open{ opacity:1; pointer-events:auto; }
-  .sheet{ width:100%; background:var(--panel-2); border-top:2px solid #000; padding:16px 16px 20px 16px; transform: translateY(100%); transition: transform 0.25s ease; }
+  .sheet{ width:100%; max-height:88vh; overflow-y:auto; background:var(--panel-2); border-top:2px solid #000; padding:16px 16px 20px 16px; transform: translateY(100%); transition: transform 0.25s ease; }
   .sheet-overlay.open .sheet{ transform: translateY(0); }
   .sheet-handle{ width:36px; height:4px; background:var(--line); margin:0 auto 14px auto; }
   .sheet-top{ display:flex; gap:12px; align-items:center; }
@@ -1104,7 +1134,9 @@
       "assets/potion_elemental_resist.webp","assets/potion_health.webp","assets/potion_health_greater.webp","assets/potion_phoenix.webp",
       "assets/potion_stamina.webp","assets/quest_board.webp","assets/rockhide.webp","assets/stormwing.webp",
       "assets/talisman_dark.webp","assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
-      "assets/talisman_wind.webp","assets/village_bg.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
+      "assets/talisman_wind.webp","assets/village_bg.webp","assets/village_bg_dark.webp","assets/village_bg_dragon.webp",
+      "assets/village_bg_earth.webp","assets/village_bg_fire.webp","assets/village_bg_light.webp","assets/village_bg_water.webp",
+      "assets/village_bg_wind.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
       "assets/weapon_dark_legendary.webp","assets/weapon_dark_rare.webp","assets/weapon_dark_uncommon.webp","assets/weapon_earth_common.webp",
       "assets/weapon_earth_epic.webp","assets/weapon_earth_legendary.webp","assets/weapon_earth_rare.webp","assets/weapon_earth_uncommon.webp",
       "assets/weapon_fire_common.webp","assets/weapon_fire_epic.webp","assets/weapon_fire_legendary.webp","assets/weapon_fire_rare.webp",
@@ -1702,16 +1734,7 @@
       </div>
       <div class="settings-row" style="display:block;">
         <span class="settings-label">Menu Background</span>
-        <div class="bg-picker" id="bgPicker">
-          <div class="bg-swatch" data-bg="camp" style="background-image:url('assets/village_bg.webp')">
-            <span class="bg-swatch-check">✓</span>
-            <span class="bg-swatch-label">Camp</span>
-          </div>
-          <div class="bg-swatch" data-bg="dragon" style="background-image:url('assets/village_bg_dragon.webp')">
-            <span class="bg-swatch-check">✓</span>
-            <span class="bg-swatch-label">Dragon Ridge</span>
-          </div>
-        </div>
+        <div class="bg-picker" id="bgPicker"></div>
       </div>
       <div class="sheet-actions">
         <div class="sheet-btn close" id="settingsClose">CLOSE</div>
@@ -1852,11 +1875,29 @@
   renderSoundState();
 
   // ---------- menu background setting (persisted) ----------
+  // data-driven so adding another wallpaper later is just one more entry here
+  // (matching #screen-menu.bg-<key> CSS rule + assets/village_bg_<key>.webp)
+  const BG_OPTIONS = [
+    { key:'camp',   label:'Camp',              file:'assets/village_bg.webp' },
+    { key:'dragon', label:'Dragon Ridge',       file:'assets/village_bg_dragon.webp' },
+    { key:'fire',   label:'Volcanic Outpost',   file:'assets/village_bg_fire.webp' },
+    { key:'water',  label:'Sunken Harbor',      file:'assets/village_bg_water.webp' },
+    { key:'wind',   label:'Cliffside Aerie',    file:'assets/village_bg_wind.webp' },
+    { key:'earth',  label:'Canyon Ruins',       file:'assets/village_bg_earth.webp' },
+    { key:'dark',   label:'Cursed Hollow',      file:'assets/village_bg_dark.webp' },
+    { key:'light',  label:'Radiant Sanctuary',  file:'assets/village_bg_light.webp' }
+  ];
   let menuBg = localStorage.getItem('pixelhunt_bg') || 'camp';
   const screenMenuEl = document.getElementById('screen-menu');
   const bgPicker = document.getElementById('bgPicker');
+  bgPicker.innerHTML = BG_OPTIONS.map(function(opt){
+    return '<div class="bg-swatch" data-bg="' + opt.key + '" style="background-image:url(\'' + opt.file + '\')">'
+      + '<span class="bg-swatch-check">✓</span>'
+      + '<span class="bg-swatch-label">' + opt.label + '</span>'
+      + '</div>';
+  }).join('');
   function renderBgState(){
-    screenMenuEl.classList.toggle('bg-dragon', menuBg === 'dragon');
+    BG_OPTIONS.forEach(function(opt){ screenMenuEl.classList.toggle('bg-' + opt.key, opt.key === menuBg); });
     bgPicker.querySelectorAll('.bg-swatch').forEach(function(sw){
       sw.classList.toggle('selected', sw.dataset.bg === menuBg);
     });
