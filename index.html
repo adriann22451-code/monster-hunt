@@ -1102,6 +1102,17 @@
   .craft-btn{ text-align:center; font-family:'Press Start 2P', monospace; font-size:11px; padding:11px; border:2px solid #000; cursor:pointer; background: linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; }
   .craft-btn.disabled{ background:var(--panel); color:var(--bone-dim); border-color:var(--line); cursor:not-allowed; opacity:0.6; }
   .craft-btn.crafted{ background:var(--panel); color:var(--moss); border-color:var(--line); cursor:default; }
+  .craft-btn.maxed{ background:var(--panel); color:var(--amber); border-color:var(--line); cursor:default; }
+  /* enchant tab */
+  .enchant-hint{ font-size:13px; color:var(--bone-dim); line-height:1.5; padding:0 2px 2px 2px; }
+  .enchant-lv{ font-family:'Press Start 2P', monospace; font-size:10px; color:var(--amber); margin-left:auto; flex-shrink:0; }
+  .enchant-pips{ display:flex; gap:4px; }
+  .enchant-pip{ flex:1; height:8px; background:var(--void); border:2px solid var(--line); }
+  .enchant-pip.on{ background:linear-gradient(180deg, var(--amber), #c9781f); border-color:#000; }
+  .enchant-stats{ display:flex; flex-direction:column; gap:3px; }
+  .enchant-stat-row{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:14px; color:var(--bone-dim); }
+  .enchant-stat-row b{ font-weight:normal; color:var(--bone); text-align:right; }
+  .enchant-stat-row b.up{ color:var(--moss); }
 
   /* ================= CRAFTING ANIMATION ================= */
   .craft-overlay{
@@ -1634,6 +1645,7 @@
       <div class="tab" data-category="weapon">WEAPON</div>
       <div class="tab" data-category="armor">ARMOR</div>
       <div class="tab" data-category="accessory">ACCESSORY</div>
+      <div class="tab" data-category="enchant">ENCHANT</div>
     </div>
 
     <div class="craft-list" id="craftList"></div>
@@ -2485,6 +2497,57 @@
     ITEMS[cat].forEach(it => { it.durability = getMaxDurability(it); });
   });
 
+  // ---------- gear enchanting (+1 to +5) ----------
+  // Weapons and armor can be enchanted by feeding them SPARE COPIES of the
+  // same piece plus Gold. Spare copies come from crafting the piece again or
+  // (common/uncommon) buying it in the shop again. Every step always succeeds.
+  // Accessories and the ??? weapon have no numeric stats to scale, so they
+  // stay one-copy-only. All numbers below are tuning knobs.
+  const MAX_ENCHANT = 5;
+  const ENCHANT_STAT_PCT_PER_LEVEL = 12;          // each + adds 12% of the base stat (min +1 per stat)
+  const ENCHANT_DUPES_BY_STEP = [1, 1, 1, 2, 2];  // spare copies needed to reach +1, +2, +3, +4, +5
+  const ENCHANT_GOLD_BASE_BY_RARITY = { common:40, uncommon:80, rare:160, epic:300, legendary:550 };
+  // gold for a step = base x the level being reached (+1 costs x1 ... +5 costs x5)
+
+  function scaleEnchantValue(base, level){
+    if(!level) return base;
+    return base + Math.max(level, Math.round(base * ENCHANT_STAT_PCT_PER_LEVEL / 100 * level));
+  }
+  // "DEF +10 · HP +5 · Fire +8" -> every "+N" scaled for the given enchant level
+  function enchantedElemString(baseElem, level){
+    return baseElem.replace(/\+(\d+)/g, function(m, n){ return '+' + scaleEnchantValue(parseInt(n, 10), level); });
+  }
+
+  // Keep the untouched stats in baseAtk/baseElem and rewrite atk/elem from
+  // them, so every existing stat reader (hero stats, loadout, inventory)
+  // automatically sees the enchanted numbers with no other changes.
+  ['weapon', 'armor'].forEach(cat => {
+    ITEMS[cat].forEach(it => {
+      it.baseAtk = it.atk;
+      it.baseElem = it.elem;
+      it.enchant = 0;
+      it.extra = 0; // spare copies beyond the one you own
+      it.enchantable = (cat === 'weapon') ? (typeof it.atk === 'number') : (parseStatList(it.elem).length > 0);
+    });
+  });
+
+  function isEnchantable(it){ return !!it && it.enchantable === true; }
+  function applyEnchantStats(it){
+    if(!isEnchantable(it)) return;
+    const lv = Math.min(Math.max(it.enchant || 0, 0), MAX_ENCHANT);
+    it.enchant = lv;
+    if(typeof it.baseAtk === 'number') it.atk = scaleEnchantValue(it.baseAtk, lv);
+    it.elem = enchantedElemString(it.baseElem, lv);
+  }
+  function gearName(it){ return ((it.enchant || 0) > 0 ? '+' + it.enchant + ' ' : '') + it.name; }
+  function copiesOwned(it){ return it.locked ? 0 : 1 + (it.extra || 0); }
+  // what the NEXT enchant step costs, or null if already at max
+  function enchantCost(it){
+    const next = (it.enchant || 0) + 1;
+    if(next > MAX_ENCHANT) return null;
+    return { level: next, dupes: ENCHANT_DUPES_BY_STEP[next - 1], gold: (ENCHANT_GOLD_BASE_BY_RARITY[it.rarity] || 100) * next };
+  }
+
   // wears down whichever weapon/armor is currently equipped — called once
   // per hunt actually started, win or lose, since the gear was used either way
   function wearEquippedGear(){
@@ -3222,7 +3285,9 @@
           equipped: !!i.equipped,
           locked: !!i.locked,
           qty: i.qty,
-          durability: i.durability
+          durability: i.durability,
+          enchant: i.enchant,
+          extra: i.extra
         }));
       });
       MAILBOX.forEach(m => { data.mail[m.id] = !!m.claimed; });
@@ -3248,6 +3313,9 @@
             item.locked = !!saved.locked;
             if(typeof saved.qty === 'number') item.qty = saved.qty;
             if(typeof saved.durability === 'number') item.durability = saved.durability;
+            if(typeof saved.enchant === 'number') item.enchant = saved.enchant;
+            if(typeof saved.extra === 'number') item.extra = Math.max(0, saved.extra);
+            applyEnchantStats(item);
           });
         });
       }
@@ -3774,8 +3842,8 @@
       luck: HERO_BASE.luck + lvBonus.luck,
       level: heroLevel,
       levelBonus: lvBonus,
-      weaponName: weapon ? weapon.name : null,
-      armorName: armor ? armor.name : null,
+      weaponName: weapon ? gearName(weapon) : null,
+      armorName: armor ? gearName(armor) : null,
       weaponElement: null,
       weaponElementAmount: 0,
       talismanKey: talisman ? talisman.key : null,
@@ -4122,12 +4190,15 @@
       codexSheetRarityText.textContent = (entry.rarity || '').toUpperCase();
       codexSheetIconEl.className = 'sheet-icon' + (entry.rarity ? (' rar-' + entry.rarity) : '');
       let statsHtml = '';
+      // the codex describes the piece itself, so show its base stats, not the enchanted ones
+      const shownAtk = entry.baseAtk !== undefined ? entry.baseAtk : entry.atk;
+      const shownElem = entry.baseElem !== undefined ? entry.baseElem : entry.elem;
       if(category === 'weapon'){
-        statsHtml += '<div class="stat-row"><span>Attack</span><b>' + entry.atk + '</b></div>';
+        statsHtml += '<div class="stat-row"><span>Attack</span><b>' + shownAtk + '</b></div>';
       }
-      if(entry.elem && entry.elem !== '—'){
+      if(shownElem && shownElem !== '—'){
         const elemLabel = category === 'weapon' ? 'Element' : 'Bonus';
-        statsHtml += '<div class="stat-row"><span>' + elemLabel + '</span><b>' + entry.elem + '</b></div>';
+        statsHtml += '<div class="stat-row"><span>' + elemLabel + '</span><b>' + shownElem + '</b></div>';
       }
       statsEl.innerHTML = statsHtml;
       descEl.textContent = entry.desc || '';
@@ -4345,7 +4416,7 @@
       const cls = 'slot-cell pos-' + pos + (it ? ' rar-' + it.rarity : ' empty');
       const frame = '<div class="hex-frame"><div class="icon"' + (it ? (' style="background-image:url(\'' + it.img + '\')"') : '') + '>' + (it ? '' : '—') + '</div></div>';
       const cap = it
-        ? ('<div class="name">' + it.name + '</div><div class="rarity-label">' + it.rarity.toUpperCase() + (statText ? ' · ' + statText : '') + '</div>')
+        ? ('<div class="name">' + gearName(it) + '</div><div class="rarity-label">' + it.rarity.toUpperCase() + (statText ? ' · ' + statText : '') + '</div>')
         : '<div class="name">Empty</div>';
       return '<div class="' + cls + '"><div class="slot-label">' + label + '</div>' + frame + cap + '</div>';
     }
@@ -4407,14 +4478,15 @@
         const fillClass = pct <= 20 ? ' dura-low' : (pct <= 50 ? ' dura-mid' : '');
         duraHtml = '<div class="dura-track"><div class="dura-fill' + fillClass + '" style="width:' + pct + '%"></div></div>';
       }
-      html += '<div class="' + classes + '" data-key="' + it.key + '" data-category="' + category + '" data-name="' + it.name + '" data-type="' + it.sub + '" data-rarity="' + it.rarity
+      html += '<div class="' + classes + '" data-key="' + it.key + '" data-category="' + category + '" data-name="' + gearName(it) + '" data-type="' + it.sub + '" data-rarity="' + it.rarity
         + '" data-icon="' + it.icon + '" data-img="' + it.img + '" data-atk="' + it.atk + '" data-elem="' + it.elem
         + '" data-desc="' + it.desc.replace(/"/g, '&quot;') + '">'
         + duraHtml
         + (it.isNew ? '<span class="new-badge">NEW</span>' : '')
         + (it.equipped ? '<span class="equip-badge">E</span>' : '')
         + (it.qty ? '<span class="qty-badge">x' + it.qty + '</span>' : '')
-        + '<div class="name-bar">' + it.name + '<span class="rarity-label">' + it.rarity.toUpperCase() + '</span></div>'
+        + (!it.qty && it.extra > 0 ? '<span class="qty-badge">x' + (1 + it.extra) + '</span>' : '')
+        + '<div class="name-bar">' + gearName(it) + '<span class="rarity-label">' + it.rarity.toUpperCase() + '</span></div>'
         + '</div>';
     }
 
@@ -6160,6 +6232,8 @@
     const goldAmountEl = document.getElementById('craftGoldAmount');
     if(goldAmountEl) goldAmountEl.textContent = playerGold;
 
+    if(currentCraftCategory === 'enchant'){ renderEnchantList(); return; }
+
     const list = document.getElementById('craftList');
     let html = '';
 
@@ -6169,7 +6243,11 @@
       const item = (ITEMS[recipe.category] || []).find(i => i.key === key);
       if(!item) return;
 
-      const alreadyCrafted = !item.locked;
+      // weapon/armor can be crafted again for spare copies (enchant fodder);
+      // accessories and the ??? weapon can't be enchanted, so they stay one-time
+      const owned = !item.locked;
+      const repeatable = isEnchantable(item);
+      const alreadyCrafted = owned && !repeatable;
       let canCraft = playerGold >= recipe.gold;
 
       // Every recipe now needs 1 Recipe Scroll of the matching rarity, consumed
@@ -6201,12 +6279,12 @@
 
       const btnHtml = alreadyCrafted
         ? '<div class="craft-btn crafted">CRAFTED ✓</div>'
-        : '<div class="craft-btn' + (canCraft ? '' : ' disabled') + '" data-craft-key="' + key + '">CRAFT — ' + recipe.gold + '<span class="icon-img" style="width:12px; height:12px; margin-left:2px; vertical-align:middle; background-image:url(\'assets/gold_coin.webp\')"></span></div>';
+        : '<div class="craft-btn' + (canCraft ? '' : ' disabled') + '" data-craft-key="' + key + '">' + (owned ? 'CRAFT AGAIN' : 'CRAFT') + ' — ' + recipe.gold + '<span class="icon-img" style="width:12px; height:12px; margin-left:2px; vertical-align:middle; background-image:url(\'assets/gold_coin.webp\')"></span></div>';
 
       html += '<div class="craft-card rar-' + item.rarity + '">'
         + '<div class="craft-card-head">'
         +   '<div class="craft-icon" style="background-image:url(\'' + item.img + '\')"></div>'
-        +   '<div><div class="craft-name">' + item.name + '</div><div class="craft-sub">' + item.sub + ' &middot; ' + item.rarity + '</div></div>'
+        +   '<div><div class="craft-name">' + item.name + '</div><div class="craft-sub">' + item.sub + ' &middot; ' + item.rarity + (owned && repeatable ? ' &middot; owned x' + copiesOwned(item) : '') + '</div></div>'
         + '</div>'
         + '<div class="craft-mats">' + matsHtml + '</div>'
         + btnHtml
@@ -6228,7 +6306,8 @@
     const recipe = RECIPES[key];
     if(!recipe) return;
     const item = (ITEMS[recipe.category] || []).find(i => i.key === key);
-    if(!item || !item.locked) return;
+    // an owned piece can only be crafted again if it's enchantable (weapon/armor)
+    if(!item || (!item.locked && !isEnchantable(item))) return;
     if(playerGold < recipe.gold) return;
     const scrollItem = (ITEMS.scroll || []).find(s => s.rarity === item.rarity);
     if(!scrollItem || (scrollItem.qty || 0) < 1) return;
@@ -6245,7 +6324,11 @@
         matItem.qty -= m.qty;
       });
       scrollItem.qty -= 1;
-      item.locked = false;
+      if(item.locked){
+        item.locked = false;               // first craft: you now own it
+      } else {
+        item.extra = (item.extra || 0) + 1; // crafted again: a spare copy for enchanting
+      }
       SFX.buy();
       trackStat('crafts');
 
@@ -6257,11 +6340,111 @@
     });
   }
 
+  // ---------- enchant tab (inside the Craft screen) ----------
+  function renderEnchantList(){
+    const list = document.getElementById('craftList');
+    const rarityOrder = { legendary:0, epic:1, rare:2, uncommon:3, common:4 };
+    const gear = [];
+    ['weapon', 'armor'].forEach(cat => {
+      ITEMS[cat].forEach(it => { if(isEnchantable(it) && !it.locked) gear.push({ cat: cat, it: it }); });
+    });
+    gear.sort((a, b) =>
+      ((b.it.equipped ? 1 : 0) - (a.it.equipped ? 1 : 0))
+      || (a.cat === b.cat ? 0 : (a.cat === 'weapon' ? -1 : 1))
+      || (rarityOrder[a.it.rarity] - rarityOrder[b.it.rarity]));
+
+    let html = '<div class="enchant-hint">Feed a piece spare copies of itself plus Gold to raise it up to +' + MAX_ENCHANT
+      + '. Get spare copies by crafting it again, or buying it again in the Shop (common &amp; uncommon).</div>';
+
+    gear.forEach(g => {
+      const it = g.it;
+      const lv = it.enchant || 0;
+      const cost = enchantCost(it);
+      const isWeapon = g.cat === 'weapon';
+
+      let pips = '';
+      for(let i = 1; i <= MAX_ENCHANT; i++) pips += '<div class="enchant-pip' + (i <= lv ? ' on' : '') + '"></div>';
+
+      const nowLine = isWeapon ? ('ATK ' + it.atk + ' · ' + it.elem) : it.elem;
+      let statsHtml = '<div class="enchant-stat-row"><span>Now</span><b>' + nowLine + '</b></div>';
+      let reqHtml = '';
+      let btnHtml;
+      if(cost){
+        const nextAtk = isWeapon ? scaleEnchantValue(it.baseAtk, cost.level) : null;
+        const nextElem = enchantedElemString(it.baseElem, cost.level);
+        const nextLine = isWeapon ? ('ATK ' + nextAtk + ' · ' + nextElem) : nextElem;
+        statsHtml += '<div class="enchant-stat-row"><span>Next +' + cost.level + '</span><b class="up">' + nextLine + '</b></div>';
+
+        const spare = it.extra || 0;
+        const dupesOk = spare >= cost.dupes;
+        const goldOk = playerGold >= cost.gold;
+        reqHtml = '<div class="craft-mats"><div class="craft-mat-row">'
+          + '<div class="mat-icon" style="background-image:url(\'' + it.img + '\')"></div>'
+          + '<div class="mat-name">Spare ' + it.name + '</div>'
+          + '<div class="mat-count ' + (dupesOk ? 'ok' : 'short') + '">' + spare + '/' + cost.dupes + '</div>'
+          + '</div></div>';
+        const canDo = dupesOk && goldOk;
+        btnHtml = '<div class="craft-btn' + (canDo ? '' : ' disabled') + '" data-enchant-cat="' + g.cat + '" data-enchant-key="' + it.key + '">ENCHANT +' + cost.level + ' — ' + cost.gold
+          + '<span class="icon-img" style="width:12px; height:12px; margin-left:2px; vertical-align:middle; background-image:url(\'assets/gold_coin.webp\')"></span></div>';
+      } else {
+        btnHtml = '<div class="craft-btn maxed">MAX +' + MAX_ENCHANT + ' ✦</div>';
+      }
+
+      html += '<div class="craft-card rar-' + it.rarity + '">'
+        + '<div class="craft-card-head">'
+        +   '<div class="craft-icon" style="background-image:url(\'' + it.img + '\')"></div>'
+        +   '<div><div class="craft-name">' + it.name + '</div><div class="craft-sub">' + it.sub + ' &middot; ' + it.rarity + (it.equipped ? ' &middot; equipped' : '') + '</div></div>'
+        +   '<div class="enchant-lv">+' + lv + '</div>'
+        + '</div>'
+        + '<div class="enchant-pips">' + pips + '</div>'
+        + '<div class="enchant-stats">' + statsHtml + '</div>'
+        + reqHtml
+        + btnHtml
+        + '</div>';
+    });
+
+    if(!gear.length){
+      html += '<div style="text-align:center; color:var(--bone-dim); padding:30px 10px; font-size:14px;">No weapon or armor to enchant yet. Claim your starter kit or craft some gear first.</div>';
+    }
+    list.innerHTML = html;
+
+    list.querySelectorAll('[data-enchant-key]:not(.disabled)').forEach(btn => {
+      btn.addEventListener('click', () => enchantItem(btn.dataset.enchantCat, btn.dataset.enchantKey));
+    });
+  }
+
+  // spends the spare copies + gold and raises the piece by one step. Every
+  // requirement is re-checked here rather than trusted from the button state.
+  function enchantItem(category, key){
+    const it = (ITEMS[category] || []).find(i => i.key === key);
+    if(!isEnchantable(it) || it.locked) return;
+    const cost = enchantCost(it);
+    if(!cost) return;
+    if(playerGold < cost.gold || (it.extra || 0) < cost.dupes) return;
+
+    runCraftAnimation(it, () => {
+      playerGold -= cost.gold;
+      it.extra -= cost.dupes;
+      it.enchant = cost.level;
+      applyEnchantStats(it);
+      SFX.buy();
+
+      updateGoldChip();
+      renderCraftList();
+      // enchanted gear may be the equipped piece, so refresh loadout + hero stats too
+      renderLoadout();
+      renderHeroStats();
+      renderInventory(currentCategory);
+      saveGame();
+    }, { name: gearName(it) + ' → +' + cost.level, status: 'Enchanting...', badge: '✓ ENCHANTED!' });
+  }
+
   // plays a short hammer-forging animation (icon shakes, sparks pop, a progress
   // bar fills over a few strikes), then fires onComplete — which is where the
   // actual gold/material spend and item unlock happen, so the visible "craft"
   // moment and the state change land together.
-  function runCraftAnimation(item, onComplete){
+  function runCraftAnimation(item, onComplete, opts){
+    opts = opts || {};
     const overlay = document.getElementById('craftOverlay');
     const iconEl = document.getElementById('craftAnimIcon');
     const hammerEl = document.getElementById('craftAnimHammer');
@@ -6273,9 +6456,10 @@
 
     iconEl.style.backgroundImage = "url('" + item.img + "')";
     iconEl.classList.remove('done', 'strike');
-    nameEl.textContent = item.name;
-    statusEl.textContent = 'Forging...';
+    nameEl.textContent = opts.name || item.name;
+    statusEl.textContent = opts.status || 'Forging...';
     barFill.style.width = '0%';
+    doneBadge.textContent = opts.badge || '✓ CRAFTED!';
     doneBadge.classList.remove('show');
 
     overlay.classList.add('show');
@@ -6354,15 +6538,19 @@
 
     let html = '';
     items.forEach(it => {
-      const owned = isOneTimeTab && !it.locked;
+      // weapon/armor stay buyable after the first purchase (spare copies for
+      // enchanting); accessories are still a one-time unlock
+      const stackableGear = isGearTab && isEnchantable(it);
+      const owned = isOneTimeTab && !it.locked && !stackableGear;
       const price = isCrystalTab ? it.crystalPrice : it.shopPrice;
       const currencyIcon = isCrystalTab ? 'assets/gem_premium.webp' : 'assets/gold_coin.webp';
       const canAfford = (isCrystalTab ? playerCrystal : playerGold) >= price;
       const btnHtml = owned
         ? '<div class="shop-buy-btn owned">OWNED</div>'
         : '<div class="shop-buy-btn' + (canAfford ? '' : ' disabled') + '" data-shop-key="' + it.key + '">BUY<br>' + price + '<span class="icon-img shop-buy-currency" style="background-image:url(\'' + currencyIcon + '\')"></span></div>';
-      const subText = isGearTab ? (it.sub + ' · ' + (it.elem || '—')) : it.desc;
-      const qtyText = (!isGearTab && typeof it.qty === 'number') ? ('Owned: ' + it.qty) : '';
+      const subText = isGearTab ? (it.sub + ' · ' + ((it.baseElem !== undefined ? it.baseElem : it.elem) || '—')) : it.desc;
+      const qtyText = (!isGearTab && typeof it.qty === 'number') ? ('Owned: ' + it.qty)
+        : (stackableGear ? ('Owned: ' + copiesOwned(it)) : '');
 
       html += '<div class="shop-card rar-' + it.rarity + '" data-key="' + it.key + '">'
         + '<div class="shop-icon" style="background-image:url(\'' + it.img + '\')"></div>'
@@ -6380,11 +6568,11 @@
 
   // ---------- shop purchase feedback: toast + a quick pop on the bought icon ----------
   let shopBuyToastTimer = null;
-  function showShopBuyToast(item, isGear){
+  function showShopBuyToast(item, isGear, isSpare){
     const toast = document.getElementById('shopBuyToast');
     if(!toast) return;
     document.getElementById('shopBuyToastIcon').style.backgroundImage = "url('" + item.img + "')";
-    document.getElementById('shopBuyToastDesc').textContent = item.name + (isGear ? ' unlocked!' : ' +1 added to inventory');
+    document.getElementById('shopBuyToastDesc').textContent = item.name + (isGear ? (isSpare ? ' +1 spare copy' : ' unlocked!') : ' +1 added to inventory');
     toast.classList.add('show');
     clearTimeout(shopBuyToastTimer);
     shopBuyToastTimer = setTimeout(()=> toast.classList.remove('show'), 1800);
@@ -6409,16 +6597,20 @@
     if(isCrystalItem ? (playerCrystal < price) : (playerGold < price)) return;
 
     const isGear = typeof item.qty !== 'number';
-    if(isGear && !item.locked) return; // already owned, nothing to buy
+    // owned accessories are a one-time unlock; owned weapon/armor can be bought
+    // again as a spare copy for enchanting
+    if(isGear && !item.locked && !isEnchantable(item)) return;
+    const isSpare = isGear && !item.locked;
 
     if(isCrystalItem) playerCrystal -= price; else playerGold -= price;
     if(isGear){
-      item.locked = false;
+      if(item.locked){ item.locked = false; }
+      else { item.extra = (item.extra || 0) + 1; }
     } else {
       item.qty = (item.qty || 0) + 1;
     }
     SFX.buy();
-    showShopBuyToast(item, isGear);
+    showShopBuyToast(item, isGear, isSpare);
 
     updateGoldChip();
     updateCrystalChip();
