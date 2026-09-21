@@ -886,6 +886,22 @@
   .action-btn .tag{ font-family:'Press Start 2P', monospace; font-size:7px; color:var(--bone-dim); }
   .action-btn:active .circle{ transform: scale(0.92); }
   .action-btn.on-cooldown .circle{ opacity:0.35; }
+  /* second skill button: the action bar is tightened a little so 7 buttons
+     still fit a 360px-wide phone */
+  .combat-controls{ padding:8px 10px 18px 10px; }
+  .action-cluster{ gap:6px; }
+  .action-btn.flee .circle, .action-btn.skill .circle, .action-btn.item .circle,
+  .action-btn.dodge .circle, .action-btn.light .circle{ width:42px; height:42px; font-size:19px; }
+  .action-btn.heavy .circle{ width:50px; height:50px; }
+  .action-btn.skill{ position:relative; }
+  .cd-num{ position:absolute; top:14px; left:0; right:0; text-align:center; font-family:'Press Start 2P', monospace; font-size:12px; color:var(--bone); text-shadow:1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; pointer-events:none; }
+  .action-btn.skill-locked .circle{ filter:grayscale(1); }
+  /* glows while the second skill is primed by a recent first-skill cast */
+  .action-btn.combo-ready .circle{ box-shadow:0 0 0 2px var(--amber), 0 0 10px 2px rgba(242,169,59,0.8); animation:comboPulse 0.8s ease-in-out infinite alternate; }
+  @keyframes comboPulse{
+    from{ box-shadow:0 0 0 2px var(--amber), 0 0 5px 1px rgba(242,169,59,0.45); }
+    to{ box-shadow:0 0 0 2px var(--amber), 0 0 14px 4px rgba(242,169,59,0.95); }
+  }
 
   .combat-log{
     position:absolute; top:140px; left:14px; right:14px; z-index:5;
@@ -1769,7 +1785,13 @@
       </div>
       <div class="action-btn skill" id="btnSkill">
         <div class="circle" id="skillCircle">✨</div>
+        <span class="cd-num" id="skillCd"></span>
         <div class="tag" id="skillTag">SKILL</div>
+      </div>
+      <div class="action-btn skill" id="btnSkill2">
+        <div class="circle" id="skill2Circle">🔒</div>
+        <span class="cd-num" id="skill2Cd"></span>
+        <div class="tag" id="skill2Tag">SKILL 2</div>
       </div>
       <div class="action-cluster">
         <div class="action-btn item" id="btnItem">
@@ -5130,6 +5152,7 @@
   const btnDodge = document.getElementById('btnDodge');
   const btnItem = document.getElementById('btnItem');
   const btnSkill = document.getElementById('btnSkill');
+  const btnSkill2 = document.getElementById('btnSkill2');
   const playerStatusBadges = document.getElementById('playerStatusBadges');
 
   let monsterHp = 100, monsterMaxHp = 100, stamina = 100, playerHp = 100, playerMaxHp = 100, playerMaxStamina = 100, fightOver = false;
@@ -5141,6 +5164,8 @@
   // currently equipped (fire/water/wind/earth/dark/light). Shares the
   // stamina pool but also has its own multi-turn cooldown.
   let skillCooldownLeft = 0;
+  let skill2CooldownLeft = 0;   // the second skill has its own, longer cooldown
+  let skill1CastTurn = -99;     // huntTurnCount when Skill 1 was last cast — opens the combo window
   let monsterBurnTurnsLeft = 0, monsterBurnDmgPerTurn = 0;       // Ignite (fire)
   let monsterDefDownTurnsLeft = 0, monsterDefDownAmount = 0;     // Seismic Slam (earth)
   let monsterAtkDownTurnsLeft = 0, monsterAtkDownAmount = 0;     // Riptide (water)
@@ -5159,6 +5184,45 @@
     light: { name:'PURIFY STRIKE', icon:'✨', minRatio:0.45, maxRatio:0.70, staminaCost:25, cooldown:3,
              desc:'Deal light damage, cure poison, and grant elemental resist.' }
   };
+
+  // ---------- second skill + combo ----------
+  // Every element also has a stronger Skill 2 (own cooldown). It unlocks once
+  // the hunter reaches SKILL2_UNLOCK_LEVEL, OR whenever the equipped weapon is
+  // SKILL2_UNLOCK_MIN_RARITY or better — either one is enough.
+  // COMBO: casting Skill 2 within SKILL_COMBO_WINDOW turns of casting Skill 1
+  // makes it hit SKILL_COMBO_DMG_MULT harder (the button glows while primed).
+  const SKILL2_UNLOCK_LEVEL = 10;
+  const SKILL2_UNLOCK_MIN_RARITY = 'rare';
+  const SKILL_COMBO_WINDOW = 2;
+  const SKILL_COMBO_DMG_MULT = 1.35;
+  const RARITY_RANK = { common:0, uncommon:1, rare:2, epic:3, legendary:4 };
+
+  const ELEMENT_SKILLS_2 = {
+    fire:  { name:'INFERNO BURST', icon:'🌋', minRatio:0.85, maxRatio:1.15, staminaCost:40, cooldown:4,
+             desc:'Heavy fire damage. Detonates any burn on the monster for all its remaining damage at once.' },
+    water: { name:'TIDAL CRUSH',   icon:'🌀', minRatio:0.80, maxRatio:1.10, staminaCost:40, cooldown:4,
+             desc:'Heavy water damage and a strong attack-down (-40%) on the monster.' },
+    wind:  { name:'TEMPEST CUT',   icon:'🌪️', minRatio:0.90, maxRatio:1.25, staminaCost:40, cooldown:4, hits:5, critBonus:0.20,
+             desc:'Five rapid slashes with a higher crit chance.' },
+    earth: { name:'TITAN CRUSH',   icon:'⛰️', minRatio:0.75, maxRatio:1.00, staminaCost:40, cooldown:4,
+             desc:'Heavy earth damage that breaks the monster\'s defense harder (-50%).' },
+    dark:  { name:'SOUL REND',     icon:'💀', minRatio:0.80, maxRatio:1.10, staminaCost:40, cooldown:4,
+             desc:'Heavy dark damage; drains 60% of it back as HP.' },
+    light: { name:'RADIANT NOVA',  icon:'🌟', minRatio:0.80, maxRatio:1.10, staminaCost:40, cooldown:4,
+             desc:'Heavy light damage, cures poison, and grants +30% elemental resist for 3 attacks.' }
+  };
+
+  function skill2Unlocked(){
+    if(heroLevel >= SKILL2_UNLOCK_LEVEL) return true;
+    const w = ITEMS.weapon.find(i => i.equipped);
+    return !!w && (RARITY_RANK[w.rarity] || 0) >= RARITY_RANK[SKILL2_UNLOCK_MIN_RARITY];
+  }
+  function skill2LockText(){
+    return 'unlocks at Hunter Lv ' + SKILL2_UNLOCK_LEVEL + ' or with a ' + SKILL2_UNLOCK_MIN_RARITY + '+ weapon equipped.';
+  }
+  function isComboPrimed(){
+    return (huntTurnCount - skill1CastTurn) <= SKILL_COMBO_WINDOW;
+  }
 
   // tints the flash/burst/glow effects below to match whichever element is casting
   const ELEMENT_SKILL_COLORS = {
@@ -5533,7 +5597,7 @@
   }
 
   function setButtonsEnabled(enabled){
-    [btnLight, btnHeavy, btnDodge, btnItem, btnSkill].forEach(btn => btn.classList.toggle('turn-disabled', !enabled));
+    [btnLight, btnHeavy, btnDodge, btnItem, btnSkill, btnSkill2].forEach(btn => btn.classList.toggle('turn-disabled', !enabled));
   }
 
   function resetCombat(){
@@ -5555,7 +5619,7 @@
     bossPhase = 0; bossTimerEnraged = false;
     arenaMonster.classList.remove('enraged');
     poisonTurnsLeft = 0; poisonDmgPerTurn = 0; resistBuffTurnsLeft = 0; resistBuffAmount = 0;
-    skillCooldownLeft = 0;
+    skillCooldownLeft = 0; skill2CooldownLeft = 0; skill1CastTurn = -99;
     monsterBurnTurnsLeft = 0; monsterBurnDmgPerTurn = 0;
     monsterDefDownTurnsLeft = 0; monsterDefDownAmount = 0;
     monsterAtkDownTurnsLeft = 0; monsterAtkDownAmount = 0;
@@ -5785,17 +5849,46 @@
     const btn = document.getElementById('btnSkill');
     const circle = document.getElementById('skillCircle');
     const tag = document.getElementById('skillTag');
+    const cd = document.getElementById('skillCd');
     if(!btn || !circle || !tag) return;
-    const skill = heroStats.weaponElement && ELEMENT_SKILLS[heroStats.weaponElement];
+    const el = heroStats.weaponElement;
+    const skill = el && ELEMENT_SKILLS[el];
     if(!skill){
       circle.textContent = '✨';
       tag.textContent = 'SKILL';
+      if(cd) cd.textContent = '';
       btn.classList.add('on-cooldown'); // no elemental weapon equipped — nothing to use yet
-      return;
+    } else {
+      circle.textContent = skill.icon;
+      tag.textContent = skill.name.split(' ')[0];
+      btn.classList.toggle('on-cooldown', skillCooldownLeft > 0);
+      if(cd) cd.textContent = skillCooldownLeft > 0 ? skillCooldownLeft : '';
     }
-    circle.textContent = skill.icon;
-    tag.textContent = skill.name.split(' ')[0];
-    btn.classList.toggle('on-cooldown', skillCooldownLeft > 0);
+
+    // ---- second skill ----
+    const btn2 = document.getElementById('btnSkill2');
+    const circle2 = document.getElementById('skill2Circle');
+    const tag2 = document.getElementById('skill2Tag');
+    const cd2 = document.getElementById('skill2Cd');
+    if(!btn2 || !circle2 || !tag2) return;
+    const skill2 = el && ELEMENT_SKILLS_2[el];
+    btn2.classList.remove('combo-ready', 'skill-locked');
+    if(cd2) cd2.textContent = '';
+    if(!skill2){
+      circle2.textContent = '✨';
+      tag2.textContent = 'SKILL 2';
+      btn2.classList.add('on-cooldown');
+    } else if(!skill2Unlocked()){
+      circle2.textContent = '🔒';
+      tag2.textContent = 'LV' + SKILL2_UNLOCK_LEVEL;
+      btn2.classList.add('on-cooldown', 'skill-locked');
+    } else {
+      circle2.textContent = skill2.icon;
+      tag2.textContent = skill2.name.split(' ')[0];
+      btn2.classList.toggle('on-cooldown', skill2CooldownLeft > 0);
+      if(cd2) cd2.textContent = skill2CooldownLeft > 0 ? skill2CooldownLeft : '';
+      btn2.classList.toggle('combo-ready', skill2CooldownLeft <= 0 && isComboPrimed());
+    }
   }
 
   // applies each element's special effect on top of the damage the skill
@@ -5803,16 +5896,16 @@
   // beyond just its numbers
   function applySkillEffect(elementKey, dmgDealt){
     if(elementKey === 'fire'){
-      monsterBurnTurnsLeft = 3;
-      monsterBurnDmgPerTurn = Math.max(3, Math.round(dmgDealt * 0.25));
+      monsterBurnTurnsLeft = Math.max(monsterBurnTurnsLeft, 3);
+      monsterBurnDmgPerTurn = Math.max(monsterBurnDmgPerTurn, 3, Math.round(dmgDealt * 0.25));
       logMsg(currentMonster.name + ' is set ablaze!');
     } else if(elementKey === 'water'){
-      monsterAtkDownTurnsLeft = 2;
-      monsterAtkDownAmount = 25;
+      monsterAtkDownAmount = Math.max(monsterAtkDownTurnsLeft > 0 ? monsterAtkDownAmount : 0, 25);
+      monsterAtkDownTurnsLeft = Math.max(monsterAtkDownTurnsLeft, 2);
       logMsg(currentMonster.name + "'s next attacks are weakened!");
     } else if(elementKey === 'earth'){
-      monsterDefDownTurnsLeft = 3;
-      monsterDefDownAmount = Math.round((currentMonster.def || 0) * 0.35);
+      monsterDefDownAmount = Math.max(monsterDefDownTurnsLeft > 0 ? monsterDefDownAmount : 0, Math.round((currentMonster.def || 0) * 0.35));
+      monsterDefDownTurnsLeft = Math.max(monsterDefDownTurnsLeft, 3);
       logMsg(currentMonster.name + "'s defense is shattered!");
     } else if(elementKey === 'dark'){
       const heal = Math.round(dmgDealt * 0.4);
@@ -5834,12 +5927,53 @@
     renderStatusBadges();
   }
 
-  function useSkill(){
+  // extra effects of the second skill of each element; `detonated` is the
+  // burn damage Inferno Burst just released (0 if the monster wasn't burning)
+  function applySkill2Effect(elementKey, dmgDealt, detonated){
+    if(elementKey === 'fire'){
+      if(!detonated){
+        monsterBurnTurnsLeft = Math.max(monsterBurnTurnsLeft, 2);
+        monsterBurnDmgPerTurn = Math.max(monsterBurnDmgPerTurn, 3, Math.round(dmgDealt * 0.2));
+        logMsg(currentMonster.name + ' is set ablaze!');
+      }
+    } else if(elementKey === 'water'){
+      monsterAtkDownAmount = Math.max(monsterAtkDownTurnsLeft > 0 ? monsterAtkDownAmount : 0, 40);
+      monsterAtkDownTurnsLeft = Math.max(monsterAtkDownTurnsLeft, 3);
+      logMsg(currentMonster.name + "'s attacks are crushed by the tide!");
+    } else if(elementKey === 'earth'){
+      monsterDefDownAmount = Math.max(monsterDefDownTurnsLeft > 0 ? monsterDefDownAmount : 0, Math.round((currentMonster.def || 0) * 0.5));
+      monsterDefDownTurnsLeft = Math.max(monsterDefDownTurnsLeft, 3);
+      logMsg(currentMonster.name + "'s defense crumbles!");
+    } else if(elementKey === 'dark'){
+      const heal = Math.round(dmgDealt * 0.6);
+      playerHp = Math.min(playerMaxHp, playerHp + heal);
+      playerHpFill.style.width = (playerHp / playerMaxHp * 100) + '%';
+      playerHpNumber.textContent = playerHp + '/' + playerMaxHp;
+      logMsg('You rend their soul and drain ' + heal + ' HP!');
+    } else if(elementKey === 'light'){
+      if(poisonTurnsLeft > 0){
+        poisonTurnsLeft = 0; poisonDmgPerTurn = 0;
+        logMsg('The poison is purified!');
+      }
+      resistBuffTurnsLeft = Math.max(resistBuffTurnsLeft, 3);
+      resistBuffAmount = Math.max(resistBuffAmount, 30);
+      logMsg('Radiant light surrounds you — elemental resist +30% for 3 attacks!');
+    }
+    // wind's Tempest Cut has no extra status — its five hits and crit bonus are the effect
+    renderMonsterStatusBadges();
+    renderStatusBadges();
+  }
+
+  // slot 1 = the element's first skill, slot 2 = its stronger second skill
+  function useSkill(slot){
+    slot = (slot === 2) ? 2 : 1;
     if(fightOver || turn !== 'player') return;
     const elementKey = heroStats.weaponElement;
-    const skill = elementKey && ELEMENT_SKILLS[elementKey];
+    const skill = elementKey && (slot === 2 ? ELEMENT_SKILLS_2[elementKey] : ELEMENT_SKILLS[elementKey]);
     if(!skill){ logMsg('Equip an elemental weapon to use a Skill!'); return; }
-    if(skillCooldownLeft > 0){ logMsg(skill.name + ' is on cooldown (' + skillCooldownLeft + ' more turn' + (skillCooldownLeft===1?'':'s') + ').'); return; }
+    if(slot === 2 && !skill2Unlocked()){ logMsg(skill.name + ' is locked — ' + skill2LockText()); return; }
+    const cdLeft = slot === 2 ? skill2CooldownLeft : skillCooldownLeft;
+    if(cdLeft > 0){ logMsg(skill.name + ' is on cooldown (' + cdLeft + ' more turn' + (cdLeft===1?'':'s') + ').'); return; }
     if(stamina < skill.staminaCost){ logMsg('Not enough stamina!'); return; }
 
     stamina = Math.max(0, stamina - skill.staminaCost);
@@ -5847,16 +5981,27 @@
     staminaNumber.textContent = stamina + '/' + playerMaxStamina;
 
     const hits = skill.hits || 1;
-    const critChance = 0.18 + (heroStats.luck || 0) / 200;
+    const critChance = 0.18 + (heroStats.luck || 0) / 200 + (skill.critBonus || 0);
+    // Skill 2 cast soon after Skill 1 = COMBO: extra damage
+    const comboPrimed = slot === 2 && isComboPrimed();
     let totalDmg = 0;
     let anyCrit = false;
     for(let i=0; i<hits; i++){
-      const dmg = computeAttackDamage(skill.minRatio / hits, skill.maxRatio / hits);
+      let dmg = computeAttackDamage(skill.minRatio / hits, skill.maxRatio / hits);
+      if(comboPrimed) dmg = Math.round(dmg * SKILL_COMBO_DMG_MULT);
       const crit = Math.random() < critChance;
       const finalDmg = crit ? Math.floor(dmg*1.5) : dmg;
       totalDmg += finalDmg;
       anyCrit = anyCrit || crit;
       monsterHp = Math.max(0, monsterHp - finalDmg);
+    }
+    // Inferno Burst releases every remaining tick of burn in one go
+    let detonated = 0;
+    if(slot === 2 && elementKey === 'fire' && monsterBurnTurnsLeft > 0){
+      detonated = monsterBurnTurnsLeft * monsterBurnDmgPerTurn;
+      monsterBurnTurnsLeft = 0; monsterBurnDmgPerTurn = 0;
+      monsterHp = Math.max(0, monsterHp - detonated);
+      totalDmg += detonated;
     }
     const superEffective = !!(elementKey && currentMonster.element
       && elementAdvantage(elementKey, currentMonster.element) === 1);
@@ -5870,11 +6015,18 @@
     playSkillCastAnimation(elementKey, skill.icon);
     spawnDamage(totalDmg, anyCrit, superEffective);
     SFX.swing(); SFX.crit();
-    logMsg(skill.icon + ' ' + skill.name + '! ' + (superEffective ? 'Super effective! ' : '') + '-' + totalDmg + ' HP');
+    logMsg(skill.icon + ' ' + skill.name + '! ' + (comboPrimed ? 'COMBO! ' : '') + (superEffective ? 'Super effective! ' : '') + '-' + totalDmg + ' HP');
+    if(detonated) logMsg('The burning flames detonate! (+' + detonated + ')');
 
-    applySkillEffect(elementKey, totalDmg);
-
-    skillCooldownLeft = skill.cooldown;
+    if(slot === 2){
+      applySkill2Effect(elementKey, totalDmg, detonated);
+      skill2CooldownLeft = skill.cooldown;
+      skill1CastTurn = -99; // the combo is spent
+    } else {
+      applySkillEffect(elementKey, totalDmg);
+      skillCooldownLeft = skill.cooldown;
+      skill1CastTurn = huntTurnCount; // opens the combo window for Skill 2
+    }
     trackStat('skillsCast');
     updateSkillButton();
 
@@ -5911,6 +6063,7 @@
     // Skill cooldown and Seismic Slam's def-down debuff both count down
     // once per player turn
     if(skillCooldownLeft > 0) skillCooldownLeft -= 1;
+    if(skill2CooldownLeft > 0) skill2CooldownLeft -= 1;
     if(monsterDefDownTurnsLeft > 0){
       monsterDefDownTurnsLeft -= 1;
       if(monsterDefDownTurnsLeft === 0) logMsg(currentMonster.name + "'s defense recovers.");
@@ -5921,6 +6074,7 @@
     huntTurnCount += 1;
     const turnCounterEl = document.getElementById('combatTurnCounter');
     if(turnCounterEl) turnCounterEl.textContent = 'TURN ' + Math.min(huntTurnCount, MAX_HUNT_TURNS) + '/' + MAX_HUNT_TURNS;
+    updateSkillButton(); // the combo window depends on the turn count that was just bumped
   }
 
   function endPlayerTurn(){
@@ -6095,7 +6249,8 @@
 
   btnLight.addEventListener('click', ()=> doAttack(0.35, 0.6, 15, btnLight));
   btnHeavy.addEventListener('click', ()=> doAttack(0.85, 1.25, 30, btnHeavy));
-  btnSkill.addEventListener('click', useSkill);
+  btnSkill.addEventListener('click', ()=> useSkill(1));
+  btnSkill2.addEventListener('click', ()=> useSkill(2));
 
   btnDodge.addEventListener('click', ()=>{
     if(fightOver || turn !== 'player') return;
