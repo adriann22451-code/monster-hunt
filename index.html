@@ -1009,6 +1009,61 @@
     aspect-ratio:auto; background:none; border:0; box-shadow:none;
     overflow:visible; justify-content:flex-start; cursor:pointer;
   }
+
+  /* ---------- top battle HUD (hero left, monster right) ---------- */
+  .battle-hud{ position:relative; z-index:5; display:flex; gap:8px; margin:10px 14px 0 14px; align-items:stretch; }
+  .hud-card{
+    flex:1 1 0; min-width:0; padding:6px 8px 7px;
+    display:flex; flex-direction:column; gap:4px;
+    background: linear-gradient(180deg, rgba(24,17,12,0.88), rgba(12,8,6,0.8));
+    border:2px solid var(--line); border-top-width:3px;
+    box-shadow:0 3px 0 rgba(0,0,0,0.5);
+  }
+  .hud-hero{ border-top-color:var(--frost); }
+  .hud-monster{ border-top-color:var(--ember); }
+  .hud-head{ display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:16px; }
+  .hud-name{
+    font-family:'Press Start 2P', monospace; font-size:8px; color:var(--bone);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;
+  }
+  .hud-name .tier-badge{ margin-left:5px; }
+  .hud-lv{ font-family:'Press Start 2P', monospace; font-size:8px; color:var(--amber); flex-shrink:0; }
+  .hud-bar{ position:relative; height:21px; background:#000; border:2px solid #000; overflow:hidden; flex-shrink:0; }
+  .hud-bar.sta{ height:16px; }
+  .hud-bar-label, .hud-bar-num{
+    position:absolute; top:0; bottom:0; display:flex; align-items:center; z-index:3; pointer-events:none;
+    font-family:'Press Start 2P', monospace; color:var(--bone);
+    text-shadow:1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;
+  }
+  .hud-bar-label{ left:4px; font-size:8px; color:var(--bone-dim); }
+  .hud-bar-num{ right:4px; font-size:9px; }
+  .hud-bar.sta .hud-bar-num{ font-size:8px; }
+  .hud-part{ font-size:14px; line-height:1.15; min-height:16px; color:var(--bone-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hud-sub{ display:flex; gap:10px; font-size:13px; line-height:1.15; color:var(--bone-dim); }
+  .hud-sub b{ color:var(--bone); font-weight:normal; }
+  .hud-sub b.boss-up{ color:var(--blood); }
+  .hud-card{ position:relative; }
+  /* buff/debuff chips hang below their card instead of stretching it, so the
+     HUD keeps a fixed height no matter how many statuses are active */
+  .hud-card .status-badges{ position:absolute; left:0; right:0; top:calc(100% + 5px); margin:0; z-index:2; }
+  .hud-card .status-badges:empty{ display:none; }
+  /* the combat log sits under the HUD and its status chips */
+  .combat-log{ top:204px; }
+
+  /* ---------- characters stand ON the floor ----------
+     --ground is the distance from the bottom of the arena to the characters'
+     feet. It's set per element from ELEMENT_ARENA_GROUND in the JS, since each
+     arena background has its floor at a slightly different height. */
+  .combat-arena{ --ground:12%; }
+  .combat-arena .arena-monster{ bottom:var(--ground); }
+  .combat-arena .arena-hero{ bottom:var(--ground); }
+  /* soft contact shadow under each fighter so they read as grounded */
+  .arena-monster::after, .arena-hero::after{
+    content:''; position:absolute; z-index:-1; pointer-events:none;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.35) 45%, transparent 72%);
+  }
+  .arena-monster::after{ left:18%; right:18%; bottom:-7px; height:16px; }
+  .arena-hero::after{ left:4%; right:4%; bottom:-6px; height:14px; }
   .combat-controls #btnFlee{ left:8px; bottom:96px; width:52px; }
   .combat-controls #btnFlee .circle{ width:38px; height:38px; font-size:17px; }
 
@@ -1812,15 +1867,39 @@
       <div class="combat-timer" id="combatTurnCounter">TURN 1/15</div>
     </div>
 
-    <div class="monster-hud">
-      <div class="monster-hud-top">
-        <div class="monster-hud-name" id="monsterHudName">GRUBLING</div>
-        <div class="monster-hud-part" id="monsterHudPart">🪨 Cangkang utuh</div>
+    <!-- TOP BATTLE HUD: hero card on the left, monster card on the right -->
+    <div class="battle-hud">
+      <div class="hud-card hud-hero">
+        <div class="hud-head">
+          <span class="hud-name">HUNTER</span>
+          <span class="hud-lv" id="playerHudLv">LV 1</span>
+        </div>
+        <div class="hud-bar hp">
+          <div class="player-hp-fill" id="playerHpFill"></div>
+          <span class="hud-bar-label">HP</span>
+          <span class="hud-bar-num" id="playerHpNumber">100/100</span>
+        </div>
+        <div class="hud-bar sta">
+          <div class="stamina-fill" id="staminaFill"></div>
+          <span class="hud-bar-label">STA</span>
+          <span class="hud-bar-num" id="staminaNumber">100/100</span>
+        </div>
+        <div class="hud-sub"><span>ATK <b id="playerHudAtk">—</b></span><span>DEF <b id="playerHudDef">—</b></span></div>
+        <div class="status-badges" id="playerStatusBadges"></div>
       </div>
-      <div class="monster-hud-stats"><span>ATK <b id="monsterHudAtk">—</b></span><span>DEF <b id="monsterHudDef">—</b></span><span class="hp-number" id="monsterHpNumber">100/100</span></div>
-      <div class="hp-bar-track"><div class="hp-bar-fill" id="monsterHpFill"></div></div>
-      <div class="hp-notches"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="status-badges" id="monsterStatusBadges"></div>
+
+      <div class="hud-card hud-monster">
+        <div class="hud-head">
+          <span class="hud-name monster-hud-name" id="monsterHudName">GRUBLING</span>
+        </div>
+        <div class="hud-bar hp monster">
+          <div class="hp-bar-fill" id="monsterHpFill"></div>
+          <span class="hud-bar-num" id="monsterHpNumber">100/100</span>
+        </div>
+        <div class="hud-part" id="monsterHudPart">🪨 Cangkang utuh</div>
+        <div class="hud-sub"><span>ATK <b id="monsterHudAtk">—</b></span><span>DEF <b id="monsterHudDef">—</b></span></div>
+        <div class="status-badges" id="monsterStatusBadges"></div>
+      </div>
     </div>
 
     <div class="combat-log" id="combatLog"></div>
@@ -1843,20 +1922,6 @@
     </div>
 
     <div class="dodge-flash" id="dodgeFlash"></div>
-
-    <div class="player-hud">
-      <div class="status-badges" id="playerStatusBadges"></div>
-      <div class="stamina-row">
-        <div class="stamina-label">STAMINA</div>
-        <div class="stamina-track"><div class="stamina-fill" id="staminaFill"></div></div>
-        <div class="stamina-number" id="staminaNumber">100/100</div>
-      </div>
-      <div class="stamina-row">
-        <div class="stamina-label">HP</div>
-        <div class="stamina-track"><div class="player-hp-fill" id="playerHpFill"></div></div>
-        <div class="stamina-number" id="playerHpNumber">100/100</div>
-      </div>
-    </div>
 
     <div class="turn-banner" id="turnBanner">YOUR TURN</div>
 
@@ -5162,6 +5227,19 @@
     light: 'assets/arena_light.webp'
   };
 
+  // how far above the bottom of the arena the fighters' feet sit, per arena
+  // background. Bigger number = characters stand higher / further back on the
+  // floor. Tweak an element here if its floor line doesn't match.
+  const ELEMENT_ARENA_GROUND = {
+    default: '12%',
+    fire:  '12%',
+    water: '12%',
+    wind:  '12%',
+    earth: '12%',
+    dark:  '12%',
+    light: '12%'
+  };
+
   // one entry per rank tab. "featured" is the highlighted event at the top;
   // "quests" are the cards in the list below. locked entries have no
   // `monster` key (nothing to hunt yet) and just render a lock icon.
@@ -5861,6 +5939,15 @@
       const bg = ELEMENT_ARENA_BG[currentMonster.element];
       arenaBgEl.style.backgroundImage = bg ? "url('" + bg + "')" : '';
     }
+    combatArena.style.setProperty('--ground', ELEMENT_ARENA_GROUND[currentMonster.element] || ELEMENT_ARENA_GROUND.default);
+
+    // hero card in the top HUD
+    const hudLv = document.getElementById('playerHudLv');
+    if(hudLv) hudLv.textContent = 'LV ' + heroLevel;
+    const hudAtk = document.getElementById('playerHudAtk');
+    if(hudAtk) hudAtk.textContent = heroStats.atk;
+    const hudDef = document.getElementById('playerHudDef');
+    if(hudDef) hudDef.textContent = heroStats.def;
 
     monsterHp = monsterMaxHp; stamina = playerMaxStamina; playerHp = playerMaxHp; fightOver = false;
     turn = 'player'; playerDodging = false;
@@ -5951,7 +6038,7 @@
     pop.className = 'dmg-pop' + (crit ? ' crit' : '') + (superEffective ? ' super' : '');
     pop.textContent = '-' + amount;
     pop.style.left = (62 + Math.random()*12) + '%';
-    pop.style.top = (52 + Math.random()*8) + '%';
+    pop.style.top = (58 + Math.random()*8) + '%';
     combatArena.appendChild(pop);
     setTimeout(()=> pop.remove(), sp(700));
 
