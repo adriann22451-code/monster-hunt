@@ -1725,10 +1725,12 @@
   </div>
 
   <!-- ---------- BACKGROUND MUSIC ----------
-       "Zelda Style 8-bit Boss Theme" by HydroGene, CC0 (public domain, no
-       attribution required). Source: https://opengameart.org/content/zelda-style-8-bit-boss-theme -->
+       "Forgoten tomb ambience" by kindland, CC0 (public domain, no
+       attribution required). Dark, moody dungeon/tomb ambience — atmospheric
+       rather than melodic, meant to sit low under gameplay.
+       Source: https://opengameart.org/content/forgoten-tomb-ambience -->
   <audio id="bgMusic" loop preload="none">
-    <source src="https://opengameart.org/sites/default/files/8bit_jrpg_boss_battle.mp3" type="audio/mpeg">
+    <source src="https://opengameart.org/sites/default/files/Forgoten_tombs_1.mp3" type="audio/mpeg">
   </audio>
 
   <!-- ---------- SETTINGS SHEET ---------- -->
@@ -1894,7 +1896,7 @@
   const bgMusic = document.getElementById('bgMusic');
   const musicToggleBtn = document.getElementById('musicToggleBtn');
   const settingsMusicToggle = document.getElementById('settingsMusicToggle');
-  bgMusic.volume = 0.35;
+  bgMusic.volume = 0.22;
   function renderMusicState(){
     musicToggleBtn.textContent = '🎵';
     musicToggleBtn.style.opacity = musicOn ? '1' : '0.4';
