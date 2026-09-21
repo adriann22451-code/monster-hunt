@@ -3104,7 +3104,13 @@
         const n = 2 + (rnd() < 0.4 ? 1 : 0);
         return { key:'kill_elem:' + e, goal:n, icon:DAILY_ELEM_LABELS[e].split(' ')[0], text:'Defeat ' + n + ' ' + DAILY_ELEM_LABELS[e] + ' monsters', gold:100 + 70*n, xp:45 };
     } },
-    { id:'bounty',   make(){ return { key:'bountyKills', goal:1, icon:'🏆', text:'Complete 1 bounty hunt', gold:300, xp:60 }; } },
+    // follows the single daily bounty; skipped on days the bounty is a Tier A/S
+    // boss so this quest is never out of reach for a low-level hunter
+    { id:'bounty',   make(){
+        const k = getBountyKey(), m = k && MONSTERS[k];
+        if(!m || m.tier === 'A' || m.tier === 'S') return null;
+        return { key:'bountyKills', goal:1, icon:'🏆', text:"Defeat today's bounty: " + titleCase(m.name), gold:300, xp:60 };
+    } },
     { id:'dodge',    make(rnd){ const n = 3 + 2*Math.floor(rnd()*2); return { key:'dodges', goal:n, icon:'💨', text:'Fully dodge ' + n + ' attacks', gold:60 + 30*n, xp:25 }; } },
     { id:'skill',    make(rnd){ const n = 3 + Math.floor(rnd()*2); return { key:'skillsCast', goal:n, icon:'🔮', text:'Cast your elemental skill ' + n + ' times', gold:60 + 35*n, xp:30 }; } },
     { id:'flawless', make(){ return { key:'flawless', goal:1, icon:'✨', text:'Win a hunt without taking damage', gold:300, xp:60 }; } },
@@ -5312,18 +5318,55 @@
   // Quest board is now built automatically from each monster's `tier` field
   // instead of a hand-maintained per-rank list — add/change a monster's tier
   // in MONSTERS and this regenerates on its own, no duplicate bookkeeping.
-  // The "featured" monster per tier now works as a rotating bounty rather
-  // than a one-off event — it's still the first monster unlocked in that
-  // tier, but hunting it (from any tier tab, any time) pays out bonus gold
-  // instead of implying it's the only thing available to fight.
+  // ---------- daily bounty ----------
+  // Exactly ONE bounty is active at a time, across every tier. It is picked at
+  // random from all monsters, but seeded by the calendar date (same generator
+  // the daily quests use), so it stays the same all day no matter how often
+  // the game is reopened, and rolls over to a new monster at midnight. It never
+  // repeats the previous day's monster. Hunting it pays bonus gold + XP.
   const BOUNTY_GOLD_BONUS_PCT = 50;
   const TIER_ORDER = ['E','D','C','B','A','S'];
 
+  // Random but fair: the monsters are shuffled into a random order (a "cycle"),
+  // one per day, and every monster gets a turn before the next reshuffle — so
+  // no monster is picked twice in a row and none gets left out for weeks.
+  function bountyCycleOrder(keys, cycle){
+    const rnd = dailyRng('monsterhunt-bounty-' + keys.length + '-' + cycle);
+    const order = keys.slice();
+    for(let i = order.length - 1; i > 0; i--){
+      const j = Math.floor(rnd() * (i + 1));
+      const t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    return order;
+  }
+  function pickDailyBounty(dayStr){
+    const keys = Object.keys(MONSTERS);
+    if(!keys.length) return null;
+    if(keys.length === 1) return keys[0];
+    const p = dayStr.split('-').map(Number);
+    const dayNum = Math.floor(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000);
+    const n = keys.length;
+    const cycle = Math.floor(dayNum / n);
+    const order = bountyCycleOrder(keys, cycle);
+    // don't let a new cycle start with the monster the last cycle ended on
+    const prevLast = bountyCycleOrder(keys, cycle - 1)[n - 1];
+    if(order[0] === prevLast){ const t = order[0]; order[0] = order[1]; order[1] = t; }
+    return order[dayNum - cycle * n];
+  }
+  let bountyDay = null, bountyKeyCache = null;
+  function getBountyKey(){
+    const day = todayString();
+    if(day !== bountyDay){ bountyDay = day; bountyKeyCache = pickDailyBounty(day); }
+    return bountyKeyCache;
+  }
+
+  let questTiersDay = '';
   function buildQuestTiers(){
+    questTiersDay = todayString();
+    const bountyKey = getBountyKey();
     const board = {};
     TIER_ORDER.forEach(tier=>{
       const monsterKeys = Object.keys(MONSTERS).filter(k => MONSTERS[k].tier === tier);
-      const bountyKey = monsterKeys.length ? monsterKeys[0] : null;
       const quests = monsterKeys.map(k=>{
         const m = MONSTERS[k];
         const baseReward = Math.round((m.goldMin + m.goldMax) / 2);
@@ -5335,9 +5378,12 @@
           bounty: isBounty
         };
       });
+      // the panel at the top of a tier shows today's bounty if it lives in this
+      // tier, otherwise just the first monster of the tier as a plain target
+      const tierHasBounty = monsterKeys.indexOf(bountyKey) !== -1;
       board[tier] = {
         featured: quests.length
-          ? { monster: bountyKey, tag:'🏆 FEATURED BOUNTY' }
+          ? (tierHasBounty ? { monster: bountyKey, tag:'🏆 FEATURED BOUNTY' } : { monster: monsterKeys[0], tag:'★ QUEST TARGET' })
           : { name:'VOIDFANG — ???', emoji:'🌑', tag:'★ SECRET HUNT', locked:true, elemLabel:'Secret' },
         quests: quests.length ? quests : [{ name:'VOIDFANG — ???', locked:true, elemLabel:'Secret' }]
       };
@@ -5350,10 +5396,16 @@
   // checked straight off the data model (not whichever tab happens to be
   // open), so the gold bonus always matches what the player actually fought
   function isBountyMonster(monsterKey){
-    const mm = MONSTERS[monsterKey];
-    if(!mm || !mm.tier) return false;
-    const data = QUEST_TIERS[mm.tier];
-    return !!(data && data.featured && data.featured.monster === monsterKey);
+    return !!monsterKey && !!MONSTERS[monsterKey] && monsterKey === getBountyKey();
+  }
+
+  // the board is built once at load; if the calendar day changed since then
+  // (tab left open overnight) rebuild it so the new day's bounty shows up
+  function refreshQuestTiersIfNewDay(){
+    if(questTiersDay === todayString()) return false;
+    const fresh = buildQuestTiers();
+    Object.keys(fresh).forEach(t => { QUEST_TIERS[t] = fresh[t]; });
+    return true;
   }
 
   function titleCase(str){
@@ -5376,13 +5428,18 @@
     const fMonster = data.featured.monster ? MONSTERS[data.featured.monster] : null;
     const fName = fMonster ? fMonster.name : (data.featured.name || '???');
 
+    // the ribbon always shows today's one bounty, whichever tier tab is open
+    const bKey = getBountyKey();
+    const bMonster = bKey ? MONSTERS[bKey] : null;
     const ribbon = document.querySelector('#screen-menu .ribbon');
-    if(ribbon) ribbon.innerHTML = '<span class="dot"></span>' + (fMonster
-      ? ('BOUNTY: ' + fName + ' — +' + BOUNTY_GOLD_BONUS_PCT + '% GOLD')
+    if(ribbon) ribbon.innerHTML = '<span class="dot"></span>' + (bMonster
+      ? ('BOUNTY: ' + bMonster.name + ' (' + bMonster.tier + ') — +' + BOUNTY_GOLD_BONUS_PCT + '% GOLD')
       : (fName + ' AWAITS'));
 
+    // the hunt button's sub-text describes the target of the tier being viewed
+    const featuredIsBounty = !!fMonster && data.featured.monster === bKey;
     const sub = document.querySelector('#screen-menu .btn.primary .sub');
-    if(sub) sub.textContent = 'Tier ' + tier + ' — Bounty: ' + titleCase(fName) + (fMonster ? ' (+Gold)' : '');
+    if(sub) sub.textContent = 'Tier ' + tier + ' — ' + (featuredIsBounty ? 'Bounty: ' : 'Target: ') + titleCase(fName) + (featuredIsBounty ? ' (+Gold)' : '');
   }
 
   // Fills the featured panel (icon/name/element/desc/stats + the HUNT NOW
@@ -5446,6 +5503,7 @@
   }
 
   function renderQuestBoard(tier){
+    refreshQuestTiersIfNewDay();
     const data = QUEST_TIERS[tier];
     if(!data) return;
     currentTier = tier;
@@ -7274,6 +7332,11 @@
     const dailyScreen = document.getElementById('screen-daily');
     if(dailyScreen && dailyScreen.classList.contains('active')) renderDaily();
     else if(rolled) updateDailyBtn();
+    if(questTiersDay !== todayString()){
+      const questScreen = document.getElementById('screen-quest');
+      if(questScreen && questScreen.classList.contains('active')) renderQuestBoard(currentTier);
+      else { refreshQuestTiersIfNewDay(); updateMenuEvent(currentTier); }
+    }
   }, 30000);
 </script>
 
