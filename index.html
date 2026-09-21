@@ -1075,7 +1075,7 @@
       "assets/material_stormwing_crystal.webp","assets/material_stormwing_feather.webp","assets/potion_antidote.webp",
       "assets/potion_elemental_resist.webp","assets/potion_health.webp","assets/potion_health_greater.webp","assets/potion_phoenix.webp",
       "assets/potion_stamina.webp","assets/quest_board.webp","assets/rockhide.webp","assets/stormwing.webp",
-      "assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
+      "assets/talisman_dark.webp","assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
       "assets/talisman_wind.webp","assets/village_bg.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
       "assets/weapon_dark_legendary.webp","assets/weapon_dark_rare.webp","assets/weapon_dark_uncommon.webp","assets/weapon_earth_common.webp",
       "assets/weapon_earth_epic.webp","assets/weapon_earth_legendary.webp","assets/weapon_earth_rare.webp","assets/weapon_earth_uncommon.webp",
@@ -1938,6 +1938,7 @@
       { key:'talisman_water',    name:'Water Talisman',    sub:'Talisman', icon:'🧿', img:'assets/talisman_water.webp',    rarity:'rare',      atk:'—', elem:'Water Res +15',     desc:'Carved with wave patterns. Always feels faintly damp. Passive: regenerate +5 extra stamina at the start of every turn. Craft it from hunted materials.', locked:true },
       { key:'talisman_wind',     name:'Wind Talisman',     sub:'Talisman', icon:'🧿', img:'assets/talisman_wind.webp',     rarity:'rare',      atk:'—', elem:'Wind Res +15',      desc:'Light as a feather. Hums softly when the wind picks up. Passive: +15% chance to fully dodge while bracing. Craft it from hunted materials.', locked:true },
       { key:'talisman_lightning',name:'Radiant Talisman',sub:'Talisman', icon:'🧿', img:'assets/talisman_lightning.webp',rarity:'epic',      atk:'—', elem:'Light Res +18', desc:'Glows faintly, as if holding back the sun itself. Passive: 50% chance to resist poison entirely. Craft it from hunted materials.', locked:true },
+      { key:'talisman_dark',     name:'Dark Talisman',     sub:'Talisman', icon:'🧿', img:'assets/talisman_dark.webp',     rarity:'epic',      atk:'—', elem:'Dark Res +18',      desc:'A cold void-glass charm that hums with quiet hunger. Passive: heal for 8% of the damage dealt on every Light/Heavy attack. Craft it from hunted materials.', locked:true },
       { key:'accessory_hunters_ring', name:"Hunter's Ring", sub:'Ring', icon:'💍', img:'assets/accessory_hunters_ring.webp', rarity:'common', atk:'—', elem:'HP +10', desc:'A worn bronze ring passed down between hunters. Nothing special, but reliable. Starter gear — claim it from your Inbox.', locked:true },
       { key:'accessory_lucky_charm', name:'Lucky Charm Pendant', sub:'Pendant', icon:'🍀', img:'assets/accessory_lucky_charm.webp', rarity:'rare', atk:'—', elem:'Luck +10', desc:'A carved wooden clover on a leather cord. Hunters swear it works.', locked:true },
       { key:'accessory_void_amulet', name:'Void Amulet', sub:'Amulet', icon:'🔮', img:'assets/accessory_void_amulet.webp', rarity:'legendary', atk:'—', elem:'HP +20 · Dark +25', desc:'Matches the Voidfang Carapace. The gem seems to watch you back.', locked:true },
@@ -2491,6 +2492,11 @@
       { key:'material_sparkmite_dust',    qty:2 },
       { key:'material_lumen_dust',        qty:2 },
       { key:'material_stormwing_crystal', qty:2 }
+    ]},
+    talisman_dark: { category:'accessory', gold:120, materials:[
+      { key:'material_shadow_pelt',    qty:3 },
+      { key:'material_void_ichor',     qty:2 },
+      { key:'material_voidfang_claw',  qty:1 }
     ]},
     accessory_lucky_charm: { category:'accessory', gold:60, materials:[
       { key:'material_monster_bone', qty:3 },
@@ -4411,6 +4417,16 @@
       monsterBurnDmgPerTurn = Math.max(monsterBurnDmgPerTurn, Math.max(3, Math.round(finalDmg * 0.2)));
       logMsg('🧿 Your Fire Talisman sets ' + currentMonster.name + ' ablaze!');
       renderMonsterStatusBadges();
+    }
+
+    // Dark Talisman passive: every normal attack heals you for a small
+    // slice of the damage dealt — a guaranteed trickle, not a chance roll
+    if(heroStats.talismanKey === 'talisman_dark' && finalDmg > 0 && playerHp < playerMaxHp){
+      const drain = Math.max(1, Math.round(finalDmg * 0.08));
+      playerHp = Math.min(playerMaxHp, playerHp + drain);
+      playerHpFill.style.width = (playerHp / playerMaxHp * 100) + '%';
+      playerHpNumber.textContent = playerHp + '/' + playerMaxHp;
+      logMsg('🧿 Your Dark Talisman drains ' + drain + ' HP!');
     }
 
     btn.classList.add('on-cooldown');
