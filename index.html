@@ -1568,7 +1568,7 @@
       <div class="currency">
         <div class="chip currency-chip" data-currency="gold"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="goldAmount">0</span></div>
         <div class="chip currency-chip" data-currency="crystal"><span class="icon icon-img" style="background-image:url('assets/gem_premium.webp')"></span><span id="crystalAmount">0</span></div>
-        <div class="chip currency-chip" data-currency="ticket"><span class="icon">🎫</span><span class="ticket-amount" id="ticketAmount">5</span></div>
+        <div class="chip currency-chip" data-currency="ticket"><span class="icon">🎫</span><span class="ticket-amount" id="ticketAmount">10</span></div>
       </div>
       <div class="topbar-actions">
         <div class="settings-btn" id="achBtn">🏆</div>
@@ -1672,7 +1672,7 @@
         <div class="header-sub">Emberfall Village</div>
       </div>
       <div class="chip"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="questGoldAmount">0</span></div>
-      <div class="chip"><span class="icon">🎫</span><span class="ticket-amount" id="questTicketAmount">5</span></div>
+      <div class="chip"><span class="icon">🎫</span><span class="ticket-amount" id="questTicketAmount">10</span></div>
     </div>
 
     <div class="tabs">
@@ -2200,7 +2200,7 @@
     <div class="sheet pixel-frame">
       <div class="sheet-handle"></div>
       <div class="sheet-name" style="margin-bottom:6px;">OUT OF TICKETS</div>
-      <div class="sheet-desc" style="margin-top:0; border-top:none; padding-top:0;">You've used today's free hunt tickets. Buy one more with Crystal to keep hunting, or come back tomorrow.</div>
+      <div class="sheet-desc" style="margin-top:0; border-top:none; padding-top:0;">You've used today's 10 free hunt tickets. Buy one more with Crystal to keep hunting, or come back tomorrow for 10 fresh ones.</div>
       <div class="sheet-actions">
         <div class="sheet-btn buy-ticket" id="ticketBuyBtn"><span class="icon-img" style="width:12px; height:12px; margin-right:4px; vertical-align:middle; background-image:url('assets/gem_premium.webp')"></span>BUY · <span id="ticketBuyPrice">3</span></div>
         <div class="sheet-btn close" id="ticketSheetClose">CANCEL</div>
@@ -3338,7 +3338,7 @@
   // hoard. Now every hunter gets a handful of free tickets per real-world
   // day; once they're gone, the only way to keep hunting is spending
   // Crystal on more — that's what actually keeps Crystal scarce.
-  const DAILY_FREE_TICKETS = 5;
+  const DAILY_FREE_TICKETS = 10;
   const TICKET_CRYSTAL_PRICE = 3;
   let playerTickets = DAILY_FREE_TICKETS;
   let lastTicketDay = todayString();
@@ -7163,7 +7163,7 @@
   const CURRENCY_INFO = {
     gold:    { title: 'GOLD',    desc: 'Earned from hunts. Spent on gear, potions and crafting.', img: 'assets/gold_coin.webp' },
     crystal: { title: 'CRYSTAL', desc: 'Premium gem. Used for rare shop trades and scarce materials.', img: 'assets/gem_premium.webp' },
-    ticket:  { title: 'TICKET',  desc: 'Grants entry to hunts. Refills over time or from rewards.', emoji: '🎫' }
+    ticket:  { title: 'TICKET',  desc: 'Grants entry to hunts. You get 10 free every day; buy more with Crystal when you run out.', emoji: '🎫' }
   };
 
   let currencyToastTimer = null;
