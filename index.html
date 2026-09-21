@@ -690,6 +690,26 @@
     animation: telegraphPulse 0.8s ease-in-out infinite;
   }
   .telegraph-badge.show{ opacity:1; }
+  /* boss phase / enrage */
+  .phase-banner{
+    position:absolute; top:26%; left:50%; transform:translateX(-50%);
+    font-family:'Press Start 2P', monospace; font-size:18px; color:#ffd9a0;
+    text-shadow:0 0 14px #e0301a, 3px 3px 0 #000; white-space:nowrap; z-index:7;
+    opacity:0; pointer-events:none;
+  }
+  .phase-banner.show{ animation: phaseBannerPop 1.5s ease forwards; }
+  @keyframes phaseBannerPop{
+    0%{ opacity:0; transform:translateX(-50%) scale(0.6); }
+    15%{ opacity:1; transform:translateX(-50%) scale(1.18); }
+    30%{ transform:translateX(-50%) scale(1); }
+    80%{ opacity:1; }
+    100%{ opacity:0; transform:translateX(-50%) scale(1); }
+  }
+  .arena-monster.enraged .arena-monster-sprite,
+  .arena-monster.enraged span{ filter: drop-shadow(0 0 10px rgba(224,48,26,0.95)) saturate(1.35); }
+  .status-badge.enrage{ background: linear-gradient(180deg, #b3341f, #5c1408); }
+  .boss-mark{ position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:rgba(255,255,255,0.8); z-index:2; }
+  .monster-hud-stats b.boss-up{ color:var(--blood); }
   @keyframes telegraphPulse{ 0%,100%{ transform: translateX(-50%) scale(1);} 50%{ transform: translateX(-50%) scale(1.05);} }
 
   .dodge-flash{
@@ -1697,6 +1717,7 @@
 
     <div class="combat-arena" id="combatArena">
       <div class="telegraph-badge" id="telegraphBadge">⚡ BERSIAP SERANGAN KUAT!</div>
+      <div class="phase-banner" id="phaseBanner"></div>
       <div class="arena-hero" id="arenaHero">
         <div class="arena-hero-sprite"></div>
         <div class="arena-hero-slash">⚔</div>
@@ -2263,6 +2284,7 @@
     hurt(){ this._play(t => playTone(220, 0.12, 'sawtooth', t, 0.16)); },
     victory(){ this._play(t => [523,659,784,1047].forEach((f,i)=> playTone(f, 0.14, 'square', t+i*0.09, 0.14))); },
     defeat(){ this._play(t => [392,330,262].forEach((f,i)=> playTone(f, 0.2, 'triangle', t+i*0.13, 0.14))); },
+    roar(){ this._play(t => { playTone(110, 0.22, 'sawtooth', t, 0.2); playTone(82, 0.3, 'sawtooth', t+0.1, 0.2); playTone(55, 0.4, 'square', t+0.25, 0.16); }); },
     achieve(){ this._play(t => { playTone(784, 0.09, 'square', t, 0.12); playTone(1175, 0.16, 'square', t+0.09, 0.12); }); },
     levelUp(){ this._play(t => [659,784,988,1319,1568].forEach((f,i)=> playTone(f, 0.12, 'square', t+i*0.07, 0.14))); }
   };
@@ -2558,6 +2580,8 @@
     { id:'untouched_1',  cat:'combat', icon:'✨', name:'Untouched',        desc:'Win a hunt without taking any damage.', stat:'flawless', goal:1, reward:{ gold:200 } },
     { id:'untouched_10', cat:'combat', icon:'👻', name:'Ghost of the Wilds', desc:'Win 10 flawless hunts against C-tier or higher.', stat:'flawlessHigh', goal:10, reward:{ gold:1200, crystal:2 } },
     { id:'stoic_10',     cat:'combat', icon:'🧘', name:'Iron Will',        desc:'Win 10 hunts against C-tier or higher without using an item.', stat:'noItemHigh', goal:10, reward:{ gold:800, items:[{category:'potion', key:'potion_elemental_resist', qty:1}] } },
+    { id:'boss_5',        cat:'combat', icon:'👹', name:'Boss Hunter',      desc:'Defeat 5 bosses (A-tier or S-tier monsters).', stat:'bossKills', goal:5, reward:{ gold:1500, crystal:1 } },
+    { id:'enrage_1',      cat:'combat', icon:'🌋', name:'Calm in the Storm', desc:'Defeat a boss after it reaches its final phase or enrages.', stat:'enragedKills', goal:1, reward:{ gold:1000, items:[{category:'potion', key:'potion_health_greater', qty:1}] } },
     { id:'dodge_25',     cat:'combat', icon:'💨', name:'Nimble',           desc:'Fully dodge 25 attacks.',          stat:'dodges', goal:25,  reward:{ gold:250, items:[{category:'potion', key:'potion_stamina', qty:2}] } },
     { id:'dodge_100',    cat:'combat', icon:'🌪️', name:'Wind Dancer',      desc:'Fully dodge 100 attacks.',         stat:'dodges', goal:100, reward:{ gold:900, crystal:1 } },
     { id:'skill_25',     cat:'combat', icon:'🔥', name:'Elementalist',     desc:'Cast your elemental skill 25 times.', stat:'skillsCast', goal:25, reward:{ gold:400, items:[{category:'potion', key:'potion_antidote', qty:2}] } },
@@ -2577,7 +2601,7 @@
   const ACH_HIGH_TIERS = { C:1, B:1, A:1, S:1 };
   const achStats = {
     kills:0, bountyKills:0, flawless:0, flawlessHigh:0, noItemHigh:0,
-    dodges:0, skillsCast:0, potionsUsed:0, crafts:0, goldEarned:0,
+    dodges:0, skillsCast:0, potionsUsed:0, crafts:0, goldEarned:0, bossKills:0, enragedKills:0,
     killsByMonster:{}, killsByTier:{}
   };
   const achUnlocked = {};   // id -> true once the goal has been reached
@@ -2614,6 +2638,8 @@
     const high = !!(tier && ACH_HIGH_TIERS[tier]);
     if(high && info.flawless) achStats.flawlessHigh += 1;
     if(high && info.noItems) achStats.noItemHigh += 1;
+    if(info.boss) achStats.bossKills += 1;
+    if(info.boss && info.enraged) achStats.enragedKills += 1;
     dailyProgress('kills');
     if(mm && mm.element) dailyProgress('kill_elem:' + mm.element);
     if(info.bounty) dailyProgress('bountyKills');
@@ -3817,6 +3843,8 @@
     const mm = MONSTERS[monsterKey];
     let gained = XP_BY_TIER[mm && mm.tier] || 10;
     if(isBounty) gained = Math.round(gained * (1 + BOUNTY_XP_BONUS_PCT / 100));
+    const isBoss = !!(mm && bossConfig(mm)) && BOSS_REWARD_BONUS_PCT > 0;
+    if(isBoss) gained = Math.round(gained * (1 + BOSS_REWARD_BONUS_PCT / 100));
     const startLevel = heroLevel;
     if(heroLevel < MAX_HERO_LEVEL){
       heroXp += gained;
@@ -3829,6 +3857,7 @@
     saveGame();
     return {
       gained: gained,
+      boss: isBoss,
       startLevel: startLevel,
       newLevel: heroLevel,
       leveledUp: heroLevel > startLevel,
@@ -3922,6 +3951,12 @@
       if(weakAgainst.length){
         parts.push('Weak to ' + weakAgainst.map(function(el){ return ELEMENT_LABELS[el]; }).join(' / ') + ' attacks — bring gear of that element to deal bonus damage.');
       }
+    }
+    const bossCfg = bossConfig(mm);
+    if(bossCfg){
+      const at = bossCfg.thresholds.map(function(t){ return Math.round(t * 100) + '%'; }).join(' and ');
+      parts.push('BOSS — grows fiercer at ' + at + ' HP (and shrugs off ailments when it does), and enrages outright if the hunt drags past monster turn ' + BOSS_ENRAGE_TURN + '.'
+        + (BOSS_REWARD_BONUS_PCT > 0 ? ' Pays +' + BOSS_REWARD_BONUS_PCT + '% gold and XP.' : ''));
     }
     if(mm.loot && mm.loot.length){
       const lootNames = mm.loot.map(function(l){
@@ -5145,6 +5180,9 @@
     if(monsterAtkDownTurnsLeft > 0){
       html += '<div class="status-badge weaken">🌊 ATK DOWN x' + monsterAtkDownTurnsLeft + '</div>';
     }
+    const bossCfg = bossConfig();
+    if(bossCfg && bossPhase > 0) html += '<div class="status-badge enrage">💢 ' + bossCfg.names[bossPhase - 1] + '</div>';
+    if(bossTimerEnraged) html += '<div class="status-badge enrage">⏳ ENRAGE</div>';
     el.innerHTML = html;
   }
 
@@ -5180,6 +5218,114 @@
   // react — dodge, heal, whatever — before the empowered strike lands next
   let monsterTurnCount = 0;
   let telegraphPending = false; // true on the turn the monster actually unleashes the empowered hit
+
+  // ================= BOSS PHASES / ENRAGE =================
+  // Tier A and S monsters are "bosses". As their HP crosses each threshold
+  // they enter a new phase: attack goes up, the wind-up/empowered strike
+  // comes around faster, and every ailment on them (burn, def-down,
+  // atk-down) is shrugged off. Separately, a soft-enrage kicks in after
+  // BOSS_ENRAGE_TURN monster turns so a fight can't be stalled forever.
+  // A single monster can override its tier's default with its own
+  // `bossPhases: {...}` in its MONSTERS entry, or opt out entirely with
+  // `bossPhases: null`. Without that key it simply follows its tier.
+  //   thresholds: HP ratios that trigger phase 1, 2, ...
+  //   atk:        extra attack (+0.15 = +15%) while in that phase
+  //   telegraph:  a wind-up every N monster turns while in that phase (base game: 4)
+  const BOSS_PHASES = {
+    A: { thresholds:[0.5],        atk:[0.20],       telegraph:[3],    names:['ENRAGED'] },
+    S: { thresholds:[0.66, 0.33], atk:[0.15, 0.30], telegraph:[3, 2], names:['WRATH', 'FRENZY'] }
+  };
+  const BOSS_ENRAGE_TURN = 10;       // monster turns before a boss enrages regardless of its HP
+  const BOSS_ENRAGE_ATK = 0.20;      // extra attack from the soft-enrage (stacks with the phase bonus)
+  const BOSS_REWARD_BONUS_PCT = 20;  // extra gold & XP for beating a boss (0 = off)
+  let bossPhase = 0, bossTimerEnraged = false;
+
+  function bossConfig(mm){
+    const m = mm || currentMonster;
+    if(!m) return null;
+    if(Object.prototype.hasOwnProperty.call(m, 'bossPhases')) return m.bossPhases || null;
+    return BOSS_PHASES[m.tier] || null;
+  }
+  function bossAtkMult(){
+    const cfg = bossConfig();
+    if(!cfg) return 1;
+    let m = 1;
+    if(bossPhase > 0) m += cfg.atk[bossPhase - 1];
+    if(bossTimerEnraged) m += BOSS_ENRAGE_ATK;
+    return m;
+  }
+  function telegraphEvery(){
+    const cfg = bossConfig();
+    return (cfg && bossPhase > 0) ? cfg.telegraph[bossPhase - 1] : 4;
+  }
+  function refreshMonsterHudAtk(){
+    const el = document.getElementById('monsterHudAtk');
+    if(!el || !currentMonster || !currentMonster.atk) return;
+    const m = bossAtkMult();
+    el.textContent = Math.round(currentMonster.atk.min * m) + '-' + Math.round(currentMonster.atk.max * m);
+    el.classList.toggle('boss-up', m > 1);
+  }
+  // small white ticks on the monster's HP bar showing where each phase starts
+  function renderBossMarkers(){
+    const track = monsterHpFill.parentElement;
+    track.querySelectorAll('.boss-mark').forEach(n => n.remove());
+    const cfg = bossConfig();
+    if(!cfg) return;
+    cfg.thresholds.forEach(t => {
+      const tick = document.createElement('i');
+      tick.className = 'boss-mark';
+      tick.style.left = (t * 100) + '%';
+      track.appendChild(tick);
+    });
+  }
+  function showPhaseBanner(text){
+    const el = document.getElementById('phaseBanner');
+    if(!el) return;
+    el.textContent = text;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  }
+  function bossAnnounce(label, logText, purge){
+    if(purge){
+      const had = monsterBurnTurnsLeft > 0 || monsterDefDownTurnsLeft > 0 || monsterAtkDownTurnsLeft > 0;
+      monsterBurnTurnsLeft = 0; monsterBurnDmgPerTurn = 0;
+      monsterDefDownTurnsLeft = 0; monsterDefDownAmount = 0;
+      monsterAtkDownTurnsLeft = 0; monsterAtkDownAmount = 0;
+      logMsg(logText);
+      if(had) logMsg('It shrugs off every ailment!');
+    } else {
+      logMsg(logText);
+    }
+    arenaMonster.classList.add('enraged');
+    combatArena.classList.remove('arena-shake', 'arena-shake-heavy'); void combatArena.offsetWidth;
+    combatArena.classList.add('arena-shake-heavy');
+    showPhaseBanner(label + '!');
+    SFX.roar();
+    renderMonsterStatusBadges();
+    refreshMonsterHudAtk();
+  }
+  // called whenever the boss may have just lost HP; handles several thresholds crossed by one big hit
+  function checkBossPhase(){
+    const cfg = bossConfig();
+    if(!cfg || fightOver) return;
+    const ratio = monsterHp / monsterMaxHp;
+    let target = bossPhase;
+    while(target < cfg.thresholds.length && ratio <= cfg.thresholds[target]) target++;
+    if(target > bossPhase){
+      bossPhase = target;
+      const label = cfg.names[bossPhase - 1];
+      const faster = telegraphEvery() < 4;
+      bossAnnounce(label, currentMonster.name + ' enters ' + label + '! Its attacks grow stronger' + (faster ? ' and its strikes come faster.' : '.'), true);
+    }
+  }
+  function checkBossTimer(){
+    const cfg = bossConfig();
+    if(!cfg || bossTimerEnraged) return;
+    if(monsterTurnCount === BOSS_ENRAGE_TURN - 2) logMsg(currentMonster.name + ' grows restless...');
+    if(monsterTurnCount >= BOSS_ENRAGE_TURN){
+      bossTimerEnraged = true;
+      bossAnnounce('ENRAGE', currentMonster.name + ' flies into a rage — the hunt has dragged on too long!', false);
+    }
+  }
 
   // ---------- 2x speed toggle for grinding ----------
   let fastMode = false;
@@ -5246,8 +5392,10 @@
     let gold = rollQty(mm.goldMin || 15, mm.goldMax || 30);
     const bounty = isBountyMonster(monsterKey);
     if(bounty) gold = Math.round(gold * (1 + BOUNTY_GOLD_BONUS_PCT / 100));
+    const boss = !!bossConfig(mm) && BOSS_REWARD_BONUS_PCT > 0;
+    if(boss) gold = Math.round(gold * (1 + BOSS_REWARD_BONUS_PCT / 100));
 
-    return { gold: gold, drops: drops, crystal: crystal, bounty: bounty };
+    return { gold: gold, drops: drops, crystal: crystal, bounty: bounty, boss: boss };
   }
 
   // actually add the rolled loot into the player's material stack + gold total
@@ -5279,7 +5427,7 @@
       rewardMonsterEl.textContent = mm.emojiFallback || '❓';
     }
 
-    let html = '<div class="reward-row"><div class="rarity-bar r-common"></div><span class="icon icon-img" style="background-image:url(\'assets/gold_coin.webp\')"></span><span class="name">Gold' + (loot.bounty ? ' <span style="color:var(--amber);">🏆 Bounty +' + BOUNTY_GOLD_BONUS_PCT + '%</span>' : '') + '</span><span class="amount">+' + loot.gold + '</span></div>';
+    let html = '<div class="reward-row"><div class="rarity-bar r-common"></div><span class="icon icon-img" style="background-image:url(\'assets/gold_coin.webp\')"></span><span class="name">Gold' + (loot.bounty ? ' <span style="color:var(--amber);">🏆 Bounty +' + BOUNTY_GOLD_BONUS_PCT + '%</span>' : '') + (loot.boss ? ' <span style="color:var(--blood);">👹 Boss +' + BOSS_REWARD_BONUS_PCT + '%</span>' : '') + '</span><span class="amount">+' + loot.gold + '</span></div>';
     if(loot.crystal){
       html += '<div class="reward-row"><div class="rarity-bar r-epic"></div><span class="icon icon-img" style="background-image:url(\'assets/gem_premium.webp\')"></span><span class="name">Crystal</span><span class="amount">+' + loot.crystal + '</span></div>';
     }
@@ -5291,6 +5439,7 @@
     if(xpResult){
       html += '<div class="reward-row"><div class="rarity-bar r-uncommon"></div><span class="icon">⭐</span><span class="name">XP'
         + (loot.bounty ? ' <span style="color:var(--amber);">🏆 Bounty +' + BOUNTY_XP_BONUS_PCT + '%</span>' : '')
+        + (xpResult.boss ? ' <span style="color:var(--blood);">👹 Boss +' + BOSS_REWARD_BONUS_PCT + '%</span>' : '')
         + '<small>' + (xpResult.atMax ? 'Max level reached' : ('Lv ' + xpResult.newLevel + ' · ' + xpResult.xpNow + ' / ' + xpResult.xpNeed)) + '</small></span>'
         + '<span class="amount">+' + xpResult.gained + '</span></div>';
       if(xpResult.leveledUp){
@@ -5331,11 +5480,15 @@
     monsterHp = monsterMaxHp; stamina = playerMaxStamina; playerHp = playerMaxHp; fightOver = false;
     turn = 'player'; playerDodging = false;
     fightTookDamage = false; fightUsedItem = false;
+    bossPhase = 0; bossTimerEnraged = false;
+    arenaMonster.classList.remove('enraged');
     poisonTurnsLeft = 0; poisonDmgPerTurn = 0; resistBuffTurnsLeft = 0; resistBuffAmount = 0;
     skillCooldownLeft = 0;
     monsterBurnTurnsLeft = 0; monsterBurnDmgPerTurn = 0;
     monsterDefDownTurnsLeft = 0; monsterDefDownAmount = 0;
     monsterAtkDownTurnsLeft = 0; monsterAtkDownAmount = 0;
+    renderBossMarkers();
+    refreshMonsterHudAtk();
     huntTurnCount = 1; monsterTurnCount = 0; telegraphPending = false;
     const turnCounterEl = document.getElementById('combatTurnCounter');
     if(turnCounterEl) turnCounterEl.textContent = 'TURN 1/' + MAX_HUNT_TURNS;
@@ -5477,8 +5630,11 @@
     dailyCollect = [];   // daily quests finished by this kill are listed on the reward screen instead of toasting
     grantLoot(loot);
     const xpResult = grantXp(currentMonsterKey, loot.bounty);
+    const bossCfg = bossConfig(currentMonster);
     const newAchievements = recordKill(currentMonsterKey, {
-      bounty: loot.bounty, flawless: !fightTookDamage, noItems: !fightUsedItem
+      bounty: loot.bounty, flawless: !fightTookDamage, noItems: !fightUsedItem,
+      boss: !!bossCfg,
+      enraged: !!bossCfg && (bossPhase >= bossCfg.thresholds.length || bossTimerEnraged)
     });
     const newDailies = dailyCollect || [];
     dailyCollect = null;
@@ -5697,6 +5853,7 @@
 
   function endPlayerTurn(){
     if(fightOver) return;
+    checkBossPhase(); // the player's hit may have just pushed a boss into its next phase
     turn = 'monster';
     setButtonsEnabled(false);
     turnBanner.textContent = currentMonster.name + "'S TURN";
@@ -5732,10 +5889,15 @@
       }
     }
 
-    // Every 4th monster turn (when nothing is already telegraphed), the monster
-    // winds up instead of attacking: no damage this turn, but the player gets
-    // an extra turn to dodge/heal before the empowered strike lands next.
-    if(!telegraphPending && monsterTurnCount % 4 === 0){
+    // boss soft-enrage timer, and a phase check in case the burn tick above crossed a threshold
+    checkBossPhase();
+    checkBossTimer();
+
+    // Every 4th monster turn (every 3rd/2nd in a boss's later phases) — when
+    // nothing is already telegraphed — the monster winds up instead of
+    // attacking: no damage this turn, but the player gets an extra turn to
+    // dodge/heal before the empowered strike lands next.
+    if(!telegraphPending && monsterTurnCount % telegraphEvery() === 0){
       telegraphPending = true;
       turnBanner.textContent = currentMonster.name + ' IS CHARGING...';
       telegraphBadge.classList.add('show');
@@ -5754,6 +5916,7 @@
     const mAtk = currentMonster.atk || { min:8, max:18 };
     let mDmg = mAtk.min + Math.random()*(mAtk.max - mAtk.min);
     if(empowered) mDmg *= 1.7;
+    mDmg *= bossAtkMult(); // boss phases / soft-enrage
     // Riptide (water skill) weakens the monster's next attacks
     if(monsterAtkDownTurnsLeft > 0) mDmg *= (1 - monsterAtkDownAmount/100);
     const mitigation = 100 / (100 + heroStats.def * 4);
