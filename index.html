@@ -1429,6 +1429,7 @@
       "assets/potion_elemental_resist.webp","assets/potion_health.webp","assets/potion_health_greater.webp","assets/potion_phoenix.webp",
       "assets/potion_stamina.webp","assets/quest_board.webp","assets/rockhide.webp","assets/stormwing.webp",
       "assets/galehorn.webp","assets/deepmaw.webp","assets/skyrender.webp",
+      "assets/titanback.webp","assets/material_titanback_shard.webp","assets/material_quake_geode.webp","assets/material_worldroot_seed.webp",
       "assets/brinefang.webp","assets/material_brinefang_tooth.webp","assets/material_brinefang_scale.webp","assets/material_brinefang_spine.webp",
       "assets/material_galehorn_horn.webp","assets/material_tempest_fleece.webp","assets/material_cyclone_heart.webp",
       "assets/material_deepmaw_plate.webp","assets/material_abyssal_pearl.webp","assets/material_tidal_core.webp",
@@ -2645,7 +2646,11 @@
       // --- Skyrender (Wind, Tier S) ---
       { key:'material_skyrender_scale',   name:'Skyrender Storm Scale',  sub:'Monster Material', icon:'🐉', img:'assets/material_skyrender_scale.webp',   rarity:'common',    atk:'—', elem:'—', qty:0, desc:'A slate-silver dragon scale with lightning still running along its edge.', locked:false },
       { key:'material_thunderglass_shard',name:'Thunderglass Shard',     sub:'Rare Material',    icon:'⚡', img:'assets/material_thunderglass_shard.webp', rarity:'rare',      atk:'—', elem:'—', qty:0, crystalPrice:3,  desc:'Lightning that struck something and turned to glass, the bolt still frozen inside.', locked:false },
-      { key:'material_eye_of_the_storm',  name:'Eye of the Storm',       sub:'Epic Material',    icon:'👁️', img:'assets/material_eye_of_the_storm.webp',  rarity:'legendary', atk:'—', elem:'—', qty:0, crystalPrice:12, desc:'A calm white eye ringed by a raging storm. Looking into it feels like being watched back.', locked:false }
+      { key:'material_eye_of_the_storm',  name:'Eye of the Storm',       sub:'Epic Material',    icon:'👁️', img:'assets/material_eye_of_the_storm.webp',  rarity:'legendary', atk:'—', elem:'—', qty:0, crystalPrice:12, desc:'A calm white eye ringed by a raging storm. Looking into it feels like being watched back.', locked:false },
+      // --- Titanback (Earth, Tier S) ---
+      { key:'material_titanback_shard',   name:'Titanback Ridge Shard',  sub:'Monster Material', icon:'🪨', img:'assets/material_titanback_shard.webp',   rarity:'common',    atk:'—', elem:'—', qty:0, desc:'A slab of mountain rock broken off a stone beast, moss on top and a molten seam running through it.', locked:false },
+      { key:'material_quake_geode',       name:'Quake Geode',            sub:'Rare Material',    icon:'💎', img:'assets/material_quake_geode.webp',       rarity:'rare',      atk:'—', elem:'—', qty:0, crystalPrice:3,  desc:'A cracked stone shell packed with amber crystals. It hums faintly whenever the ground shifts.', locked:false },
+      { key:'material_worldroot_seed',    name:'Worldroot Seed',         sub:'Epic Material',    icon:'🌱', img:'assets/material_worldroot_seed.webp',    rarity:'legendary', atk:'—', elem:'—', qty:0, crystalPrice:12, desc:'A stone seed bound in golden roots, one small green shoot already breaking through the top.', locked:false }
     ],
     potion: [
       { key:'potion_health',         name:'Health Potion',           sub:'Recovery Item', icon:'🧪', img:'assets/potion_health.webp',         rarity:'common',    atk:'—', elem:'—', qty:0, shopPrice:28,  desc:'Restores a moderate amount of health. Every hunter carries a few.', locked:false },
@@ -5192,7 +5197,22 @@
         { key:'material_eye_of_the_storm',   chance:0.1,  min:1, max:1 },
         { key:'material_singularity_shard',  chance:0.15, min:1, max:2 }
       ],
-      anims: { idle: { url: 'assets/skyrender.webp', frameW: 256, frameH: 384, bgSize: '256px 384px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } }
+      anims: { idle: { url: 'assets/skyrender.webp', frameW: 256, frameH: 384, bgSize: '256px 384px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } },
+    titanback: { name: 'TITANBACK', part: '⛰️ Ridge intact', emojiFallback: '🦏', icon: 'assets/titanback.webp',
+      tier: 'S',
+      desc: 'An ancient stone behemoth with a whole mountain ridge growing along its back, roots and crystal and all. Tremors in the valley below Emberfall are said to be its footsteps.',
+      hp: 2700, atk: { min:24, max:34 }, def: 34, element: 'earth',
+      // weakness to Fire (Fire beats Earth) comes from the elemental wheel
+      resist: { earth:50 },
+      goldMin: 260, goldMax: 340,
+      loot: [
+        { key:'material_titanback_shard',   chance:1,    min:3, max:5 },
+        { key:'material_beast_hide',        chance:0.25, min:1, max:2 },
+        { key:'material_quake_geode',       chance:0.3,  min:1, max:2 },
+        { key:'material_worldroot_seed',    chance:0.1,  min:1, max:1 },
+        { key:'material_singularity_shard', chance:0.15, min:1, max:2 }
+      ],
+      anims: { idle: { url: 'assets/titanback.webp', frameW: 256, frameH: 286, bgSize: '256px 286px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } }
   };
 
   // ================= SPRITE ANIMATOR (generic, dipakai semua monster) =================
