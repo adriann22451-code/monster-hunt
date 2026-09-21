@@ -1429,6 +1429,7 @@
       "assets/potion_elemental_resist.webp","assets/potion_health.webp","assets/potion_health_greater.webp","assets/potion_phoenix.webp",
       "assets/potion_stamina.webp","assets/quest_board.webp","assets/rockhide.webp","assets/stormwing.webp",
       "assets/galehorn.webp","assets/deepmaw.webp","assets/skyrender.webp",
+      "assets/brinefang.webp","assets/material_brinefang_tooth.webp","assets/material_brinefang_scale.webp","assets/material_brinefang_spine.webp",
       "assets/material_galehorn_horn.webp","assets/material_tempest_fleece.webp","assets/material_cyclone_heart.webp",
       "assets/material_deepmaw_plate.webp","assets/material_abyssal_pearl.webp","assets/material_tidal_core.webp",
       "assets/material_skyrender_scale.webp","assets/material_thunderglass_shard.webp","assets/material_eye_of_the_storm.webp",
@@ -2631,6 +2632,8 @@
       { key:'material_sparkmite_dust',   name:'Sparkmite Static Dust', sub:'Monster Material', icon:'💨', img:'assets/material_sparkmite_dust.webp', rarity:'common', atk:'—', elem:'—', qty:0, desc:'Wing fragments that crackle faintly with static charge.', locked:false },
       { key:'material_emberfang_fang',   name:'Emberfang Fang',     sub:'Monster Material', icon:'🦴', img:'assets/material_emberfang_fang.webp',   rarity:'common',    atk:'—', elem:'—', qty:0, desc:'A canine fang still smoldering faintly with inner heat.', locked:false },
       { key:'material_brinefang_tooth',  name:'Brinefang Tooth',    sub:'Monster Material', icon:'🦷', img:'assets/material_brinefang_tooth.webp',  rarity:'common',    atk:'—', elem:'—', qty:0, desc:'A serrated tooth still humming with current, veined with faint bioluminescent light.', locked:false },
+      { key:'material_brinefang_scale',   name:'Brinefang Current Scale', sub:'Rare Material', icon:'🌊', img:'assets/material_brinefang_scale.webp', rarity:'rare', atk:'—', elem:'—', qty:0, crystalPrice:3, desc:'A ridged scale with a live current running under the plate. It stings if you hold it wet.', locked:false },
+      { key:'material_brinefang_spine',   name:'Brinefang Undertow Spine', sub:'Epic Material', icon:'🦴', img:'assets/material_brinefang_spine.webp', rarity:'epic', atk:'—', elem:'—', qty:0, crystalPrice:6, desc:'A dorsal spine torn from a flood-surge predator, still crackling as if the undertow were inside it.', locked:false },
       // --- Galehorn (Wind, Tier C) ---
       { key:'material_galehorn_horn',     name:'Galehorn Horn Fragment', sub:'Monster Material', icon:'🐏', img:'assets/material_galehorn_horn.webp',     rarity:'common',    atk:'—', elem:'—', qty:0, desc:'A broken spiral of ram horn, still humming with a thin curl of wind.', locked:false },
       { key:'material_tempest_fleece',    name:'Tempest Fleece',         sub:'Rare Material',    icon:'☁️', img:'assets/material_tempest_fleece.webp',    rarity:'rare',      atk:'—', elem:'—', qty:0, crystalPrice:3,  desc:'A bundle of storm-cloud wool, static crackling through every strand.', locked:false },
@@ -5134,9 +5137,11 @@
         { key:'material_brinefang_tooth',  chance:1,    min:2, max:4 },
         { key:'material_monster_bone',     chance:0.25, min:1, max:2 },
         { key:'material_aquafin_scale',    chance:0.3,  min:1, max:2 },
-        { key:'material_aquafin_membrane', chance:0.15, min:1, max:1 }
+        { key:'material_aquafin_membrane', chance:0.15, min:1, max:1 },
+        { key:'material_brinefang_scale',  chance:0.18, min:1, max:1 },
+        { key:'material_brinefang_spine',  chance:0.05, min:1, max:1 }
       ],
-      anims: { idle: { url: 'assets/brinefang.webp', frameW: 243, frameH: 256, bgSize: '243px 256px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } },
+      anims: { idle: { url: 'assets/brinefang.webp', frameW: 219, frameH: 274, bgSize: '219px 274px', total: 1, fps: 1, loop: true, positions: [[0,0]] } } },
     galehorn:  { name: 'GALEHORN',  part: '🌀 Horns intact',         emojiFallback: '🐏', icon: 'assets/galehorn.webp',
       tier: 'C',
       desc: 'A storm-fleeced ram that grazes the wind-scoured ridges above Emberfall. Its spiral horns spin up gales, and it charges the moment a hunter crosses its ridgeline.',
