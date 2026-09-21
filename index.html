@@ -1933,11 +1933,11 @@
       { key:'armor_light_legendary', name:'Radiant Seraph Carapace', sub:'Heavy Armor', icon:'🛡', img:'assets/armor_light_legendary.webp', rarity:'legendary', atk:'—', elem:'DEF +46 · HP +25 · Light +30', desc:'Said to be shed by a seraph that once walked among hunters. It never dims.', locked:true }
     ],
     accessory: [
-      { key:'talisman_earth',    name:'Earth Talisman',    sub:'Talisman', icon:'🧿', img:'assets/talisman_earth.webp',    rarity:'epic',      atk:'—', elem:'Earth Res +20',     desc:'A charm carved from Rockhide plating. Steadies the hand of its wearer. Craft it from hunted materials.', locked:true },
-      { key:'talisman_fire',     name:'Fire Talisman',     sub:'Talisman', icon:'🧿', img:'assets/talisman_fire.webp',     rarity:'rare',      atk:'—', elem:'Fire Res +15',      desc:'A warm stone charm that never quite cools down. Craft it from hunted materials.', locked:true },
-      { key:'talisman_water',    name:'Water Talisman',    sub:'Talisman', icon:'🧿', img:'assets/talisman_water.webp',    rarity:'rare',      atk:'—', elem:'Water Res +15',     desc:'Carved with wave patterns. Always feels faintly damp. Craft it from hunted materials.', locked:true },
-      { key:'talisman_wind',     name:'Wind Talisman',     sub:'Talisman', icon:'🧿', img:'assets/talisman_wind.webp',     rarity:'rare',      atk:'—', elem:'Wind Res +15',      desc:'Light as a feather. Hums softly when the wind picks up. Craft it from hunted materials.', locked:true },
-      { key:'talisman_lightning',name:'Radiant Talisman',sub:'Talisman', icon:'🧿', img:'assets/talisman_lightning.webp',rarity:'epic',      atk:'—', elem:'Light Res +18', desc:'Glows faintly, as if holding back the sun itself. Craft it from hunted materials.', locked:true },
+      { key:'talisman_earth',    name:'Earth Talisman',    sub:'Talisman', icon:'🧿', img:'assets/talisman_earth.webp',    rarity:'epic',      atk:'—', elem:'Earth Res +20',     desc:'A charm carved from Rockhide plating. Steadies the hand of its wearer. Passive: 15% chance to absorb half of any hit you take. Craft it from hunted materials.', locked:true },
+      { key:'talisman_fire',     name:'Fire Talisman',     sub:'Talisman', icon:'🧿', img:'assets/talisman_fire.webp',     rarity:'rare',      atk:'—', elem:'Fire Res +15',      desc:'A warm stone charm that never quite cools down. Passive: Light/Heavy attacks have a 15% chance to also burn the monster. Craft it from hunted materials.', locked:true },
+      { key:'talisman_water',    name:'Water Talisman',    sub:'Talisman', icon:'🧿', img:'assets/talisman_water.webp',    rarity:'rare',      atk:'—', elem:'Water Res +15',     desc:'Carved with wave patterns. Always feels faintly damp. Passive: regenerate +5 extra stamina at the start of every turn. Craft it from hunted materials.', locked:true },
+      { key:'talisman_wind',     name:'Wind Talisman',     sub:'Talisman', icon:'🧿', img:'assets/talisman_wind.webp',     rarity:'rare',      atk:'—', elem:'Wind Res +15',      desc:'Light as a feather. Hums softly when the wind picks up. Passive: +15% chance to fully dodge while bracing. Craft it from hunted materials.', locked:true },
+      { key:'talisman_lightning',name:'Radiant Talisman',sub:'Talisman', icon:'🧿', img:'assets/talisman_lightning.webp',rarity:'epic',      atk:'—', elem:'Light Res +18', desc:'Glows faintly, as if holding back the sun itself. Passive: 50% chance to resist poison entirely. Craft it from hunted materials.', locked:true },
       { key:'accessory_hunters_ring', name:"Hunter's Ring", sub:'Ring', icon:'💍', img:'assets/accessory_hunters_ring.webp', rarity:'common', atk:'—', elem:'HP +10', desc:'A worn bronze ring passed down between hunters. Nothing special, but reliable. Starter gear — claim it from your Inbox.', locked:true },
       { key:'accessory_lucky_charm', name:'Lucky Charm Pendant', sub:'Pendant', icon:'🍀', img:'assets/accessory_lucky_charm.webp', rarity:'rare', atk:'—', elem:'Luck +10', desc:'A carved wooden clover on a leather cord. Hunters swear it works.', locked:true },
       { key:'accessory_void_amulet', name:'Void Amulet', sub:'Amulet', icon:'🔮', img:'assets/accessory_void_amulet.webp', rarity:'legendary', atk:'—', elem:'HP +20 · Dark +25', desc:'Matches the Voidfang Carapace. The gem seems to watch you back.', locked:true },
@@ -2784,6 +2784,7 @@
       armorName: armor ? armor.name : null,
       weaponElement: null,
       weaponElementAmount: 0,
+      talismanKey: talisman ? talisman.key : null,
       resist: { fire:0, water:0, wind:0, earth:0, dark:0, light:0 }
     };
 
@@ -4404,6 +4405,14 @@
     crit ? SFX.crit() : SFX.hit();
     logMsg((crit ? 'CRITICAL! ' : 'Hit! ') + (superEffective ? 'Super effective! ' : '') + '-' + finalDmg + ' HP');
 
+    // Fire Talisman passive: normal attacks have a chance to also burn
+    if(heroStats.talismanKey === 'talisman_fire' && monsterHp > 0 && Math.random() < 0.15){
+      monsterBurnTurnsLeft = Math.max(monsterBurnTurnsLeft, 2);
+      monsterBurnDmgPerTurn = Math.max(monsterBurnDmgPerTurn, Math.max(3, Math.round(finalDmg * 0.2)));
+      logMsg('🧿 Your Fire Talisman sets ' + currentMonster.name + ' ablaze!');
+      renderMonsterStatusBadges();
+    }
+
     btn.classList.add('on-cooldown');
     setTimeout(()=> btn.classList.remove('on-cooldown'), sp(350));
 
@@ -4533,8 +4542,10 @@
 
     turn = 'player';
     playerDodging = false;
-    // a small stamina top-up at the start of each of your turns
-    stamina = Math.min(playerMaxStamina, stamina + 15);
+    // a small stamina top-up at the start of each of your turns —
+    // Water Talisman passive adds a further +5 on top of the base +15
+    const staminaRegen = 15 + (heroStats.talismanKey === 'talisman_water' ? 5 : 0);
+    stamina = Math.min(playerMaxStamina, stamina + staminaRegen);
     staminaFill.style.width = (stamina / playerMaxStamina * 100) + '%';
     staminaNumber.textContent = stamina + '/' + playerMaxStamina;
     turnBanner.textContent = 'YOUR TURN';
@@ -4648,12 +4659,21 @@
       let fullyDodged = false;
 
       if(playerDodging){
-        if(Math.random() < 0.55){
+        // Wind Talisman passive: bracing to dodge is more likely to land clean
+        const dodgeChance = 0.55 + (heroStats.talismanKey === 'talisman_wind' ? 0.15 : 0);
+        if(Math.random() < dodgeChance){
           fullyDodged = true;
           finalDmg = 0;
         } else {
           finalDmg = Math.round(mDmg * 0.4);
         }
+      }
+
+      // Earth Talisman passive: a chance to shrug off half of any hit that
+      // actually lands, dodged-and-reduced hits included
+      if(!fullyDodged && finalDmg > 0 && heroStats.talismanKey === 'talisman_earth' && Math.random() < 0.15){
+        finalDmg = Math.max(1, Math.round(finalDmg * 0.5));
+        logMsg('🧿 Your Earth Talisman absorbs part of the blow!');
       }
 
       // the resist buff burns down one charge per monster attack faced,
@@ -4688,9 +4708,14 @@
 
         // only a landed hit has a shot at poisoning you — a full dodge doesn't
         if(result !== 'defeated' && currentMonster.poisonChance && Math.random() < currentMonster.poisonChance){
-          if(poisonTurnsLeft <= 0) logMsg(currentMonster.name + "'s attack poisons you!");
-          poisonTurnsLeft = 3;
-          poisonDmgPerTurn = Math.max(2, Math.round(finalDmg * 0.35));
+          // Radiant Talisman passive: a chance to shrug the poison off entirely
+          if(heroStats.talismanKey === 'talisman_lightning' && Math.random() < 0.5){
+            logMsg('🧿 Your Radiant Talisman wards off the poison!');
+          } else {
+            if(poisonTurnsLeft <= 0) logMsg(currentMonster.name + "'s attack poisons you!");
+            poisonTurnsLeft = 3;
+            poisonDmgPerTurn = Math.max(2, Math.round(finalDmg * 0.35));
+          }
         }
       }
 
