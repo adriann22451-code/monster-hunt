@@ -612,7 +612,7 @@
 
   /* everything below shares one anchor point over the monster; each piece
      is centered on it with translate(-50%,-50%) so they all overlap cleanly */
-  .skill-burst-wrap{ position:absolute; right:8%; bottom:34%; z-index:7; pointer-events:none; }
+  .skill-burst-wrap{ position:absolute; left:0; top:0; z-index:7; pointer-events:none; }
 
   .skill-burst-rays{
     position:absolute; left:0; top:0; width:170px; height:170px;
@@ -3943,6 +3943,7 @@
   const skillRing = document.getElementById('skillRing');
   const skillRays = document.getElementById('skillRays');
   const skillParticles = document.getElementById('skillParticles');
+  const skillBurstWrap = document.getElementById('skillBurstWrap');
   const telegraphBadge = document.getElementById('telegraphBadge');
   const victoryOverlay = document.getElementById('victoryOverlay');
   const defeatOverlay = document.getElementById('defeatOverlay');
@@ -3998,6 +3999,20 @@
   function playSkillCastAnimation(elementKey, icon){
     const color = ELEMENT_SKILL_COLORS[elementKey] || 'rgba(255,255,255,0.9)';
     combatArena.style.setProperty('--skill-color', color);
+
+    // find the monster's actual on-screen center (its size/position varies a
+    // lot per monster) and anchor the whole burst there, instead of guessing
+    // a fixed spot that only lined up for some monsters. The sprite itself
+    // is rendered at 0.62 scale anchored to its bottom edge (see
+    // .arena-monster-sprite), so the visible artwork's center sits higher
+    // than the raw box's center — this corrects for that.
+    const spriteScale = 0.62;
+    const arenaRect = combatArena.getBoundingClientRect();
+    const monsterRect = arenaMonster.getBoundingClientRect();
+    const centerX = (monsterRect.left + monsterRect.width / 2) - arenaRect.left;
+    const centerY = (monsterRect.bottom - (monsterRect.height * spriteScale) / 2) - arenaRect.top;
+    skillBurstWrap.style.left = centerX + 'px';
+    skillBurstWrap.style.top = centerY + 'px';
 
     skillBurst.textContent = icon;
     skillFlash.classList.remove('show'); void skillFlash.offsetWidth; skillFlash.classList.add('show');
