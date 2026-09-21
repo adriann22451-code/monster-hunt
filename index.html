@@ -1034,6 +1034,22 @@
   .ach-rewards{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px; }
   .ach-rw{ display:inline-flex; align-items:center; gap:4px; font-size:13px; color:var(--amber); }
   .ach-rw i{ width:14px; height:14px; background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; display:inline-block; }
+  /* ---------- daily quests ---------- */
+  .daily-btn{ padding:10px 16px; }
+  .daily-btn .label{ font-size:11px; }
+  .daily-btn .sub{ font-size:14px; margin-top:2px; }
+  .daily-dot{ position:absolute; top:6px; right:34px; width:11px; height:11px; background:var(--blood); border:2px solid #000; border-radius:50%; display:none; }
+  .daily-dot.show{ display:block; }
+  .daily-list{ padding-top:14px; }
+  .daily-card{ display:flex; gap:10px; align-items:center; background:var(--panel-2); border:2px solid var(--line); padding:10px; }
+  .daily-card.ready{ border-color:var(--amber); box-shadow:0 0 8px -2px var(--amber); }
+  .daily-card.claimed{ opacity:0.6; }
+  .daily-card.bonus{ margin-top:6px; border-style:dashed; }
+  .daily-icon{ filter:none; }
+  .daily-text{ font-size:17px; color:var(--bone); }
+  .daily-claim{ flex-shrink:0; align-self:center; width:74px; text-align:center; font-family:'Press Start 2P', monospace; font-size:8px; line-height:1.4; padding:10px 4px; border:2px solid #000; }
+  .daily-claim.ready{ background:linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; cursor:pointer; }
+  .daily-claim.locked, .daily-claim.claimed{ background:var(--panel); color:var(--bone-dim); border-color:var(--line); }
   .ach-toast{
     position:absolute; top:12px; left:14px; right:14px; z-index:55;
     background:var(--panel-2); border:2px solid var(--amber); padding:10px 12px;
@@ -1403,6 +1419,17 @@
     </div>
 
     <div class="menu">
+      <div class="btn daily-btn pixel-frame" id="dailyBtn">
+        <span class="nail tl"></span><span class="nail br"></span>
+        <span class="icon">📅</span>
+        <div>
+          <div class="label">DAILY QUESTS</div>
+          <div class="sub" id="dailyBtnSub">New quests every day</div>
+        </div>
+        <span class="daily-dot" id="dailyDot"></span>
+        <span class="arrow">▶</span>
+      </div>
+
       <div class="btn primary pixel-frame" data-goto="screen-quest">
         <span class="nail tl"></span><span class="nail br"></span>
         <span class="icon icon-img" style="background-image:url('assets/icon_quest.webp')"></span>
@@ -1846,6 +1873,21 @@
     </div>
 
     <div class="mail-list" id="inboxList"></div>
+
+    <div style="height:76px; flex-shrink:0;"></div>
+  </div>
+
+  <!-- ================= SCREEN: DAILY QUESTS ================= -->
+  <div class="screen" id="screen-daily">
+    <div class="header">
+      <div class="back-btn" data-goto="screen-menu">◀</div>
+      <div>
+        <div class="header-title">DAILY QUESTS</div>
+        <div class="header-sub" id="dailyReset">Resets in --</div>
+      </div>
+    </div>
+
+    <div class="ach-list daily-list" id="dailyList"></div>
 
     <div style="height:76px; flex-shrink:0;"></div>
   </div>
@@ -2543,6 +2585,7 @@
   function trackStat(key, amount){
     if(typeof achStats[key] !== 'number') return;
     achStats[key] += (amount === undefined ? 1 : amount);
+    if(key === 'dodges' || key === 'skillsCast') dailyProgress(key, amount);
     checkAchievements();
   }
 
@@ -2571,6 +2614,10 @@
     const high = !!(tier && ACH_HIGH_TIERS[tier]);
     if(high && info.flawless) achStats.flawlessHigh += 1;
     if(high && info.noItems) achStats.noItemHigh += 1;
+    dailyProgress('kills');
+    if(mm && mm.element) dailyProgress('kill_elem:' + mm.element);
+    if(info.bounty) dailyProgress('bountyKills');
+    if(info.flawless) dailyProgress('flawless');
     return checkAchievements({ silent:true });
   }
 
@@ -2664,9 +2711,9 @@
     }
     achToastBusy = true;
     el.innerHTML = '<span class="ach-toast-icon">' + def.icon + '</span>'
-      + '<div class="ach-toast-body"><div class="ach-toast-title">ACHIEVEMENT UNLOCKED</div>'
+      + '<div class="ach-toast-body"><div class="ach-toast-title">' + (def.toastTitle || 'ACHIEVEMENT UNLOCKED') + '</div>'
       + '<div class="ach-toast-name">' + def.name + '</div>'
-      + '<div class="ach-toast-sub">Reward sent to your inbox</div></div>';
+      + '<div class="ach-toast-sub">' + (def.toastSub || 'Reward sent to your inbox') + '</div></div>';
     el.classList.add('show');
     SFX.achieve();
     setTimeout(()=>{
@@ -2717,6 +2764,217 @@
     list.querySelectorAll('[data-open-inbox]').forEach(card => {
       card.addEventListener('click', ()=>{ goTo('screen-inbox'); renderInbox(); });
     });
+  }
+
+  // ================= DAILY QUESTS =================
+  // Three quests per local day (the first is always a plain "defeat N
+  // monsters"), generated lazily from a date-seeded RNG and saved with the
+  // game. Progress is fed by the same hooks the achievements use (see
+  // recordKill / trackStat / grantLoot). Each quest is claimed on the Daily
+  // screen; finishing all of them unlocks a bonus chest. New day = new set.
+  // NOTE: generation reads MONSTERS, which is declared after loadGame() runs,
+  // so it must never be called while loading — dailyEnsureToday() is
+  // invoked lazily (first event, opening the screen, and once at boot).
+  const DAILY_QUEST_COUNT = 3;
+  const DAILY_BONUS = { gold:400, crystal:1, items:[{category:'potion', key:'potion_health', qty:2}], xp:100 };
+  const DAILY_ELEM_LABELS = { fire:'🔥 Fire', water:'💧 Water', wind:'💨 Wind', earth:'🪨 Earth', dark:'🌑 Dark', light:'✨ Light' };
+  let dailyState = { day:'', quests:[], bonusClaimed:false };
+  let dailyCollect = null; // while an array, newly finished quests are collected (for the reward screen) instead of toasting
+
+  function dailyRng(seedStr){
+    let h = 1779033703 ^ seedStr.length;
+    for(let i = 0; i < seedStr.length; i++){ h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    let a = (h ^ (h >>> 16)) >>> 0;
+    return function(){
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // each template: make(rnd) -> { key, goal, icon, text, gold, xp }. `key` is the event name dailyProgress() listens for.
+  const DAILY_TEMPLATES = [
+    { id:'elem', make(rnd){
+        const elems = [];
+        Object.keys(MONSTERS).forEach(k => { const e = MONSTERS[k].element; if(e && DAILY_ELEM_LABELS[e] && elems.indexOf(e) === -1) elems.push(e); });
+        if(!elems.length) return null;
+        const e = elems[Math.floor(rnd() * elems.length)];
+        const n = 2 + (rnd() < 0.4 ? 1 : 0);
+        return { key:'kill_elem:' + e, goal:n, icon:DAILY_ELEM_LABELS[e].split(' ')[0], text:'Defeat ' + n + ' ' + DAILY_ELEM_LABELS[e] + ' monsters', gold:100 + 70*n, xp:45 };
+    } },
+    { id:'bounty',   make(){ return { key:'bountyKills', goal:1, icon:'🏆', text:'Complete 1 bounty hunt', gold:300, xp:60 }; } },
+    { id:'dodge',    make(rnd){ const n = 3 + 2*Math.floor(rnd()*2); return { key:'dodges', goal:n, icon:'💨', text:'Fully dodge ' + n + ' attacks', gold:60 + 30*n, xp:25 }; } },
+    { id:'skill',    make(rnd){ const n = 3 + Math.floor(rnd()*2); return { key:'skillsCast', goal:n, icon:'🔮', text:'Cast your elemental skill ' + n + ' times', gold:60 + 35*n, xp:30 }; } },
+    { id:'flawless', make(){ return { key:'flawless', goal:1, icon:'✨', text:'Win a hunt without taking damage', gold:300, xp:60 }; } },
+    { id:'gold',     make(){ return { key:'goldEarned', goal:400, icon:'💰', text:'Earn 400 gold from hunts', gold:200, xp:30 }; } }
+  ];
+
+  function generateDaily(dayStr){
+    const rnd = dailyRng('monsterhunt-daily-' + dayStr);
+    const quests = [];
+    const n = 3 + Math.floor(rnd()*3);
+    quests.push({ key:'kills', goal:n, icon:'⚔️', text:'Defeat ' + n + ' monsters', gold:60 + 40*n, xp:30 });
+    const pool = DAILY_TEMPLATES.slice();
+    for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    for(let i = 0; i < pool.length && quests.length < DAILY_QUEST_COUNT; i++){
+      const q = pool[i].make(rnd);
+      if(q) quests.push(q);
+    }
+    quests.forEach(q => { q.progress = 0; q.claimed = false; });
+    dailyState = { day:dayStr, quests:quests, bonusClaimed:false };
+  }
+
+  function dailyEnsureToday(){
+    const today = todayString();
+    if(dailyState.day === today && dailyState.quests.length) return false;
+    generateDaily(today);
+    saveGame();
+    updateDailyBtn();
+    return true;
+  }
+
+  function dailyProgress(key, amount){
+    dailyEnsureToday();
+    const amt = (amount === undefined ? 1 : amount);
+    let changed = false;
+    dailyState.quests.forEach(q => {
+      if(q.key !== key || q.claimed || q.progress >= q.goal) return;
+      q.progress = Math.min(q.goal, q.progress + amt);
+      changed = true;
+      if(q.progress >= q.goal){
+        if(dailyCollect) dailyCollect.push(q);
+        else showAchToast({ icon:q.icon, name:q.text, toastTitle:'DAILY QUEST COMPLETE', toastSub:'Claim it in Daily Quests' });
+      }
+    });
+    if(changed){
+      updateDailyBtn();
+      if(!dailyCollect) saveGame(); // mid-victory saves are skipped; triggerVictory() saves once at the end
+    }
+  }
+
+  function dailyAllDone(){ return dailyState.quests.length > 0 && dailyState.quests.every(q => q.progress >= q.goal); }
+  function dailyClaimable(){
+    let n = dailyState.quests.filter(q => q.progress >= q.goal && !q.claimed).length;
+    if(dailyAllDone() && !dailyState.bonusClaimed) n += 1;
+    return n;
+  }
+
+  // flat XP with the same level-up loop as grantXp() (which is tied to a monster kill)
+  function grantBonusXp(amount){
+    const startLevel = heroLevel;
+    if(heroLevel < MAX_HERO_LEVEL){
+      heroXp += amount;
+      while(heroLevel < MAX_HERO_LEVEL && heroXp >= xpToNext(heroLevel)){ heroXp -= xpToNext(heroLevel); heroLevel++; }
+      if(heroLevel >= MAX_HERO_LEVEL) heroXp = 0;
+    }
+    return { leveledUp: heroLevel > startLevel, newLevel: heroLevel, gainText: levelGainText(startLevel, heroLevel) };
+  }
+
+  function afterDailyClaim(xpResult){
+    SFX.buy();
+    if(xpResult && xpResult.leveledUp){
+      SFX.levelUp();
+      showAchToast({ icon:'🆙', name:'Level ' + xpResult.newLevel, toastTitle:'LEVEL UP', toastSub:xpResult.gainText });
+    }
+    if(typeof renderHeroStats === 'function') renderHeroStats();
+    renderDaily();
+    updateDailyBtn();
+    checkAchievements();   // level-based achievements
+    saveGame();
+  }
+
+  function claimDailyQuest(i){
+    const q = dailyState.quests[i];
+    if(!q || q.claimed || q.progress < q.goal) return;
+    q.claimed = true;
+    grantBundle({ gold:q.gold });
+    afterDailyClaim(grantBonusXp(q.xp));
+  }
+
+  function claimDailyBonus(){
+    if(dailyState.bonusClaimed || !dailyAllDone()) return;
+    dailyState.bonusClaimed = true;
+    grantBundle(DAILY_BONUS);
+    renderInventory(currentCategory);
+    afterDailyClaim(grantBonusXp(DAILY_BONUS.xp));
+  }
+
+  function restoreDaily(saved){
+    if(!saved || typeof saved !== 'object' || typeof saved.day !== 'string' || !Array.isArray(saved.quests)) return;
+    const quests = [];
+    saved.quests.forEach(q => {
+      if(!q || typeof q.key !== 'string' || typeof q.goal !== 'number' || typeof q.text !== 'string') return;
+      quests.push({
+        key:q.key, goal:q.goal, icon:String(q.icon || '📅'), text:q.text,
+        gold:Number(q.gold) || 0, xp:Number(q.xp) || 0,
+        progress:Math.min(Math.max(Number(q.progress) || 0, 0), q.goal), claimed:!!q.claimed
+      });
+    });
+    dailyState = { day:saved.day, quests:quests, bonusClaimed:!!saved.bonusClaimed };
+  }
+
+  function dailyResetText(){
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+    const mins = Math.max(1, Math.ceil((next - now) / 60000));
+    return 'Resets in ' + Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm';
+  }
+
+  function updateDailyBtn(){
+    const sub = document.getElementById('dailyBtnSub');
+    if(!sub) return;
+    const total = dailyState.quests.length;
+    const done = dailyState.quests.filter(q => q.progress >= q.goal).length;
+    const claimable = dailyClaimable();
+    sub.textContent = total
+      ? (done + ' / ' + total + ' complete' + (claimable ? ' · ' + claimable + ' to claim' : ''))
+      : 'New quests every day';
+    const dot = document.getElementById('dailyDot');
+    if(dot) dot.classList.toggle('show', claimable > 0);
+  }
+
+  function renderDaily(){
+    const list = document.getElementById('dailyList');
+    if(!list) return;
+    dailyEnsureToday();
+    const resetEl = document.getElementById('dailyReset');
+    if(resetEl) resetEl.textContent = dailyResetText();
+
+    let html = '';
+    dailyState.quests.forEach((q, i) => {
+      const done = q.progress >= q.goal;
+      const pct = Math.round(q.progress / q.goal * 100);
+      const btn = q.claimed ? '<div class="daily-claim claimed">CLAIMED ✓</div>'
+        : (done ? '<div class="daily-claim ready" data-claim-daily="' + i + '">CLAIM</div>'
+                : '<div class="daily-claim locked">IN PROGRESS</div>');
+      html += '<div class="daily-card' + (q.claimed ? ' claimed' : (done ? ' ready' : '')) + '">'
+        + '<div class="ach-icon daily-icon">' + q.icon + '</div>'
+        + '<div class="ach-mid">'
+        +   '<div class="daily-text">' + q.text + '</div>'
+        +   '<div class="ach-track"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
+        +   '<div class="ach-prog">' + q.progress.toLocaleString('en-US') + ' / ' + q.goal.toLocaleString('en-US') + '</div>'
+        +   '<div class="ach-rewards"><span class="ach-rw"><i style="background-image:url(\'assets/gold_coin.webp\')"></i>+' + q.gold + ' Gold</span>'
+        +   '<span class="ach-rw">⭐ +' + q.xp + ' XP</span></div>'
+        + '</div>' + btn + '</div>';
+    });
+
+    const allDone = dailyAllDone();
+    const bonusRewards = bundleEntries(DAILY_BONUS).map(e =>
+      '<span class="ach-rw"><i style="background-image:url(\'' + e.img + '\')"></i>' + e.label + '</span>').join('')
+      + '<span class="ach-rw">⭐ +' + DAILY_BONUS.xp + ' XP</span>';
+    const bonusBtn = dailyState.bonusClaimed ? '<div class="daily-claim claimed">CLAIMED ✓</div>'
+      : (allDone ? '<div class="daily-claim ready" data-claim-bonus="1">CLAIM</div>'
+                 : '<div class="daily-claim locked">' + dailyState.quests.filter(q => q.progress >= q.goal).length + ' / ' + dailyState.quests.length + '</div>');
+    html += '<div class="daily-card bonus' + (dailyState.bonusClaimed ? ' claimed' : (allDone ? ' ready' : '')) + '">'
+      + '<div class="ach-icon daily-icon">🎁</div>'
+      + '<div class="ach-mid"><div class="daily-text">All quests complete</div>'
+      + '<div class="ach-desc">Finish every quest today for a bonus.</div>'
+      + '<div class="ach-rewards">' + bonusRewards + '</div></div>' + bonusBtn + '</div>';
+
+    list.innerHTML = html;
+    list.querySelectorAll('[data-claim-daily]').forEach(b => b.addEventListener('click', ()=> claimDailyQuest(parseInt(b.dataset.claimDaily, 10))));
+    list.querySelectorAll('[data-claim-bonus]').forEach(b => b.addEventListener('click', claimDailyBonus));
   }
 
   const BASE_INVENTORY_CAPACITY = 30;
@@ -2914,6 +3172,11 @@
     saveGame();
   }
 
+  document.getElementById('dailyBtn').addEventListener('click', ()=>{
+    goTo('screen-daily');
+    renderDaily();
+  });
+
   document.getElementById('achBtn').addEventListener('click', ()=>{
     goTo('screen-achievements');
     renderAchievements();
@@ -2926,7 +3189,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -2965,6 +3228,7 @@
 
       // achievement mails have to exist before their claimed flags are applied below
       restoreAchievements(data.ach);
+      restoreDaily(data.daily);
 
       if(data.mail){
         MAILBOX.forEach(m => { m.claimed = !!data.mail[m.id]; });
@@ -4994,13 +5258,14 @@
     });
     playerGold += loot.gold;
     achStats.goldEarned += loot.gold; // counted toward achievements; checked in recordKill()
+    dailyProgress('goldEarned', loot.gold);
     playerCrystal += loot.crystal || 0;
     updateGoldChip();
     updateCrystalChip();
     saveGame();
   }
 
-  function renderReward(monsterKey, loot, xpResult, newAchievements){
+  function renderReward(monsterKey, loot, xpResult, newAchievements, newDailies){
     const mm = MONSTERS[monsterKey] || MONSTERS.grubling;
     document.getElementById('rewardTitle').textContent = mm.name + ' DEFEATED';
     const rewardMonsterEl = document.getElementById('rewardMonster');
@@ -5033,6 +5298,11 @@
           + '<small>' + xpResult.gainText + '</small></span><span class="amount">Lv ' + xpResult.newLevel + '</span></div>';
       }
     }
+    (newDailies || []).forEach(q => {
+      html += '<div class="reward-row levelup"><div class="rarity-bar r-legendary"></div><span class="icon">' + q.icon + '</span>'
+        + '<span class="name">DAILY QUEST DONE<small>' + q.text + ' — claim it in Daily Quests</small></span>'
+        + '<span class="amount">📅</span></div>';
+    });
     (newAchievements || []).forEach(def => {
       html += '<div class="reward-row levelup"><div class="rarity-bar r-legendary"></div><span class="icon">' + def.icon + '</span>'
         + '<span class="name">ACHIEVEMENT: ' + def.name + '<small>Reward sent to your inbox</small></span>'
@@ -5204,12 +5474,16 @@
 
     // roll & grant the actual haul for THIS monster, then build the reward screen from it
     const loot = generateLoot(currentMonsterKey);
+    dailyCollect = [];   // daily quests finished by this kill are listed on the reward screen instead of toasting
     grantLoot(loot);
     const xpResult = grantXp(currentMonsterKey, loot.bounty);
     const newAchievements = recordKill(currentMonsterKey, {
       bounty: loot.bounty, flawless: !fightTookDamage, noItems: !fightUsedItem
     });
-    renderReward(currentMonsterKey, loot, xpResult, newAchievements);
+    const newDailies = dailyCollect || [];
+    dailyCollect = null;
+    saveGame(); // persists the achievement / daily counters bumped above
+    renderReward(currentMonsterKey, loot, xpResult, newAchievements, newDailies);
     if(xpResult.leveledUp){
       document.getElementById('victorySub').textContent = currentMonster.name + ' defeated · LEVEL UP!';
       setTimeout(()=> SFX.levelUp(), 700);
@@ -6051,6 +6325,18 @@
       clearTimeout(currencyToastTimer);
     }
   });
+
+  // ---------- daily quests: boot + midnight rollover ----------
+  // Runs last on purpose: quest generation reads MONSTERS, which loadGame()
+  // (much earlier) can't see yet.
+  dailyEnsureToday();
+  updateDailyBtn();
+  setInterval(()=>{
+    const rolled = dailyEnsureToday();
+    const dailyScreen = document.getElementById('screen-daily');
+    if(dailyScreen && dailyScreen.classList.contains('active')) renderDaily();
+    else if(rolled) updateDailyBtn();
+  }, 30000);
 </script>
 
 </body>
