@@ -1003,6 +1003,18 @@
   .hero-stat-value.small{ font-size:15px; color:var(--bone); }
   .hero-stat-sub{ font-size:10px; color:var(--bone-dim); margin-top:3px; }
   .hero-stat-sub b{ color:var(--moss); font-weight:normal; }
+
+  /* hunter level card (Hero screen) + XP / level-up rows (reward screen) */
+  .hero-level-card{ margin:14px 14px 0 14px; background:var(--panel); border:2px solid var(--line); padding:10px 12px; flex-shrink:0; }
+  .hero-level-row{ display:flex; justify-content:space-between; align-items:center; }
+  .hero-level-badge{ font-family:'Press Start 2P', monospace; font-size:12px; color:var(--amber); text-shadow:2px 2px 0 #000; }
+  .hero-level-xp{ font-size:16px; color:var(--bone-dim); }
+  .hero-level-track{ height:12px; margin-top:8px; background:#000; border:2px solid var(--line); overflow:hidden; }
+  .hero-level-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--ember), var(--amber)); box-shadow:0 0 8px rgba(242,169,59,0.45); transition:width 0.4s ease; }
+  .hero-level-next{ font-size:14px; color:var(--moss); margin-top:6px; }
+  .reward-row.levelup{ border-color:var(--amber); background:linear-gradient(90deg, rgba(242,169,59,0.16), var(--panel)); }
+  .reward-row.levelup .name{ color:var(--amber); }
+  .reward-row .name small{ display:block; font-size:13px; color:var(--bone-dim); }
   .resist-list{ margin:8px 14px 0 14px; background:var(--panel); border:2px solid var(--line); padding:6px 12px; display:flex; flex-direction:column; }
   .resist-row{ display:flex; justify-content:space-between; align-items:center; font-size:15px; color:var(--bone-dim); padding:6px 0; border-bottom:1px solid var(--line); }
   .resist-row:last-child{ border-bottom:none; }
@@ -1728,6 +1740,15 @@
     <div class="hero-stats-scroll">
       <div class="loadout" id="heroLoadoutPanel"></div>
 
+      <div class="hero-level-card">
+        <div class="hero-level-row">
+          <span class="hero-level-badge" id="heroLevelBadge">LV 1</span>
+          <span class="hero-level-xp" id="heroLevelXpText">0 / 35 XP</span>
+        </div>
+        <div class="hero-level-track"><div class="hero-level-fill" id="heroLevelFill"></div></div>
+        <div class="hero-level-next" id="heroLevelNext"></div>
+      </div>
+
       <div class="hero-stats-grid">
         <div class="hero-stat-card"><div class="hero-stat-label">MAX HP</div><div class="hero-stat-value" id="heroHp">100</div><div class="hero-stat-sub" id="heroHpSub"></div></div>
         <div class="hero-stat-card"><div class="hero-stat-label">STAMINA</div><div class="hero-stat-value" id="heroStamina">100</div><div class="hero-stat-sub" id="heroStaminaSub"></div></div>
@@ -2147,7 +2168,8 @@
     crit(){ this._play(t => { playTone(180, 0.05, 'square', t, 0.2); playTone(90, 0.12, 'square', t+0.05, 0.2); }); },
     hurt(){ this._play(t => playTone(220, 0.12, 'sawtooth', t, 0.16)); },
     victory(){ this._play(t => [523,659,784,1047].forEach((f,i)=> playTone(f, 0.14, 'square', t+i*0.09, 0.14))); },
-    defeat(){ this._play(t => [392,330,262].forEach((f,i)=> playTone(f, 0.2, 'triangle', t+i*0.13, 0.14))); }
+    defeat(){ this._play(t => [392,330,262].forEach((f,i)=> playTone(f, 0.2, 'triangle', t+i*0.13, 0.14))); },
+    levelUp(){ this._play(t => [659,784,988,1319,1568].forEach((f,i)=> playTone(f, 0.12, 'square', t+i*0.07, 0.14))); }
   };
 
   // Generic click blip for ordinary UI buttons — navigation, tabs, chips,
@@ -2373,6 +2395,31 @@
   const SAVE_KEY = 'pixelhunt_save_v2';
   let currentTier = 'B'; // which Quest Board tier tab is active; updated by renderQuestBoard()
 
+  // ---------- hunter level / XP ----------
+  // Declared up here (not next to HERO_BASE) because loadGame() runs well
+  // before the hero-stats section is reached, and a `let` read too early
+  // would throw. Every number below is a tuning knob.
+  const MAX_HERO_LEVEL = 30;
+  // Per level gained (level 1 = no bonus). def/luck arrive in steps.
+  const HERO_LEVEL_BONUS = { hp: 8, stamina: 1, atk: 1, defEvery: 2, luckEvery: 5 };
+  const XP_BY_TIER = { E:12, D:26, C:45, B:70, A:110, S:170 };
+  const BOUNTY_XP_BONUS_PCT = 50;
+  let heroLevel = 1;
+  let heroXp = 0; // progress toward the NEXT level; resets to 0 on each level-up
+  // XP needed to go from `level` to `level + 1`
+  function xpToNext(level){ const k = level - 1; return 35 + 25*k + 2*k*k; }
+  // total stat bonus a hunter of `level` gets from levelling alone
+  function heroLevelBonus(level){
+    const lv = Math.max(0, level - 1);
+    return {
+      hp: lv * HERO_LEVEL_BONUS.hp,
+      stamina: lv * HERO_LEVEL_BONUS.stamina,
+      atk: lv * HERO_LEVEL_BONUS.atk,
+      def: Math.floor(lv / HERO_LEVEL_BONUS.defEvery),
+      luck: Math.floor(lv / HERO_LEVEL_BONUS.luckEvery)
+    };
+  }
+
   // ---------- inventory slot capacity ----------
   // Every hunter starts with 30 inventory slots; buying an expansion adds
   // 5 more (up to a hard cap of 100), and each successive expansion costs
@@ -2573,7 +2620,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -2631,6 +2678,12 @@
       }
 
       if(typeof data.tier === 'string') currentTier = data.tier;
+
+      if(typeof data.heroLevel === 'number'){
+        heroLevel = Math.min(Math.max(Math.floor(data.heroLevel), 1), MAX_HERO_LEVEL);
+        heroXp = (typeof data.heroXp === 'number' && heroLevel < MAX_HERO_LEVEL)
+          ? Math.min(Math.max(Math.floor(data.heroXp), 0), xpToNext(heroLevel) - 1) : 0;
+      }
 
       if(typeof data.invCapacity === 'number'){
         inventoryCapacity = Math.min(Math.max(data.invCapacity, BASE_INVENTORY_CAPACITY), MAX_INVENTORY_CAPACITY);
@@ -3113,12 +3166,15 @@
     const talisman  = ITEMS.accessory.find(i => i.equipped && i.sub === 'Talisman');
     const accessory = ITEMS.accessory.find(i => i.equipped && i.sub !== 'Talisman');
 
+    const lvBonus = heroLevelBonus(heroLevel);
     const stats = {
-      maxHp: HERO_BASE.hp,
-      maxStamina: HERO_BASE.stamina,
-      atk: HERO_BASE.atk + (weapon && typeof weapon.atk === 'number' ? weapon.atk : 0),
-      def: HERO_BASE.def,
-      luck: HERO_BASE.luck,
+      maxHp: HERO_BASE.hp + lvBonus.hp,
+      maxStamina: HERO_BASE.stamina + lvBonus.stamina,
+      atk: HERO_BASE.atk + lvBonus.atk + (weapon && typeof weapon.atk === 'number' ? weapon.atk : 0),
+      def: HERO_BASE.def + lvBonus.def,
+      luck: HERO_BASE.luck + lvBonus.luck,
+      level: heroLevel,
+      levelBonus: lvBonus,
       weaponName: weapon ? weapon.name : null,
       armorName: armor ? armor.name : null,
       weaponElement: null,
@@ -3147,13 +3203,67 @@
 
     // base-vs-gear breakdown, shown on the Hero screen so it's clear how much
     // of each total comes from the hunter's own base stats vs equipped gear
-    stats.gearAtk = stats.atk - HERO_BASE.atk;
-    stats.gearDef = stats.def - HERO_BASE.def;
-    stats.gearLuck = stats.luck - HERO_BASE.luck;
-    stats.gearHp = stats.maxHp - HERO_BASE.hp;
-    stats.gearStamina = stats.maxStamina - HERO_BASE.stamina;
+    stats.gearAtk = stats.atk - HERO_BASE.atk - lvBonus.atk;
+    stats.gearDef = stats.def - HERO_BASE.def - lvBonus.def;
+    stats.gearLuck = stats.luck - HERO_BASE.luck - lvBonus.luck;
+    stats.gearHp = stats.maxHp - HERO_BASE.hp - lvBonus.hp;
+    stats.gearStamina = stats.maxStamina - HERO_BASE.stamina - lvBonus.stamina;
 
     return stats;
+  }
+
+  // ---------- Hero level card ----------
+  // what levelling from `level` to `level + 1` adds, e.g. "+8 HP · +1 ATK · +1 STA · +1 DEF"
+  function levelGainText(level, toLevel){
+    const a = heroLevelBonus(level), b = heroLevelBonus(toLevel || (level + 1));
+    const parts = [];
+    if(b.hp > a.hp) parts.push('+' + (b.hp - a.hp) + ' HP');
+    if(b.atk > a.atk) parts.push('+' + (b.atk - a.atk) + ' ATK');
+    if(b.stamina > a.stamina) parts.push('+' + (b.stamina - a.stamina) + ' STA');
+    if(b.def > a.def) parts.push('+' + (b.def - a.def) + ' DEF');
+    if(b.luck > a.luck) parts.push('+' + (b.luck - a.luck) + ' LUCK');
+    return parts.join(' · ');
+  }
+
+  function renderHeroLevelCard(){
+    const badge = document.getElementById('heroLevelBadge');
+    if(!badge) return;
+    const atMax = heroLevel >= MAX_HERO_LEVEL;
+    const need = atMax ? 0 : xpToNext(heroLevel);
+    badge.textContent = 'LV ' + heroLevel;
+    document.getElementById('heroLevelXpText').textContent = atMax ? 'MAX LEVEL' : (heroXp + ' / ' + need + ' XP');
+    document.getElementById('heroLevelFill').style.width = (atMax ? 100 : Math.round(heroXp / need * 100)) + '%';
+    document.getElementById('heroLevelNext').textContent = atMax
+      ? 'You have reached the top of the hunters\' ranks.'
+      : 'Next level: ' + levelGainText(heroLevel);
+  }
+
+  // Adds XP for a defeated monster, handling multiple level-ups in one go.
+  // Returns what the reward screen needs to show.
+  function grantXp(monsterKey, isBounty){
+    const mm = MONSTERS[monsterKey];
+    let gained = XP_BY_TIER[mm && mm.tier] || 10;
+    if(isBounty) gained = Math.round(gained * (1 + BOUNTY_XP_BONUS_PCT / 100));
+    const startLevel = heroLevel;
+    if(heroLevel < MAX_HERO_LEVEL){
+      heroXp += gained;
+      while(heroLevel < MAX_HERO_LEVEL && heroXp >= xpToNext(heroLevel)){
+        heroXp -= xpToNext(heroLevel);
+        heroLevel++;
+      }
+      if(heroLevel >= MAX_HERO_LEVEL) heroXp = 0;
+    }
+    saveGame();
+    return {
+      gained: gained,
+      startLevel: startLevel,
+      newLevel: heroLevel,
+      leveledUp: heroLevel > startLevel,
+      atMax: heroLevel >= MAX_HERO_LEVEL,
+      xpNow: heroXp,
+      xpNeed: heroLevel >= MAX_HERO_LEVEL ? 0 : xpToNext(heroLevel),
+      gainText: levelGainText(startLevel, heroLevel)
+    };
   }
 
   // ---------- Hero screen render ----------
@@ -3169,18 +3279,21 @@
 
     // e.g. "Base 10 + " + gear bonus in amber-highlighted <b>, or just the
     // base number alone when nothing equipped is contributing to that stat
-    const setBreakdown = (id, base, gear) => {
+    const setBreakdown = (id, base, lvl, gear) => {
       const el = document.getElementById(id);
       if(!el) return;
-      el.innerHTML = gear > 0
-        ? 'Base ' + base + ' <b>+' + gear + ' gear</b>'
-        : 'Base ' + base + ' · no gear bonus';
+      let html = 'Base ' + base;
+      if(lvl > 0) html += ' <b>+' + lvl + ' lvl</b>';
+      if(gear > 0) html += ' <b>+' + gear + ' gear</b>';
+      else if(lvl <= 0) html += ' · no gear bonus';
+      el.innerHTML = html;
     };
-    setBreakdown('heroHpSub', HERO_BASE.hp, s.gearHp);
-    setBreakdown('heroStaminaSub', HERO_BASE.stamina, s.gearStamina);
-    setBreakdown('heroAtkSub', HERO_BASE.atk, s.gearAtk);
-    setBreakdown('heroDefSub', HERO_BASE.def, s.gearDef);
-    setBreakdown('heroLuckSub', HERO_BASE.luck, s.gearLuck);
+    setBreakdown('heroHpSub', HERO_BASE.hp, s.levelBonus.hp, s.gearHp);
+    setBreakdown('heroStaminaSub', HERO_BASE.stamina, s.levelBonus.stamina, s.gearStamina);
+    setBreakdown('heroAtkSub', HERO_BASE.atk, s.levelBonus.atk, s.gearAtk);
+    setBreakdown('heroDefSub', HERO_BASE.def, s.levelBonus.def, s.gearDef);
+    setBreakdown('heroLuckSub', HERO_BASE.luck, s.levelBonus.luck, s.gearLuck);
+    renderHeroLevelCard();
 
     const weaponElemEl = document.getElementById('heroWeaponElem');
     if(weaponElemEl){
@@ -4575,7 +4688,7 @@
     saveGame();
   }
 
-  function renderReward(monsterKey, loot){
+  function renderReward(monsterKey, loot, xpResult){
     const mm = MONSTERS[monsterKey] || MONSTERS.grubling;
     document.getElementById('rewardTitle').textContent = mm.name + ' DEFEATED';
     const rewardMonsterEl = document.getElementById('rewardMonster');
@@ -4598,6 +4711,16 @@
       if(!item) return;
       html += '<div class="reward-row"><div class="rarity-bar r-' + item.rarity + '"></div><span class="icon icon-img" style="background-image:url(\'' + item.img + '\')"></span><span class="name">' + item.name + '</span><span class="amount">x' + d.qty + '</span></div>';
     });
+    if(xpResult){
+      html += '<div class="reward-row"><div class="rarity-bar r-uncommon"></div><span class="icon">⭐</span><span class="name">XP'
+        + (loot.bounty ? ' <span style="color:var(--amber);">🏆 Bounty +' + BOUNTY_XP_BONUS_PCT + '%</span>' : '')
+        + '<small>' + (xpResult.atMax ? 'Max level reached' : ('Lv ' + xpResult.newLevel + ' · ' + xpResult.xpNow + ' / ' + xpResult.xpNeed)) + '</small></span>'
+        + '<span class="amount">+' + xpResult.gained + '</span></div>';
+      if(xpResult.leveledUp){
+        html += '<div class="reward-row levelup"><div class="rarity-bar r-legendary"></div><span class="icon">🆙</span><span class="name">LEVEL UP!'
+          + '<small>' + xpResult.gainText + '</small></span><span class="amount">Lv ' + xpResult.newLevel + '</span></div>';
+      }
+    }
     document.getElementById('rewardList').innerHTML = html;
   }
 
@@ -4762,7 +4885,12 @@
     // roll & grant the actual haul for THIS monster, then build the reward screen from it
     const loot = generateLoot(currentMonsterKey);
     grantLoot(loot);
-    renderReward(currentMonsterKey, loot);
+    const xpResult = grantXp(currentMonsterKey, loot.bounty);
+    renderReward(currentMonsterKey, loot, xpResult);
+    if(xpResult.leveledUp){
+      document.getElementById('victorySub').textContent = currentMonster.name + ' defeated · LEVEL UP!';
+      setTimeout(()=> SFX.levelUp(), 700);
+    }
 
     setTimeout(()=> victoryOverlay.classList.add('show'), 400);
   }
