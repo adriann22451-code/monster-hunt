@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Pixel Hunt</title>
+<title>Monster Hunt</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -209,6 +209,19 @@
     background-size: cover;
     background-position: center;
   }
+  #screen-menu.bg-dragon{
+    background-image:
+      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
+      url('assets/village_bg_dragon.webp');
+  }
+
+  /* ---------- background picker (Settings sheet) ---------- */
+  .bg-picker{ display:flex; gap:10px; margin-top:10px; }
+  .bg-swatch{ flex:1; height:64px; border:2px solid var(--line); background-size:cover; background-position:center; cursor:pointer; position:relative; }
+  .bg-swatch.selected{ border-color:var(--amber); box-shadow:0 0 0 1px var(--amber) inset; }
+  .bg-swatch .bg-swatch-label{ position:absolute; left:0; right:0; bottom:0; font-size:10px; text-align:center; color:var(--bone); background:rgba(0,0,0,0.55); padding:2px 0; }
+  .bg-swatch .bg-swatch-check{ position:absolute; top:3px; right:3px; color:var(--amber); font-size:12px; display:none; }
+  .bg-swatch.selected .bg-swatch-check{ display:block; }
 
   .scene{ position:relative; height:150px; margin-top:10px; overflow:hidden; }
   .ember-particle{ position:absolute; bottom:36px; width:3px; height:3px; background:var(--amber); box-shadow:0 0 4px var(--ember); animation: rise 3.2s linear infinite; opacity:0; }
@@ -1204,7 +1217,7 @@
 
     <div class="hero">
       <div class="subtitle-eyebrow">huntsman's log</div>
-      <div class="title">PIXEL<br><span class="accent">HUNT</span></div>
+      <div class="title">MONSTER<br><span class="accent">HUNT</span></div>
       <div class="tagline">Hunt. Craft. Survive.</div>
     </div>
 
@@ -1687,6 +1700,19 @@
         <span class="settings-label">Sound Effects</span>
         <div class="toggle-switch" id="settingsSoundToggle"><div class="knob"></div></div>
       </div>
+      <div class="settings-row" style="display:block;">
+        <span class="settings-label">Menu Background</span>
+        <div class="bg-picker" id="bgPicker">
+          <div class="bg-swatch" data-bg="camp" style="background-image:url('assets/village_bg.webp')">
+            <span class="bg-swatch-check">✓</span>
+            <span class="bg-swatch-label">Camp</span>
+          </div>
+          <div class="bg-swatch" data-bg="dragon" style="background-image:url('assets/village_bg_dragon.webp')">
+            <span class="bg-swatch-check">✓</span>
+            <span class="bg-swatch-label">Dragon Ridge</span>
+          </div>
+        </div>
+      </div>
       <div class="sheet-actions">
         <div class="sheet-btn close" id="settingsClose">CLOSE</div>
       </div>
@@ -1824,6 +1850,26 @@
   soundToggleBtn.addEventListener('click', ()=> setSound(!soundOn));
   settingsSoundToggle.addEventListener('click', ()=> setSound(!soundOn));
   renderSoundState();
+
+  // ---------- menu background setting (persisted) ----------
+  let menuBg = localStorage.getItem('pixelhunt_bg') || 'camp';
+  const screenMenuEl = document.getElementById('screen-menu');
+  const bgPicker = document.getElementById('bgPicker');
+  function renderBgState(){
+    screenMenuEl.classList.toggle('bg-dragon', menuBg === 'dragon');
+    bgPicker.querySelectorAll('.bg-swatch').forEach(function(sw){
+      sw.classList.toggle('selected', sw.dataset.bg === menuBg);
+    });
+  }
+  function setMenuBg(bg){
+    menuBg = bg;
+    localStorage.setItem('pixelhunt_bg', bg);
+    renderBgState();
+  }
+  bgPicker.querySelectorAll('.bg-swatch').forEach(function(sw){
+    sw.addEventListener('click', ()=> setMenuBg(sw.dataset.bg));
+  });
+  renderBgState();
 
   // ---------- lightweight synthesized SFX engine ----------
   // No audio files exist for this game yet, so every sound here is a tiny
