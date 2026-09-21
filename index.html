@@ -1421,7 +1421,7 @@
     <div class="menu">
       <div class="btn daily-btn pixel-frame" id="dailyBtn">
         <span class="nail tl"></span><span class="nail br"></span>
-        <span class="icon">📅</span>
+        <span class="icon">🌅</span>
         <div>
           <div class="label">DAILY QUESTS</div>
           <div class="sub" id="dailyBtnSub">New quests every day</div>
@@ -2906,7 +2906,7 @@
     saved.quests.forEach(q => {
       if(!q || typeof q.key !== 'string' || typeof q.goal !== 'number' || typeof q.text !== 'string') return;
       quests.push({
-        key:q.key, goal:q.goal, icon:String(q.icon || '📅'), text:q.text,
+        key:q.key, goal:q.goal, icon:String(q.icon || '🌅'), text:q.text,
         gold:Number(q.gold) || 0, xp:Number(q.xp) || 0,
         progress:Math.min(Math.max(Number(q.progress) || 0, 0), q.goal), claimed:!!q.claimed
       });
@@ -5301,7 +5301,7 @@
     (newDailies || []).forEach(q => {
       html += '<div class="reward-row levelup"><div class="rarity-bar r-legendary"></div><span class="icon">' + q.icon + '</span>'
         + '<span class="name">DAILY QUEST DONE<small>' + q.text + ' — claim it in Daily Quests</small></span>'
-        + '<span class="amount">📅</span></div>';
+        + '<span class="amount">🌅</span></div>';
     });
     (newAchievements || []).forEach(def => {
       html += '<div class="reward-row levelup"><div class="rarity-bar r-legendary"></div><span class="icon">' + def.icon + '</span>'
