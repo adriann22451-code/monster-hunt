@@ -4015,13 +4015,16 @@
     // out — Skill 2 is shown greyed-out with its unlock condition if not
     // yet available.
     const skillsPanel = document.getElementById('heroSkillsPanel');
-    // Guarded: renderHeroStats() runs once during initial boot, before the
-    // ELEMENT_SKILLS consts further down the script have been initialized
-    // (they're in the temporal dead zone at that point) — referencing them
-    // early would throw and abort the rest of the script's setup, breaking
-    // every menu wired up after this call. Skip quietly and let the later
-    // renderHeroStats() call (once the player opens screen-hero) fill it in.
-    if(skillsPanel && typeof ELEMENT_SKILLS !== 'undefined'){
+    // Guarded with try/catch: renderHeroStats() runs once during initial
+    // boot, before the ELEMENT_SKILLS consts further down the script have
+    // been initialized. They're in the temporal dead zone at that point —
+    // even a `typeof` check still throws for a const declared later in the
+    // same scope — so referencing them early would abort the rest of the
+    // script's setup, breaking every menu wired up after this call. Skip
+    // quietly and let the later renderHeroStats() call (once the player
+    // opens screen-hero) fill it in.
+    try{
+    if(skillsPanel){
       if(!s.weaponElement){
         skillsPanel.innerHTML = '<div class="skill-card-empty">Equip an elemental weapon to unlock skills.</div>';
       } else {
@@ -4052,6 +4055,7 @@
         skillsPanel.innerHTML = html;
       }
     }
+    } catch(e){ /* ELEMENT_SKILLS not initialized yet on this early call — safe to skip */ }
 
     const resistList = document.getElementById('heroResistList');
     if(resistList){
