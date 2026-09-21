@@ -1011,6 +1011,7 @@
   .shop-buy-toast .sbt-icon{ width:30px; height:30px; flex-shrink:0; background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; }
   .shop-buy-toast .sbt-body{ flex:1; }
   .shop-buy-toast .sbt-title{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--moss); margin-bottom:4px; }
+  .shop-buy-toast.warn .sbt-title{ color:var(--blood); }
   .shop-buy-toast .sbt-desc{ font-size:13px; color:var(--bone-dim); }
   .shop-card.just-bought .shop-icon{ animation: shopIconPop 0.4s ease; }
   @keyframes shopIconPop{
@@ -1102,6 +1103,8 @@
   .reward-row.levelup{ border-color:var(--amber); background:linear-gradient(90deg, rgba(242,169,59,0.16), var(--panel)); }
   .reward-row.levelup .name{ color:var(--amber); }
   .reward-row .name small{ display:block; font-size:13px; color:var(--bone-dim); }
+  .reward-row.lost{ border-color:var(--blood); opacity:0.75; }
+  .reward-row.lost .amount{ color:var(--blood); }
   .resist-list{ margin:8px 14px 0 14px; background:var(--panel); border:2px solid var(--line); padding:6px 12px; display:flex; flex-direction:column; }
   .resist-row{ display:flex; justify-content:space-between; align-items:center; font-size:15px; color:var(--bone-dim); padding:6px 0; border-bottom:1px solid var(--line); }
   .resist-row:last-child{ border-bottom:none; }
@@ -1626,7 +1629,7 @@
         <div class="header-title">INVENTORY</div>
         <div class="header-sub">Hunter's Lodge</div>
       </div>
-      <div class="slots-chip" id="inventorySlotsChip">30 / 30</div>
+      <div class="slots-chip" id="inventorySlotsChip">60 / 60</div>
     </div>
 
     <div class="loadout" id="loadoutPanel"></div>
@@ -1914,7 +1917,7 @@
     <div class="shop-buy-toast" id="shopBuyToast">
       <div class="sbt-icon" id="shopBuyToastIcon"></div>
       <div class="sbt-body">
-        <div class="sbt-title">✓ PURCHASED</div>
+        <div class="sbt-title" id="shopBuyToastTitle">✓ PURCHASED</div>
         <div class="sbt-desc" id="shopBuyToastDesc"></div>
       </div>
     </div>
@@ -2067,7 +2070,7 @@
     <div class="sheet pixel-frame">
       <div class="sheet-handle"></div>
       <div class="sheet-name" style="margin-bottom:6px;">EXPAND INVENTORY</div>
-      <div class="sheet-desc" style="margin-top:0; border-top:none; padding-top:0;" id="slotExpandDesc">Add 5 more inventory slots (30 → 35) using Crystal.</div>
+      <div class="sheet-desc" style="margin-top:0; border-top:none; padding-top:0;" id="slotExpandDesc">Add 5 more inventory slots (60 → 65) using Crystal.</div>
       <div class="sheet-actions">
         <div class="sheet-btn buy-ticket" id="slotExpandBuyBtn"><span class="icon-img" style="width:12px; height:12px; margin-right:4px; vertical-align:middle; background-image:url('assets/gem_premium.webp')"></span>BUY · <span id="slotExpandPrice">5</span></div>
         <div class="sheet-btn close" id="slotExpandSheetClose">CANCEL</div>
@@ -3104,8 +3107,8 @@
     list.querySelectorAll('[data-claim-bonus]').forEach(b => b.addEventListener('click', claimDailyBonus));
   }
 
-  const BASE_INVENTORY_CAPACITY = 30;
-  const MAX_INVENTORY_CAPACITY = 100;
+  const BASE_INVENTORY_CAPACITY = 60;
+  const MAX_INVENTORY_CAPACITY = 200;
   const INVENTORY_EXPAND_STEP = 5;
   const INVENTORY_EXPAND_BASE_COST = 5;
   const INVENTORY_EXPAND_COST_INCREMENT = 3; // each expansion costs 3 more Crystal than the previous one
@@ -5597,11 +5600,29 @@
     return { gold: gold, drops: drops, crystal: crystal, bounty: bounty, boss: boss };
   }
 
-  // actually add the rolled loot into the player's material stack + gold total
+  // actually add the rolled loot into the player's material stack + gold total.
+  // Materials the player already owns (qty > 0) just stack onto the same
+  // slot, but a material they've never picked up before needs a brand-new
+  // inventory slot — if the bag is already at capacity, that specific drop
+  // is dropped on the ground instead of silently overflowing the slot count.
+  // loot.drops is trimmed to what was actually collected (for the reward
+  // screen); anything that didn't fit is moved to loot.lostDrops.
   function grantLoot(loot){
-    loot.drops.forEach(d => {
+    let usedSlots = countUsedSlots();
+    loot.lostDrops = [];
+    loot.drops = loot.drops.filter(d => {
       const item = ITEMS.material.find(i => i.key === d.key);
-      if(item) item.qty = (item.qty || 0) + d.qty;
+      if(!item) return false;
+      const needsNewSlot = isItemUnowned(item);
+      if(needsNewSlot){
+        if(usedSlots >= inventoryCapacity){
+          loot.lostDrops.push(d);
+          return false;
+        }
+        usedSlots++;
+      }
+      item.qty = (item.qty || 0) + d.qty;
+      return true;
     });
     playerGold += loot.gold;
     achStats.goldEarned += loot.gold; // counted toward achievements; checked in recordKill()
@@ -5609,6 +5630,7 @@
     playerCrystal += loot.crystal || 0;
     updateGoldChip();
     updateCrystalChip();
+    updateSlotsChip();
     saveGame();
   }
 
@@ -5634,6 +5656,14 @@
       const item = ITEMS.material.find(i => i.key === d.key);
       if(!item) return;
       html += '<div class="reward-row"><div class="rarity-bar r-' + item.rarity + '"></div><span class="icon icon-img" style="background-image:url(\'' + item.img + '\')"></span><span class="name">' + item.name + '</span><span class="amount">x' + d.qty + '</span></div>';
+    });
+    // drops that couldn't fit because the bag was already full — shown
+    // greyed-out/red so it's clear they were rolled but not collected,
+    // instead of silently vanishing
+    (loot.lostDrops || []).forEach(d => {
+      const item = ITEMS.material.find(i => i.key === d.key);
+      if(!item) return;
+      html += '<div class="reward-row lost"><div class="rarity-bar r-' + item.rarity + '"></div><span class="icon icon-img" style="background-image:url(\'' + item.img + '\')"></span><span class="name">' + item.name + '<small>Bag full — not collected</small></span><span class="amount">x' + d.qty + '</span></div>';
     });
     if(xpResult){
       html += '<div class="reward-row"><div class="rarity-bar r-uncommon"></div><span class="icon">⭐</span><span class="name">XP'
@@ -6789,8 +6819,24 @@
   function showShopBuyToast(item, isGear, isSpare){
     const toast = document.getElementById('shopBuyToast');
     if(!toast) return;
+    toast.classList.remove('warn');
+    document.getElementById('shopBuyToastTitle').textContent = '✓ PURCHASED';
     document.getElementById('shopBuyToastIcon').style.backgroundImage = "url('" + item.img + "')";
     document.getElementById('shopBuyToastDesc').textContent = item.name + (isGear ? (isSpare ? ' +1 spare copy' : ' unlocked!') : ' +1 added to inventory');
+    toast.classList.add('show');
+    clearTimeout(shopBuyToastTimer);
+    shopBuyToastTimer = setTimeout(()=> toast.classList.remove('show'), 1800);
+  }
+
+  // same toast, repurposed to explain a blocked purchase — reuses the
+  // markup so no extra UI needs to be built for this edge case
+  function showBagFullToast(item){
+    const toast = document.getElementById('shopBuyToast');
+    if(!toast) return;
+    toast.classList.add('warn');
+    document.getElementById('shopBuyToastTitle').textContent = '✗ BAG FULL';
+    document.getElementById('shopBuyToastIcon').style.backgroundImage = "url('" + item.img + "')";
+    document.getElementById('shopBuyToastDesc').textContent = 'Free up a slot or expand your inventory first.';
     toast.classList.add('show');
     clearTimeout(shopBuyToastTimer);
     shopBuyToastTimer = setTimeout(()=> toast.classList.remove('show'), 1800);
@@ -6819,6 +6865,16 @@
     // again as a spare copy for enchanting
     if(isGear && !item.locked && !isEnchantable(item)) return;
     const isSpare = isGear && !item.locked;
+
+    // buying something the player has never owned before (first-time gear
+    // unlock, or a consumable currently at qty 0) claims a brand-new
+    // inventory slot — block it if the bag is already full instead of
+    // silently letting the slot count creep past capacity
+    const needsNewSlot = isItemUnowned(item);
+    if(needsNewSlot && countUsedSlots() >= inventoryCapacity){
+      showBagFullToast(item);
+      return;
+    }
 
     if(isCrystalItem) playerCrystal -= price; else playerGold -= price;
     if(isGear){
