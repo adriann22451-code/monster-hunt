@@ -1251,6 +1251,25 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- ULTIMATE gauge, set bonus panel, hunt summary ---------- */
+  .ult-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--ember), var(--amber)); transition:width 0.25s ease; }
+  .hud-bar.ult.full{ box-shadow:0 0 8px 1px var(--amber); }
+  .combat-controls #btnUlt{ left:12px; bottom:82px; width:60px; }
+  .combat-controls #btnUlt .circle{ width:48px; height:48px; font-size:21px; background:linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; }
+  .combat-controls .action-btn.ult.ult-ready .circle{ box-shadow:0 0 0 2px #fff3c4, 0 0 14px 3px rgba(242,169,59,0.9); animation:comboPulse 0.7s ease-in-out infinite alternate; }
+  .ult-num{ position:absolute; top:17px; left:0; right:0; text-align:center; font-family:'Press Start 2P', monospace; font-size:8px; color:#fff; text-shadow:1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; pointer-events:none; }
+  .set-panel{ display:flex; flex-direction:column; gap:8px; margin-bottom:6px; }
+  .set-card{ background:var(--panel); border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .set-card.active{ border-color:var(--amber); box-shadow:0 0 12px -4px var(--amber); }
+  .set-head{ display:flex; justify-content:space-between; align-items:center; font-size:17px; color:var(--bone); }
+  .set-head small{ font-family:'Press Start 2P', monospace; font-size:8px; color:var(--bone-dim); }
+  .set-tier{ margin-top:5px; font-size:14px; color:var(--bone-dim); line-height:1.1; }
+  .set-tier.on{ color:var(--moss); }
+  .set-empty{ font-size:14px; color:var(--bone-dim); padding:4px 2px; }
+  .reward-sum{ display:flex; gap:8px; flex-wrap:wrap; margin-top:2px; }
+  .reward-chip{ background:var(--panel-2); border:1px solid var(--line); border-radius:999px; padding:3px 11px; font-size:15px; color:var(--bone); }
+  .reward-next .name small{ display:block; font-size:13px; color:var(--bone-dim); margin-top:2px; line-height:1.1; }
+
   /* ---------- enemy intent chip, craft-ready dot, save backup ---------- */
   .intent-chip{
     position:absolute; top:8px; left:8px; z-index:6; max-width:62%;
@@ -1971,6 +1990,11 @@
           <span class="hud-bar-label">STA</span>
           <span class="hud-bar-num" id="staminaNumber">100/100</span>
         </div>
+        <div class="hud-bar ult" id="ultBar">
+          <div class="ult-fill" id="ultFill"></div>
+          <span class="hud-bar-label">ULT</span>
+          <span class="hud-bar-num" id="ultNumber">0%</span>
+        </div>
         <div class="hud-sub"><span>ATK <b id="playerHudAtk">—</b></span><span>DEF <b id="playerHudDef">—</b></span></div>
         <div class="status-badges" id="playerStatusBadges"></div>
       </div>
@@ -2024,6 +2048,11 @@
         <div class="action-btn item" id="btnItem">
           <div class="circle">🧪</div>
           <div class="tag">ITEM</div>
+        </div>
+        <div class="action-btn ult on-cooldown" id="btnUlt">
+          <div class="circle">💥</div>
+          <span class="ult-num" id="ultNum">0</span>
+          <div class="tag">ULT</div>
         </div>
         <div class="action-btn dodge" id="btnDodge">
           <div class="circle">💨</div>
@@ -2117,6 +2146,9 @@
         <div class="hero-stat-card"><div class="hero-stat-label">LUCK</div><div class="hero-stat-value" id="heroLuck">0</div><div class="hero-stat-sub" id="heroLuckSub"></div></div>
         <div class="hero-stat-card"><div class="hero-stat-label">WEAPON ELEMENT</div><div class="hero-stat-value small" id="heroWeaponElem">—</div></div>
       </div>
+
+      <div class="list-label"><span>SET BONUS</span></div>
+      <div class="set-panel" id="heroSetPanel"></div>
 
       <div class="list-label"><span>SKILLS</span></div>
       <div class="skills-panel" id="heroSkillsPanel"></div>
@@ -4216,6 +4248,47 @@
   // Weapon's elem string is offensive (bonus elemental damage on hit).
   // Armor/talisman/accessory elem strings are defensive (resistance),
   // even though armor writes them the same way weapons do ("Fire +14").
+  // ---------- set bonus: matching-element gear pieces ----------
+  // weapon + armor + talisman + accessory each carry an element; wearing 2/3/4
+  // pieces of the SAME element unlocks stacking bonuses. Kept as a plain
+  // function (no top-level consts) because computeHeroStats() runs at boot.
+  function setBonusTiers(el){
+    const cap = el ? el.charAt(0).toUpperCase() + el.slice(1) : '';
+    const sigs = {
+      fire:  { atkPct:5,  txt:'ATK +5% lagi' },
+      water: { sta:15,    txt:'STA +15' },
+      wind:  { luck:8,    txt:'Luck +8' },
+      earth: { def:6,     txt:'DEF +6' },
+      dark:  { hp:20,     txt:'HP +20' },
+      light: { sta:10, hp:10, txt:'STA +10 · HP +10' }
+    };
+    const sig = sigs[el] || { txt:'' };
+    return [
+      { n:2, atkPct:5,  res:15,                txt:'ATK +5% · ' + cap + ' Res +15' },
+      { n:3, atkPct:10, hpPct:10, sig:sig,     txt:'ATK +10% · HP +10% · ' + sig.txt },
+      { n:4, atkPct:15, res:30,  ult:25,       txt:'ATK +15% · ' + cap + ' Res +30 · Gauge ULT +25% lebih cepat' }
+    ];
+  }
+
+  // which element has the most equipped pieces: { element, count, counts }
+  function equippedSetInfo(){
+    const weapon    = ITEMS.weapon.find(i => i.equipped);
+    const armor     = ITEMS.armor.find(i => i.equipped);
+    const talisman  = ITEMS.accessory.find(i => i.equipped && i.sub === 'Talisman');
+    const accessory = ITEMS.accessory.find(i => i.equipped && i.sub !== 'Talisman');
+    const counts = {};
+    const bump = (el) => { if(el) counts[el] = (counts[el] || 0) + 1; };
+    if(weapon && weapon.elem){ const w = parseStatString(weapon.elem); if(w && w.type === 'elem') bump(w.element); }
+    [armor, talisman, accessory].forEach(it => {
+      if(!it || !it.elem) return;
+      const e = parseStatList(it.elem).filter(x => x.type === 'elem')[0];
+      if(e) bump(e.element);
+    });
+    let best = null, bestN = 0;
+    Object.keys(counts).forEach(k => { if(counts[k] > bestN){ best = k; bestN = counts[k]; } });
+    return { element: best, count: bestN, counts: counts };
+  }
+
   function computeHeroStats(){
     const weapon    = ITEMS.weapon.find(i => i.equipped);
     const armor     = ITEMS.armor.find(i => i.equipped);
@@ -4256,6 +4329,29 @@
         else if(parsed.type === 'elem') stats.resist[parsed.element] = (stats.resist[parsed.element] || 0) + parsed.amount;
       });
     });
+
+    // ---- set bonus (2/3/4 pieces of one element) ----
+    stats.ultGainPct = 0;
+    stats.setBonus = null;
+    const setInfo = equippedSetInfo();
+    if(setInfo.element && setInfo.count >= 2){
+      const tiers = setBonusTiers(setInfo.element);
+      let atkPct = 0, res = 0, hpPct = 0, sig = null;
+      tiers.forEach(t => {
+        if(setInfo.count < t.n) return;
+        atkPct = t.atkPct; if(t.res !== undefined) res = t.res;
+        if(t.hpPct) hpPct = t.hpPct; if(t.sig) sig = t.sig; if(t.ult) stats.ultGainPct = t.ult;
+      });
+      if(sig){
+        stats.maxStamina += sig.sta || 0; stats.luck += sig.luck || 0;
+        stats.def += sig.def || 0; stats.maxHp += sig.hp || 0;
+        atkPct += sig.atkPct || 0;
+      }
+      if(hpPct) stats.maxHp = Math.round(stats.maxHp * (1 + hpPct / 100));
+      if(res) stats.resist[setInfo.element] = (stats.resist[setInfo.element] || 0) + res;
+      if(atkPct) stats.atk = Math.round(stats.atk * (1 + atkPct / 100));
+      stats.setBonus = { element: setInfo.element, count: setInfo.count };
+    }
 
     // base-vs-gear breakdown, shown on the Hero screen so it's clear how much
     // of each total comes from the hunter's own base stats vs equipped gear
@@ -4353,6 +4449,23 @@
     setBreakdown('heroDefSub', HERO_BASE.def, s.levelBonus.def, s.gearDef);
     setBreakdown('heroLuckSub', HERO_BASE.luck, s.levelBonus.luck, s.gearLuck);
     renderHeroLevelCard();
+
+    try{
+      const setPanel = document.getElementById('heroSetPanel');
+      if(setPanel){
+        const info = equippedSetInfo();
+        const els = Object.keys(info.counts).sort((a, b) => info.counts[b] - info.counts[a]);
+        let h = '';
+        els.forEach(el => {
+          const n = info.counts[el];
+          const tiers = setBonusTiers(el);
+          h += '<div class="set-card' + (n >= 2 ? ' active' : '') + '"><div class="set-head"><span>' + ELEMENT_LABELS[el] + ' Set</span><small>' + n + '/4 PIECES</small></div>';
+          tiers.forEach(t => { h += '<div class="set-tier' + (n >= t.n ? ' on' : '') + '">' + (n >= t.n ? '✓ ' : '') + t.n + ' pcs: ' + t.txt + '</div>'; });
+          h += '</div>';
+        });
+        setPanel.innerHTML = h || '<div class="set-empty">Pakai 2+ gear dengan elemen yang sama (senjata, armor, talisman, aksesori) untuk bonus set.</div>';
+      }
+    }catch(e){}
 
     const weaponElemEl = document.getElementById('heroWeaponElem');
     if(weaponElemEl){
@@ -5692,11 +5805,13 @@
   const btnHeavy = document.getElementById('btnHeavy');
   const btnDodge = document.getElementById('btnDodge');
   const btnItem = document.getElementById('btnItem');
+  const btnUlt = document.getElementById('btnUlt');
   const btnSkill = document.getElementById('btnSkill');
   const btnSkill2 = document.getElementById('btnSkill2');
   const playerStatusBadges = document.getElementById('playerStatusBadges');
 
   let monsterHp = 100, monsterMaxHp = 100, stamina = 100, playerHp = 100, playerMaxHp = 100, playerMaxStamina = 100, fightOver = false;
+  let ultGauge = 0; // 0-100, fills as you fight; at 100 the ULT button fires a big finisher
   // status effects: poison ticks HP down at the start of each of your turns;
   // the elemental resist buff temporarily adds to heroStats.resist for that element
   let poisonTurnsLeft = 0, poisonDmgPerTurn = 0, resistBuffTurnsLeft = 0, resistBuffAmount = 0;
@@ -6109,6 +6224,36 @@
     saveGame();
   }
 
+  // picks the most relevant craft goal after a hunt: ready-to-craft first, then
+  // recipes that use something this hunt dropped, then whatever is closest
+  function nextCraftHintHtml(loot){
+    const got = {};
+    (loot.drops || []).forEach(d => { got[d.key] = true; });
+    let best = null, bestScore = -1;
+    Object.keys(RECIPES).forEach(k => {
+      const info = getCraftInfo(k);
+      if(!info || info.alreadyCrafted) return;
+      const relevant = info.reqs.some(r => r.key && got[r.key]);
+      const score = (info.canCraft ? 100 : 0) + (relevant ? 10 : 0) + info.progress * 5;
+      if(score > bestScore){ bestScore = score; best = info; }
+    });
+    if(!best) return '';
+    const it = best.item;
+    let detail;
+    if(best.canCraft){
+      detail = '<small>✅ Semua bahan lengkap — buka Craft untuk membuatnya!</small>';
+    } else {
+      const missing = best.reqs.filter(r => r.have < r.need).map(r => (r.need - r.have) + '× ' + r.name);
+      let txt = 'Kurang: ' + missing.slice(0, 3).join(', ') + (missing.length > 3 ? ' +' + (missing.length - 3) + ' lagi' : '');
+      if(!missing.length && !best.goldOk) txt = 'Kurang gold: ' + (best.recipe.gold - playerGold);
+      detail = '<small>' + txt + '</small>';
+    }
+    return '<div class="reward-row reward-next"><div class="rarity-bar r-' + it.rarity + '"></div>'
+      + '<span class="icon icon-img" style="background-image:url(\'' + it.img + '\')"></span>'
+      + '<span class="name">Target craft: ' + it.name + detail + '</span>'
+      + '<span class="amount">' + Math.round(best.progress * 100) + '%</span></div>';
+  }
+
   function renderReward(monsterKey, loot, xpResult, newAchievements, newDailies){
     const mm = MONSTERS[monsterKey] || MONSTERS.grubling;
     document.getElementById('rewardTitle').textContent = mm.name + ' DEFEATED';
@@ -6161,11 +6306,22 @@
         + '<span class="name">ACHIEVEMENT: ' + def.name + '<small>Reward sent to your inbox</small></span>'
         + '<span class="amount">🏆</span></div>';
     });
+    // ---- hunt summary: how the fight went + what to craft next ----
+    try {
+      const turnsUsed = Math.min(huntTurnCount, MAX_HUNT_TURNS);
+      const hpPct = Math.max(0, Math.round(playerHp / playerMaxHp * 100));
+      html += '<div class="reward-sum">'
+        + '<span class="reward-chip">⏱ ' + turnsUsed + ' giliran</span>'
+        + '<span class="reward-chip">❤ sisa ' + hpPct + '%</span>'
+        + (!fightTookDamage ? '<span class="reward-chip">✨ Flawless</span>' : '')
+        + '</div>';
+      html += nextCraftHintHtml(loot);
+    } catch(e){ /* summary is a bonus — never block the reward screen */ }
     document.getElementById('rewardList').innerHTML = html;
   }
 
   function setButtonsEnabled(enabled){
-    [btnLight, btnHeavy, btnDodge, btnItem, btnSkill, btnSkill2].forEach(btn => btn.classList.toggle('turn-disabled', !enabled));
+    [btnLight, btnHeavy, btnDodge, btnItem, btnSkill, btnSkill2, btnUlt].forEach(btn => btn.classList.toggle('turn-disabled', !enabled));
   }
 
   function resetCombat(){
@@ -6207,6 +6363,7 @@
     if(turnCounterEl) turnCounterEl.textContent = 'TURN 1/' + MAX_HUNT_TURNS;
     telegraphBadge.classList.remove('show');
     updateIntentChip();
+    ultGauge = 0; updateUltUi();
     renderStatusBadges();
     renderMonsterStatusBadges();
     updateSkillButton();
@@ -6362,6 +6519,77 @@
     setTimeout(()=> victoryOverlay.classList.add('show'), 400);
   }
 
+  // ---------- ULTIMATE gauge ----------
+  // fills from attacking, casting skills, taking hits and clean dodges. At 100
+  // the ULT button unleashes a 3-hit finisher that also heals and refills stamina.
+  const ULT_GAIN = { light:10, heavy:14, skill:16, hit:12, dodge:18 };
+  function updateUltUi(){
+    const f = document.getElementById('ultFill');
+    if(!f) return;
+    f.style.width = ultGauge + '%';
+    document.getElementById('ultNumber').textContent = ultGauge + '%';
+    const full = ultGauge >= 100;
+    document.getElementById('ultBar').classList.toggle('full', full);
+    btnUlt.classList.toggle('on-cooldown', !full);
+    btnUlt.classList.toggle('ult-ready', full);
+    document.getElementById('ultNum').textContent = full ? '' : ultGauge;
+  }
+  function addUlt(base){
+    if(fightOver) return;
+    const wasFull = ultGauge >= 100;
+    const mult = 1 + (((heroStats && heroStats.ultGainPct) || 0) / 100);
+    ultGauge = Math.min(100, ultGauge + Math.round(base * mult));
+    if(!wasFull && ultGauge >= 100) logMsg('💥 ULTIMATE siap!');
+    updateUltUi();
+  }
+
+  function useUltimate(){
+    if(fightOver || turn !== 'player') return;
+    if(ultGauge < 100){ logMsg('Gauge ULT belum penuh (' + ultGauge + '%).'); return; }
+    const el = heroStats.weaponElement;
+    const critChance = 0.18 + (heroStats.luck || 0) / 200 + 0.25;
+    let total = 0, anyCrit = false;
+    for(let i = 0; i < 3; i++){
+      let dmg = computeAttackDamage(0.6, 0.8);
+      const crit = Math.random() < critChance;
+      const finalDmg = crit ? Math.floor(dmg * 1.5) : dmg;
+      total += finalDmg; anyCrit = anyCrit || crit;
+      monsterHp = Math.max(0, monsterHp - finalDmg);
+    }
+    const superEffective = !!(el && currentMonster.element && elementAdvantage(el, currentMonster.element) === 1);
+    monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
+    monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
+
+    arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
+    arenaHero.classList.add('attack-heavy', 'show-slash');
+    if(el) playSkillCastAnimation(el, '💥');
+    flashMonsterHit(true);
+    spawnDamage(total, anyCrit, superEffective);
+    SFX.swing(); SFX.crit();
+    logMsg('💥 ULTIMATE! ' + (superEffective ? 'Super effective! ' : '') + '-' + total + ' HP');
+
+    // finisher perks: heal 15% max HP and +30 stamina
+    const heal = Math.round(playerMaxHp * 0.15);
+    playerHp = Math.min(playerMaxHp, playerHp + heal);
+    playerHpFill.style.width = (playerHp / playerMaxHp * 100) + '%';
+    playerHpNumber.textContent = playerHp + '/' + playerMaxHp;
+    gainStamina(30);
+    logMsg('Kamu pulih +' + heal + ' HP dan +30 Stamina.');
+
+    if(el) applySkill2Effect(el, total, 0);
+    ultGauge = 0;
+    updateUltUi();
+
+    if(monsterHp <= 0 && !fightOver){
+      triggerVictory();
+    } else {
+      animator.play('hit');
+      endPlayerTurn();
+    }
+  }
+  btnUlt.addEventListener('click', useUltimate);
+
   // ---------- free stamina recovery (no items needed) ----------
   // Light attacks "build momentum" and a clean dodge lets you catch your breath,
   // so skills can be used again just by playing the fight well.
@@ -6392,6 +6620,7 @@
       gainStamina(LIGHT_ATTACK_STAMINA_REFUND);
       logMsg('⚔ Momentum! +' + LIGHT_ATTACK_STAMINA_REFUND + ' Stamina');
     }
+    addUlt(isHeavyBtn ? ULT_GAIN.heavy : ULT_GAIN.light);
 
     monsterHp = Math.max(0, monsterHp - finalDmg);
     monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
@@ -6621,6 +6850,7 @@
       skill1CastTurn = huntTurnCount; // opens the combo window for Skill 2
     }
     trackStat('skillsCast');
+    addUlt(ULT_GAIN.skill);
     updateSkillButton();
 
     if(monsterHp <= 0 && !fightOver){
@@ -6798,6 +7028,7 @@
           finalDmg = 0;
           gainStamina(PERFECT_DODGE_STAMINA_GAIN);
           logMsg('💨 Perfect dodge! +' + PERFECT_DODGE_STAMINA_GAIN + ' Stamina');
+          addUlt(ULT_GAIN.dodge);
         } else {
           finalDmg = Math.round(mDmg * 0.4);
         }
@@ -6840,6 +7071,7 @@
         // route through applyDamageToPlayer so a Phoenix Draught can trigger
         // here too, not just on a poison tick
         result = applyDamageToPlayer(finalDmg);
+        if(finalDmg > 0) addUlt(ULT_GAIN.hit);
 
         // only a landed hit has a shot at poisoning you — a full dodge doesn't
         if(result !== 'defeated' && currentMonster.poisonChance && Math.random() < currentMonster.poisonChance){
