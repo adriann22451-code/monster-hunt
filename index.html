@@ -1250,6 +1250,67 @@
   .monster-hud-stats .hp-number{ margin-left:auto; font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); }
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
+
+  /* ---------- CRAFT SCREEN v2: icon grid + bottom sheet ---------- */
+  .craft-list.craft-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; align-content:start; padding:12px 14px 96px 14px; }
+  .cg-card{
+    position:relative; border-radius:12px; cursor:pointer; overflow:hidden;
+    background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(0,0,0,0.30)), var(--panel-2);
+    border:1.5px solid var(--rc, var(--line)); box-shadow:0 0 14px -5px var(--rc, transparent), inset 0 1px 0 rgba(255,255,255,0.06);
+    padding:10px 6px 14px 6px; display:flex; flex-direction:column; align-items:center; gap:6px;
+    transition: transform 0.12s ease, box-shadow 0.2s ease;
+  }
+  .cg-card:active{ transform:scale(0.95); }
+  .cg-icon{ width:58px; height:58px; background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; filter:drop-shadow(0 3px 4px rgba(0,0,0,0.6)); }
+  .cg-card.is-locked .cg-icon{ filter:brightness(0.55) saturate(0.7) drop-shadow(0 3px 4px rgba(0,0,0,0.6)); }
+  .cg-name{ font-size:14px; line-height:1.05; color:var(--bone); text-align:center; min-height:2.1em; display:flex; align-items:center; }
+  .cg-badge{ position:absolute; top:5px; right:5px; font-family:'Press Start 2P', monospace; font-size:7px; padding:3px 4px; border-radius:6px; background:rgba(0,0,0,0.65); color:var(--bone-dim); }
+  .cg-badge.ready{ background:var(--moss); color:#0d1408; animation: cgReadyPulse 1.6s ease-in-out infinite; }
+  .cg-badge.owned{ color:var(--moss); }
+  .cg-prog{ position:absolute; left:0; right:0; bottom:0; height:5px; background:rgba(0,0,0,0.55); }
+  .cg-prog > i{ display:block; height:100%; background:var(--rc, var(--amber)); opacity:0.85; border-radius:0 3px 3px 0; }
+  .cg-card.is-ready{ box-shadow:0 0 18px -2px var(--rc, var(--amber)), inset 0 1px 0 rgba(255,255,255,0.1); }
+  @keyframes cgReadyPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.12); } }
+
+  .craft-sheet-backdrop{ position:absolute; inset:0; z-index:45; background:rgba(0,0,0,0.55); opacity:0; pointer-events:none; transition:opacity 0.22s ease; }
+  .craft-sheet-backdrop.show{ opacity:1; pointer-events:auto; }
+  .craft-sheet{
+    position:absolute; left:0; right:0; bottom:0; z-index:46; max-height:86%; overflow-y:auto;
+    background: linear-gradient(180deg, rgba(40,29,21,0.97), rgba(24,17,12,0.98));
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-top:2px solid var(--rc, var(--line)); border-radius:20px 20px 0 0;
+    box-shadow:0 -10px 30px rgba(0,0,0,0.6), 0 -2px 22px -6px var(--rc, transparent);
+    padding:10px 16px 92px 16px; transform:translateY(105%); transition:transform 0.28s cubic-bezier(.2,.8,.2,1);
+  }
+  .craft-sheet.show{ transform:translateY(0); }
+  .cs-grab{ width:44px; height:4px; border-radius:2px; background:rgba(255,255,255,0.2); margin:0 auto 12px auto; }
+  .cs-head{ display:flex; gap:14px; align-items:center; }
+  .cs-icon{ width:84px; height:84px; flex-shrink:0; border-radius:14px; border:1.5px solid var(--rc); background-color:rgba(0,0,0,0.35); background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; box-shadow:0 0 18px -4px var(--rc); }
+  .cs-name{ font-size:22px; color:var(--bone); line-height:1.05; }
+  .cs-pill{ display:inline-block; margin-top:6px; font-size:12px; letter-spacing:0.6px; text-transform:uppercase; color:var(--rc); border:1px solid var(--rc); border-radius:999px; padding:1px 9px; }
+  .cs-desc{ margin-top:10px; font-size:15px; line-height:1.15; color:var(--bone-dim); }
+  .cs-sec{ margin-top:14px; font-family:'Press Start 2P', monospace; font-size:8px; color:var(--bone-dim); letter-spacing:1px; }
+  .cs-stats{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .cs-stat{ background:rgba(0,0,0,0.35); border:1px solid var(--line); border-radius:10px; padding:5px 9px; font-size:15px; color:var(--bone); }
+  .cs-stat b{ color:var(--bone-dim); font-weight:normal; margin-right:5px; }
+  .cs-stat .up{ color:var(--moss); margin-left:5px; } .cs-stat .down{ color:var(--blood); margin-left:5px; }
+  .cs-vs{ font-size:13px; color:var(--bone-dim); margin-top:5px; }
+  .cs-mat{ margin-top:9px; }
+  .cs-mat-row{ display:flex; align-items:center; gap:9px; font-size:15px; }
+  .cs-mat-row .mat-icon{ width:24px; height:24px; flex-shrink:0; background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; }
+  .cs-mat-row .mn{ flex:1; color:var(--bone); }
+  .cs-mat-row .mc{ font-family:'Press Start 2P', monospace; font-size:9px; }
+  .cs-mat-row .mc.ok{ color:var(--moss); } .cs-mat-row .mc.short{ color:var(--blood); }
+  .cs-bar{ height:4px; margin-top:4px; border-radius:2px; background:rgba(0,0,0,0.55); overflow:hidden; }
+  .cs-bar > i{ display:block; height:100%; border-radius:2px; background:var(--blood); } .cs-bar.ok > i{ background:var(--moss); }
+  .cs-craft{
+    margin-top:18px; text-align:center; font-family:'Press Start 2P', monospace; font-size:12px; padding:15px; border-radius:14px; cursor:pointer;
+    background:rgba(255,255,255,0.06); color:var(--bone-dim); border:1.5px solid var(--line);
+  }
+  .cs-craft.ready{ background:linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; border-color:#000; box-shadow:0 0 22px -2px var(--amber); animation: csGlow 1.8s ease-in-out infinite; }
+  .cs-craft.done{ color:var(--moss); }
+  @keyframes csGlow{ 0%,100%{ box-shadow:0 0 14px -4px var(--amber); } 50%{ box-shadow:0 0 28px 0 var(--amber); } }
+
   .craft-gold-row{ display:flex; align-items:center; gap:8px; font-size:14px; color:var(--bone-dim); }
   .craft-gold-row .mat-count{ font-family:'Press Start 2P', monospace; font-size:10px; }
   .craft-btn{ text-align:center; font-family:'Press Start 2P', monospace; font-size:11px; padding:11px; border:2px solid #000; cursor:pointer; background: linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; }
@@ -1808,6 +1869,8 @@
     </div>
 
     <div class="craft-list" id="craftList"></div>
+    <div class="craft-sheet-backdrop" id="craftSheetBackdrop"></div>
+    <div class="craft-sheet" id="craftSheet"></div>
 
     <div class="craft-overlay" id="craftOverlay">
       <div class="craft-anim-icon-wrap">
@@ -6881,77 +6944,146 @@
   // the materials and the gold for it.
   let currentCraftCategory = 'all';
 
+  // gathers everything the UI needs to know about one recipe in one place
+  function getCraftInfo(key){
+    const recipe = RECIPES[key];
+    const item = recipe && (ITEMS[recipe.category] || []).find(i => i.key === key);
+    if(!item) return null;
+    const owned = !item.locked;
+    const repeatable = isEnchantable(item);
+    const alreadyCrafted = owned && !repeatable;
+    const reqs = [];
+    const scrollItem = (ITEMS.scroll || []).find(s => s.rarity === item.rarity);
+    if(scrollItem) reqs.push({ name:scrollItem.name, img:scrollItem.img, have:(scrollItem.qty||0), need:1 });
+    recipe.materials.forEach(m => {
+      const mi = ITEMS.material.find(i => i.key === m.key);
+      reqs.push({ name: mi ? mi.name : m.key, img: mi ? mi.img : '', have: mi ? (mi.qty||0) : 0, need: m.qty });
+    });
+    const goldOk = playerGold >= recipe.gold;
+    const matsOk = reqs.every(r => r.have >= r.need);
+    const canCraft = goldOk && matsOk && !alreadyCrafted;
+    let got = 0, total = 0;
+    reqs.forEach(r => { got += Math.min(r.have, r.need); total += r.need; });
+    return { key, recipe, item, owned, repeatable, alreadyCrafted, reqs, goldOk, matsOk, canCraft, progress: total ? got/total : 1 };
+  }
+
+  // "Fire +12 · DEF +24" -> { Fire:12, DEF:24 }; weapons also expose ATK
+  function parseGearStats(it){
+    const o = {};
+    if(it && typeof it.atk === 'number') o.ATK = it.atk;
+    String((it && it.elem) || '').split('\u00b7').forEach(part => {
+      const m = part.trim().match(/^(.*?)\s*([+-]\d+)/);
+      if(m && m[1].trim()) o[m[1].trim()] = parseInt(m[2], 10);
+    });
+    return o;
+  }
+
   function renderCraftList(category){
     if(category) currentCraftCategory = category;
+    closeCraftSheet();
 
     const goldAmountEl = document.getElementById('craftGoldAmount');
     if(goldAmountEl) goldAmountEl.textContent = playerGold;
 
+    const list = document.getElementById('craftList');
+    list.classList.toggle('craft-grid', currentCraftCategory !== 'enchant');
     if(currentCraftCategory === 'enchant'){ renderEnchantList(); return; }
 
-    const list = document.getElementById('craftList');
-    let html = '';
-
+    const infos = [];
     Object.keys(RECIPES).forEach(key => {
-      const recipe = RECIPES[key];
-      if(currentCraftCategory !== 'all' && recipe.category !== currentCraftCategory) return;
-      const item = (ITEMS[recipe.category] || []).find(i => i.key === key);
-      if(!item) return;
+      const info = getCraftInfo(key);
+      if(!info) return;
+      if(currentCraftCategory !== 'all' && info.recipe.category !== currentCraftCategory) return;
+      infos.push(info);
+    });
+    // ready-to-craft first, then closest to ready, finished one-time gear last
+    infos.sort((a, b) => {
+      const rank = i => i.canCraft ? 0 : (i.alreadyCrafted ? 2 : 1);
+      if(rank(a) !== rank(b)) return rank(a) - rank(b);
+      return b.progress - a.progress;
+    });
 
-      // weapon/armor can be crafted again for spare copies (enchant fodder);
-      // accessories and the ??? weapon can't be enchanted, so they stay one-time
-      const owned = !item.locked;
-      const repeatable = isEnchantable(item);
-      const alreadyCrafted = owned && !repeatable;
-      let canCraft = playerGold >= recipe.gold;
-
-      // Every recipe now needs 1 Recipe Scroll of the matching rarity, consumed
-      // on craft (bought from the Shop's Scrolls tab, stacks like a potion).
-      const scrollItem = (ITEMS.scroll || []).find(s => s.rarity === item.rarity);
-      const scrollOwned = scrollItem ? (scrollItem.qty || 0) : 0;
-      const scrollOk = scrollOwned >= 1;
-      if(!scrollOk) canCraft = false;
-
-      let matsHtml = '';
-      if(scrollItem){
-        matsHtml += '<div class="craft-mat-row">'
-          + '<div class="mat-icon" style="background-image:url(\'' + scrollItem.img + '\')"></div>'
-          + '<div class="mat-name">' + scrollItem.name + '</div>'
-          + '<div class="mat-count ' + (scrollOk ? 'ok' : 'short') + '">' + scrollOwned + '/1</div>'
-          + '</div>';
-      }
-      recipe.materials.forEach(m => {
-        const matItem = ITEMS.material.find(i => i.key === m.key);
-        const owned = matItem ? (matItem.qty || 0) : 0;
-        const ok = owned >= m.qty;
-        if(!ok) canCraft = false;
-        matsHtml += '<div class="craft-mat-row">'
-          + '<div class="mat-icon" style="background-image:url(\'' + (matItem ? matItem.img : '') + '\')"></div>'
-          + '<div class="mat-name">' + (matItem ? matItem.name : m.key) + '</div>'
-          + '<div class="mat-count ' + (ok ? 'ok' : 'short') + '">' + owned + '/' + m.qty + '</div>'
-          + '</div>';
-      });
-
-      const btnHtml = alreadyCrafted
-        ? '<div class="craft-btn crafted">CRAFTED ✓</div>'
-        : '<div class="craft-btn' + (canCraft ? '' : ' disabled') + '" data-craft-key="' + key + '">' + (owned ? 'CRAFT AGAIN' : 'CRAFT') + ' — ' + recipe.gold + '<span class="icon-img" style="width:12px; height:12px; margin-left:2px; vertical-align:middle; background-image:url(\'assets/gold_coin.webp\')"></span></div>';
-
-      html += '<div class="craft-card rar-' + item.rarity + '">'
-        + '<div class="craft-card-head">'
-        +   '<div class="craft-icon" style="background-image:url(\'' + item.img + '\')"></div>'
-        +   '<div><div class="craft-name">' + item.name + '</div><div class="craft-sub">' + item.sub + ' &middot; ' + item.rarity + (owned && repeatable ? ' &middot; owned x' + copiesOwned(item) : '') + '</div></div>'
-        + '</div>'
-        + '<div class="craft-mats">' + matsHtml + '</div>'
-        + btnHtml
+    let html = '';
+    infos.forEach(info => {
+      const it = info.item;
+      const badge = info.alreadyCrafted ? '<div class="cg-badge owned">OWNED</div>'
+                  : info.canCraft ? '<div class="cg-badge ready">READY</div>' : '';
+      html += '<div class="cg-card rar-' + it.rarity + (info.canCraft ? ' is-ready' : '') + (it.locked ? ' is-locked' : '') + '" data-open-craft="' + info.key + '">'
+        + badge
+        + '<div class="cg-icon" style="background-image:url(\'' + it.img + '\')"></div>'
+        + '<div class="cg-name">' + it.name + '</div>'
+        + (info.alreadyCrafted ? '' : '<div class="cg-prog"><i style="width:' + Math.round(info.progress * 100) + '%"></i></div>')
         + '</div>';
     });
-
-    list.innerHTML = html || '<div style="text-align:center; color:var(--bone-dim); padding:30px 10px; font-size:14px;">Nothing to craft in this category yet.</div>';
-
-    list.querySelectorAll('[data-craft-key]:not(.disabled)').forEach(btn=>{
-      btn.addEventListener('click', ()=> craftItem(btn.dataset.craftKey));
+    list.innerHTML = html || '<div style="grid-column:1/-1; text-align:center; color:var(--bone-dim); padding:30px 10px; font-size:14px;">Nothing to craft in this category yet.</div>';
+    list.querySelectorAll('[data-open-craft]').forEach(el => {
+      el.addEventListener('click', () => openCraftSheet(el.dataset.openCraft));
     });
   }
+
+  // ---------- bottom sheet with full recipe details ----------
+  function closeCraftSheet(){
+    const sheet = document.getElementById('craftSheet');
+    const bd = document.getElementById('craftSheetBackdrop');
+    if(sheet) sheet.classList.remove('show');
+    if(bd) bd.classList.remove('show');
+  }
+
+  function openCraftSheet(key){
+    const info = getCraftInfo(key);
+    if(!info) return;
+    const it = info.item, recipe = info.recipe;
+    const sheet = document.getElementById('craftSheet');
+
+    // stat chips, compared against whatever is currently equipped in that slot
+    const mine = parseGearStats(it);
+    const equipped = (ITEMS[recipe.category] || []).find(i => i.equipped && i.key !== it.key);
+    const cur = equipped ? parseGearStats(equipped) : {};
+    let statsHtml = '';
+    Object.keys(mine).forEach(k => {
+      const diff = mine[k] - (cur[k] || 0);
+      const delta = (equipped || !it.locked) ? (diff > 0 ? '<span class="up">\u25b2' + diff + '</span>' : diff < 0 ? '<span class="down">\u25bc' + Math.abs(diff) + '</span>' : '') : '';
+      statsHtml += '<div class="cs-stat"><b>' + k + '</b>+' + mine[k] + delta + '</div>';
+    });
+    const vsHtml = equipped ? '<div class="cs-vs">vs equipped: ' + equipped.name + '</div>' : '';
+
+    let matsHtml = '';
+    info.reqs.forEach(r => {
+      const ok = r.have >= r.need;
+      matsHtml += '<div class="cs-mat"><div class="cs-mat-row">'
+        + '<div class="mat-icon" style="background-image:url(\'' + r.img + '\')"></div>'
+        + '<div class="mn">' + r.name + '</div>'
+        + '<div class="mc ' + (ok ? 'ok' : 'short') + '">' + r.have + '/' + r.need + '</div></div>'
+        + '<div class="cs-bar' + (ok ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(r.have / r.need * 100)) + '%"></i></div></div>';
+    });
+    matsHtml += '<div class="cs-mat"><div class="cs-mat-row">'
+      + '<div class="mat-icon" style="background-image:url(\'assets/gold_coin.webp\')"></div>'
+      + '<div class="mn">Gold</div>'
+      + '<div class="mc ' + (info.goldOk ? 'ok' : 'short') + '">' + playerGold + '/' + recipe.gold + '</div></div>'
+      + '<div class="cs-bar' + (info.goldOk ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(playerGold / recipe.gold * 100)) + '%"></i></div></div>';
+
+    const btn = info.alreadyCrafted
+      ? '<div class="cs-craft done">CRAFTED \u2713</div>'
+      : '<div class="cs-craft' + (info.canCraft ? ' ready' : '') + '" id="csCraftBtn">' + (info.owned ? 'CRAFT AGAIN' : 'CRAFT') + ' \u2014 ' + recipe.gold + ' \ud83e\ude99</div>';
+
+    sheet.className = 'craft-sheet rar-' + it.rarity;
+    sheet.innerHTML = '<div class="cs-grab"></div>'
+      + '<div class="cs-head"><div class="cs-icon" style="background-image:url(\'' + it.img + '\')"></div>'
+      + '<div><div class="cs-name">' + it.name + '</div>'
+      + '<div class="cs-pill">' + it.rarity + ' \u00b7 ' + it.sub + (info.owned && info.repeatable ? ' \u00b7 x' + copiesOwned(it) : '') + '</div></div></div>'
+      + (it.desc ? '<div class="cs-desc">' + it.desc + '</div>' : '')
+      + (statsHtml ? '<div class="cs-sec">STATS</div><div class="cs-stats">' + statsHtml + '</div>' + vsHtml : '')
+      + '<div class="cs-sec">MATERIALS</div>' + matsHtml + btn;
+
+    document.getElementById('craftSheetBackdrop').classList.add('show');
+    requestAnimationFrame(() => sheet.classList.add('show'));
+
+    const craftBtn = document.getElementById('csCraftBtn');
+    if(craftBtn && info.canCraft){
+      craftBtn.addEventListener('click', () => { closeCraftSheet(); craftItem(key); });
+    }
+  }
+  document.getElementById('craftSheetBackdrop').addEventListener('click', closeCraftSheet);
 
   // spends the gold + materials + 1 matching Recipe Scroll, then flips the
   // item's locked flag off — only runs if every requirement in the recipe is
