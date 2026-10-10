@@ -1251,6 +1251,24 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- enemy intent chip, craft-ready dot, save backup ---------- */
+  .intent-chip{
+    position:absolute; top:8px; left:8px; z-index:6; max-width:62%;
+    font-size:14px; line-height:1.1; color:var(--bone); background:rgba(6,4,3,0.78);
+    border:1.5px solid var(--line); border-radius:10px; padding:4px 9px; pointer-events:none;
+  }
+  .intent-chip.soon{ color:var(--amber); border-color:var(--amber); }
+  .intent-chip.danger{ color:#ff8a70; border-color:var(--blood); animation: telegraphPulse 0.8s ease-in-out infinite; }
+  .nav-item{ position:relative; }
+  .nav-dot{ position:absolute; top:6px; left:calc(50% + 8px); width:11px; height:11px; background:var(--moss); border:2px solid #000; border-radius:50%; display:none; animation: cgReadyPulse 1.6s ease-in-out infinite; }
+  .nav-dot.show{ display:block; }
+  .cs-src{ margin:5px 0 0 33px; font-size:13px; color:var(--bone-dim); line-height:1.1; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .cs-src .go{ font-family:'Press Start 2P', monospace; font-size:8px; color:#1a1006; background:linear-gradient(180deg, var(--amber), #c9781f); border-radius:8px; padding:5px 8px; cursor:pointer; }
+  .save-btns{ display:flex; gap:8px; margin-top:8px; }
+  .save-btn{ flex:1; text-align:center; font-family:'Press Start 2P', monospace; font-size:9px; padding:11px 6px; border-radius:10px; border:1.5px solid var(--line); background:var(--panel-2); color:var(--bone); cursor:pointer; }
+  .save-btn:active{ background:var(--panel); border-color:var(--amber); }
+  .save-status{ margin-top:6px; font-size:13px; color:var(--bone-dim); min-height:1.1em; }
+
   /* ---------- CRAFT SCREEN v2: icon grid + bottom sheet ---------- */
   .craft-list.craft-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; align-content:start; grid-auto-rows:max-content; padding:12px 14px 96px 14px; }
   .cg-card{
@@ -1974,6 +1992,7 @@
     <div class="combat-log" id="combatLog"></div>
 
     <div class="combat-arena" id="combatArena">
+      <div class="intent-chip" id="intentChip"></div>
       <div class="telegraph-badge" id="telegraphBadge">⚡ BERSIAP SERANGAN KUAT!</div>
       <div class="phase-banner" id="phaseBanner"></div>
       <div class="arena-hero" id="arenaHero">
@@ -2258,6 +2277,15 @@
         <span class="settings-label">Menu Background</span>
         <div class="bg-picker" id="bgPicker"></div>
       </div>
+      <div class="settings-row" style="display:block;">
+        <span class="settings-label">Backup Save</span>
+        <div class="save-btns">
+          <div class="save-btn" id="btnExportSave">EXPORT</div>
+          <div class="save-btn" id="btnImportSave">IMPORT</div>
+        </div>
+        <div class="save-status" id="saveStatus">Simpan file backup supaya progres aman kalau cache browser terhapus.</div>
+        <input type="file" id="importSaveFile" accept=".json,application/json" style="display:none">
+      </div>
       <div class="sheet-actions">
         <div class="sheet-btn close" id="settingsClose">CLOSE</div>
       </div>
@@ -2344,6 +2372,7 @@
       <span class="nav-icon icon-img" style="background-image:url('assets/icon_inventory.webp')"></span><span class="nav-label">ITEMS</span>
     </div>
     <div class="nav-item" data-goto="screen-craft">
+      <span class="nav-dot" id="craftNavDot"></span>
       <span class="nav-icon icon-img" style="background-image:url('assets/icon_armor.webp')"></span><span class="nav-label">CRAFT</span>
     </div>
     <div class="nav-item" data-goto="screen-hero">
@@ -2372,6 +2401,7 @@
     // use, etc) are reflected immediately, including the slot count chip
     if(id === 'screen-inventory') renderInventory(currentCategory);
     if(id === 'screen-craft') renderCraftList();
+    if(typeof updateCraftBadge === 'function') updateCraftBadge();
     // swap the soundtrack the instant a hunt starts or ends — screen-reward
     // (the loot screen right after a win) still counts as "not combat" so
     // the ambient track is back by the time the player sees their spoils
@@ -3641,6 +3671,7 @@
     } catch(e){
       console.warn('pixelhunt: failed to save progress', e);
     }
+    if(typeof updateCraftBadge === 'function') updateCraftBadge();
   }
 
   function loadGame(){
@@ -6175,6 +6206,7 @@
     const turnCounterEl = document.getElementById('combatTurnCounter');
     if(turnCounterEl) turnCounterEl.textContent = 'TURN 1/' + MAX_HUNT_TURNS;
     telegraphBadge.classList.remove('show');
+    updateIntentChip();
     renderStatusBadges();
     renderMonsterStatusBadges();
     updateSkillButton();
@@ -6602,6 +6634,7 @@
   // ---------- turn switching ----------
   function startPlayerTurn(){
     if(fightOver) return;
+    // (intent chip is refreshed at the end of this function, once the turn is set up)
 
     // resolve any poison damage before the turn actually starts — this can
     // end the fight (or trigger a Phoenix revive) on its own
@@ -6636,6 +6669,28 @@
     const turnCounterEl = document.getElementById('combatTurnCounter');
     if(turnCounterEl) turnCounterEl.textContent = 'TURN ' + Math.min(huntTurnCount, MAX_HUNT_TURNS) + '/' + MAX_HUNT_TURNS;
     updateSkillButton(); // the combo window depends on the turn count that was just bumped
+    updateIntentChip();
+  }
+
+  // shows what the enemy will do next, so Dodge becomes a decision, not a guess
+  function updateIntentChip(){
+    const chip = document.getElementById('intentChip');
+    if(!chip) return;
+    if(fightOver){ chip.textContent = ''; chip.className = 'intent-chip'; return; }
+    const every = telegraphEvery();
+    if(telegraphPending){
+      chip.textContent = '\u26a0 SERANGAN KUAT MENGHANTAM! Dodge sekarang';
+      chip.className = 'intent-chip danger';
+    } else {
+      const n = every - (monsterTurnCount % every); // monster turns until the wind-up
+      if(n <= 1){
+        chip.textContent = '\u26a1 Musuh mengisi tenaga giliran ini';
+        chip.className = 'intent-chip soon';
+      } else {
+        chip.textContent = '\u2694 Serangan biasa \u00b7 kuat dalam ' + n + ' giliran';
+        chip.className = 'intent-chip';
+      }
+    }
   }
 
   function endPlayerTurn(){
@@ -6944,6 +6999,27 @@
   // the materials and the gold for it.
   let currentCraftCategory = 'all';
 
+  // ---------- where do materials come from? ----------
+  function materialSources(matKey){
+    const out = [];
+    Object.keys(MONSTERS).forEach(mk => {
+      const mm = MONSTERS[mk];
+      (mm.loot || []).forEach(e => { if(e.key === matKey) out.push({ name: mm.name, tier: mm.tier, chance: e.chance }); });
+    });
+    out.sort((a, b) => b.chance - a.chance);
+    return out;
+  }
+
+  // green dot on the Craft tab whenever something can be crafted right now
+  function updateCraftBadge(){
+    try {
+      const dot = document.getElementById('craftNavDot');
+      if(!dot) return;
+      const any = Object.keys(RECIPES).some(k => { const i = getCraftInfo(k); return i && i.canCraft; });
+      dot.classList.toggle('show', any);
+    } catch(e){ /* recipes not ready yet — it will refresh on the next save/screen change */ }
+  }
+
   // gathers everything the UI needs to know about one recipe in one place
   function getCraftInfo(key){
     const recipe = RECIPES[key];
@@ -6954,10 +7030,10 @@
     const alreadyCrafted = owned && !repeatable;
     const reqs = [];
     const scrollItem = (ITEMS.scroll || []).find(s => s.rarity === item.rarity);
-    if(scrollItem) reqs.push({ name:scrollItem.name, img:scrollItem.img, have:(scrollItem.qty||0), need:1 });
+    if(scrollItem) reqs.push({ name:scrollItem.name, img:scrollItem.img, have:(scrollItem.qty||0), need:1, scroll:true });
     recipe.materials.forEach(m => {
       const mi = ITEMS.material.find(i => i.key === m.key);
-      reqs.push({ name: mi ? mi.name : m.key, img: mi ? mi.img : '', have: mi ? (mi.qty||0) : 0, need: m.qty });
+      reqs.push({ name: mi ? mi.name : m.key, img: mi ? mi.img : '', have: mi ? (mi.qty||0) : 0, need: m.qty, key: m.key });
     });
     const goldOk = playerGold >= recipe.gold;
     const matsOk = reqs.every(r => r.have >= r.need);
@@ -7029,6 +7105,14 @@
     if(bd) bd.classList.remove('show');
   }
 
+  function sourceHintHtml(r){
+    if(r.scroll) return '<div class="cs-src">Beli di Shop \u203a Scrolls</div>';
+    const src = materialSources(r.key).slice(0, 3);
+    if(!src.length) return '<div class="cs-src">Drop langka dari hunt apa pun</div>';
+    const txt = src.map(x => x.name + ' (' + Math.round(x.chance * 100) + '%)').join(', ');
+    return '<div class="cs-src">Drop: ' + txt + ' <span class="go" data-go-hunt="1">HUNT</span></div>';
+  }
+
   function openCraftSheet(key){
     const info = getCraftInfo(key);
     if(!info) return;
@@ -7054,7 +7138,9 @@
         + '<div class="mat-icon" style="background-image:url(\'' + r.img + '\')"></div>'
         + '<div class="mn">' + r.name + '</div>'
         + '<div class="mc ' + (ok ? 'ok' : 'short') + '">' + r.have + '/' + r.need + '</div></div>'
-        + '<div class="cs-bar' + (ok ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(r.have / r.need * 100)) + '%"></i></div></div>';
+        + '<div class="cs-bar' + (ok ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(r.have / r.need * 100)) + '%"></i></div>'
+        + (ok ? '' : sourceHintHtml(r))
+        + '</div>';
     });
     matsHtml += '<div class="cs-mat"><div class="cs-mat-row">'
       + '<div class="mat-icon" style="background-image:url(\'assets/gold_coin.webp\')"></div>'
@@ -7077,6 +7163,10 @@
 
     document.getElementById('craftSheetBackdrop').classList.add('show');
     requestAnimationFrame(() => sheet.classList.add('show'));
+
+    sheet.querySelectorAll('[data-go-hunt]').forEach(el => {
+      el.addEventListener('click', () => { closeCraftSheet(); goTo('screen-quest'); });
+    });
 
     const craftBtn = document.getElementById('csCraftBtn');
     if(craftBtn && info.canCraft){
@@ -7289,6 +7379,61 @@
       renderCraftList(tab.dataset.category);
     });
   });
+
+
+  // ---------- backup: export / import the save file ----------
+  (function(){
+    const statusEl = document.getElementById('saveStatus');
+    const say = (t) => { if(statusEl) statusEl.textContent = t; };
+
+    document.getElementById('btnExportSave').addEventListener('click', async () => {
+      try {
+        saveGame(); // make sure what we export is the very latest state
+        const raw = localStorage.getItem(SAVE_KEY);
+        if(!raw){ say('Belum ada progres untuk di-backup.'); return; }
+        const payload = JSON.stringify({ game:'pixelhunt', version:2, exportedAt:new Date().toISOString(), save: JSON.parse(raw) });
+        const blob = new Blob([payload], { type:'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const d = new Date();
+        a.href = url;
+        a.download = 'pixelhunt-save-' + d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + '.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        let copied = false;
+        try { await navigator.clipboard.writeText(payload); copied = true; } catch(e){}
+        say('Backup tersimpan sebagai file' + (copied ? ' dan disalin ke clipboard.' : '.') + ' Simpan di tempat aman.');
+      } catch(e){
+        console.warn('pixelhunt: export failed', e);
+        say('Gagal membuat backup.');
+      }
+    });
+
+    const fileInput = document.getElementById('importSaveFile');
+    document.getElementById('btnImportSave').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      fileInput.value = '';
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const save = (parsed && parsed.game === 'pixelhunt' && parsed.save) ? parsed.save : parsed;
+          if(!save || typeof save !== 'object' || !save.items || typeof save.items !== 'object') throw new Error('bad format');
+          if(!confirm('Timpa progres sekarang dengan file backup ini? Progres saat ini akan hilang.')) { say('Import dibatalkan.'); return; }
+          localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+          say('Import berhasil. Memuat ulang...');
+          setTimeout(() => location.reload(), 600);
+        } catch(e){
+          say('File tidak valid. Pakai file backup dari tombol EXPORT.');
+        }
+      };
+      reader.onerror = () => say('Gagal membaca file.');
+      reader.readAsText(file);
+    });
+  })();
+  updateCraftBadge();
 
   // ---------- shop: buy potions freely (qty+=1), unlock common weapon/armor once ----------
   let currentShopCategory = 'potion';
