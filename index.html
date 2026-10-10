@@ -6267,6 +6267,17 @@
     setTimeout(()=> victoryOverlay.classList.add('show'), 400);
   }
 
+  // ---------- free stamina recovery (no items needed) ----------
+  // Light attacks "build momentum" and a clean dodge lets you catch your breath,
+  // so skills can be used again just by playing the fight well.
+  const LIGHT_ATTACK_STAMINA_REFUND = 20;  // net +5 per Light attack (cost 15)
+  const PERFECT_DODGE_STAMINA_GAIN  = 25;
+  function gainStamina(amount){
+    stamina = Math.min(playerMaxStamina, stamina + amount);
+    staminaFill.style.width = (stamina / playerMaxStamina * 100) + '%';
+    staminaNumber.textContent = stamina + '/' + playerMaxStamina;
+  }
+
   function doAttack(minRatio, maxRatio, staminaCost, btn){
     if(fightOver || turn !== 'player') return;
     if(stamina < staminaCost) { logMsg('Not enough stamina!'); return; }
@@ -6282,6 +6293,10 @@
     stamina = Math.max(0, stamina - staminaCost);
     staminaFill.style.width = (stamina / playerMaxStamina * 100) + '%';
     staminaNumber.textContent = stamina + '/' + playerMaxStamina;
+    if(!isHeavyBtn){
+      gainStamina(LIGHT_ATTACK_STAMINA_REFUND);
+      logMsg('⚔ Momentum! +' + LIGHT_ATTACK_STAMINA_REFUND + ' Stamina');
+    }
 
     monsterHp = Math.max(0, monsterHp - finalDmg);
     monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
@@ -6663,6 +6678,8 @@
         if(Math.random() < dodgeChance){
           fullyDodged = true;
           finalDmg = 0;
+          gainStamina(PERFECT_DODGE_STAMINA_GAIN);
+          logMsg('💨 Perfect dodge! +' + PERFECT_DODGE_STAMINA_GAIN + ' Stamina');
         } else {
           finalDmg = Math.round(mDmg * 0.4);
         }
