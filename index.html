@@ -7600,12 +7600,12 @@
   // Plain function (no top-level const) so it is safe to call from anywhere.
   function foodDishes(){
     return [
-      { key:'meal_stew',     name:'Hearty Bone Stew',  icon:'🍲', rarity:'common',   gold:60,  mats:[{key:'material_monster_bone', qty:4},{key:'material_grubling_shell', qty:2}],      fx:{ hpPct:20 },            desc:'Max HP +20% for one hunt.' },
-      { key:'meal_skewer',   name:'Fang Skewer',       icon:'🍢', rarity:'uncommon', gold:80,  mats:[{key:'material_emberfang_fang', qty:3},{key:'material_claw', qty:2}],               fx:{ atkPct:12 },           desc:'ATK +12% for one hunt.' },
-      { key:'meal_broth',    name:'Aquafin Broth',     icon:'🥣', rarity:'uncommon', gold:70,  mats:[{key:'material_aquafin_scale', qty:3},{key:'material_ripfin_fang', qty:2}],           fx:{ regen:6 },             desc:'Stamina regen +6 per turn for one hunt.' },
-      { key:'meal_dumpling', name:'Gale Dumpling',     icon:'🥟', rarity:'rare',     gold:90,  mats:[{key:'material_stormwing_feather', qty:3},{key:'material_galehorn_horn', qty:1}],    fx:{ dodge:0.12 },          desc:'Perfect dodge chance +12% for one hunt.' },
-      { key:'meal_pie',      name:'Lucky Hide Pie',    icon:'🥧', rarity:'rare',     gold:100, mats:[{key:'material_beast_hide', qty:3},{key:'material_shadow_pelt', qty:2}],             fx:{ crit:0.10, goldPct:15 }, desc:'Crit chance +10% and gold +15% for one hunt.' },
-      { key:'meal_roast',    name:'Bulwark Roast',     icon:'🍖', rarity:'epic',     gold:100, mats:[{key:'material_rockhide_plating', qty:3},{key:'material_thornmaw_thorn', qty:2}],     fx:{ resist:15 },           desc:'Elemental resist +15% for one hunt.' }
+      { key:'meal_stew', img:'assets/meal_stew.webp',     name:'Hearty Bone Stew',  icon:'🍲', rarity:'common',   gold:60,  mats:[{key:'material_monster_bone', qty:4},{key:'material_grubling_shell', qty:2}],      fx:{ hpPct:20 },            desc:'Max HP +20% for one hunt.' },
+      { key:'meal_skewer', img:'assets/meal_skewer.webp',   name:'Fang Skewer',       icon:'🍢', rarity:'uncommon', gold:80,  mats:[{key:'material_emberfang_fang', qty:3},{key:'material_claw', qty:2}],               fx:{ atkPct:12 },           desc:'ATK +12% for one hunt.' },
+      { key:'meal_broth', img:'assets/meal_broth.webp',    name:'Aquafin Broth',     icon:'🥣', rarity:'uncommon', gold:70,  mats:[{key:'material_aquafin_scale', qty:3},{key:'material_ripfin_fang', qty:2}],           fx:{ regen:6 },             desc:'Stamina regen +6 per turn for one hunt.' },
+      { key:'meal_dumpling', img:'assets/meal_dumpling.webp', name:'Gale Dumpling',     icon:'🥟', rarity:'rare',     gold:90,  mats:[{key:'material_stormwing_feather', qty:3},{key:'material_galehorn_horn', qty:1}],    fx:{ dodge:0.12 },          desc:'Perfect dodge chance +12% for one hunt.' },
+      { key:'meal_pie', img:'assets/meal_pie.webp',      name:'Lucky Hide Pie',    icon:'🥧', rarity:'rare',     gold:100, mats:[{key:'material_beast_hide', qty:3},{key:'material_shadow_pelt', qty:2}],             fx:{ crit:0.10, goldPct:15 }, desc:'Crit chance +10% and gold +15% for one hunt.' },
+      { key:'meal_roast', img:'assets/meal_roast.webp',    name:'Bulwark Roast',     icon:'🍖', rarity:'epic',     gold:100, mats:[{key:'material_rockhide_plating', qty:3},{key:'material_thornmaw_thorn', qty:2}],     fx:{ resist:15 },           desc:'Elemental resist +15% for one hunt.' }
     ];
   }
   function foodDish(key){ return foodDishes().find(d => d.key === key) || null; }
@@ -7638,7 +7638,7 @@
                   : info.canCook ? '<div class="cg-badge ready">READY</div>' : '';
       html += '<div class="cg-card rar-' + d.rarity + (info.canCook || stock > 0 ? ' is-ready' : '') + '" data-open-food="' + d.key + '">'
         + badge
-        + '<div class="cg-emoji">' + d.icon + '</div>'
+        + '<div class="cg-icon" style="background-image:url(\'' + d.img + '\')"></div>'
         + '<div class="cg-name">' + d.name + '</div>'
         + '<div class="cg-prog"><i style="width:' + Math.round(info.progress * 100) + '%"></i></div>'
         + '</div>';
@@ -7676,7 +7676,7 @@
     const queued = activeMeal === key;
     sheet.className = 'craft-sheet rar-' + d.rarity;
     sheet.innerHTML = '<div class="cs-grab"></div>'
-      + '<div class="cs-head"><div class="cs-icon emoji">' + d.icon + '</div>'
+      + '<div class="cs-head"><div class="cs-icon" style="background-image:url(\'' + d.img + '\')"></div>'
       + '<div><div class="cs-name">' + d.name + '</div>'
       + '<div class="cs-pill">' + d.rarity + ' · meal' + (stock ? ' · x' + stock + ' in stock' : '') + '</div></div></div>'
       + '<div class="cs-desc">' + d.desc + ' The meal is eaten when your next hunt starts.</div>'
@@ -7708,7 +7708,7 @@
     saveGame();
     renderFoodList();
     openFoodSheet(key);
-    showSellToast('COOKED!', d.name + ' x' + foodStock[key], null);
+    showSellToast('COOKED!', d.name + ' x' + foodStock[key], d.img);
   }
 
   function eatDish(key){
@@ -7724,7 +7724,7 @@
     renderFoodList();
     openFoodSheet(key);
     renderModBanner();
-    showSellToast('MEAL READY', d.name + ' — ' + d.desc, null);
+    showSellToast('MEAL READY', d.name + ' — ' + d.desc, d.img);
   }
 
   // gathers everything the UI needs to know about one recipe in one place
