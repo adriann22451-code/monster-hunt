@@ -1251,6 +1251,12 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- daily hunt modifier ---------- */
+  .mod-banner{ margin:8px 14px 0 14px; padding:9px 12px; border:1.5px solid var(--amber); border-radius:12px; background:linear-gradient(135deg, rgba(242,169,59,0.14), rgba(0,0,0,0.25)); box-shadow:0 0 14px -6px var(--amber); }
+  .mod-title{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--amber); letter-spacing:0.5px; }
+  .mod-desc{ margin-top:5px; font-size:15px; line-height:1.1; color:var(--bone); }
+  .mod-note{ margin-top:3px; font-size:13px; color:var(--bone-dim); }
+
   /* ---------- sell + favorite (lock) ---------- */
   .sheet-actions.sell-row{ margin-top:8px; }
   .sheet-actions.sell-row .sheet-btn{ font-size:8px; padding:11px 4px; }
@@ -1798,6 +1804,8 @@
       <div class="tab" data-tier="A">TIER A</div>
       <div class="tab" data-tier="S">TIER S</div>
     </div>
+
+    <div class="mod-banner" id="modBanner"></div>
 
     <div class="featured pixel-frame">
       <span class="tag bounty" id="questTag">🏆 FEATURED BOUNTY</span>
@@ -2449,6 +2457,7 @@
     // use, etc) are reflected immediately, including the slot count chip
     if(id === 'screen-inventory') renderInventory(currentCategory);
     if(id === 'screen-craft') renderCraftList();
+    if(id === 'screen-quest' && typeof renderModBanner === 'function') renderModBanner();
     if(typeof updateCraftBadge === 'function') updateCraftBadge();
     // swap the soundtrack the instant a hunt starts or ends — screen-reward
     // (the loot screen right after a win) still counts as "not combat" so
@@ -3517,6 +3526,69 @@
   function todayString(){
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+
+  // ---------- DAILY HUNT MODIFIER ----------
+  // One rule per day (same for everyone, derived from the date) that bends the
+  // hunts a little: bonus drops, tougher monsters, bigger hits, and so on.
+  // Plain functions + a tiny cache — no top-level consts, so it's safe to call early.
+  let _modCache = null;
+  function getDailyModifier(){
+    const day = todayString();
+    if(_modCache && _modCache.day === day) return _modCache.mod;
+    const rnd = dailyRng('monsterhunt-modifier-' + day);
+    const elems = ['fire', 'water', 'wind', 'earth', 'dark', 'light'];
+    const elemName = { fire:'Fire', water:'Water', wind:'Wind', earth:'Earth', dark:'Dark', light:'Light' };
+    const elemIcon = { fire:'🔥', water:'💧', wind:'💨', earth:'🪨', dark:'🌑', light:'✨' };
+    const kinds = ['surge', 'surge', 'lucky', 'glass', 'thick', 'quick', 'endure', 'crit'];
+    const kind = kinds[Math.floor(rnd() * kinds.length)];
+    let mod;
+    if(kind === 'surge'){
+      const el = elems[Math.floor(rnd() * elems.length)];
+      mod = { id:'surge', element:el, title: elemIcon[el] + ' ' + elemName[el] + ' Surge',
+        desc:'Monster ' + elemName[el] + ': drop ×1.4, gold +20%, tapi HP +15%.',
+        fx:{ drop:1.4, gold:1.2, hp:1.15 } };
+    } else if(kind === 'lucky'){
+      mod = { id:'lucky', title:'🍀 Hari Beruntung', desc:'Semua hunt: gold +25% dan peluang Crystal +3%.', fx:{ gold:1.25, crystal:0.03 } };
+    } else if(kind === 'glass'){
+      mod = { id:'glass', title:'⚔ Glass Cannon', desc:'Damage kamu +25%, tapi damage musuh juga +25%.', fx:{ pDmg:1.25, mDmg:1.25 } };
+    } else if(kind === 'thick'){
+      mod = { id:'thick', title:'🛡 Kulit Tebal', desc:'Semua monster HP +25%, tapi drop ×1.35.', fx:{ hp:1.25, drop:1.35 } };
+    } else if(kind === 'quick'){
+      mod = { id:'quick', title:'⚡ Hunt Kilat', desc:'Semua monster HP -20%, gold -15%. Cocok buat grinding cepat.', fx:{ hp:0.8, gold:0.85 } };
+    } else if(kind === 'endure'){
+      mod = { id:'endure', title:'💨 Napas Panjang', desc:'Regen stamina +8 per giliran, tapi damage musuh +10%.', fx:{ regen:8, mDmg:1.1 } };
+    } else {
+      mod = { id:'crit', title:'🎯 Hari Kritis', desc:'Peluang critical +15%, tapi damage musuh +10%.', fx:{ crit:0.15, mDmg:1.1 } };
+    }
+    _modCache = { day: day, mod: mod };
+    return mod;
+  }
+
+  // the numbers that apply to THIS monster today (surge only touches its element)
+  function modEffects(monster){
+    const base = { hp:1, drop:1, gold:1, pDmg:1, mDmg:1, regen:0, crit:0, crystal:0 };
+    try {
+      const mod = getDailyModifier();
+      if(mod.element && (!monster || monster.element !== mod.element)) return base;
+      Object.keys(mod.fx).forEach(k => { base[k] = mod.fx[k]; });
+    } catch(e){}
+    return base;
+  }
+
+  function modAppliesTo(monster){
+    const mod = getDailyModifier();
+    return !mod.element || (monster && monster.element === mod.element);
+  }
+
+  function renderModBanner(){
+    const el = document.getElementById('modBanner');
+    if(!el) return;
+    const mod = getDailyModifier();
+    el.innerHTML = '<div class="mod-title">MODIFIER HARI INI</div>'
+      + '<div class="mod-desc"><b>' + mod.title + '</b> — ' + mod.desc + '</div>'
+      + '<div class="mod-note">Berganti tiap hari. Berlaku untuk semua hunt.</div>';
   }
 
   function updateTicketChip(){
@@ -6328,9 +6400,10 @@
     const mm = MONSTERS[monsterKey] || MONSTERS.grubling;
     const table = mm.loot || [];
     const drops = [];
+    const fx = modEffects(mm); // today's hunt modifier
 
     table.forEach(entry => {
-      if(Math.random() <= entry.chance){
+      if(Math.random() <= Math.min(1, entry.chance * fx.drop)){
         drops.push({ key: entry.key, qty: rollQty(entry.min, entry.max) });
       }
     });
@@ -6346,14 +6419,14 @@
       drops.push({ key: fallback.key, qty: rollQty(fallback.min, fallback.max) });
     }
 
-    const crystalChance = CRYSTAL_CHANCE_BY_TIER[mm.tier] || 0.02;
+    const crystalChance = (CRYSTAL_CHANCE_BY_TIER[mm.tier] || 0.02) + fx.crystal;
     const crystal = Math.random() < crystalChance ? 1 : 0;
 
     // Featured Bounty passive: whichever monster is currently the featured
     // pick for its own tier always pays out bonus gold, on top of anything
     // else — no need to have come from the Quest Board's featured panel to
     // get it, since the player can jump straight into any hunt they like.
-    let gold = rollQty(mm.goldMin || 15, mm.goldMax || 30);
+    let gold = Math.round(rollQty(mm.goldMin || 15, mm.goldMax || 30) * fx.gold);
     const bounty = isBountyMonster(monsterKey);
     if(bounty) gold = Math.round(gold * (1 + BOUNTY_GOLD_BONUS_PCT / 100));
     const boss = !!bossConfig(mm) && BOSS_REWARD_BONUS_PCT > 0;
@@ -6486,6 +6559,7 @@
         + '<span class="reward-chip">⏱ ' + turnsUsed + ' giliran</span>'
         + '<span class="reward-chip">❤ sisa ' + hpPct + '%</span>'
         + (!fightTookDamage ? '<span class="reward-chip">✨ Flawless</span>' : '')
+        + (modAppliesTo(currentMonster) ? '<span class="reward-chip">' + getDailyModifier().title + '</span>' : '')
         + '</div>';
       html += nextCraftHintHtml(loot);
     } catch(e){ /* summary is a bonus — never block the reward screen */ }
@@ -6501,7 +6575,7 @@
     heroStats = computeHeroStats();
     playerMaxHp = heroStats.maxHp;
     playerMaxStamina = heroStats.maxStamina;
-    monsterMaxHp = currentMonster.hp || 100;
+    monsterMaxHp = Math.max(1, Math.round((currentMonster.hp || 100) * modEffects(currentMonster).hp));
 
     const arenaBgEl = document.getElementById('combatArenaBg');
     if(arenaBgEl){
@@ -6652,7 +6726,7 @@
     // Seismic Slam (Earth skill) temporarily shatters the monster's defense
     const monsterDef = Math.max(0, (currentMonster.def || 0) - (monsterDefDownTurnsLeft > 0 ? monsterDefDownAmount : 0));
     const mitigation = 100 / (100 + monsterDef * 4);
-    return Math.max(1, Math.round(dmg * mitigation));
+    return Math.max(1, Math.round(dmg * mitigation * modEffects(currentMonster).pDmg));
   }
 
   // ---------- shared victory sequence ----------
@@ -6719,7 +6793,7 @@
     if(fightOver || turn !== 'player') return;
     if(ultGauge < 100){ logMsg('Gauge ULT belum penuh (' + ultGauge + '%).'); return; }
     const el = heroStats.weaponElement;
-    const critChance = 0.18 + (heroStats.luck || 0) / 200 + 0.25;
+    const critChance = 0.18 + (heroStats.luck || 0) / 200 + 0.25 + modEffects(currentMonster).crit;
     let total = 0, anyCrit = false;
     for(let i = 0; i < 3; i++){
       let dmg = computeAttackDamage(0.6, 0.8);
@@ -6778,7 +6852,7 @@
     if(stamina < staminaCost) { logMsg('Not enough stamina!'); return; }
     const dmg = computeAttackDamage(minRatio, maxRatio);
     // Luck gives a small nudge to crit chance on top of the base 18%.
-    const critChance = 0.18 + (heroStats.luck || 0) / 200;
+    const critChance = 0.18 + (heroStats.luck || 0) / 200 + modEffects(currentMonster).crit;
     const crit = Math.random() < critChance;
     const finalDmg = crit ? Math.floor(dmg*1.5) : dmg;
     const isHeavyBtn = btn === btnHeavy;
@@ -6975,7 +7049,7 @@
     staminaNumber.textContent = stamina + '/' + playerMaxStamina;
 
     const hits = skill.hits || 1;
-    const critChance = 0.18 + (heroStats.luck || 0) / 200 + (skill.critBonus || 0);
+    const critChance = 0.18 + (heroStats.luck || 0) / 200 + (skill.critBonus || 0) + modEffects(currentMonster).crit;
     // Skill 2 cast soon after Skill 1 = COMBO: extra damage
     const comboPrimed = slot === 2 && isComboPrimed();
     let totalDmg = 0;
@@ -7047,7 +7121,7 @@
     playerDodging = false;
     // a small stamina top-up at the start of each of your turns —
     // Water Talisman passive adds a further +5 on top of the base +15
-    const staminaRegen = 15 + (heroStats.talismanKey === 'talisman_water' ? 5 : 0);
+    const staminaRegen = 15 + (heroStats.talismanKey === 'talisman_water' ? 5 : 0) + modEffects(currentMonster).regen;
     stamina = Math.min(playerMaxStamina, stamina + staminaRegen);
     staminaFill.style.width = (stamina / playerMaxStamina * 100) + '%';
     staminaNumber.textContent = stamina + '/' + playerMaxStamina;
@@ -7181,7 +7255,7 @@
     if(resistBuffTurnsLeft > 0) heroResist += resistBuffAmount;
     heroResist = Math.min(heroResist, 80); // keep a hit from ever being reduced to nothing
     mDmg = mDmg - mDmg * (heroResist / 100);
-    mDmg = Math.max(2, Math.round(mDmg));
+    mDmg = Math.max(2, Math.round(mDmg * modEffects(currentMonster).mDmg));
 
     animator.play('attack');
     combatArena.classList.remove('arena-shake', 'arena-shake-heavy'); void combatArena.offsetWidth;
@@ -7838,6 +7912,7 @@
     });
   })();
   updateCraftBadge();
+  renderModBanner();
 
   // ---------- shop: buy potions freely (qty+=1), unlock common weapon/armor once ----------
   let currentShopCategory = 'potion';
