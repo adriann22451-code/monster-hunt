@@ -1251,6 +1251,17 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- kitchen (food buffs) + auto-hunt ---------- */
+  .cg-emoji{ flex:0 0 62px; width:62px; height:62px; display:flex; align-items:center; justify-content:center; font-size:40px; filter:drop-shadow(0 3px 4px rgba(0,0,0,0.6)); }
+  .cg-badge.stock{ background:var(--panel); color:var(--amber); border:1px solid var(--amber); }
+  .food-info{ grid-column:1 / -1; background:var(--panel-2); border:1.5px solid var(--line); border-radius:12px; padding:9px 12px; font-size:15px; color:var(--bone); line-height:1.1; }
+  .food-info b{ color:var(--amber); font-weight:normal; }
+  .cs-icon.emoji{ display:flex; align-items:center; justify-content:center; font-size:48px; }
+  .cs-craft + .cs-craft{ margin-top:10px; }
+  .cs-craft.eat.ready{ background:linear-gradient(180deg, var(--moss), #4d5a37); color:#0f130a; box-shadow:0 0 18px -4px var(--moss); animation:none; }
+  .auto-toggle-btn{ font-family:'Press Start 2P', monospace; font-size:10px; color:var(--bone-dim); background:var(--panel); border:2px solid var(--line); padding:6px 8px; cursor:pointer; }
+  .auto-toggle-btn.on{ color:#0f130a; background:linear-gradient(180deg, var(--moss), #4d5a37); border-color:#000; animation: cgReadyPulse 1.4s ease-in-out infinite; }
+
   /* ---------- daily hunt modifier ---------- */
   .mod-banner{ margin:8px 14px 0 14px; padding:9px 12px; border:1.5px solid var(--amber); border-radius:12px; background:linear-gradient(135deg, rgba(242,169,59,0.14), rgba(0,0,0,0.25)); box-shadow:0 0 14px -6px var(--amber); }
   .mod-title{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--amber); letter-spacing:0.5px; }
@@ -1922,6 +1933,7 @@
       <div class="tab" data-category="armor">ARMOR</div>
       <div class="tab" data-category="accessory">ACCESSORY</div>
       <div class="tab" data-category="enchant">ENCHANT</div>
+      <div class="tab" data-category="food">FOOD</div>
     </div>
 
     <div class="craft-list" id="craftList"></div>
@@ -1989,6 +2001,7 @@
     <div class="combat-top">
       <div class="back-btn" data-goto="screen-quest">◀</div>
       <div class="speed-toggle-btn" id="btnSpeedToggle">1X</div>
+      <div class="auto-toggle-btn" id="btnAutoToggle">AUTO</div>
       <div class="combat-timer" id="combatTurnCounter">TURN 1/15</div>
     </div>
 
@@ -3235,6 +3248,7 @@
   const DAILY_BONUS = { gold:400, crystal:1, items:[{category:'potion', key:'potion_health', qty:2}], xp:100 };
   const DAILY_ELEM_LABELS = { fire:'🔥 Fire', water:'💧 Water', wind:'💨 Wind', earth:'🪨 Earth', dark:'🌑 Dark', light:'✨ Light' };
   let dailyState = { day:'', quests:[], bonusClaimed:false };
+  let foodStock = {}, activeMeal = null, huntMeal = null; // cooked meals, the one queued for the next hunt, and the one buffing this hunt
   let dailyCollect = null; // while an array, newly finished quests are collected (for the reward screen) instead of toasting
 
   function dailyRng(seedStr){
@@ -3566,13 +3580,25 @@
     return mod;
   }
 
-  // the numbers that apply to THIS monster today (surge only touches its element)
+  // the numbers that apply to THIS monster right now: today's modifier
+  // (surge only touches its element) plus the meal eaten for this hunt
   function modEffects(monster){
-    const base = { hp:1, drop:1, gold:1, pDmg:1, mDmg:1, regen:0, crit:0, crystal:0 };
+    const base = { hp:1, drop:1, gold:1, pDmg:1, mDmg:1, regen:0, crit:0, crystal:0, dodge:0, resist:0, hpPct:0 };
     try {
       const mod = getDailyModifier();
-      if(mod.element && (!monster || monster.element !== mod.element)) return base;
-      Object.keys(mod.fx).forEach(k => { base[k] = mod.fx[k]; });
+      if(!mod.element || (monster && monster.element === mod.element)){
+        Object.keys(mod.fx).forEach(k => { base[k] = mod.fx[k]; });
+      }
+    } catch(e){}
+    try {
+      const dish = huntMeal ? foodDish(huntMeal) : null;
+      if(dish){
+        const f = dish.fx;
+        if(f.atkPct)  base.pDmg *= 1 + f.atkPct / 100;
+        if(f.goldPct) base.gold *= 1 + f.goldPct / 100;
+        base.regen += f.regen || 0; base.crit += f.crit || 0;
+        base.dodge += f.dodge || 0; base.resist += f.resist || 0; base.hpPct += f.hpPct || 0;
+      }
     } catch(e){}
     return base;
   }
@@ -3588,7 +3614,8 @@
     const mod = getDailyModifier();
     el.innerHTML = '<div class="mod-title">DAILY MODIFIER</div>'
       + '<div class="mod-desc"><b>' + mod.title + '</b> — ' + mod.desc + '</div>'
-      + '<div class="mod-note">Changes every day. Applies to all hunts.</div>';
+      + '<div class="mod-note">Changes every day. Applies to all hunts.</div>'
+      + (activeMeal && foodDish(activeMeal) ? '<div class="mod-note">🍲 Next hunt meal: ' + foodDish(activeMeal).name + ' — ' + foodDish(activeMeal).desc + '</div>' : '');
   }
 
   function updateTicketChip(){
@@ -3773,7 +3800,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -3831,6 +3858,11 @@
       // achievement mails have to exist before their claimed flags are applied below
       restoreAchievements(data.ach);
       restoreDaily(data.daily);
+      if(data.food && typeof data.food === 'object'){
+        foodStock = {};
+        Object.keys(data.food.stock || {}).forEach(k => { const n = parseInt(data.food.stock[k], 10); if(n > 0) foodStock[k] = n; });
+        activeMeal = data.food.active || null;
+      }
 
       if(data.mail){
         MAILBOX.forEach(m => { m.claimed = !!data.mail[m.id]; });
@@ -6055,6 +6087,7 @@
   const playerStatusBadges = document.getElementById('playerStatusBadges');
 
   let monsterHp = 100, monsterMaxHp = 100, stamina = 100, playerHp = 100, playerMaxHp = 100, playerMaxStamina = 100, fightOver = false;
+  let autoMode = false, autoTimer = null, autoFailures = 0; // AUTO button: simple battle autopilot
   let ultGauge = 0; // 0-100, fills as you fight; at 100 the ULT button fires a big finisher
   // status effects: poison ticks HP down at the start of each of your turns;
   // the elemental resist buff temporarily adds to heroStats.resist for that element
@@ -6194,6 +6227,9 @@
     let html = '';
     if(poisonTurnsLeft > 0){
       html += '<div class="status-badge poison">☠ POISON x' + poisonTurnsLeft + '</div>';
+    }
+    if(huntMeal && foodDish(huntMeal)){
+      html += '<div class="status-badge resist">🍲 ' + foodDish(huntMeal).name.toUpperCase() + '</div>';
     }
     if(resistBuffTurnsLeft > 0){
       html += '<div class="status-badge resist">🛡 RESIST +' + resistBuffAmount + '% x' + resistBuffTurnsLeft + '</div>';
@@ -6572,8 +6608,11 @@
 
   function resetCombat(){
     // recompute in case the player changed gear since the last hunt
+    // the queued meal is eaten as the hunt starts and buffs just this hunt
+    huntMeal = activeMeal; activeMeal = null;
+    if(huntMeal) saveGame();
     heroStats = computeHeroStats();
-    playerMaxHp = heroStats.maxHp;
+    playerMaxHp = Math.round(heroStats.maxHp * (1 + modEffects(currentMonster).hpPct / 100));
     playerMaxStamina = heroStats.maxStamina;
     monsterMaxHp = Math.max(1, Math.round((currentMonster.hp || 100) * modEffects(currentMonster).hp));
 
@@ -6610,6 +6649,7 @@
     telegraphBadge.classList.remove('show');
     updateIntentChip();
     ultGauge = 0; updateUltUi();
+    if(autoMode) setAutoMode(false); // auto is opt-in per hunt
     renderStatusBadges();
     renderMonsterStatusBadges();
     updateSkillButton();
@@ -7146,6 +7186,7 @@
     if(turnCounterEl) turnCounterEl.textContent = 'TURN ' + Math.min(huntTurnCount, MAX_HUNT_TURNS) + '/' + MAX_HUNT_TURNS;
     updateSkillButton(); // the combo window depends on the turn count that was just bumped
     updateIntentChip();
+    if(autoMode) scheduleAuto();
   }
 
   // shows what the enemy will do next, so Dodge becomes a decision, not a guess
@@ -7253,6 +7294,7 @@
     }
     // Elemental Resist Tonic stacks on top of gear resist for its duration
     if(resistBuffTurnsLeft > 0) heroResist += resistBuffAmount;
+    heroResist += modEffects(currentMonster).resist; // meal buff
     heroResist = Math.min(heroResist, 80); // keep a hit from ever being reduced to nothing
     mDmg = mDmg - mDmg * (heroResist / 100);
     mDmg = Math.max(2, Math.round(mDmg * modEffects(currentMonster).mDmg));
@@ -7268,7 +7310,7 @@
 
       if(playerDodging){
         // Wind Talisman passive: bracing to dodge is more likely to land clean
-        const dodgeChance = 0.55 + (heroStats.talismanKey === 'talisman_wind' ? 0.15 : 0);
+        const dodgeChance = 0.55 + (heroStats.talismanKey === 'talisman_wind' ? 0.15 : 0) + modEffects(currentMonster).dodge;
         if(Math.random() < dodgeChance){
           fullyDodged = true;
           finalDmg = 0;
@@ -7366,6 +7408,61 @@
     if(fightOver || turn !== 'player') return;
     goTo('screen-quest');
   });
+
+  // ---------- AUTO: a simple battle autopilot ----------
+  // Picks one action per turn: Ultimate when full, Dodge when a heavy attack is
+  // charging, skills when ready (Skill 1 then Skill 2 to chain the combo), and
+  // otherwise Heavy/Light attacks. It never uses items and stops itself when HP gets low.
+  const btnAutoToggle = document.getElementById('btnAutoToggle');
+  function setAutoMode(on, msg){
+    autoMode = !!on;
+    clearTimeout(autoTimer);
+    autoFailures = 0;
+    if(btnAutoToggle){
+      btnAutoToggle.classList.toggle('on', autoMode);
+      btnAutoToggle.textContent = autoMode ? 'AUTO ON' : 'AUTO';
+    }
+    if(msg) logMsg(msg);
+    if(autoMode) scheduleAuto();
+  }
+  function scheduleAuto(){
+    clearTimeout(autoTimer);
+    if(!autoMode || fightOver) return;
+    autoTimer = setTimeout(autoStep, sp(750));
+  }
+  function autoStep(){
+    if(!autoMode || fightOver || turn !== 'player') return;
+    const combatScreen = document.getElementById('screen-combat');
+    if(combatScreen && !combatScreen.classList.contains('active')){ setAutoMode(false); return; }
+    if(playerHp / playerMaxHp < 0.3){ setAutoMode(false, 'Auto stopped: your HP is low.'); return; }
+
+    const el = heroStats.weaponElement;
+    const s1 = el && ELEMENT_SKILLS[el], s2 = el && ELEMENT_SKILLS_2[el];
+    const can1 = !!s1 && skillCooldownLeft === 0 && stamina >= s1.staminaCost;
+    const can2 = !!s2 && skill2Unlocked() && skill2CooldownLeft === 0 && stamina >= s2.staminaCost;
+    const turnBefore = monsterTurnCount;
+
+    if(ultGauge >= 100)                          useUltimate();
+    else if(telegraphPending && stamina >= 20)   btnDodge.click();
+    else if(can2 && isComboPrimed())             useSkill(2);
+    else if(can1)                                useSkill(1);
+    else if(can2)                                useSkill(2);
+    else if(stamina >= 60)                       btnHeavy.click();
+    else                                         btnLight.click();
+
+    // safety net: if nothing happened (e.g. not enough stamina), don't spin forever
+    setTimeout(() => {
+      if(!autoMode || fightOver) return;
+      if(turn === 'player' && monsterTurnCount === turnBefore){
+        autoFailures++;
+        if(autoFailures >= 2) setAutoMode(false, 'Auto stopped: no action available.');
+        else scheduleAuto();
+      } else {
+        autoFailures = 0;
+      }
+    }, sp(500));
+  }
+  if(btnAutoToggle) btnAutoToggle.addEventListener('click', () => setAutoMode(!autoMode, autoMode ? 'Auto off.' : 'Auto on.'));
 
   // ---------- 2x speed toggle: shortens combat delays for low-tier grinding ----------
   const btnSpeedToggle = document.getElementById('btnSpeedToggle');
@@ -7498,6 +7595,138 @@
     } catch(e){ /* recipes not ready yet — it will refresh on the next save/screen change */ }
   }
 
+  // ---------- KITCHEN: cook meals from monster materials ----------
+  // A meal is eaten as the next hunt begins and buffs that single hunt.
+  // Plain function (no top-level const) so it is safe to call from anywhere.
+  function foodDishes(){
+    return [
+      { key:'meal_stew',     name:'Hearty Bone Stew',  icon:'🍲', rarity:'common',   gold:60,  mats:[{key:'material_monster_bone', qty:4},{key:'material_grubling_shell', qty:2}],      fx:{ hpPct:20 },            desc:'Max HP +20% for one hunt.' },
+      { key:'meal_skewer',   name:'Fang Skewer',       icon:'🍢', rarity:'uncommon', gold:80,  mats:[{key:'material_emberfang_fang', qty:3},{key:'material_claw', qty:2}],               fx:{ atkPct:12 },           desc:'ATK +12% for one hunt.' },
+      { key:'meal_broth',    name:'Aquafin Broth',     icon:'🥣', rarity:'uncommon', gold:70,  mats:[{key:'material_aquafin_scale', qty:3},{key:'material_ripfin_fang', qty:2}],           fx:{ regen:6 },             desc:'Stamina regen +6 per turn for one hunt.' },
+      { key:'meal_dumpling', name:'Gale Dumpling',     icon:'🥟', rarity:'rare',     gold:90,  mats:[{key:'material_stormwing_feather', qty:3},{key:'material_galehorn_horn', qty:1}],    fx:{ dodge:0.12 },          desc:'Perfect dodge chance +12% for one hunt.' },
+      { key:'meal_pie',      name:'Lucky Hide Pie',    icon:'🥧', rarity:'rare',     gold:100, mats:[{key:'material_beast_hide', qty:3},{key:'material_shadow_pelt', qty:2}],             fx:{ crit:0.10, goldPct:15 }, desc:'Crit chance +10% and gold +15% for one hunt.' },
+      { key:'meal_roast',    name:'Bulwark Roast',     icon:'🍖', rarity:'epic',     gold:100, mats:[{key:'material_rockhide_plating', qty:3},{key:'material_thornmaw_thorn', qty:2}],     fx:{ resist:15 },           desc:'Elemental resist +15% for one hunt.' }
+    ];
+  }
+  function foodDish(key){ return foodDishes().find(d => d.key === key) || null; }
+
+  function foodCookInfo(dish){
+    const reqs = dish.mats.map(m => {
+      const mi = ITEMS.material.find(i => i.key === m.key);
+      return { name: mi ? mi.name : m.key, img: mi ? mi.img : '', have: mi ? (mi.qty || 0) : 0, need: m.qty, key: m.key };
+    });
+    const goldOk = playerGold >= dish.gold;
+    const matsOk = reqs.every(r => r.have >= r.need);
+    let got = 0, total = 0;
+    reqs.forEach(r => { got += Math.min(r.have, r.need); total += r.need; });
+    return { reqs, goldOk, matsOk, canCook: goldOk && matsOk, progress: total ? got / total : 1 };
+  }
+
+  function renderFoodList(){
+    const list = document.getElementById('craftList');
+    let html = '<div class="food-info">'
+      + (activeMeal && foodDish(activeMeal)
+          ? '🍲 Next hunt: <b>' + foodDish(activeMeal).name + '</b> — ' + foodDish(activeMeal).desc
+          : '🍲 No meal prepared. Cook a dish, then tap <b>EAT</b> to buff your next hunt.')
+      + '</div>';
+    foodDishes().forEach(d => {
+      const info = foodCookInfo(d);
+      const stock = foodStock[d.key] || 0;
+      const queued = activeMeal === d.key;
+      const badge = queued ? '<div class="cg-badge ready">NEXT</div>'
+                  : stock > 0 ? '<div class="cg-badge stock">x' + stock + '</div>'
+                  : info.canCook ? '<div class="cg-badge ready">READY</div>' : '';
+      html += '<div class="cg-card rar-' + d.rarity + (info.canCook || stock > 0 ? ' is-ready' : '') + '" data-open-food="' + d.key + '">'
+        + badge
+        + '<div class="cg-emoji">' + d.icon + '</div>'
+        + '<div class="cg-name">' + d.name + '</div>'
+        + '<div class="cg-prog"><i style="width:' + Math.round(info.progress * 100) + '%"></i></div>'
+        + '</div>';
+    });
+    list.innerHTML = html;
+    list.querySelectorAll('[data-open-food]').forEach(el => {
+      el.addEventListener('click', () => openFoodSheet(el.dataset.openFood));
+    });
+  }
+
+  function openFoodSheet(key){
+    const d = foodDish(key);
+    if(!d) return;
+    const info = foodCookInfo(d);
+    const stock = foodStock[key] || 0;
+    const sheet = document.getElementById('craftSheet');
+
+    let matsHtml = '';
+    info.reqs.forEach(r => {
+      const ok = r.have >= r.need;
+      matsHtml += '<div class="cs-mat"><div class="cs-mat-row">'
+        + '<div class="mat-icon" style="background-image:url(\'' + r.img + '\')"></div>'
+        + '<div class="mn">' + r.name + '</div>'
+        + '<div class="mc ' + (ok ? 'ok' : 'short') + '">' + r.have + '/' + r.need + '</div></div>'
+        + '<div class="cs-bar' + (ok ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(r.have / r.need * 100)) + '%"></i></div>'
+        + (ok ? '' : sourceHintHtml(r))
+        + '</div>';
+    });
+    matsHtml += '<div class="cs-mat"><div class="cs-mat-row">'
+      + '<div class="mat-icon" style="background-image:url(\'assets/gold_coin.webp\')"></div>'
+      + '<div class="mn">Gold</div>'
+      + '<div class="mc ' + (info.goldOk ? 'ok' : 'short') + '">' + playerGold + '/' + d.gold + '</div></div>'
+      + '<div class="cs-bar' + (info.goldOk ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(playerGold / d.gold * 100)) + '%"></i></div></div>';
+
+    const queued = activeMeal === key;
+    sheet.className = 'craft-sheet rar-' + d.rarity;
+    sheet.innerHTML = '<div class="cs-grab"></div>'
+      + '<div class="cs-head"><div class="cs-icon emoji">' + d.icon + '</div>'
+      + '<div><div class="cs-name">' + d.name + '</div>'
+      + '<div class="cs-pill">' + d.rarity + ' · meal' + (stock ? ' · x' + stock + ' in stock' : '') + '</div></div></div>'
+      + '<div class="cs-desc">' + d.desc + ' The meal is eaten when your next hunt starts.</div>'
+      + '<div class="cs-sec">INGREDIENTS</div>' + matsHtml
+      + '<div class="cs-craft' + (info.canCook ? ' ready' : '') + '" id="csCookBtn">COOK — ' + d.gold + ' 🪙</div>'
+      + '<div class="cs-craft eat' + (stock > 0 ? ' ready' : '') + '" id="csEatBtn">' + (queued ? 'READY FOR NEXT HUNT ✓' : (stock > 0 ? 'EAT (next hunt)' : 'NONE COOKED YET')) + '</div>';
+
+    document.getElementById('craftSheetBackdrop').classList.add('show');
+    requestAnimationFrame(() => sheet.classList.add('show'));
+
+    sheet.querySelectorAll('[data-go-hunt]').forEach(el => {
+      el.addEventListener('click', () => { closeCraftSheet(); goTo('screen-quest'); });
+    });
+    document.getElementById('csCookBtn').addEventListener('click', () => cookDish(key));
+    document.getElementById('csEatBtn').addEventListener('click', () => eatDish(key));
+  }
+
+  function cookDish(key){
+    const d = foodDish(key);
+    if(!d) return;
+    const info = foodCookInfo(d);
+    if(!info.canCook) return;
+    d.mats.forEach(m => { const mi = ITEMS.material.find(i => i.key === m.key); if(mi) mi.qty = Math.max(0, (mi.qty || 0) - m.qty); });
+    playerGold -= d.gold;
+    foodStock[key] = (foodStock[key] || 0) + 1;
+    SFX.buy();
+    updateGoldChip();
+    document.getElementById('craftGoldAmount').textContent = playerGold;
+    saveGame();
+    renderFoodList();
+    openFoodSheet(key);
+    showSellToast('COOKED!', d.name + ' x' + foodStock[key], null);
+  }
+
+  function eatDish(key){
+    const d = foodDish(key);
+    if(!d || activeMeal === key || !(foodStock[key] > 0)) return;
+    // swapping meals puts the previous one back in stock
+    if(activeMeal) foodStock[activeMeal] = (foodStock[activeMeal] || 0) + 1;
+    foodStock[key] -= 1;
+    if(foodStock[key] <= 0) delete foodStock[key];
+    activeMeal = key;
+    SFX.buy();
+    saveGame();
+    renderFoodList();
+    openFoodSheet(key);
+    renderModBanner();
+    showSellToast('MEAL READY', d.name + ' — ' + d.desc, null);
+  }
+
   // gathers everything the UI needs to know about one recipe in one place
   function getCraftInfo(key){
     const recipe = RECIPES[key];
@@ -7542,6 +7771,7 @@
     const list = document.getElementById('craftList');
     list.classList.toggle('craft-grid', currentCraftCategory !== 'enchant');
     if(currentCraftCategory === 'enchant'){ renderEnchantList(); return; }
+    if(currentCraftCategory === 'food'){ renderFoodList(); return; }
 
     const infos = [];
     Object.keys(RECIPES).forEach(key => {
