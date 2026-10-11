@@ -2036,7 +2036,7 @@
 
     <div class="combat-arena" id="combatArena">
       <div class="intent-chip" id="intentChip"></div>
-      <div class="telegraph-badge" id="telegraphBadge">⚡ BERSIAP SERANGAN KUAT!</div>
+      <div class="telegraph-badge" id="telegraphBadge">⚡ HEAVY ATTACK INCOMING!</div>
       <div class="phase-banner" id="phaseBanner"></div>
       <div class="arena-hero" id="arenaHero">
         <div class="arena-hero-sprite"></div>
@@ -2289,9 +2289,9 @@
         <div class="sheet-btn close" id="sheetClose">CLOSE</div>
       </div>
       <div class="sheet-actions sell-row" id="sheetSellRow">
-        <div class="sheet-btn fav" id="sheetFavBtn">☆ KUNCI</div>
-        <div class="sheet-btn sell" id="sheetSellBtn">JUAL</div>
-        <div class="sheet-btn sell" id="sheetSellAllBtn">JUAL SEMUA</div>
+        <div class="sheet-btn fav" id="sheetFavBtn">☆ LOCK</div>
+        <div class="sheet-btn sell" id="sheetSellBtn">SELL</div>
+        <div class="sheet-btn sell" id="sheetSellAllBtn">SELL ALL</div>
       </div>
     </div>
   </div>
@@ -2339,7 +2339,7 @@
           <div class="save-btn" id="btnExportSave">EXPORT</div>
           <div class="save-btn" id="btnImportSave">IMPORT</div>
         </div>
-        <div class="save-status" id="saveStatus">Simpan file backup supaya progres aman kalau cache browser terhapus.</div>
+        <div class="save-status" id="saveStatus">Save a backup file so your progress stays safe if the browser cache is cleared.</div>
         <input type="file" id="importSaveFile" accept=".json,application/json" style="display:none">
       </div>
       <div class="sheet-actions">
@@ -3547,20 +3547,20 @@
     if(kind === 'surge'){
       const el = elems[Math.floor(rnd() * elems.length)];
       mod = { id:'surge', element:el, title: elemIcon[el] + ' ' + elemName[el] + ' Surge',
-        desc:'Monster ' + elemName[el] + ': drop ×1.4, gold +20%, tapi HP +15%.',
+        desc: elemName[el] + ' monsters: drops ×1.4, gold +20%, but HP +15%.',
         fx:{ drop:1.4, gold:1.2, hp:1.15 } };
     } else if(kind === 'lucky'){
-      mod = { id:'lucky', title:'🍀 Hari Beruntung', desc:'Semua hunt: gold +25% dan peluang Crystal +3%.', fx:{ gold:1.25, crystal:0.03 } };
+      mod = { id:'lucky', title:'🍀 Lucky Day', desc:'All hunts: gold +25% and +3% Crystal chance.', fx:{ gold:1.25, crystal:0.03 } };
     } else if(kind === 'glass'){
-      mod = { id:'glass', title:'⚔ Glass Cannon', desc:'Damage kamu +25%, tapi damage musuh juga +25%.', fx:{ pDmg:1.25, mDmg:1.25 } };
+      mod = { id:'glass', title:'⚔ Glass Cannon', desc:'Your damage +25%, but enemy damage is also +25%.', fx:{ pDmg:1.25, mDmg:1.25 } };
     } else if(kind === 'thick'){
-      mod = { id:'thick', title:'🛡 Kulit Tebal', desc:'Semua monster HP +25%, tapi drop ×1.35.', fx:{ hp:1.25, drop:1.35 } };
+      mod = { id:'thick', title:'🛡 Thick Hide', desc:'All monsters +25% HP, but drops ×1.35.', fx:{ hp:1.25, drop:1.35 } };
     } else if(kind === 'quick'){
-      mod = { id:'quick', title:'⚡ Hunt Kilat', desc:'Semua monster HP -20%, gold -15%. Cocok buat grinding cepat.', fx:{ hp:0.8, gold:0.85 } };
+      mod = { id:'quick', title:'⚡ Quick Hunt', desc:'All monsters −20% HP, gold −15%. Great for fast grinding.', fx:{ hp:0.8, gold:0.85 } };
     } else if(kind === 'endure'){
-      mod = { id:'endure', title:'💨 Napas Panjang', desc:'Regen stamina +8 per giliran, tapi damage musuh +10%.', fx:{ regen:8, mDmg:1.1 } };
+      mod = { id:'endure', title:'💨 Second Wind', desc:'Stamina regen +8 per turn, but enemy damage +10%.', fx:{ regen:8, mDmg:1.1 } };
     } else {
-      mod = { id:'crit', title:'🎯 Hari Kritis', desc:'Peluang critical +15%, tapi damage musuh +10%.', fx:{ crit:0.15, mDmg:1.1 } };
+      mod = { id:'crit', title:'🎯 Critical Day', desc:'Critical chance +15%, but enemy damage +10%.', fx:{ crit:0.15, mDmg:1.1 } };
     }
     _modCache = { day: day, mod: mod };
     return mod;
@@ -3586,9 +3586,9 @@
     const el = document.getElementById('modBanner');
     if(!el) return;
     const mod = getDailyModifier();
-    el.innerHTML = '<div class="mod-title">MODIFIER HARI INI</div>'
+    el.innerHTML = '<div class="mod-title">DAILY MODIFIER</div>'
       + '<div class="mod-desc"><b>' + mod.title + '</b> — ' + mod.desc + '</div>'
-      + '<div class="mod-note">Berganti tiap hari. Berlaku untuk semua hunt.</div>';
+      + '<div class="mod-note">Changes every day. Applies to all hunts.</div>';
   }
 
   function updateTicketChip(){
@@ -4345,7 +4345,7 @@
   function setBonusTiers(el){
     const cap = el ? el.charAt(0).toUpperCase() + el.slice(1) : '';
     const sigs = {
-      fire:  { atkPct:5,  txt:'ATK +5% lagi' },
+      fire:  { atkPct:5,  txt:'ATK +5% more' },
       water: { sta:15,    txt:'STA +15' },
       wind:  { luck:8,    txt:'Luck +8' },
       earth: { def:6,     txt:'DEF +6' },
@@ -4356,7 +4356,7 @@
     return [
       { n:2, atkPct:5,  res:15,                txt:'ATK +5% · ' + cap + ' Res +15' },
       { n:3, atkPct:10, hpPct:10, sig:sig,     txt:'ATK +10% · HP +10% · ' + sig.txt },
-      { n:4, atkPct:15, res:30,  ult:25,       txt:'ATK +15% · ' + cap + ' Res +30 · Gauge ULT +25% lebih cepat' }
+      { n:4, atkPct:15, res:30,  ult:25,       txt:'ATK +15% · ' + cap + ' Res +30 · ULT gauge fills 25% faster' }
     ];
   }
 
@@ -4553,7 +4553,7 @@
           tiers.forEach(t => { h += '<div class="set-tier' + (n >= t.n ? ' on' : '') + '">' + (n >= t.n ? '✓ ' : '') + t.n + ' pcs: ' + t.txt + '</div>'; });
           h += '</div>';
         });
-        setPanel.innerHTML = h || '<div class="set-empty">Pakai 2+ gear dengan elemen yang sama (senjata, armor, talisman, aksesori) untuk bonus set.</div>';
+        setPanel.innerHTML = h || '<div class="set-empty">Wear 2+ gear pieces of the same element (weapon, armor, talisman, accessory) to unlock a set bonus.</div>';
       }
     }catch(e){}
 
@@ -5027,8 +5027,8 @@
   }
 
   function sellBlockReason(item){
-    if(item.favorite) return 'TERKUNCI';
-    if(!isStackItem(item) && item.equipped && !((item.extra || 0) > 0)) return 'LEPAS DULU';
+    if(item.favorite) return 'LOCKED';
+    if(!isStackItem(item) && item.equipped && !((item.extra || 0) > 0)) return 'UNEQUIP FIRST';
     return '';
   }
 
@@ -5039,7 +5039,7 @@
     const favBtn = document.getElementById('sheetFavBtn');
     const sellBtn = document.getElementById('sheetSellBtn');
     const allBtn = document.getElementById('sheetSellAllBtn');
-    favBtn.textContent = item.favorite ? '⭐ TERKUNCI' : '☆ KUNCI';
+    favBtn.textContent = item.favorite ? '⭐ LOCKED' : '☆ LOCK';
     favBtn.classList.toggle('on', !!item.favorite);
 
     const q = sellQuote(item);
@@ -5047,13 +5047,13 @@
     sellBtn.classList.toggle('disabled', !!reason);
     sellBtn.classList.toggle('armed', !reason && sellArmed === 'one');
     sellBtn.textContent = reason ? reason
-      : (sellArmed === 'one' ? 'YAKIN? +' + q.one : (q.stack ? 'JUAL 1 +' + q.one : 'JUAL +' + q.one));
+      : (sellArmed === 'one' ? 'SURE? +' + q.one : (q.stack ? 'SELL 1 +' + q.one : 'SELL +' + q.one));
 
     const showAll = q.stack && (item.qty || 0) > 1;
     allBtn.style.display = showAll ? '' : 'none';
     allBtn.classList.toggle('disabled', !!reason);
     allBtn.classList.toggle('armed', !reason && sellArmed === 'all');
-    allBtn.textContent = reason ? reason : (sellArmed === 'all' ? 'YAKIN? +' + q.all : 'SEMUA +' + q.all);
+    allBtn.textContent = reason ? reason : (sellArmed === 'all' ? 'SURE? +' + q.all : 'ALL +' + q.all);
   }
 
   function currentSheetItemObj(){
@@ -5111,7 +5111,7 @@
     } else if(q.spare){
       item.extra = Math.max(0, (item.extra || 0) - 1);
       gold = q.one;
-      label = item.name + ' (salinan cadangan)';
+      label = item.name + ' (spare copy)';
     } else {
       gold = q.one;
       label = gearName(item);
@@ -5128,7 +5128,7 @@
     renderInventory(category);
     renderHeroStats();
     saveGame();
-    showSellToast('TERJUAL +' + gold + ' GOLD', label, item.img);
+    showSellToast('SOLD +' + gold + ' GOLD', label, item.img);
 
     if(isItemUnowned(item)){
       overlay.classList.remove('open');
@@ -6486,16 +6486,16 @@
     const it = best.item;
     let detail;
     if(best.canCraft){
-      detail = '<small>✅ Semua bahan lengkap — buka Craft untuk membuatnya!</small>';
+      detail = '<small>✅ All materials ready — open Craft to make it!</small>';
     } else {
       const missing = best.reqs.filter(r => r.have < r.need).map(r => (r.need - r.have) + '× ' + r.name);
-      let txt = 'Kurang: ' + missing.slice(0, 3).join(', ') + (missing.length > 3 ? ' +' + (missing.length - 3) + ' lagi' : '');
-      if(!missing.length && !best.goldOk) txt = 'Kurang gold: ' + (best.recipe.gold - playerGold);
+      let txt = 'Missing: ' + missing.slice(0, 3).join(', ') + (missing.length > 3 ? ' +' + (missing.length - 3) + ' more' : '');
+      if(!missing.length && !best.goldOk) txt = 'Missing gold: ' + (best.recipe.gold - playerGold);
       detail = '<small>' + txt + '</small>';
     }
     return '<div class="reward-row reward-next"><div class="rarity-bar r-' + it.rarity + '"></div>'
       + '<span class="icon icon-img" style="background-image:url(\'' + it.img + '\')"></span>'
-      + '<span class="name">Target craft: ' + it.name + detail + '</span>'
+      + '<span class="name">Craft goal: ' + it.name + detail + '</span>'
       + '<span class="amount">' + Math.round(best.progress * 100) + '%</span></div>';
   }
 
@@ -6556,8 +6556,8 @@
       const turnsUsed = Math.min(huntTurnCount, MAX_HUNT_TURNS);
       const hpPct = Math.max(0, Math.round(playerHp / playerMaxHp * 100));
       html += '<div class="reward-sum">'
-        + '<span class="reward-chip">⏱ ' + turnsUsed + ' giliran</span>'
-        + '<span class="reward-chip">❤ sisa ' + hpPct + '%</span>'
+        + '<span class="reward-chip">⏱ ' + turnsUsed + ' turns</span>'
+        + '<span class="reward-chip">❤ ' + hpPct + '% HP left</span>'
         + (!fightTookDamage ? '<span class="reward-chip">✨ Flawless</span>' : '')
         + (modAppliesTo(currentMonster) ? '<span class="reward-chip">' + getDailyModifier().title + '</span>' : '')
         + '</div>';
@@ -6785,13 +6785,13 @@
     const wasFull = ultGauge >= 100;
     const mult = 1 + (((heroStats && heroStats.ultGainPct) || 0) / 100);
     ultGauge = Math.min(100, ultGauge + Math.round(base * mult));
-    if(!wasFull && ultGauge >= 100) logMsg('💥 ULTIMATE siap!');
+    if(!wasFull && ultGauge >= 100) logMsg('💥 ULTIMATE ready!');
     updateUltUi();
   }
 
   function useUltimate(){
     if(fightOver || turn !== 'player') return;
-    if(ultGauge < 100){ logMsg('Gauge ULT belum penuh (' + ultGauge + '%).'); return; }
+    if(ultGauge < 100){ logMsg('ULT gauge not full (' + ultGauge + '%).'); return; }
     const el = heroStats.weaponElement;
     const critChance = 0.18 + (heroStats.luck || 0) / 200 + 0.25 + modEffects(currentMonster).crit;
     let total = 0, anyCrit = false;
@@ -6821,7 +6821,7 @@
     playerHpFill.style.width = (playerHp / playerMaxHp * 100) + '%';
     playerHpNumber.textContent = playerHp + '/' + playerMaxHp;
     gainStamina(30);
-    logMsg('Kamu pulih +' + heal + ' HP dan +30 Stamina.');
+    logMsg('You recover +' + heal + ' HP and +30 Stamina.');
 
     if(el) applySkill2Effect(el, total, 0);
     ultGauge = 0;
@@ -7155,15 +7155,15 @@
     if(fightOver){ chip.textContent = ''; chip.className = 'intent-chip'; return; }
     const every = telegraphEvery();
     if(telegraphPending){
-      chip.textContent = '\u26a0 SERANGAN KUAT MENGHANTAM! Dodge sekarang';
+      chip.textContent = '\u26a0 HEAVY ATTACK INCOMING! Dodge now';
       chip.className = 'intent-chip danger';
     } else {
       const n = every - (monsterTurnCount % every); // monster turns until the wind-up
       if(n <= 1){
-        chip.textContent = '\u26a1 Musuh mengisi tenaga giliran ini';
+        chip.textContent = '\u26a1 Enemy is charging up this turn';
         chip.className = 'intent-chip soon';
       } else {
-        chip.textContent = '\u2694 Serangan biasa \u00b7 kuat dalam ' + n + ' giliran';
+        chip.textContent = '\u2694 Normal attack \u00b7 heavy in ' + n + ' turns';
         chip.className = 'intent-chip';
       }
     }
@@ -7584,9 +7584,9 @@
   }
 
   function sourceHintHtml(r){
-    if(r.scroll) return '<div class="cs-src">Beli di Shop \u203a Scrolls</div>';
+    if(r.scroll) return '<div class="cs-src">Buy at Shop \u203a Scrolls</div>';
     const src = materialSources(r.key).slice(0, 3);
-    if(!src.length) return '<div class="cs-src">Drop langka dari hunt apa pun</div>';
+    if(!src.length) return '<div class="cs-src">Rare drop from any hunt</div>';
     const txt = src.map(x => x.name + ' (' + Math.round(x.chance * 100) + '%)').join(', ');
     return '<div class="cs-src">Drop: ' + txt + ' <span class="go" data-go-hunt="1">HUNT</span></div>';
   }
@@ -7868,7 +7868,7 @@
       try {
         saveGame(); // make sure what we export is the very latest state
         const raw = localStorage.getItem(SAVE_KEY);
-        if(!raw){ say('Belum ada progres untuk di-backup.'); return; }
+        if(!raw){ say('No progress to back up yet.'); return; }
         const payload = JSON.stringify({ game:'pixelhunt', version:2, exportedAt:new Date().toISOString(), save: JSON.parse(raw) });
         const blob = new Blob([payload], { type:'application/json' });
         const url = URL.createObjectURL(blob);
@@ -7880,10 +7880,10 @@
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         let copied = false;
         try { await navigator.clipboard.writeText(payload); copied = true; } catch(e){}
-        say('Backup tersimpan sebagai file' + (copied ? ' dan disalin ke clipboard.' : '.') + ' Simpan di tempat aman.');
+        say('Backup saved as a file' + (copied ? ' and copied to clipboard.' : '.') + ' Keep it somewhere safe.');
       } catch(e){
         console.warn('pixelhunt: export failed', e);
-        say('Gagal membuat backup.');
+        say('Failed to create the backup.');
       }
     });
 
@@ -7899,15 +7899,15 @@
           const parsed = JSON.parse(reader.result);
           const save = (parsed && parsed.game === 'pixelhunt' && parsed.save) ? parsed.save : parsed;
           if(!save || typeof save !== 'object' || !save.items || typeof save.items !== 'object') throw new Error('bad format');
-          if(!confirm('Timpa progres sekarang dengan file backup ini? Progres saat ini akan hilang.')) { say('Import dibatalkan.'); return; }
+          if(!confirm('Overwrite your current progress with this backup file? Your current progress will be lost.')) { say('Import cancelled.'); return; }
           localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-          say('Import berhasil. Memuat ulang...');
+          say('Import successful. Reloading...');
           setTimeout(() => location.reload(), 600);
         } catch(e){
-          say('File tidak valid. Pakai file backup dari tombol EXPORT.');
+          say('Invalid file. Use a backup made with the EXPORT button.');
         }
       };
-      reader.onerror = () => say('Gagal membaca file.');
+      reader.onerror = () => say('Failed to read the file.');
       reader.readAsText(file);
     });
   })();
