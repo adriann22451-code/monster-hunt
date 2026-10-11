@@ -1896,6 +1896,7 @@
       <div class="tab" data-category="material">MATERIALS</div>
       <div class="tab" data-category="scroll">SCROLLS</div>
       <div class="tab" data-category="potion">POTIONS</div>
+      <div class="tab" data-category="food">FOOD</div>
     </div>
 
     <div class="filter-row">
@@ -4920,6 +4921,7 @@
   // tracks which item (category + key) the sheet is currently showing,
   // so the EQUIP button knows exactly which object in ITEMS to mutate
   let currentSheetItem = null;
+  let currentSheetFood = null; // set while the item sheet is showing a cooked meal instead of gear
 
   // only weapon/armor have equip "slots" — materials & potions are just held, not worn
   function isEquippableCategory(category){
@@ -4974,6 +4976,7 @@
     const key = itemEl.dataset.key;
     const item = (ITEMS[category] || []).find(i => i.key === key);
     currentSheetItem = item ? { category: category, key: key } : null;
+    currentSheetFood = null;
 
     document.getElementById('sheetName').textContent = itemEl.dataset.name;
     document.getElementById('sheetType').textContent = itemEl.dataset.type;
@@ -5184,11 +5187,81 @@
   });
 
 
+  // ---------- cooked meals in the inventory (FOOD tab) ----------
+  // Meals live in foodStock (not ITEMS), so they don't use bag slots.
+  function renderFoodInventory(){
+    currentCategory = 'food';
+    const grid = document.getElementById('inventoryGrid');
+    const owned = foodDishes().filter(d => (foodStock[d.key] || 0) > 0 || activeMeal === d.key);
+    let html = '';
+    owned.forEach(d => {
+      const n = foodStock[d.key] || 0;
+      const queued = activeMeal === d.key;
+      html += '<div class="item item-art rar-' + d.rarity + (queued ? ' equipped' : '') + '" data-food="' + d.key + '" style="background-image:url(\'' + d.img + '\')">'
+        + (queued ? '<span class="equip-badge">E</span>' : '')
+        + (n ? '<span class="qty-badge">x' + n + '</span>' : '')
+        + '<div class="name-bar">' + d.name + '<span class="rarity-label">' + d.rarity.toUpperCase() + '</span></div></div>';
+    });
+    if(!owned.length){
+      html = '<div style="grid-column:1/-1; text-align:center; color:var(--bone-dim); font-size:14px; padding:30px 10px; line-height:1.2;">No meals yet.<br>Cook one in Craft → FOOD tab.</div>';
+    }
+    grid.innerHTML = html;
+    grid.querySelectorAll('[data-food]').forEach(el => {
+      el.addEventListener('click', () => openFoodItemSheet(el.dataset.food));
+    });
+    updateSlotsChip();
+  }
+
+  function openFoodItemSheet(key){
+    const d = foodDish(key);
+    if(!d) return;
+    currentSheetItem = null;
+    currentSheetFood = key;
+    document.getElementById('sheetName').textContent = d.name;
+    document.getElementById('sheetType').textContent = 'Meal · x' + (foodStock[key] || 0) + ' in stock';
+    sheetIconEmoji.textContent = '';
+    sheetIconEl.style.backgroundImage = "url('" + d.img + "')";
+    sheetIconEl.style.backgroundSize = 'contain';
+    sheetIconEl.style.backgroundPosition = 'center';
+    sheetIconEl.style.backgroundRepeat = 'no-repeat';
+    document.getElementById('sheetAtkRow').style.display = 'none';
+    document.getElementById('sheetElemLabel').textContent = 'Buff';
+    document.getElementById('sheetElem').textContent = d.desc.replace(' for one hunt.', '');
+    document.getElementById('sheetDesc').textContent = d.desc + ' The meal is eaten when your next hunt starts, so pick the one you want before you go.';
+    document.getElementById('sheetRarityBar').className = 'rarity-bar r-' + d.rarity;
+    const rt = document.getElementById('sheetRarityText');
+    rt.className = 'sheet-rarity-text rar-' + d.rarity;
+    rt.textContent = d.rarity.toUpperCase();
+    sheetDuraRow.style.display = 'none';
+    sheetRepairBtn.style.display = 'none';
+    document.getElementById('sheetSellRow').style.display = 'none';
+    updateFoodSheetButton(key);
+    overlay.classList.add('open');
+  }
+
+  function updateFoodSheetButton(key){
+    const queued = activeMeal === key;
+    const stock = foodStock[key] || 0;
+    sheetEquipBtn.style.display = '';
+    sheetEquipBtn.textContent = queued ? 'READY ✓' : 'EAT';
+    sheetEquipBtn.classList.toggle('disabled', queued || stock <= 0);
+  }
+
+  function eatFromInventory(){
+    const key = currentSheetFood;
+    if(!key) return;
+    eatDish(key, true);
+    renderFoodInventory();
+    updateFoodSheetButton(key);
+    document.getElementById('sheetType').textContent = 'Meal · x' + (foodStock[key] || 0) + ' in stock';
+  }
+
   // ---------- equip / unequip logic ----------
   // weapons: only one can be equipped at a time.
   // armor: "Talisman" items and non-Talisman items are separate slots,
   // so equipping a talisman doesn't unequip the body armor and vice versa.
   function toggleEquip(){
+    if(currentSheetFood){ eatFromInventory(); return; }
     if(!currentSheetItem) return;
     const { category, key } = currentSheetItem;
     const items = ITEMS[category] || [];
@@ -5269,6 +5342,7 @@
 
   function renderInventory(category){
     currentCategory = category;
+    if(category === 'food'){ renderFoodInventory(); return; }
     const grid = document.getElementById('inventoryGrid');
     const allItems = ITEMS[category] || [];
     const items = allItems.filter(it => matchesFilter(it, currentFilter));
@@ -7708,10 +7782,11 @@
     saveGame();
     renderFoodList();
     openFoodSheet(key);
+    if(currentCategory === 'food') renderFoodInventory();
     showSellToast('COOKED!', d.name + ' x' + foodStock[key], d.img);
   }
 
-  function eatDish(key){
+  function eatDish(key, fromInventory){
     const d = foodDish(key);
     if(!d || activeMeal === key || !(foodStock[key] > 0)) return;
     // swapping meals puts the previous one back in stock
@@ -7721,8 +7796,7 @@
     activeMeal = key;
     SFX.buy();
     saveGame();
-    renderFoodList();
-    openFoodSheet(key);
+    if(!fromInventory){ renderFoodList(); openFoodSheet(key); }
     renderModBanner();
     showSellToast('MEAL READY', d.name + ' — ' + d.desc, d.img);
   }
