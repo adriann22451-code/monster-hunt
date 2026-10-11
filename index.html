@@ -1251,6 +1251,19 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- hunt difficulty + elite affixes ---------- */
+  .diff-banner{ margin:8px 14px 0 14px; padding:9px 12px; border:1.5px solid var(--line); border-radius:12px; background:rgba(0,0,0,0.25); }
+  .diff-chips{ display:flex; gap:8px; margin-top:7px; }
+  .diff-chip{ flex:1; text-align:center; font-family:'Press Start 2P', monospace; font-size:8px; padding:9px 2px; border:1.5px solid var(--line); border-radius:10px; color:var(--bone-dim); background:var(--panel-2); cursor:pointer; }
+  .diff-chip.active.normal{ color:#0f130a; background:linear-gradient(180deg, var(--moss), #4d5a37); border-color:#000; }
+  .diff-chip.active.hard{ color:#1a1006; background:linear-gradient(180deg, var(--amber), #c9781f); border-color:#000; }
+  .diff-chip.active.nightmare{ color:#fff0ea; background:linear-gradient(180deg, var(--blood), #6e2015); border-color:#000; box-shadow:0 0 12px -2px var(--blood); }
+  .diff-desc{ margin-top:7px; font-size:14px; line-height:1.1; color:var(--bone-dim); }
+  .affix-row{ display:flex; flex-wrap:wrap; gap:4px; margin-top:3px; }
+  .affix-chip{ font-size:12px; line-height:1; padding:2px 6px; border:1px solid var(--blood); color:#ff8a70; border-radius:8px; background:rgba(0,0,0,0.55); }
+  .affix-chip.diff-hard{ border-color:var(--amber); color:var(--amber); }
+  .affix-chip.diff-nightmare{ border-color:var(--blood); color:#ff6a4d; font-weight:bold; }
+
   /* ---------- kitchen (food buffs) + auto-hunt ---------- */
   .cg-emoji{ flex:0 0 62px; width:62px; height:62px; display:flex; align-items:center; justify-content:center; font-size:40px; filter:drop-shadow(0 3px 4px rgba(0,0,0,0.6)); }
   .cg-badge.stock{ background:var(--panel); color:var(--amber); border:1px solid var(--amber); }
@@ -1817,6 +1830,7 @@
     </div>
 
     <div class="mod-banner" id="modBanner"></div>
+    <div class="diff-banner" id="diffBanner"></div>
 
     <div class="featured pixel-frame">
       <span class="tag bounty" id="questTag">🏆 FEATURED BOUNTY</span>
@@ -2040,6 +2054,7 @@
           <div class="hp-bar-fill" id="monsterHpFill"></div>
           <span class="hud-bar-num" id="monsterHpNumber">100/100</span>
         </div>
+        <div class="affix-row" id="monsterAffixRow"></div>
         <div class="hud-part" id="monsterHudPart">🪨 Cangkang utuh</div>
         <div class="hud-sub"><span>ATK <b id="monsterHudAtk">—</b></span><span>DEF <b id="monsterHudDef">—</b></span></div>
         <div class="status-badges" id="monsterStatusBadges"></div>
@@ -3249,6 +3264,7 @@
   const DAILY_BONUS = { gold:400, crystal:1, items:[{category:'potion', key:'potion_health', qty:2}], xp:100 };
   const DAILY_ELEM_LABELS = { fire:'🔥 Fire', water:'💧 Water', wind:'💨 Wind', earth:'🪨 Earth', dark:'🌑 Dark', light:'✨ Light' };
   let dailyState = { day:'', quests:[], bonusClaimed:false };
+  let huntDifficulty = 'normal', huntAffixes = []; // chosen hunt difficulty, and the elite affixes rolled for the current fight
   let foodStock = {}, activeMeal = null, huntMeal = null; // cooked meals, the one queued for the next hunt, and the one buffing this hunt
   let dailyCollect = null; // while an array, newly finished quests are collected (for the reward screen) instead of toasting
 
@@ -3581,10 +3597,64 @@
     return mod;
   }
 
+  // ---------- HUNT DIFFICULTY + ELITE AFFIXES ----------
+  // Normal is the standard fight. Hard and Nightmare make every monster tougher
+  // and give it random elite affixes, in exchange for better rewards.
+  // Tweak the numbers here. Plain functions (no top-level consts) so they are safe to call early.
+  function difficultyDefs(){
+    return {
+      normal:    { key:'normal',    label:'NORMAL',    hp:1,   atk:1,    def:1,   gold:1,   drop:1,   crystal:0,    affixes:0, desc:'The standard hunt.' },
+      hard:      { key:'hard',      label:'HARD',      hp:1.7, atk:1.35, def:1.2, gold:1.5, drop:1.4, crystal:0.03, affixes:1, desc:'Monsters: HP ×1.7, ATK ×1.35, DEF ×1.2, plus 1 elite affix. Rewards: gold ×1.5, drops ×1.4, +3% Crystal chance.' },
+      nightmare: { key:'nightmare', label:'NIGHTMARE', hp:2.6, atk:1.85, def:1.5, gold:2.2, drop:1.9, crystal:0.08, affixes:2, desc:'Monsters: HP ×2.6, ATK ×1.85, DEF ×1.5, plus 2 elite affixes. Rewards: gold ×2.2, drops ×1.9, +8% Crystal chance.' }
+    };
+  }
+  function affixDefs(){
+    return {
+      armored:      { name:'Armored',      icon:'🛡', desc:'DEF +50%' },
+      vampiric:     { name:'Vampiric',     icon:'🩸', desc:'Heals 30% of the damage it deals' },
+      frenzied:     { name:'Frenzied',     icon:'💢', desc:'Hits harder every turn (up to +60%)' },
+      regenerating: { name:'Regenerating', icon:'💚', desc:'Heals 4% max HP every turn' },
+      venomous:     { name:'Venomous',     icon:'☠', desc:'40% chance to poison you on hit' }
+    };
+  }
+
+  function rollHuntAffixes(){
+    const dd = difficultyDefs()[huntDifficulty] || difficultyDefs().normal;
+    const pool = Object.keys(affixDefs());
+    huntAffixes = [];
+    for(let i = 0; i < dd.affixes && pool.length; i++){
+      huntAffixes.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    const row = document.getElementById('monsterAffixRow');
+    if(!row) return;
+    let html = '';
+    if(huntDifficulty !== 'normal') html += '<span class="affix-chip diff-' + huntDifficulty + '">' + dd.label + '</span>';
+    huntAffixes.forEach(a => { const d = affixDefs()[a]; html += '<span class="affix-chip">' + d.icon + ' ' + d.name + '</span>'; });
+    row.innerHTML = html;
+  }
+
+  function renderDiffBanner(){
+    const el = document.getElementById('diffBanner');
+    if(!el) return;
+    const defs = difficultyDefs();
+    let chips = '';
+    Object.keys(defs).forEach(k => {
+      chips += '<div class="diff-chip ' + k + (huntDifficulty === k ? ' active' : '') + '" data-diff="' + k + '">' + defs[k].label + '</div>';
+    });
+    el.innerHTML = '<div class="mod-title">HUNT DIFFICULTY</div><div class="diff-chips">' + chips + '</div>'
+      + '<div class="diff-desc">' + defs[huntDifficulty].desc + '</div>'
+      + (defs[huntDifficulty].affixes ? '<div class="mod-note">Elite affixes: ' + Object.keys(affixDefs()).map(a => affixDefs()[a].name).join(', ') + '.</div>' : '');
+    el.querySelectorAll('[data-diff]').forEach(c => c.addEventListener('click', () => {
+      huntDifficulty = c.dataset.diff;
+      saveGame();
+      renderDiffBanner();
+    }));
+  }
+
   // the numbers that apply to THIS monster right now: today's modifier
   // (surge only touches its element) plus the meal eaten for this hunt
   function modEffects(monster){
-    const base = { hp:1, drop:1, gold:1, pDmg:1, mDmg:1, regen:0, crit:0, crystal:0, dodge:0, resist:0, hpPct:0 };
+    const base = { hp:1, drop:1, gold:1, pDmg:1, mDmg:1, regen:0, crit:0, crystal:0, dodge:0, resist:0, hpPct:0, defMult:1 };
     try {
       const mod = getDailyModifier();
       if(!mod.element || (monster && monster.element === mod.element)){
@@ -3601,6 +3671,15 @@
         base.dodge += f.dodge || 0; base.resist += f.resist || 0; base.hpPct += f.hpPct || 0;
       }
     } catch(e){}
+    try {
+      const dd = difficultyDefs()[huntDifficulty] || difficultyDefs().normal;
+      base.hp *= dd.hp; base.mDmg *= dd.atk; base.defMult *= dd.def;
+      base.gold *= dd.gold; base.drop *= dd.drop; base.crystal += dd.crystal;
+      (huntAffixes || []).forEach(a => {
+        base.gold *= 1.12; base.drop *= 1.1; // every elite affix pays a little extra
+        if(a === 'armored') base.defMult *= 1.5;
+      });
+    } catch(e){}
     return base;
   }
 
@@ -3613,6 +3692,7 @@
     const el = document.getElementById('modBanner');
     if(!el) return;
     const mod = getDailyModifier();
+    renderDiffBanner();
     el.innerHTML = '<div class="mod-title">DAILY MODIFIER</div>'
       + '<div class="mod-desc"><b>' + mod.title + '</b> — ' + mod.desc + '</div>'
       + '<div class="mod-note">Changes every day. Applies to all hunts.</div>'
@@ -3801,7 +3881,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, diff: huntDifficulty, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -3864,6 +3944,7 @@
         Object.keys(data.food.stock || {}).forEach(k => { const n = parseInt(data.food.stock[k], 10); if(n > 0) foodStock[k] = n; });
         activeMeal = data.food.active || null;
       }
+      if(data.diff && difficultyDefs()[data.diff]) huntDifficulty = data.diff;
 
       if(data.mail){
         MAILBOX.forEach(m => { m.claimed = !!data.mail[m.id]; });
@@ -6670,6 +6751,8 @@
         + '<span class="reward-chip">❤ ' + hpPct + '% HP left</span>'
         + (!fightTookDamage ? '<span class="reward-chip">✨ Flawless</span>' : '')
         + (modAppliesTo(currentMonster) ? '<span class="reward-chip">' + getDailyModifier().title + '</span>' : '')
+        + (huntDifficulty !== 'normal' ? '<span class="reward-chip">🔥 ' + difficultyDefs()[huntDifficulty].label + '</span>' : '')
+        + huntAffixes.map(a => '<span class="reward-chip">' + affixDefs()[a].icon + ' ' + affixDefs()[a].name + '</span>').join('')
         + '</div>';
       html += nextCraftHintHtml(loot);
     } catch(e){ /* summary is a bonus — never block the reward screen */ }
@@ -6685,6 +6768,7 @@
     // the queued meal is eaten as the hunt starts and buffs just this hunt
     huntMeal = activeMeal; activeMeal = null;
     if(huntMeal) saveGame();
+    rollHuntAffixes(); // elite affixes for this fight (none on Normal)
     heroStats = computeHeroStats();
     playerMaxHp = Math.round(heroStats.maxHp * (1 + modEffects(currentMonster).hpPct / 100));
     playerMaxStamina = heroStats.maxStamina;
@@ -6838,7 +6922,7 @@
     }
 
     // Seismic Slam (Earth skill) temporarily shatters the monster's defense
-    const monsterDef = Math.max(0, (currentMonster.def || 0) - (monsterDefDownTurnsLeft > 0 ? monsterDefDownAmount : 0));
+    const monsterDef = Math.max(0, Math.round((currentMonster.def || 0) * modEffects(currentMonster).defMult) - (monsterDefDownTurnsLeft > 0 ? monsterDefDownAmount : 0));
     const mitigation = 100 / (100 + monsterDef * 4);
     return Math.max(1, Math.round(dmg * mitigation * modEffects(currentMonster).pDmg));
   }
@@ -7350,6 +7434,7 @@
     let mDmg = mAtk.min + Math.random()*(mAtk.max - mAtk.min);
     if(empowered) mDmg *= 1.7;
     mDmg *= bossAtkMult(); // boss phases / soft-enrage
+    if(huntAffixes.indexOf('frenzied') !== -1) mDmg *= Math.min(1.6, 1 + 0.06 * monsterTurnCount); // Frenzied elite
     // Riptide (water skill) weakens the monster's next attacks
     if(monsterAtkDownTurnsLeft > 0) mDmg *= (1 - monsterAtkDownAmount/100);
     const mitigation = 100 / (100 + heroStats.def * 4);
@@ -7446,12 +7531,37 @@
             poisonDmgPerTurn = Math.max(2, Math.round(finalDmg * 0.35));
           }
         }
+
+        // elite affixes that trigger on a landed hit
+        if(result !== 'defeated' && finalDmg > 0){
+          if(huntAffixes.indexOf('vampiric') !== -1){
+            const drain = Math.max(1, Math.round(finalDmg * 0.3));
+            monsterHp = Math.min(monsterMaxHp, monsterHp + drain);
+            monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
+            monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
+            logMsg('🩸 ' + currentMonster.name + ' drains your blood and heals ' + drain + ' HP!');
+          }
+          if(huntAffixes.indexOf('venomous') !== -1 && poisonTurnsLeft <= 0 && Math.random() < 0.4){
+            poisonTurnsLeft = 3;
+            poisonDmgPerTurn = Math.max(2, Math.round(finalDmg * 0.3));
+            logMsg('☠ Venom seeps into your wound!');
+          }
+        }
       }
 
       renderStatusBadges();
 
       if(result === 'defeated'){
         return; // applyDamageToPlayer already ended the fight and showed the overlay
+      }
+
+      // Regenerating elite: patches itself up at the end of its turn
+      if(huntAffixes.indexOf('regenerating') !== -1 && monsterHp > 0 && monsterHp < monsterMaxHp){
+        const mend = Math.max(1, Math.round(monsterMaxHp * 0.04));
+        monsterHp = Math.min(monsterMaxHp, monsterHp + mend);
+        monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
+        monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
+        logMsg('💚 ' + currentMonster.name + ' regenerates ' + mend + ' HP.');
       }
 
       animator.play('idle');
