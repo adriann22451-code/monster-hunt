@@ -3264,6 +3264,8 @@
   const DAILY_BONUS = { gold:400, crystal:1, items:[{category:'potion', key:'potion_health', qty:2}], xp:100 };
   const DAILY_ELEM_LABELS = { fire:'🔥 Fire', water:'💧 Water', wind:'💨 Wind', earth:'🪨 Earth', dark:'🌑 Dark', light:'✨ Light' };
   let dailyState = { day:'', quests:[], bonusClaimed:false };
+  let huntStreak = 0;     // wins in a row on Hard/Nightmare (resets on a defeat or fleeing)
+  let pityMisses = {};    // 'monsterKey:materialKey' -> hunts in a row without that rare drop
   let huntDifficulty = 'normal', huntAffixes = []; // chosen hunt difficulty, and the elite affixes rolled for the current fight
   let foodStock = {}, activeMeal = null, huntMeal = null; // cooked meals, the one queued for the next hunt, and the one buffing this hunt
   let dailyCollect = null; // while an array, newly finished quests are collected (for the reward screen) instead of toasting
@@ -3643,6 +3645,7 @@
     });
     el.innerHTML = '<div class="mod-title">HUNT DIFFICULTY</div><div class="diff-chips">' + chips + '</div>'
       + '<div class="diff-desc">' + defs[huntDifficulty].desc + '</div>'
+      + (huntDifficulty !== 'normal' ? '<div class="mod-note">🔥 Win streak: ' + huntStreak + (huntStreak ? ' (+' + Math.min(40, 5 * huntStreak) + '% gold & drops on your next win)' : ' — win hunts in a row for up to +40% gold & drops. A defeat or fleeing resets it.') + '</div>' : '')
       + (defs[huntDifficulty].affixes ? '<div class="mod-note">Elite affixes: ' + Object.keys(affixDefs()).map(a => affixDefs()[a].name).join(', ') + '.</div>' : '');
     el.querySelectorAll('[data-diff]').forEach(c => c.addEventListener('click', () => {
       huntDifficulty = c.dataset.diff;
@@ -3675,6 +3678,7 @@
       const dd = difficultyDefs()[huntDifficulty] || difficultyDefs().normal;
       base.hp *= dd.hp; base.mDmg *= dd.atk; base.defMult *= dd.def;
       base.gold *= dd.gold; base.drop *= dd.drop; base.crystal += dd.crystal;
+      if(huntDifficulty !== 'normal'){ const sb = 1 + 0.05 * Math.min(huntStreak, 8); base.gold *= sb; base.drop *= sb; } // win-streak bonus, up to +40%
       (huntAffixes || []).forEach(a => {
         base.gold *= 1.12; base.drop *= 1.1; // every elite affix pays a little extra
         if(a === 'armored') base.defMult *= 1.5;
@@ -3881,7 +3885,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, diff: huntDifficulty, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -3945,6 +3949,9 @@
         activeMeal = data.food.active || null;
       }
       if(data.diff && difficultyDefs()[data.diff]) huntDifficulty = data.diff;
+      huntStreak = Math.max(0, parseInt(data.streak, 10) || 0);
+      pityMisses = {};
+      Object.keys(data.pity || {}).forEach(k => { const n = parseInt(data.pity[k], 10); if(n > 0) pityMisses[k] = n; });
 
       if(data.mail){
         MAILBOX.forEach(m => { m.claimed = !!data.mail[m.id]; });
@@ -6594,8 +6601,15 @@
     const fx = modEffects(mm); // today's hunt modifier
 
     table.forEach(entry => {
-      if(Math.random() <= Math.min(1, entry.chance * fx.drop)){
+      // pity: every miss on a rare drop (<=25% base) adds 35% of its base chance, until it finally drops
+      const pk = monsterKey + ':' + entry.key;
+      const rare = entry.chance <= 0.25;
+      const pity = rare ? (pityMisses[pk] || 0) * entry.chance * 0.35 : 0;
+      if(Math.random() <= Math.min(1, entry.chance * fx.drop + pity)){
         drops.push({ key: entry.key, qty: rollQty(entry.min, entry.max) });
+        delete pityMisses[pk];
+      } else if(rare){
+        pityMisses[pk] = Math.min(20, (pityMisses[pk] || 0) + 1);
       }
     });
 
@@ -6751,7 +6765,7 @@
         + '<span class="reward-chip">❤ ' + hpPct + '% HP left</span>'
         + (!fightTookDamage ? '<span class="reward-chip">✨ Flawless</span>' : '')
         + (modAppliesTo(currentMonster) ? '<span class="reward-chip">' + getDailyModifier().title + '</span>' : '')
-        + (huntDifficulty !== 'normal' ? '<span class="reward-chip">🔥 ' + difficultyDefs()[huntDifficulty].label + '</span>' : '')
+        + (huntDifficulty !== 'normal' ? '<span class="reward-chip">🔥 ' + difficultyDefs()[huntDifficulty].label + ' · streak ' + huntStreak + ' (+' + Math.min(40, 5 * huntStreak) + '% next win)' + '</span>' : '')
         + huntAffixes.map(a => '<span class="reward-chip">' + affixDefs()[a].icon + ' ' + affixDefs()[a].name + '</span>').join('')
         + '</div>';
       html += nextCraftHintHtml(loot);
@@ -6862,6 +6876,7 @@
     arenaHero.classList.remove('hero-hit', 'hero-dodge', 'attack-light', 'attack-heavy', 'show-slash');
     void arenaHero.offsetWidth;
     arenaHero.classList.add('hero-defeated');
+    if(huntDifficulty !== 'normal' && huntStreak > 0){ huntStreak = 0; saveGame(); }
     document.getElementById('defeatSub').textContent = currentMonster.name + ' was too strong this time';
     animator.play('idle');
     SFX.defeat();
@@ -6942,6 +6957,7 @@
 
     // roll & grant the actual haul for THIS monster, then build the reward screen from it
     const loot = generateLoot(currentMonsterKey);
+    if(huntDifficulty !== 'normal') huntStreak = Math.min(99, huntStreak + 1);
     dailyCollect = [];   // daily quests finished by this kill are listed on the reward screen instead of toasting
     grantLoot(loot);
     const xpResult = grantXp(currentMonsterKey, loot.bounty);
@@ -7590,6 +7606,7 @@
   const btnFlee = document.getElementById('btnFlee');
   if(btnFlee) btnFlee.addEventListener('click', ()=>{
     if(fightOver || turn !== 'player') return;
+    if(huntDifficulty !== 'normal' && huntStreak > 0){ huntStreak = 0; saveGame(); }
     goTo('screen-quest');
   });
 
