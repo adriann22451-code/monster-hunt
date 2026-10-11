@@ -1251,6 +1251,16 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- sell + favorite (lock) ---------- */
+  .sheet-actions.sell-row{ margin-top:8px; }
+  .sheet-actions.sell-row .sheet-btn{ font-size:8px; padding:11px 4px; }
+  .sheet-btn.fav{ background:var(--panel-2); color:var(--amber); border-color:var(--line); }
+  .sheet-btn.fav.on{ background:linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; border-color:#000; }
+  .sheet-btn.sell{ background:linear-gradient(180deg, var(--ember), #9c4414); color:#fff3e0; }
+  .sheet-btn.sell.armed{ background:linear-gradient(180deg, var(--blood), #6e2015); animation: cgReadyPulse 0.7s ease-in-out infinite; }
+  .sheet-btn.sell.disabled{ opacity:0.45; cursor:default; background:var(--panel); color:var(--bone-dim); animation:none; }
+  .item .fav-badge{ position:absolute; bottom:22px; left:3px; font-size:11px; line-height:1; text-shadow:0 0 4px #000, 1px 1px 0 #000; pointer-events:none; }
+
   /* ---------- ULTIMATE gauge, set bonus panel, hunt summary ---------- */
   .ult-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--ember), var(--amber)); transition:width 0.25s ease; }
   .hud-bar.ult.full{ box-shadow:0 0 8px 1px var(--amber); }
@@ -2269,6 +2279,11 @@
         <div class="sheet-btn repair" id="sheetRepairBtn"><span class="icon-img" style="width:12px; height:12px; margin-right:4px; vertical-align:middle; background-image:url('assets/gold_coin.webp')"></span>REPAIR · <span id="sheetRepairCost">0</span></div>
         <div class="sheet-btn equip">EQUIP</div>
         <div class="sheet-btn close" id="sheetClose">CLOSE</div>
+      </div>
+      <div class="sheet-actions sell-row" id="sheetSellRow">
+        <div class="sheet-btn fav" id="sheetFavBtn">☆ KUNCI</div>
+        <div class="sheet-btn sell" id="sheetSellBtn">JUAL</div>
+        <div class="sheet-btn sell" id="sheetSellAllBtn">JUAL SEMUA</div>
       </div>
     </div>
   </div>
@@ -3695,7 +3710,8 @@
           qty: i.qty,
           durability: i.durability,
           enchant: i.enchant,
-          extra: i.extra
+          extra: i.extra,
+          favorite: !!i.favorite
         }));
       });
       MAILBOX.forEach(m => { data.mail[m.id] = !!m.claimed; });
@@ -3725,6 +3741,7 @@
             if(typeof saved.durability === 'number') item.durability = saved.durability;
             if(typeof saved.enchant === 'number') item.enchant = saved.enchant;
             if(typeof saved.extra === 'number') item.extra = Math.max(0, saved.extra);
+            item.favorite = !!saved.favorite;
             applyEnchantStats(item);
           });
         });
@@ -4879,9 +4896,12 @@
     if(item){
       updateSheetEquipButton(item, category);
       updateSheetDurability(item, category);
+      sellArmed = null;
+      updateSheetSellRow(item, category);
     } else {
       sheetDuraRow.style.display = 'none';
       sheetRepairBtn.style.display = 'none';
+      document.getElementById('sheetSellRow').style.display = 'none';
     }
 
     overlay.classList.add('open');
@@ -4909,6 +4929,156 @@
     saveGame();
   }
   sheetRepairBtn.addEventListener('click', repairItem);
+
+  // ---------- sell items / favorite (lock) ----------
+  // "favorite" protects an item from being sold. (Not the same as the gear's
+  // `locked` flag, which means "not owned yet".)
+  let sellArmed = null, sellArmTimer = null;
+
+  function isStackItem(item){ return typeof item.qty === 'number'; }
+
+  // gold for ONE unit: 40% of the shop price when it has one, otherwise by rarity
+  function sellUnitValue(item){
+    const gearTable  = { common:20, uncommon:50, rare:120, epic:300, legendary:800 };
+    const stackTable = { common:4,  uncommon:10, rare:25,  epic:70,  legendary:180 };
+    if(item.shopPrice) return Math.max(1, Math.floor(item.shopPrice * 0.4));
+    return (isStackItem(item) ? stackTable : gearTable)[item.rarity] || 5;
+  }
+
+  // what a SELL tap would do right now
+  function sellQuote(item){
+    const unit = sellUnitValue(item);
+    if(isStackItem(item)) return { one: unit, all: unit * (item.qty || 0), stack: true };
+    const hasSpare = (item.extra || 0) > 0;
+    const one = hasSpare ? unit : Math.round(unit * (1 + 0.25 * (item.enchant || 0)));
+    return { one: one, all: one, stack: false, spare: hasSpare };
+  }
+
+  function sellBlockReason(item){
+    if(item.favorite) return 'TERKUNCI';
+    if(!isStackItem(item) && item.equipped && !((item.extra || 0) > 0)) return 'LEPAS DULU';
+    return '';
+  }
+
+  function updateSheetSellRow(item, category){
+    const row = document.getElementById('sheetSellRow');
+    if(!row) return;
+    row.style.display = '';
+    const favBtn = document.getElementById('sheetFavBtn');
+    const sellBtn = document.getElementById('sheetSellBtn');
+    const allBtn = document.getElementById('sheetSellAllBtn');
+    favBtn.textContent = item.favorite ? '⭐ TERKUNCI' : '☆ KUNCI';
+    favBtn.classList.toggle('on', !!item.favorite);
+
+    const q = sellQuote(item);
+    const reason = sellBlockReason(item);
+    sellBtn.classList.toggle('disabled', !!reason);
+    sellBtn.classList.toggle('armed', !reason && sellArmed === 'one');
+    sellBtn.textContent = reason ? reason
+      : (sellArmed === 'one' ? 'YAKIN? +' + q.one : (q.stack ? 'JUAL 1 +' + q.one : 'JUAL +' + q.one));
+
+    const showAll = q.stack && (item.qty || 0) > 1;
+    allBtn.style.display = showAll ? '' : 'none';
+    allBtn.classList.toggle('disabled', !!reason);
+    allBtn.classList.toggle('armed', !reason && sellArmed === 'all');
+    allBtn.textContent = reason ? reason : (sellArmed === 'all' ? 'YAKIN? +' + q.all : 'SEMUA +' + q.all);
+  }
+
+  function currentSheetItemObj(){
+    if(!currentSheetItem) return null;
+    return (ITEMS[currentSheetItem.category] || []).find(i => i.key === currentSheetItem.key) || null;
+  }
+
+  function showSellToast(title, desc, img){
+    let t = document.getElementById('sellToast');
+    if(!t){
+      t = document.createElement('div');
+      t.id = 'sellToast';
+      t.className = 'shop-buy-toast';
+      t.innerHTML = '<div class="sbt-icon" id="sellToastIcon"></div><div class="sbt-body"><div class="sbt-title" id="sellToastTitle"></div><div class="sbt-desc" id="sellToastDesc"></div></div>';
+      overlay.parentNode.appendChild(t);
+    }
+    document.getElementById('sellToastTitle').textContent = title;
+    document.getElementById('sellToastDesc').textContent = desc;
+    document.getElementById('sellToastIcon').style.backgroundImage = img ? "url('" + img + "')" : '';
+    t.style.zIndex = 80;
+    t.classList.add('show');
+    clearTimeout(showSellToast._t);
+    showSellToast._t = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  function tapSell(mode){
+    const item = currentSheetItemObj();
+    if(!item) return;
+    const category = currentSheetItem.category;
+    if(sellBlockReason(item)) return;
+    if(isStackItem(item) && (item.qty || 0) <= 0) return;
+
+    // two-tap confirm so a stray tap can't sell something by accident
+    if(sellArmed !== mode){
+      sellArmed = mode;
+      updateSheetSellRow(item, category);
+      clearTimeout(sellArmTimer);
+      sellArmTimer = setTimeout(() => {
+        sellArmed = null;
+        const it = currentSheetItemObj();
+        if(it) updateSheetSellRow(it, category);
+      }, 3000);
+      return;
+    }
+    clearTimeout(sellArmTimer);
+    sellArmed = null;
+
+    const q = sellQuote(item);
+    let gold, label;
+    if(q.stack){
+      const n = mode === 'all' ? item.qty : 1;
+      gold = sellUnitValue(item) * n;
+      item.qty -= n;
+      label = item.name + ' x' + n;
+    } else if(q.spare){
+      item.extra = Math.max(0, (item.extra || 0) - 1);
+      gold = q.one;
+      label = item.name + ' (salinan cadangan)';
+    } else {
+      gold = q.one;
+      label = gearName(item);
+      // the piece goes back to "not owned": it can be crafted/bought again later
+      item.locked = true; item.equipped = false; item.favorite = false;
+      item.enchant = 0; item.extra = 0; item.isNew = false;
+      item.durability = getMaxDurability(item);
+      applyEnchantStats(item);
+    }
+    playerGold += gold;
+    SFX.buy();
+    updateGoldChip();
+    renderLoadout();
+    renderInventory(category);
+    renderHeroStats();
+    saveGame();
+    showSellToast('TERJUAL +' + gold + ' GOLD', label, item.img);
+
+    if(isItemUnowned(item)){
+      overlay.classList.remove('open');
+    } else {
+      updateSheetEquipButton(item, category);
+      updateSheetDurability(item, category);
+      updateSheetSellRow(item, category);
+    }
+  }
+
+  document.getElementById('sheetSellBtn').addEventListener('click', () => tapSell('one'));
+  document.getElementById('sheetSellAllBtn').addEventListener('click', () => tapSell('all'));
+  document.getElementById('sheetFavBtn').addEventListener('click', () => {
+    const item = currentSheetItemObj();
+    if(!item) return;
+    item.favorite = !item.favorite;
+    sellArmed = null;
+    renderInventory(currentSheetItem.category);
+    updateSheetSellRow(item, currentSheetItem.category);
+    saveGame();
+  });
+
 
   // ---------- equip / unequip logic ----------
   // weapons: only one can be equipped at a time.
@@ -5034,6 +5204,7 @@
         + duraHtml
         + (it.isNew ? '<span class="new-badge">NEW</span>' : '')
         + (it.equipped ? '<span class="equip-badge">E</span>' : '')
+        + (it.favorite ? '<span class="fav-badge">⭐</span>' : '')
         + (it.qty ? '<span class="qty-badge">x' + it.qty + '</span>' : '')
         + (!it.qty && it.extra > 0 ? '<span class="qty-badge">x' + (1 + it.extra) + '</span>' : '')
         + '<div class="name-bar">' + gearName(it) + '<span class="rarity-label">' + it.rarity.toUpperCase() + '</span></div>'
