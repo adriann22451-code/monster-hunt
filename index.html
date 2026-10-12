@@ -1251,6 +1251,22 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- tutorial ---------- */
+  .tut-overlay{ position:absolute; inset:0; z-index:95; background:rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; padding:22px; opacity:0; pointer-events:none; transition:opacity 0.2s ease; }
+  .tut-overlay.open{ opacity:1; pointer-events:auto; }
+  .tut-card{ width:100%; max-width:340px; background:linear-gradient(180deg, rgba(44,32,23,0.98), rgba(24,17,12,0.98)); border:2px solid var(--amber); border-radius:18px; padding:20px 18px 14px 18px; text-align:center; box-shadow:0 0 30px -6px var(--amber); }
+  .tut-step{ font-family:'Press Start 2P', monospace; font-size:8px; color:var(--bone-dim); letter-spacing:1px; }
+  .tut-icon{ font-size:54px; line-height:1; margin:14px 0 8px 0; filter:drop-shadow(0 4px 6px rgba(0,0,0,0.6)); }
+  .tut-title{ font-family:'Press Start 2P', monospace; font-size:12px; color:var(--amber); line-height:1.4; }
+  .tut-text{ margin-top:12px; font-size:17px; line-height:1.2; color:var(--bone); min-height:6.6em; }
+  .tut-text b{ color:var(--amber); font-weight:normal; }
+  .tut-dots{ display:flex; justify-content:center; gap:6px; margin:10px 0 12px 0; }
+  .tut-dots i{ width:8px; height:8px; border-radius:50%; background:var(--line); display:block; }
+  .tut-dots i.on{ background:var(--amber); }
+  .tut-btns{ display:flex; gap:10px; }
+  .tut-btns .sheet-btn{ flex:1; }
+  .tut-skip{ margin-top:12px; font-size:14px; color:var(--bone-dim); text-decoration:underline; cursor:pointer; }
+
   /* ---------- gear bonus (reroll) ---------- */
   .bonus-box{ margin:10px 0 0 0; padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; background:rgba(0,0,0,0.28); }
   .bonus-title{ font-family:'Press Start 2P', monospace; font-size:8px; color:var(--bone-dim); letter-spacing:1px; }
@@ -2369,6 +2385,21 @@
   </audio>
 
   <!-- ---------- SETTINGS SHEET ---------- -->
+  <div class="tut-overlay" id="tutOverlay">
+    <div class="tut-card">
+      <div class="tut-step" id="tutStep"></div>
+      <div class="tut-icon" id="tutIcon"></div>
+      <div class="tut-title" id="tutTitle"></div>
+      <div class="tut-text" id="tutText"></div>
+      <div class="tut-dots" id="tutDots"></div>
+      <div class="tut-btns">
+        <div class="sheet-btn close" id="tutBack">BACK</div>
+        <div class="sheet-btn equip" id="tutNext">NEXT</div>
+      </div>
+      <div class="tut-skip" id="tutSkip">Skip tutorial</div>
+    </div>
+  </div>
+
   <div class="sheet-overlay" id="settingsOverlay">
     <div class="sheet pixel-frame">
       <div class="sheet-handle"></div>
@@ -2394,6 +2425,12 @@
         </div>
         <div class="save-status" id="saveStatus">Save a backup file so your progress stays safe if the browser cache is cleared.</div>
         <input type="file" id="importSaveFile" accept=".json,application/json" style="display:none">
+      </div>
+      <div class="settings-row" style="display:block;">
+        <span class="settings-label">Tutorial</span>
+        <div class="save-btns">
+          <div class="save-btn" id="btnReplayTutorial">HOW TO PLAY</div>
+        </div>
       </div>
       <div class="sheet-actions">
         <div class="sheet-btn close" id="settingsClose">CLOSE</div>
@@ -3288,6 +3325,7 @@
   const DAILY_BONUS = { gold:400, crystal:1, items:[{category:'potion', key:'potion_health', qty:2}], xp:100 };
   const DAILY_ELEM_LABELS = { fire:'🔥 Fire', water:'💧 Water', wind:'💨 Wind', earth:'🪨 Earth', dark:'🌑 Dark', light:'✨ Light' };
   let dailyState = { day:'', quests:[], bonusClaimed:false };
+  let tutorialDone = false, tutIdx = 0; // has the new-player tutorial been seen?
   let hunterRp = 0, lastRankResult = null; // Hunter Rank points, and what the last win gave
   let weeklyState = { week:'', quests:[], bonusClaimed:false };
   let dailyTab = 'daily'; // which tab of the quests screen is showing
@@ -4099,7 +4137,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -4129,6 +4167,8 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if(!raw) return;
       const data = JSON.parse(raw);
+      // an existing save without the flag belongs to a returning player: don't show them the tutorial
+      tutorialDone = (data.tut === undefined) ? true : !!data.tut;
 
       if(data.items){
         Object.keys(data.items).forEach(cat => {
@@ -8936,6 +8976,60 @@
       clearTimeout(currencyToastTimer);
     }
   });
+
+  // ---------- TUTORIAL ----------
+  // Shown once to brand-new players (no save yet) and replayable from Settings → HOW TO PLAY.
+  function tutorialSteps(){
+    return [
+      { icon:'🏹', title:'Welcome, Hunter!', text:'Pick a monster on the <b>HUNT</b> board and defeat it to earn <b>gold, materials and XP</b>. Stronger monsters drop better loot.' },
+      { icon:'⚔', title:'Fight with stamina', text:'<b>Light</b> attacks give stamina back. <b>Heavy</b> attacks and <b>skills</b> cost more. Mix them so you never run dry.' },
+      { icon:'💨', title:'Dodge heavy attacks', text:'A warning shows when an enemy is charging a heavy attack. Tap <b>DODGE</b> to avoid it completely and fill your ULT gauge.' },
+      { icon:'💥', title:'Ultimate and Auto', text:'Fight to fill the <b>ULT</b> gauge, then tap 💥 for a huge finisher that also heals you. <b>AUTO</b> fights for you while you grind and stops when your HP gets low.' },
+      { icon:'🔨', title:'Craft and upgrade', text:'Monster materials are used in <b>CRAFT</b> to make gear. Enchant it, <b>reroll its bonus</b>, and wear 2 to 4 pieces of one element for a <b>set bonus</b>.' },
+      { icon:'🍲', title:'Cook, sell and lock', text:'Cook meals in <b>Craft → FOOD</b> for a one-hunt buff. Sell extras in your Inventory, and tap <b>☆ LOCK</b> on gear you want to keep.' },
+      { icon:'🔥', title:'Choose your challenge', text:'On the Quest Board pick <b>HARD</b> or <b>NIGHTMARE</b> for elite monsters and bigger rewards. Win streaks add up to <b>+40%</b> gold and drops.' },
+      { icon:'🎖', title:'Keep progressing', text:'Finish <b>Daily Quests</b> and <b>Weekly Missions</b>, climb the <b>Hunter Rank</b>, and use Settings → <b>EXPORT</b> to back up your save.' }
+    ];
+  }
+  function renderTutorial(){
+    const steps = tutorialSteps();
+    const st = steps[tutIdx];
+    document.getElementById('tutStep').textContent = 'STEP ' + (tutIdx + 1) + ' / ' + steps.length;
+    document.getElementById('tutIcon').textContent = st.icon;
+    document.getElementById('tutTitle').textContent = st.title;
+    document.getElementById('tutText').innerHTML = st.text;
+    document.getElementById('tutDots').innerHTML = steps.map((x, i) => '<i class="' + (i === tutIdx ? 'on' : '') + '"></i>').join('');
+    const last = tutIdx === steps.length - 1;
+    document.getElementById('tutNext').textContent = last ? "LET'S GO" : 'NEXT';
+    document.getElementById('tutBack').style.visibility = tutIdx === 0 ? 'hidden' : 'visible';
+    document.getElementById('tutSkip').style.display = last ? 'none' : '';
+  }
+  function openTutorial(){
+    tutIdx = 0;
+    renderTutorial();
+    document.getElementById('tutOverlay').classList.add('open');
+  }
+  function closeTutorial(){
+    document.getElementById('tutOverlay').classList.remove('open');
+    if(!tutorialDone){ tutorialDone = true; saveGame(); }
+  }
+  document.getElementById('tutNext').addEventListener('click', () => {
+    if(tutIdx >= tutorialSteps().length - 1){ closeTutorial(); return; }
+    tutIdx++; renderTutorial();
+  });
+  document.getElementById('tutBack').addEventListener('click', () => { if(tutIdx > 0){ tutIdx--; renderTutorial(); } });
+  document.getElementById('tutSkip').addEventListener('click', closeTutorial);
+  document.getElementById('btnReplayTutorial').addEventListener('click', () => {
+    document.getElementById('settingsOverlay').classList.remove('open');
+    openTutorial();
+  });
+  // new players: wait for the loading screen to finish, then show it once
+  if(!tutorialDone){
+    const tutWait = setInterval(() => {
+      const ls = document.getElementById('loadingScreen');
+      if(!ls || ls.classList.contains('is-hidden')){ clearInterval(tutWait); setTimeout(openTutorial, 500); }
+    }, 400);
+  }
 
   // ---------- daily quests: boot + midnight rollover ----------
   // Runs last on purpose: quest generation reads MONSTERS, which loadGame()
