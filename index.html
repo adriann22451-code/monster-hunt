@@ -1251,6 +1251,21 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- gear bonus (reroll) ---------- */
+  .bonus-box{ margin:10px 0 0 0; padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; background:rgba(0,0,0,0.28); }
+  .bonus-title{ font-family:'Press Start 2P', monospace; font-size:8px; color:var(--bone-dim); letter-spacing:1px; }
+  .bonus-line{ margin-top:6px; font-size:16px; color:var(--bone); line-height:1.1; }
+  .bonus-line.empty{ color:var(--bone-dim); font-size:14px; }
+  .bonus-line b{ color:var(--amber); font-weight:normal; }
+  .bonus-line.new b{ color:var(--moss); }
+  .bonus-box .sheet-actions{ margin-top:8px; }
+  .bonus-box .sheet-btn{ font-size:9px; }
+
+  /* ---------- weekly missions ---------- */
+  .dtabs{ display:flex; gap:8px; margin:8px 14px 0 14px; }
+  .dtab{ flex:1; text-align:center; font-family:'Press Start 2P', monospace; font-size:9px; padding:11px 4px; border:1.5px solid var(--line); border-radius:10px; color:var(--bone-dim); background:var(--panel-2); cursor:pointer; }
+  .dtab.active{ color:#1a1006; background:linear-gradient(180deg, var(--amber), #c9781f); border-color:#000; }
+
   /* ---------- hunt difficulty + elite affixes ---------- */
   .diff-banner{ margin:8px 14px 0 14px; padding:9px 12px; border:1.5px solid var(--line); border-radius:12px; background:rgba(0,0,0,0.25); }
   .diff-chips{ display:flex; gap:8px; margin-top:7px; }
@@ -2195,6 +2210,9 @@
         <div class="hero-stat-card"><div class="hero-stat-label">WEAPON ELEMENT</div><div class="hero-stat-value small" id="heroWeaponElem">—</div></div>
       </div>
 
+      <div class="list-label"><span>HUNTER RANK</span></div>
+      <div class="set-panel" id="heroRankPanel"></div>
+
       <div class="list-label"><span>SET BONUS</span></div>
       <div class="set-panel" id="heroSetPanel"></div>
 
@@ -2267,9 +2285,14 @@
     <div class="header">
       <div class="back-btn" data-goto="screen-menu">◀</div>
       <div>
-        <div class="header-title">DAILY QUESTS</div>
+        <div class="header-title" id="dailyTitle">DAILY QUESTS</div>
         <div class="header-sub" id="dailyReset">Resets in --</div>
       </div>
+    </div>
+
+    <div class="dtabs">
+      <div class="dtab active" data-dtab="daily">DAILY</div>
+      <div class="dtab" data-dtab="weekly">WEEKLY</div>
     </div>
 
     <div class="ach-list daily-list" id="dailyList"></div>
@@ -2312,6 +2335,7 @@
         </div>
       </div>
       <div class="sheet-desc" id="sheetDesc"></div>
+      <div class="bonus-box" id="sheetBonusBox" style="display:none"></div>
       <div class="sheet-actions">
         <div class="sheet-btn repair" id="sheetRepairBtn"><span class="icon-img" style="width:12px; height:12px; margin-right:4px; vertical-align:middle; background-image:url('assets/gold_coin.webp')"></span>REPAIR · <span id="sheetRepairCost">0</span></div>
         <div class="sheet-btn equip">EQUIP</div>
@@ -3264,6 +3288,9 @@
   const DAILY_BONUS = { gold:400, crystal:1, items:[{category:'potion', key:'potion_health', qty:2}], xp:100 };
   const DAILY_ELEM_LABELS = { fire:'🔥 Fire', water:'💧 Water', wind:'💨 Wind', earth:'🪨 Earth', dark:'🌑 Dark', light:'✨ Light' };
   let dailyState = { day:'', quests:[], bonusClaimed:false };
+  let hunterRp = 0, lastRankResult = null; // Hunter Rank points, and what the last win gave
+  let weeklyState = { week:'', quests:[], bonusClaimed:false };
+  let dailyTab = 'daily'; // which tab of the quests screen is showing
   let huntStreak = 0;     // wins in a row on Hard/Nightmare (resets on a defeat or fleeing)
   let pityMisses = {};    // 'monsterKey:materialKey' -> hunts in a row without that rare drop
   let huntDifficulty = 'normal', huntAffixes = []; // chosen hunt difficulty, and the elite affixes rolled for the current fight
@@ -3330,6 +3357,7 @@
   }
 
   function dailyProgress(key, amount){
+    weeklyProgress(key, amount); // the same events also feed the weekly missions
     dailyEnsureToday();
     const amt = (amount === undefined ? 1 : amount);
     let changed = false;
@@ -3421,7 +3449,7 @@
     if(!sub) return;
     const total = dailyState.quests.length;
     const done = dailyState.quests.filter(q => q.progress >= q.goal).length;
-    const claimable = dailyClaimable();
+    const claimable = dailyClaimable() + weeklyClaimable();
     sub.textContent = total
       ? (done + ' / ' + total + ' complete' + (claimable ? ' · ' + claimable + ' to claim' : ''))
       : 'New quests every day';
@@ -3432,6 +3460,8 @@
   function renderDaily(){
     const list = document.getElementById('dailyList');
     if(!list) return;
+    if(dailyTab === 'weekly'){ renderWeekly(); return; }
+    document.getElementById('dailyTitle').textContent = 'DAILY QUESTS';
     dailyEnsureToday();
     const resetEl = document.getElementById('dailyReset');
     if(resetEl) resetEl.textContent = dailyResetText();
@@ -3471,6 +3501,183 @@
     list.querySelectorAll('[data-claim-daily]').forEach(b => b.addEventListener('click', ()=> claimDailyQuest(parseInt(b.dataset.claimDaily, 10))));
     list.querySelectorAll('[data-claim-bonus]').forEach(b => b.addEventListener('click', claimDailyBonus));
   }
+
+  // ================= WEEKLY MISSIONS =================
+  // Four bigger goals per week (Monday to Sunday, local time), generated from a
+  // week-seeded RNG like the daily quests. They listen to the same events as the
+  // daily quests (dailyProgress feeds them) plus a few new ones: Hard/Nightmare
+  // wins, meals cooked and Ultimates used. Finishing all four unlocks a chest.
+  function weeklyBonus(){
+    return { gold:2000, crystal:3, items:[{category:'scroll', key:'recipe_scroll_rare', qty:1}, {category:'potion', key:'potion_health', qty:3}], xp:400 };
+  }
+
+  function weekKey(){
+    const d = new Date();
+    const back = (d.getDay() + 6) % 7; // days since Monday
+    const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - back);
+    const pad = n => (n < 10 ? '0' : '') + n;
+    return m.getFullYear() + '-' + pad(m.getMonth() + 1) + '-' + pad(m.getDate());
+  }
+
+  function weeklyTemplates(){
+    return [
+      { id:'hard', make(rnd){ const n = 3 + Math.floor(rnd() * 3); return { key:'hardWins', goal:n, icon:'🔥', text:'Win ' + n + ' hunts on Hard or Nightmare', gold:800, crystal:1, xp:200 }; } },
+      { id:'elem', make(rnd){
+          const elems = [];
+          Object.keys(MONSTERS).forEach(k => { const e = MONSTERS[k].element; if(e && DAILY_ELEM_LABELS[e] && elems.indexOf(e) === -1) elems.push(e); });
+          if(!elems.length) return null;
+          const e = elems[Math.floor(rnd() * elems.length)];
+          const n = 8 + 2 * Math.floor(rnd() * 2);
+          return { key:'kill_elem:' + e, goal:n, icon:DAILY_ELEM_LABELS[e].split(' ')[0], text:'Defeat ' + n + ' ' + DAILY_ELEM_LABELS[e] + ' monsters', gold:600, crystal:0, xp:150 };
+      } },
+      { id:'dodge',    make(rnd){ const n = 20 + 5 * Math.floor(rnd() * 3); return { key:'dodges', goal:n, icon:'💨', text:'Fully dodge ' + n + ' attacks', gold:500, crystal:0, xp:120 }; } },
+      { id:'skill',    make(rnd){ const n = 20 + 5 * Math.floor(rnd() * 3); return { key:'skillsCast', goal:n, icon:'🔮', text:'Cast your elemental skill ' + n + ' times', gold:500, crystal:0, xp:120 }; } },
+      { id:'ult',      make(rnd){ const n = 5 + Math.floor(rnd() * 3); return { key:'ultimates', goal:n, icon:'💥', text:'Unleash your Ultimate ' + n + ' times', gold:600, crystal:1, xp:150 }; } },
+      { id:'cook',     make(rnd){ const n = 3 + Math.floor(rnd() * 2); return { key:'cooked', goal:n, icon:'🍲', text:'Cook ' + n + ' meals', gold:400, crystal:0, xp:100 }; } },
+      { id:'flawless', make(){ return { key:'flawless', goal:3, icon:'✨', text:'Win 3 hunts without taking damage', gold:700, crystal:1, xp:150 }; } },
+      { id:'bounty',   make(){ return { key:'bountyKills', goal:3, icon:'🏆', text:'Defeat the daily bounty 3 times this week', gold:700, crystal:1, xp:150 }; } },
+      { id:'gold',     make(){ return { key:'goldEarned', goal:2500, icon:'💰', text:'Earn 2,500 gold from hunts', gold:500, crystal:0, xp:100 }; } }
+    ];
+  }
+
+  function generateWeekly(weekStr){
+    const rnd = dailyRng('monsterhunt-weekly-' + weekStr);
+    const quests = [];
+    const n = 25 + 5 * Math.floor(rnd() * 3);
+    quests.push({ key:'kills', goal:n, icon:'⚔️', text:'Defeat ' + n + ' monsters', gold:700, crystal:1, xp:150 });
+    const pool = weeklyTemplates();
+    for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    for(let i = 0; i < pool.length && quests.length < 4; i++){
+      const q = pool[i].make(rnd);
+      if(q) quests.push(q);
+    }
+    quests.forEach(q => { q.progress = 0; q.claimed = false; });
+    weeklyState = { week:weekStr, quests:quests, bonusClaimed:false };
+  }
+
+  function weeklyEnsure(){
+    const wk = weekKey();
+    if(weeklyState.week === wk && weeklyState.quests.length) return false;
+    generateWeekly(wk);
+    saveGame();
+    updateDailyBtn();
+    return true;
+  }
+
+  function weeklyProgress(key, amount){
+    weeklyEnsure();
+    const amt = (amount === undefined ? 1 : amount);
+    let changed = false;
+    weeklyState.quests.forEach(q => {
+      if(q.key !== key || q.claimed || q.progress >= q.goal) return;
+      q.progress = Math.min(q.goal, q.progress + amt);
+      changed = true;
+      if(q.progress >= q.goal){
+        setTimeout(() => showAchToast({ icon:q.icon, name:q.text, toastTitle:'WEEKLY MISSION COMPLETE', toastSub:'Claim it in Quests → Weekly' }), dailyCollect ? 1500 : 0);
+      }
+    });
+    if(changed){
+      updateDailyBtn();
+      if(!dailyCollect) saveGame(); // mid-victory saves are skipped; triggerVictory() saves once at the end
+    }
+  }
+
+  function weeklyAllDone(){ return weeklyState.quests.length > 0 && weeklyState.quests.every(q => q.progress >= q.goal); }
+  function weeklyClaimable(){
+    let n = weeklyState.quests.filter(q => q.progress >= q.goal && !q.claimed).length;
+    if(weeklyAllDone() && !weeklyState.bonusClaimed) n += 1;
+    return n;
+  }
+
+  function claimWeeklyMission(i){
+    const q = weeklyState.quests[i];
+    if(!q || q.claimed || q.progress < q.goal) return;
+    q.claimed = true;
+    grantBundle({ gold:q.gold, crystal:q.crystal || 0 });
+    afterDailyClaim(grantBonusXp(q.xp));
+  }
+
+  function claimWeeklyBonus(){
+    if(weeklyState.bonusClaimed || !weeklyAllDone()) return;
+    weeklyState.bonusClaimed = true;
+    grantBundle(weeklyBonus());
+    renderInventory(currentCategory);
+    afterDailyClaim(grantBonusXp(weeklyBonus().xp));
+  }
+
+  function restoreWeekly(saved){
+    if(!saved || typeof saved !== 'object' || typeof saved.week !== 'string' || !Array.isArray(saved.quests)) return;
+    const quests = [];
+    saved.quests.forEach(q => {
+      if(!q || typeof q.key !== 'string' || typeof q.goal !== 'number' || typeof q.text !== 'string') return;
+      quests.push({
+        key:q.key, goal:q.goal, icon:String(q.icon || '🗓'), text:q.text,
+        gold:Number(q.gold) || 0, crystal:Number(q.crystal) || 0, xp:Number(q.xp) || 0,
+        progress:Math.min(Math.max(Number(q.progress) || 0, 0), q.goal), claimed:!!q.claimed
+      });
+    });
+    weeklyState = { week:saved.week, quests:quests, bonusClaimed:!!saved.bonusClaimed };
+  }
+
+  function weeklyResetText(){
+    const now = new Date();
+    const back = (now.getDay() + 6) % 7;
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (7 - back), 0, 0, 0, 0);
+    const mins = Math.max(1, Math.ceil((next - now) / 60000));
+    return 'Resets in ' + Math.floor(mins / 1440) + 'd ' + Math.floor((mins % 1440) / 60) + 'h';
+  }
+
+  function renderWeekly(){
+    const list = document.getElementById('dailyList');
+    if(!list) return;
+    weeklyEnsure();
+    document.getElementById('dailyTitle').textContent = 'WEEKLY MISSIONS';
+    const resetEl = document.getElementById('dailyReset');
+    if(resetEl) resetEl.textContent = weeklyResetText();
+
+    let html = '';
+    weeklyState.quests.forEach((q, i) => {
+      const done = q.progress >= q.goal;
+      const pct = Math.round(q.progress / q.goal * 100);
+      const btn = q.claimed ? '<div class="daily-claim claimed">CLAIMED ✓</div>'
+        : (done ? '<div class="daily-claim ready" data-claim-weekly="' + i + '">CLAIM</div>'
+                : '<div class="daily-claim locked">IN PROGRESS</div>');
+      html += '<div class="daily-card' + (q.claimed ? ' claimed' : (done ? ' ready' : '')) + '">'
+        + '<div class="ach-icon daily-icon">' + q.icon + '</div>'
+        + '<div class="ach-mid">'
+        +   '<div class="daily-text">' + q.text + '</div>'
+        +   '<div class="ach-track"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
+        +   '<div class="ach-prog">' + q.progress.toLocaleString('en-US') + ' / ' + q.goal.toLocaleString('en-US') + '</div>'
+        +   '<div class="ach-rewards"><span class="ach-rw"><i style="background-image:url(\'assets/gold_coin.webp\')"></i>+' + q.gold + ' Gold</span>'
+        +   (q.crystal ? '<span class="ach-rw"><i style="background-image:url(\'assets/gem_premium.webp\')"></i>+' + q.crystal + ' Crystal</span>' : '')
+        +   '<span class="ach-rw">⭐ +' + q.xp + ' XP</span></div>'
+        + '</div>' + btn + '</div>';
+    });
+
+    const allDone = weeklyAllDone();
+    const bonus = weeklyBonus();
+    const bonusRewards = bundleEntries(bonus).map(e =>
+      '<span class="ach-rw"><i style="background-image:url(\'' + e.img + '\')"></i>' + e.label + '</span>').join('')
+      + '<span class="ach-rw">⭐ +' + bonus.xp + ' XP</span>';
+    const bonusBtn = weeklyState.bonusClaimed ? '<div class="daily-claim claimed">CLAIMED ✓</div>'
+      : (allDone ? '<div class="daily-claim ready" data-claim-wbonus="1">CLAIM</div>'
+                 : '<div class="daily-claim locked">' + weeklyState.quests.filter(q => q.progress >= q.goal).length + ' / ' + weeklyState.quests.length + '</div>');
+    html += '<div class="daily-card bonus' + (weeklyState.bonusClaimed ? ' claimed' : (allDone ? ' ready' : '')) + '">'
+      + '<div class="ach-icon daily-icon">🎁</div>'
+      + '<div class="ach-mid"><div class="daily-text">Weekly chest</div>'
+      + '<div class="ach-desc">Finish every weekly mission for a big bonus.</div>'
+      + '<div class="ach-rewards">' + bonusRewards + '</div></div>' + bonusBtn + '</div>';
+
+    list.innerHTML = html;
+    list.querySelectorAll('[data-claim-weekly]').forEach(b => b.addEventListener('click', () => claimWeeklyMission(parseInt(b.dataset.claimWeekly, 10))));
+    list.querySelectorAll('[data-claim-wbonus]').forEach(b => b.addEventListener('click', claimWeeklyBonus));
+  }
+
+  document.querySelectorAll('[data-dtab]').forEach(t => t.addEventListener('click', () => {
+    dailyTab = t.dataset.dtab;
+    document.querySelectorAll('[data-dtab]').forEach(x => x.classList.toggle('active', x.dataset.dtab === dailyTab));
+    renderDaily();
+  }));
 
   const BASE_INVENTORY_CAPACITY = 60;
   const MAX_INVENTORY_CAPACITY = 200;
@@ -3665,6 +3872,12 @@
       }
     } catch(e){}
     try {
+      if(heroStats){ // bonuses rolled on equipped gear
+        base.crit += (heroStats.bonusCrit || 0) / 100; base.dodge += (heroStats.bonusDodge || 0) / 100;
+        base.regen += heroStats.bonusRegen || 0; base.gold *= 1 + (heroStats.bonusGold || 0) / 100;
+      }
+    } catch(e){}
+    try {
       const dish = huntMeal ? foodDish(huntMeal) : null;
       if(dish){
         const f = dish.fx;
@@ -3678,6 +3891,7 @@
       const dd = difficultyDefs()[huntDifficulty] || difficultyDefs().normal;
       base.hp *= dd.hp; base.mDmg *= dd.atk; base.defMult *= dd.def;
       base.gold *= dd.gold; base.drop *= dd.drop; base.crystal += dd.crystal;
+      base.gold *= 1 + 0.01 * hunterRankLevel(); // Hunter Rank economy bonus
       if(huntDifficulty !== 'normal'){ const sb = 1 + 0.05 * Math.min(huntStreak, 8); base.gold *= sb; base.drop *= sb; } // win-streak bonus, up to +40%
       (huntAffixes || []).forEach(a => {
         base.gold *= 1.12; base.drop *= 1.1; // every elite affix pays a little extra
@@ -3885,7 +4099,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -3895,7 +4109,10 @@
           durability: i.durability,
           enchant: i.enchant,
           extra: i.extra,
-          favorite: !!i.favorite
+          favorite: !!i.favorite,
+          bonus: i.bonus || null,
+          rerolls: i.rerolls || 0,
+          pending: i.pendingBonus || null
         }));
       });
       MAILBOX.forEach(m => { data.mail[m.id] = !!m.claimed; });
@@ -3926,6 +4143,9 @@
             if(typeof saved.enchant === 'number') item.enchant = saved.enchant;
             if(typeof saved.extra === 'number') item.extra = Math.max(0, saved.extra);
             item.favorite = !!saved.favorite;
+            item.bonus = validGearBonus(saved.bonus);
+            item.pendingBonus = validGearBonus(saved.pending);
+            item.rerolls = Math.max(0, parseInt(saved.rerolls, 10) || 0);
             applyEnchantStats(item);
           });
         });
@@ -3943,6 +4163,8 @@
       // achievement mails have to exist before their claimed flags are applied below
       restoreAchievements(data.ach);
       restoreDaily(data.daily);
+      restoreWeekly(data.weekly);
+      hunterRp = Math.max(0, parseInt(data.rank, 10) || 0);
       if(data.food && typeof data.food === 'object'){
         foodStock = {};
         Object.keys(data.food.stock || {}).forEach(k => { const n = parseInt(data.food.stock[k], 10); if(n > 0) foodStock[k] = n; });
@@ -4459,6 +4681,64 @@
   // Weapon's elem string is offensive (bonus elemental damage on hit).
   // Armor/talisman/accessory elem strings are defensive (resistance),
   // even though armor writes them the same way weapons do ("Fire +14").
+  // ---------- HUNTER RANK ----------
+  // Rank points (RP) come from winning hunts, and harder hunts give a lot more.
+  // Each rank-up pays out a reward and adds +1% gold from hunts (up to +20%).
+  // The bonus is economy only, so it never makes the fights themselves easier.
+  function rankReq(r){ return 8 * r * (r + 1) / 2; } // total RP needed to reach rank r
+  function hunterRankMax(){ return 20; }
+  function hunterRankOf(rp){
+    let r = 0;
+    while(r < hunterRankMax() && rp >= rankReq(r + 1)) r++;
+    return r;
+  }
+  function hunterRankLevel(){ return hunterRankOf(hunterRp); }
+  function hunterTitle(r){
+    const titles = [[20,'Mythic'],[17,'Legend'],[14,'Master'],[11,'Elite'],[8,'Veteran'],[5,'Hunter'],[3,'Tracker'],[1,'Rookie']];
+    for(let i = 0; i < titles.length; i++) if(r >= titles[i][0]) return titles[i][1];
+    return 'Newcomer';
+  }
+  function rankReward(r){
+    const b = { gold: 250 * r };
+    if(r % 2 === 0) b.crystal = (r % 5 === 0) ? 3 : 1;
+    const items = [];
+    if(r % 10 === 0) items.push({ category:'scroll', key:'recipe_scroll_epic', qty:1 });
+    else if(r % 5 === 0) items.push({ category:'scroll', key:'recipe_scroll_rare', qty:1 });
+    if(items.length) b.items = items;
+    return b;
+  }
+
+  // called once per win; returns { gain, before, after }
+  function awardRankXp(loot){
+    const base = { normal:1, hard:3, nightmare:6 }[huntDifficulty] || 1;
+    const gain = base + huntAffixes.length + (loot.boss ? 3 : 0) + (loot.bounty ? 1 : 0);
+    const before = hunterRankLevel();
+    hunterRp += gain;
+    const after = hunterRankLevel();
+    for(let r = before + 1; r <= after; r++){
+      const reward = rankReward(r);
+      grantBundle(reward);
+      const text = bundleEntries(reward).map(e => e.label).join(' · ');
+      setTimeout(() => showAchToast({ icon:'🎖', name:'Hunter Rank ' + r + ' · ' + hunterTitle(r), toastTitle:'RANK UP', toastSub:text }), 1800 + (r - before) * 300);
+    }
+    return { gain: gain, before: before, after: after };
+  }
+
+  function renderRankPanel(){
+    const el = document.getElementById('heroRankPanel');
+    if(!el) return;
+    const r = hunterRankLevel();
+    const maxed = r >= hunterRankMax();
+    const lo = r > 0 ? rankReq(r) : 0;
+    const hi = maxed ? rankReq(r) : rankReq(r + 1);
+    const pct = maxed ? 100 : Math.round((hunterRp - lo) / (hi - lo) * 100);
+    const next = maxed ? '' : ' · next: ' + bundleEntries(rankReward(r + 1)).map(e => e.label).join(', ');
+    el.innerHTML = '<div class="set-card active"><div class="set-head"><span>🎖 Rank ' + r + ' · ' + hunterTitle(r) + '</span><small>' + (maxed ? 'MAX' : (hunterRp - lo) + '/' + (hi - lo) + ' RP') + '</small></div>'
+      + '<div class="ach-track" style="margin-top:6px"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
+      + '<div class="set-tier on">+' + r + '% gold from hunts' + next + '</div>'
+      + '<div class="set-tier">Win hunts to earn RP: Normal +1, Hard +3, Nightmare +6, plus 1 per elite affix.</div></div>';
+  }
+
   // ---------- set bonus: matching-element gear pieces ----------
   // weapon + armor + talisman + accessory each carry an element; wearing 2/3/4
   // pieces of the SAME element unlocks stacking bonuses. Kept as a plain
@@ -4564,6 +4844,18 @@
       stats.setBonus = { element: setInfo.element, count: setInfo.count };
     }
 
+    // ---- rerolled gear bonuses (one per equipped piece) ----
+    const gb = { atkPct:0, hpPct:0, luck:0, ult:0, crit:0, dodge:0, regen:0, gold:0 };
+    ['weapon', 'armor', 'accessory'].forEach(cat => {
+      (ITEMS[cat] || []).forEach(it => {
+        if(it.equipped && it.bonus && gb[it.bonus.type] !== undefined) gb[it.bonus.type] += it.bonus.value;
+      });
+    });
+    if(gb.atkPct) stats.atk = Math.round(stats.atk * (1 + gb.atkPct / 100));
+    if(gb.hpPct) stats.maxHp = Math.round(stats.maxHp * (1 + gb.hpPct / 100));
+    stats.luck += gb.luck; stats.ultGainPct += gb.ult;
+    stats.bonusCrit = gb.crit; stats.bonusDodge = gb.dodge; stats.bonusRegen = gb.regen; stats.bonusGold = gb.gold;
+
     // base-vs-gear breakdown, shown on the Hero screen so it's clear how much
     // of each total comes from the hunter's own base stats vs equipped gear
     stats.gearAtk = stats.atk - HERO_BASE.atk - lvBonus.atk;
@@ -4661,6 +4953,7 @@
     setBreakdown('heroLuckSub', HERO_BASE.luck, s.levelBonus.luck, s.gearLuck);
     renderHeroLevelCard();
 
+    try{ renderRankPanel(); }catch(e){}
     try{
       const setPanel = document.getElementById('heroSetPanel');
       if(setPanel){
@@ -5093,7 +5386,9 @@
       updateSheetDurability(item, category);
       sellArmed = null;
       updateSheetSellRow(item, category);
+      updateSheetBonus(item, category);
     } else {
+      document.getElementById('sheetBonusBox').style.display = 'none';
       sheetDuraRow.style.display = 'none';
       sheetRepairBtn.style.display = 'none';
       document.getElementById('sheetSellRow').style.display = 'none';
@@ -5241,6 +5536,7 @@
       // the piece goes back to "not owned": it can be crafted/bought again later
       item.locked = true; item.equipped = false; item.favorite = false;
       item.enchant = 0; item.extra = 0; item.isNew = false;
+      item.bonus = null; item.pendingBonus = null; item.rerolls = 0;
       item.durability = getMaxDurability(item);
       applyEnchantStats(item);
     }
@@ -5260,6 +5556,92 @@
       updateSheetDurability(item, category);
       updateSheetSellRow(item, category);
     }
+  }
+
+  // ---------- GEAR BONUS: roll / reroll one extra stat per piece ----------
+  // Every weapon, armor and accessory can carry ONE bonus line. A reroll costs
+  // gold (more each time) and shows the NEW roll next to the CURRENT one, so you
+  // choose which to keep. Plain functions, safe to call during load.
+  function gearBonusTypes(){ return ['crit','atkPct','hpPct','dodge','regen','ult','gold','luck']; }
+  function validGearBonus(b){
+    if(!b || typeof b !== 'object' || gearBonusTypes().indexOf(b.type) === -1) return null;
+    const v = parseInt(b.value, 10);
+    return v > 0 ? { type:b.type, value:Math.min(v, 40) } : null;
+  }
+  function gearBonusPool(category){
+    if(category === 'weapon') return ['crit', 'atkPct', 'ult', 'gold'];
+    if(category === 'armor')  return ['hpPct', 'dodge', 'regen', 'luck'];
+    return ['luck', 'regen', 'gold', 'crit', 'dodge']; // accessories and talismans
+  }
+  function gearBonusLabel(b){
+    if(!b) return '';
+    const names = { crit:'Crit chance', atkPct:'ATK', hpPct:'Max HP', dodge:'Perfect dodge chance', regen:'Stamina regen', ult:'ULT gauge gain', gold:'Gold from hunts', luck:'Luck' };
+    const flat = (b.type === 'regen' || b.type === 'luck');
+    return names[b.type] + ' +' + b.value + (flat ? '' : '%');
+  }
+  function rollGearBonus(item, category){
+    const pool = gearBonusPool(category);
+    const type = pool[Math.floor(Math.random() * pool.length)];
+    const range = { crit:[2,5], atkPct:[3,6], hpPct:[4,8], dodge:[2,4], regen:[1,2], ult:[6,12], gold:[3,6], luck:[2,5] }[type];
+    const mult = { common:1, uncommon:1.2, rare:1.5, epic:1.9, legendary:2.4 }[item.rarity] || 1;
+    let value = Math.max(1, Math.round((range[0] + Math.random() * (range[1] - range[0])) * mult));
+    if(type === 'regen') value = Math.min(value, 4);
+    return { type: type, value: value };
+  }
+  function gearRerollCost(item){
+    const base = { common:150, uncommon:300, rare:600, epic:1200, legendary:2500 }[item.rarity] || 150;
+    return Math.round(base * Math.min(3, 1 + 0.25 * (item.rerolls || 0)));
+  }
+
+  function updateSheetBonus(item, category){
+    const box = document.getElementById('sheetBonusBox');
+    if(!box) return;
+    if(!item || item.locked || (category !== 'weapon' && category !== 'armor' && category !== 'accessory')){ box.style.display = 'none'; return; }
+    box.style.display = '';
+    const cost = gearRerollCost(item);
+    let html = '<div class="bonus-title">GEAR BONUS</div>';
+    if(item.pendingBonus){
+      html += '<div class="bonus-line">Current: ' + (item.bonus ? '<b>' + gearBonusLabel(item.bonus) + '</b>' : '<span style="color:var(--bone-dim)">none</span>') + '</div>'
+        + '<div class="bonus-line new">New roll: <b>' + gearBonusLabel(item.pendingBonus) + '</b></div>'
+        + '<div class="sheet-actions"><div class="sheet-btn equip" id="bonusKeepNew">KEEP NEW</div><div class="sheet-btn close" id="bonusKeepOld">KEEP CURRENT</div></div>';
+    } else {
+      html += item.bonus
+        ? '<div class="bonus-line"><b>' + gearBonusLabel(item.bonus) + '</b></div>'
+        : '<div class="bonus-line empty">No bonus yet. Roll one to give this piece an extra stat.</div>';
+      html += '<div class="sheet-actions"><div class="sheet-btn sell' + (playerGold < cost ? ' disabled' : '') + '" id="bonusRerollBtn">' + (item.bonus ? 'REROLL' : 'ROLL') + ' — ' + cost + ' 🪙</div></div>';
+    }
+    box.innerHTML = html;
+    const rr = document.getElementById('bonusRerollBtn');
+    if(rr) rr.addEventListener('click', () => tapReroll());
+    const kn = document.getElementById('bonusKeepNew'); if(kn) kn.addEventListener('click', () => resolveReroll(true));
+    const ko = document.getElementById('bonusKeepOld'); if(ko) ko.addEventListener('click', () => resolveReroll(false));
+  }
+
+  function tapReroll(){
+    const item = currentSheetItemObj();
+    if(!item || item.locked || item.pendingBonus) return;
+    const category = currentSheetItem.category;
+    const cost = gearRerollCost(item);
+    if(playerGold < cost){ showSellToast('NOT ENOUGH GOLD', 'You need ' + cost + ' gold to reroll.', item.img); return; }
+    playerGold -= cost;
+    item.rerolls = (item.rerolls || 0) + 1;
+    item.pendingBonus = rollGearBonus(item, category);
+    SFX.buy();
+    updateGoldChip();
+    saveGame();
+    updateSheetBonus(item, category);
+  }
+
+  function resolveReroll(keepNew){
+    const item = currentSheetItemObj();
+    if(!item || !item.pendingBonus) return;
+    const category = currentSheetItem.category;
+    if(keepNew) item.bonus = item.pendingBonus;
+    item.pendingBonus = null;
+    saveGame();
+    renderHeroStats();
+    updateSheetBonus(item, category);
+    if(keepNew) showSellToast('BONUS SET', gearBonusLabel(item.bonus), item.img);
   }
 
   document.getElementById('sheetSellBtn').addEventListener('click', () => tapSell('one'));
@@ -5323,6 +5705,7 @@
     sheetDuraRow.style.display = 'none';
     sheetRepairBtn.style.display = 'none';
     document.getElementById('sheetSellRow').style.display = 'none';
+    document.getElementById('sheetBonusBox').style.display = 'none';
     updateFoodSheetButton(key);
     overlay.classList.add('open');
   }
@@ -6766,6 +7149,7 @@
         + (!fightTookDamage ? '<span class="reward-chip">✨ Flawless</span>' : '')
         + (modAppliesTo(currentMonster) ? '<span class="reward-chip">' + getDailyModifier().title + '</span>' : '')
         + (huntDifficulty !== 'normal' ? '<span class="reward-chip">🔥 ' + difficultyDefs()[huntDifficulty].label + ' · streak ' + huntStreak + ' (+' + Math.min(40, 5 * huntStreak) + '% next win)' + '</span>' : '')
+        + (lastRankResult ? '<span class="reward-chip">🎖 +' + lastRankResult.gain + ' RP' + (lastRankResult.after > lastRankResult.before ? ' · RANK ' + lastRankResult.after + '!' : '') + '</span>' : '')
         + huntAffixes.map(a => '<span class="reward-chip">' + affixDefs()[a].icon + ' ' + affixDefs()[a].name + '</span>').join('')
         + '</div>';
       html += nextCraftHintHtml(loot);
@@ -6958,7 +7342,9 @@
     // roll & grant the actual haul for THIS monster, then build the reward screen from it
     const loot = generateLoot(currentMonsterKey);
     if(huntDifficulty !== 'normal') huntStreak = Math.min(99, huntStreak + 1);
-    dailyCollect = [];   // daily quests finished by this kill are listed on the reward screen instead of toasting
+    dailyCollect = [];
+    if(huntDifficulty !== 'normal') weeklyProgress('hardWins'); // Hard/Nightmare win
+    lastRankResult = awardRankXp(loot);   // daily quests finished by this kill are listed on the reward screen instead of toasting
     grantLoot(loot);
     const xpResult = grantXp(currentMonsterKey, loot.bounty);
     const bossCfg = bossConfig(currentMonster);
@@ -7038,6 +7424,7 @@
     logMsg('You recover +' + heal + ' HP and +30 Stamina.');
 
     if(el) applySkill2Effect(el, total, 0);
+    weeklyProgress('ultimates');
     ultGauge = 0;
     updateUltUi();
 
@@ -7903,6 +8290,7 @@
     d.mats.forEach(m => { const mi = ITEMS.material.find(i => i.key === m.key); if(mi) mi.qty = Math.max(0, (mi.qty || 0) - m.qty); });
     playerGold -= d.gold;
     foodStock[key] = (foodStock[key] || 0) + 1;
+    weeklyProgress('cooked');
     SFX.buy();
     updateGoldChip();
     document.getElementById('craftGoldAmount').textContent = playerGold;
@@ -8553,9 +8941,10 @@
   // Runs last on purpose: quest generation reads MONSTERS, which loadGame()
   // (much earlier) can't see yet.
   dailyEnsureToday();
+  weeklyEnsure();
   updateDailyBtn();
   setInterval(()=>{
-    const rolled = dailyEnsureToday();
+    const rolled = dailyEnsureToday() || weeklyEnsure();
     const dailyScreen = document.getElementById('screen-daily');
     if(dailyScreen && dailyScreen.classList.contains('active')) renderDaily();
     else if(rolled) updateDailyBtn();
