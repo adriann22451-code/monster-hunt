@@ -7297,8 +7297,10 @@
   function resetCombat(){
     // recompute in case the player changed gear since the last hunt
     // the queued meal is eaten as the hunt starts and buffs just this hunt
-    huntMeal = activeMeal; activeMeal = null;
-    if(huntMeal) saveGame();
+    if(!(towerRun && towerRun.floor > 1)){ // in the tower the meal eaten on floor 1 keeps buffing the whole run
+      huntMeal = activeMeal; activeMeal = null;
+      if(huntMeal) saveGame();
+    }
     rollHuntAffixes(); // elite affixes for this fight (none on Normal)
     heroStats = computeHeroStats();
     playerMaxHp = Math.round(heroStats.maxHp * (1 + modEffects(currentMonster).hpPct / 100));
@@ -9200,12 +9202,14 @@
     towerRun.monster = towerPickMonster(towerRun.floor);
     loadMonster(towerRun.monster);
     goTo('screen-combat');
+    resetCombat(); // a normal hunt gets this from the hunt button's click; the tower has to do it itself
   }
 
   function startTower(){
     if(towerRun){ // resume: refight the current floor with the HP carried over
       loadMonster(towerRun.monster);
       goTo('screen-combat');
+      resetCombat();
       return;
     }
     if(hasBrokenEquippedGear()){ gearBrokenSheetOverlay.classList.add('open'); return; }
