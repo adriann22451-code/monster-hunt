@@ -1251,6 +1251,13 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- hero screen: tabs ---------- */
+  .hero-stats-scroll[data-htab="stats"]   > .ht:not(.ht-stats),
+  .hero-stats-scroll[data-htab="gear"]    > .ht:not(.ht-gear),
+  .hero-stats-scroll[data-htab="talents"] > .ht:not(.ht-talents),
+  .hero-stats-scroll[data-htab="skills"]  > .ht:not(.ht-skills){ display:none !important; }
+  .hero-stats-scroll .set-panel{ margin-left:14px; margin-right:14px; }
+
   /* ---------- quest board: collapsible info panels ---------- */
   #modBanner, #diffBanner, #towerBanner, #expBanner{ display:none; }
   #screen-quest[data-qb="mod"] #modBanner,
@@ -2307,11 +2314,13 @@
       </div>
     </div>
 
-    <div class="hero-stats-scroll">
-      <div class="loadout" id="heroLoadoutPanel"></div>
-      <div class="preset-row" id="presetRow"></div>
+    <div class="qb-tabs" id="heroTabs"></div>
 
-      <div class="hero-level-card">
+    <div class="hero-stats-scroll" data-htab="stats">
+      <div class="loadout ht ht-gear" id="heroLoadoutPanel"></div>
+      <div class="preset-row ht ht-gear" id="presetRow"></div>
+
+      <div class="hero-level-card ht ht-stats">
         <div class="hero-level-row">
           <span class="hero-level-badge" id="heroLevelBadge">LV 1</span>
           <span class="hero-level-xp" id="heroLevelXpText">0 / 35 XP</span>
@@ -2320,7 +2329,7 @@
         <div class="hero-level-next" id="heroLevelNext"></div>
       </div>
 
-      <div class="hero-stats-grid">
+      <div class="hero-stats-grid ht ht-stats">
         <div class="hero-stat-card"><div class="hero-stat-label">MAX HP</div><div class="hero-stat-value" id="heroHp">100</div><div class="hero-stat-sub" id="heroHpSub"></div></div>
         <div class="hero-stat-card"><div class="hero-stat-label">STAMINA</div><div class="hero-stat-value" id="heroStamina">100</div><div class="hero-stat-sub" id="heroStaminaSub"></div></div>
         <div class="hero-stat-card"><div class="hero-stat-label">ATTACK</div><div class="hero-stat-value" id="heroAtk">10</div><div class="hero-stat-sub" id="heroAtkSub"></div></div>
@@ -2329,20 +2338,20 @@
         <div class="hero-stat-card"><div class="hero-stat-label">WEAPON ELEMENT</div><div class="hero-stat-value small" id="heroWeaponElem">—</div></div>
       </div>
 
-      <div class="list-label"><span>TALENTS</span></div>
-      <div class="set-panel" id="heroTalentPanel"></div>
+      <div class="list-label ht ht-talents"><span>TALENTS</span></div>
+      <div class="set-panel ht ht-talents" id="heroTalentPanel"></div>
 
-      <div class="list-label"><span>HUNTER RANK</span></div>
-      <div class="set-panel" id="heroRankPanel"></div>
+      <div class="list-label ht ht-stats"><span>HUNTER RANK</span></div>
+      <div class="set-panel ht ht-stats" id="heroRankPanel"></div>
 
-      <div class="list-label"><span>SET BONUS</span></div>
-      <div class="set-panel" id="heroSetPanel"></div>
+      <div class="list-label ht ht-gear"><span>SET BONUS</span></div>
+      <div class="set-panel ht ht-gear" id="heroSetPanel"></div>
 
-      <div class="list-label"><span>SKILLS</span></div>
-      <div class="skills-panel" id="heroSkillsPanel"></div>
+      <div class="list-label ht ht-skills"><span>SKILLS</span></div>
+      <div class="skills-panel ht ht-skills" id="heroSkillsPanel"></div>
 
-      <div class="list-label"><span>ELEMENTAL RESISTANCE</span></div>
-      <div class="resist-list" id="heroResistList"></div>
+      <div class="list-label ht ht-stats"><span>ELEMENTAL RESISTANCE</span></div>
+      <div class="resist-list ht ht-stats" id="heroResistList"></div>
 
       <div style="height:76px; flex-shrink:0;"></div>
     </div>
@@ -3441,6 +3450,7 @@
   const DAILY_BONUS = { gold:400, crystal:1, items:[{category:'potion', key:'potion_health', qty:2}], xp:100 };
   const DAILY_ELEM_LABELS = { fire:'🔥 Fire', water:'💧 Water', wind:'💨 Wind', earth:'🪨 Earth', dark:'🌑 Dark', light:'✨ Light' };
   let dailyState = { day:'', quests:[], bonusClaimed:false };
+  let heroTab = 'stats'; // which tab of the Hero screen is showing
   let qbOpen = null; // which quest-board info panel is expanded (null = all collapsed)
   let talents = [null, null, null, null, null, null]; // chosen talent (0-2) for each tier, null = not chosen yet
   let gearPresets = [null, null, null];                  // 3 saved equipment sets
@@ -4992,6 +5002,25 @@
     playerHpFill.style.width = (playerHp / playerMaxHp * 100) + '%';
     playerHpNumber.textContent = playerHp + '/' + playerMaxHp;
   }
+  // ---------- hero screen tabs: STATS / GEAR / TALENTS / SKILLS ----------
+  function renderHeroTabs(){
+    const el = document.getElementById('heroTabs');
+    if(!el) return;
+    const pending = talentPending() > 0;
+    const tabs = [['stats','📊 STATS',''], ['gear','🛡 GEAR',''], ['talents','⭐ TALENTS' + (pending ? ' •' : ''), pending ? ' alert' : ''], ['skills','✨ SKILLS','']];
+    el.innerHTML = tabs.map(t => '<div class="qb-tab' + (heroTab === t[0] ? ' on' : '') + t[2] + '" data-htab-go="' + t[0] + '">' + t[1] + '</div>').join('');
+    const sc = document.querySelector('#screen-hero .hero-stats-scroll');
+    if(sc) sc.dataset.htab = heroTab;
+  }
+  document.getElementById('heroTabs').addEventListener('click', e => {
+    const t = e.target.closest('[data-htab-go]');
+    if(!t) return;
+    heroTab = t.dataset.htabGo;
+    renderHeroTabs();
+    const sc = document.querySelector('#screen-hero .hero-stats-scroll');
+    if(sc) sc.scrollTop = 0;
+  });
+
   function talentResetCost(){ return 1000; }
 
   function renderTalentPanel(){
@@ -5264,7 +5293,7 @@
     setBreakdown('heroLuckSub', HERO_BASE.luck, s.levelBonus.luck, s.gearLuck);
     renderHeroLevelCard();
 
-    try{ renderTalentPanel(); updateTalentDot(); }catch(e){}
+    try{ renderTalentPanel(); updateTalentDot(); renderHeroTabs(); }catch(e){}
     try{ renderRankPanel(); }catch(e){}
     try{ renderPresetRow(); }catch(e){}
     try{
