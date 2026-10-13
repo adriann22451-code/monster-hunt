@@ -1251,6 +1251,17 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- quest board: collapsible info panels ---------- */
+  #modBanner, #diffBanner, #towerBanner, #expBanner{ display:none; }
+  #screen-quest[data-qb="mod"] #modBanner,
+  #screen-quest[data-qb="diff"] #diffBanner,
+  #screen-quest[data-qb="tower"] #towerBanner,
+  #screen-quest[data-qb="exp"] #expBanner{ display:block; }
+  .qb-tabs{ display:flex; gap:6px; margin:8px 14px 0 14px; }
+  .qb-tab{ flex:1; min-width:0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:'Press Start 2P', monospace; font-size:7px; padding:10px 2px; border:1.5px solid var(--line); border-radius:999px; background:linear-gradient(160deg, rgba(255,255,255,0.06), rgba(0,0,0,0.25)), var(--panel); color:var(--bone-dim); cursor:pointer; }
+  .qb-tab.on{ color:#1a1006; background:linear-gradient(180deg, var(--amber), #c9781f); border-color:#000; box-shadow:0 0 12px -4px var(--amber); }
+  .qb-tab.alert{ border-color:var(--moss); color:var(--moss); animation: cgReadyPulse 1.6s ease-in-out infinite; }
+
   /* ---------- talents ---------- */
   .tal-tier{ background:linear-gradient(160deg, rgba(255,255,255,0.06), rgba(0,0,0,0.28)), var(--panel); border:1.5px solid var(--line); border-radius:14px; padding:9px 11px; }
   .tal-tier.open{ border-color:var(--amber); box-shadow:0 0 12px -4px var(--amber); }
@@ -1946,6 +1957,7 @@
       <div class="tab" data-tier="S">TIER S</div>
     </div>
 
+    <div class="qb-tabs" id="qbTabs"></div>
     <div class="mod-banner" id="modBanner"></div>
     <div class="diff-banner" id="diffBanner"></div>
     <div class="tower-banner" id="towerBanner"></div>
@@ -3429,6 +3441,7 @@
   const DAILY_BONUS = { gold:400, crystal:1, items:[{category:'potion', key:'potion_health', qty:2}], xp:100 };
   const DAILY_ELEM_LABELS = { fire:'🔥 Fire', water:'💧 Water', wind:'💨 Wind', earth:'🪨 Earth', dark:'🌑 Dark', light:'✨ Light' };
   let dailyState = { day:'', quests:[], bonusClaimed:false };
+  let qbOpen = null; // which quest-board info panel is expanded (null = all collapsed)
   let talents = [null, null, null, null, null, null]; // chosen talent (0-2) for each tier, null = not chosen yet
   let gearPresets = [null, null, null];                  // 3 saved equipment sets
   let expedition = null, expSel = { element:'fire', dur:'30m' }; // idle expedition in progress, and the picker's selection
@@ -4006,6 +4019,7 @@
       huntDifficulty = c.dataset.diff;
       saveGame();
       renderDiffBanner();
+      renderQbTabs();
     }));
   }
 
@@ -4078,6 +4092,7 @@
     renderDiffBanner();
     renderTowerBanner();
     renderExpBanner();
+    renderQbTabs();
     el.innerHTML = '<div class="mod-title">DAILY MODIFIER</div>'
       + '<div class="mod-desc"><b>' + mod.title + '</b> — ' + mod.desc + '</div>'
       + '<div class="mod-note">Changes every day. Applies to all hunts.</div>'
@@ -9431,6 +9446,7 @@
     const title = reason === 'defeated' ? 'TOWER RUN OVER' : (reason === 'fled' ? 'YOU FLED THE TOWER' : 'TOWER RUN ENDED');
     towerRun = null;
     saveGame();
+    renderQbTabs();
     showSellToast(title, 'Floors cleared: ' + cleared + ' · Best: ' + towerBest, null);
     renderTowerBanner();
   }
@@ -9545,6 +9561,33 @@
     showSellToast('PRESET ' + (i + 1) + ' EQUIPPED', missing ? missing + ' piece(s) are no longer owned and were skipped.' : 'Loadout swapped.', null);
   }
 
+  // ---------- quest board: one compact row of tabs; tap a tab to expand its panel ----------
+  function renderQbTabs(){
+    const el = document.getElementById('qbTabs');
+    if(!el) return;
+    const diff = difficultyDefs()[huntDifficulty] || difficultyDefs().normal;
+    let expLabel = 'SEND', expCls = '';
+    if(expedition){
+      const left = expeditionLeftMs();
+      if(left <= 0){ expLabel = 'DONE ✓'; expCls = ' alert'; } else expLabel = fmtLeft(left);
+    }
+    const tabs = [
+      ['mod',   '🌟 DAILY', ''],
+      ['diff',  '🔥 ' + diff.label, ''],
+      ['tower', '🗼 TOWER' + (towerRun ? ' •' : ''), towerRun ? ' alert' : ''],
+      ['exp',   '🧭 ' + expLabel, expCls]
+    ];
+    el.innerHTML = tabs.map(t => '<div class="qb-tab' + (qbOpen === t[0] ? ' on' : '') + t[2] + '" data-qb="' + t[0] + '">' + t[1] + '</div>').join('');
+    const qs = document.getElementById('screen-quest');
+    if(qs) qs.dataset.qb = qbOpen || '';
+  }
+  document.getElementById('qbTabs').addEventListener('click', e => {
+    const t = e.target.closest('[data-qb]');
+    if(!t) return;
+    qbOpen = (qbOpen === t.dataset.qb) ? null : t.dataset.qb;
+    renderQbTabs();
+  });
+
   // ================= IDLE EXPEDITIONS =================
   // Send the hero out for 30 minutes to 8 hours while you are away. The haul comes from
   // the loot tables of monsters of the element you choose, so it feeds your crafting.
@@ -9598,6 +9641,7 @@
     const ca = document.getElementById('expCancelBtn'); if(ca) ca.addEventListener('click', () => {
       if(confirm('Cancel the expedition? You will not get any rewards.')){ expedition = null; saveGame(); renderExpBanner(); }
     });
+    renderQbTabs();
   }
 
   function startExpedition(){
@@ -9641,7 +9685,7 @@
     if(!qs || !qs.classList.contains('active')) return;
     const t = document.getElementById('expTimer');
     if(expeditionLeftMs() <= 0) renderExpBanner();
-    else if(t) t.textContent = fmtLeft(expeditionLeftMs());
+    else { if(t) t.textContent = fmtLeft(expeditionLeftMs()); renderQbTabs(); }
   }, 1000);
 
   // ---------- daily quests: boot + midnight rollover ----------
