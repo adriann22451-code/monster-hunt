@@ -1251,6 +1251,21 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- runes + sockets ---------- */
+  .sock-row{ display:flex; gap:8px; margin-top:8px; }
+  .sock{ flex:1; min-width:0; text-align:center; padding:10px 4px; border:1.5px dashed var(--line); border-radius:10px; font-size:14px; line-height:1.1; color:var(--bone-dim); background:rgba(0,0,0,0.25); cursor:pointer; }
+  .sock.filled{ border-style:solid; border-color:var(--amber); color:var(--amber); background:rgba(242,169,59,0.08); }
+  .sock.pick{ border-style:solid; border-color:var(--moss); color:var(--moss); }
+  .rune-pick{ display:flex; align-items:center; gap:10px; margin-top:7px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; background:rgba(0,0,0,0.3); cursor:pointer; }
+  .rune-pick:active{ border-color:var(--amber); }
+  .rune-pick .ri{ font-size:22px; width:28px; text-align:center; }
+  .rune-pick .rt{ flex:1; font-size:15px; color:var(--bone); line-height:1.1; }
+  .rune-pick .rt small{ display:block; font-size:13px; color:var(--bone-dim); }
+  .rune-pick .rc{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--amber); }
+  .rune-tiers{ display:flex; gap:6px; margin-top:8px; }
+  .rune-tiers div{ flex:1; text-align:center; padding:7px 2px; border:1.5px solid var(--line); border-radius:10px; background:rgba(0,0,0,0.3); font-size:14px; color:var(--bone); }
+  .rune-tiers div small{ display:block; font-size:12px; color:var(--bone-dim); }
+
   /* ---------- hero screen: tabs ---------- */
   .hero-stats-scroll[data-htab="stats"]   > .ht:not(.ht-stats),
   .hero-stats-scroll[data-htab="gear"]    > .ht:not(.ht-gear),
@@ -2087,6 +2102,7 @@
       <div class="tab" data-category="accessory">ACCESSORY</div>
       <div class="tab" data-category="enchant">ENCHANT</div>
       <div class="tab" data-category="food">FOOD</div>
+      <div class="tab" data-category="rune">RUNE</div>
     </div>
 
     <div class="craft-list" id="craftList"></div>
@@ -2341,8 +2357,8 @@
       <div class="list-label ht ht-talents"><span>TALENTS</span></div>
       <div class="set-panel ht ht-talents" id="heroTalentPanel"></div>
 
-      <div class="list-label ht ht-stats"><span>HUNTER RANK</span></div>
-      <div class="set-panel ht ht-stats" id="heroRankPanel"></div>
+      <div class="list-label ht ht-talents"><span>HUNTER RANK</span></div>
+      <div class="set-panel ht ht-talents" id="heroRankPanel"></div>
 
       <div class="list-label ht ht-gear"><span>SET BONUS</span></div>
       <div class="set-panel ht ht-gear" id="heroSetPanel"></div>
@@ -2467,6 +2483,7 @@
       </div>
       <div class="sheet-desc" id="sheetDesc"></div>
       <div class="bonus-box" id="sheetBonusBox" style="display:none"></div>
+      <div class="bonus-box" id="sheetSocketBox" style="display:none"></div>
       <div class="sheet-actions">
         <div class="sheet-btn repair" id="sheetRepairBtn"><span class="icon-img" style="width:12px; height:12px; margin-right:4px; vertical-align:middle; background-image:url('assets/gold_coin.webp')"></span>REPAIR · <span id="sheetRepairCost">0</span></div>
         <div class="sheet-btn equip">EQUIP</div>
@@ -3452,6 +3469,8 @@
   let dailyState = { day:'', quests:[], bonusClaimed:false };
   let heroTab = 'stats'; // which tab of the Hero screen is showing
   let qbOpen = null; // which quest-board info panel is expanded (null = all collapsed)
+  let runeStock = {};      // 'might:1' -> how many of that rune you hold (tier 1-3)
+  let socketPick = null;   // which socket of the open item sheet is being filled
   let talents = [null, null, null, null, null, null]; // chosen talent (0-2) for each tier, null = not chosen yet
   let gearPresets = [null, null, null];                  // 3 saved equipment sets
   let expedition = null, expSel = { element:'fire', dur:'30m' }; // idle expedition in progress, and the picker's selection
@@ -4046,7 +4065,7 @@
     try {
       if(heroStats){ // bonuses rolled on equipped gear
         base.crit += (heroStats.bonusCrit || 0) / 100; base.dodge += (heroStats.bonusDodge || 0) / 100;
-        base.regen += heroStats.bonusRegen || 0; base.gold *= 1 + (heroStats.bonusGold || 0) / 100;
+        base.regen += heroStats.bonusRegen || 0; base.gold *= 1 + (heroStats.bonusGold || 0) / 100; base.resist += heroStats.bonusResist || 0;
         const t = heroStats.tal || {}; // talents
         base.crit += (t.crit || 0) / 100; base.dodge += (t.dodge || 0) / 100; base.regen += t.regen || 0;
         base.resist += t.resist || 0; base.gold *= 1 + (t.gold || 0) / 100; base.drop *= 1 + (t.drop || 0) / 100;
@@ -4291,7 +4310,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -4303,6 +4322,7 @@
           extra: i.extra,
           favorite: !!i.favorite,
           bonus: i.bonus || null,
+          sockets: i.sockets || null,
           rerolls: i.rerolls || 0,
           pending: i.pendingBonus || null
         }));
@@ -4338,6 +4358,7 @@
             if(typeof saved.extra === 'number') item.extra = Math.max(0, saved.extra);
             item.favorite = !!saved.favorite;
             item.bonus = validGearBonus(saved.bonus);
+            item.sockets = validSockets(saved.sockets);
             item.pendingBonus = validGearBonus(saved.pending);
             item.rerolls = Math.max(0, parseInt(saved.rerolls, 10) || 0);
             applyEnchantStats(item);
@@ -4362,6 +4383,8 @@
       towerBest = Math.max(0, parseInt(data.tower, 10) || 0);
       talents = [null, null, null, null, null, null];
       if(Array.isArray(data.talents)) data.talents.slice(0, 6).forEach((c, i) => { if(c === 0 || c === 1 || c === 2) talents[i] = c; });
+      runeStock = {};
+      Object.keys(data.runes || {}).forEach(k => { const n = parseInt(data.runes[k], 10); if(n > 0 && runeParse(k)) runeStock[k] = n; });
       gearPresets = [null, null, null];
       if(Array.isArray(data.presets)){
         data.presets.slice(0, 3).forEach((pr, i) => {
@@ -4949,6 +4972,202 @@
       + '<div class="set-tier">Win hunts to earn RP: Normal +1, Hard +3, Nightmare +6, plus 1 per elite affix.</div></div>';
   }
 
+  // ================= RUNES + SOCKETS =================
+  // Gear has sockets (more on rarer gear). Runes are forged in Craft → RUNE from monster
+  // materials, then slotted into a piece from its item sheet. Three merge up: 3 Lesser make
+  // a Rune, 3 Runes make a Greater Rune. Taking a rune out is free (it goes back to stock).
+  function runeTypes(){
+    return {
+      might:     { name:'Might',     icon:'🗡', vals:[2,4,6],   fmt:v => 'ATK +' + v + '%',            stat:'atkPct', mat:'material_emberfang_fang',    qty:4 },
+      vitality:  { name:'Vitality',  icon:'❤', vals:[3,6,9],   fmt:v => 'Max HP +' + v + '%',         stat:'hpPct',  mat:'material_grubling_shell',    qty:4 },
+      fortune:   { name:'Fortune',   icon:'🍀', vals:[2,4,6],   fmt:v => 'Luck +' + v,                 stat:'luck',   mat:'material_beast_hide',        qty:4 },
+      precision: { name:'Precision', icon:'🎯', vals:[2,4,6],   fmt:v => 'Crit chance +' + v + '%',    stat:'crit',   mat:'material_claw',              qty:4 },
+      evasion:   { name:'Evasion',   icon:'💨', vals:[2,4,6],   fmt:v => 'Perfect dodge +' + v + '%',  stat:'dodge',  mat:'material_stormwing_feather', qty:4 },
+      warding:   { name:'Warding',   icon:'🔰', vals:[4,8,12],  fmt:v => 'Elemental resist +' + v,     stat:'resist', mat:'material_rockhide_plating',  qty:4 },
+      greed:     { name:'Greed',     icon:'🪙', vals:[4,8,12],  fmt:v => 'Gold from hunts +' + v + '%', stat:'gold',  mat:'material_shadow_pelt',       qty:4 },
+      surge:     { name:'Surge',     icon:'💥', vals:[6,12,18], fmt:v => 'ULT gauge gain +' + v + '%',  stat:'ult',   mat:'material_aquafin_scale',     qty:4 }
+    };
+  }
+  function runeParse(key){
+    const m = String(key).match(/^([a-z]+):([123])$/);
+    return (m && runeTypes()[m[1]]) ? { type:m[1], tier:parseInt(m[2], 10) } : null;
+  }
+  function runeTierName(tier){ return ['Lesser ', '', 'Greater '][tier - 1]; }
+  function runeName(key){ const r = runeParse(key); return r ? runeTierName(r.tier) + runeTypes()[r.type].name + ' Rune' : key; }
+  function runeEffect(key){ const r = runeParse(key); if(!r) return ''; const t = runeTypes()[r.type]; return t.fmt(t.vals[r.tier - 1]); }
+  function runeCount(key){ return runeStock[key] || 0; }
+  function runeAdd(key, n){ runeStock[key] = Math.max(0, runeCount(key) + n); if(runeStock[key] <= 0) delete runeStock[key]; }
+
+  function socketCount(item){ return { common:1, uncommon:1, rare:2, epic:3, legendary:3 }[item.rarity] || 1; }
+  function validSockets(arr){
+    if(!Array.isArray(arr)) return null;
+    return arr.slice(0, 3).map(k => (typeof k === 'string' && runeParse(k)) ? k : null);
+  }
+  function itemSockets(item){ // always returns an array with one slot per socket
+    const n = socketCount(item);
+    const cur = Array.isArray(item.sockets) ? item.sockets.slice(0, n) : [];
+    while(cur.length < n) cur.push(null);
+    item.sockets = cur;
+    return cur;
+  }
+  function runeAddTo(gb, item){
+    if(!Array.isArray(item.sockets)) return;
+    item.sockets.forEach(k => {
+      const r = k && runeParse(k);
+      if(!r) return;
+      const t = runeTypes()[r.type];
+      if(gb[t.stat] !== undefined) gb[t.stat] += t.vals[r.tier - 1];
+    });
+  }
+  function returnRunes(item){
+    if(Array.isArray(item.sockets)) item.sockets.forEach(k => { if(k && runeParse(k)) runeAdd(k, 1); });
+    item.sockets = null;
+  }
+
+  // ---- forging and merging (Craft → RUNE) ----
+  function runeMergeGold(fromTier){ return fromTier === 1 ? 200 : 500; }
+  function runeForgeGold(){ return 100; }
+  function runeMatInfo(type){
+    const t = runeTypes()[type];
+    const mi = ITEMS.material.find(i => i.key === t.mat);
+    return { name: mi ? mi.name : t.mat, img: mi ? mi.img : '', have: mi ? (mi.qty || 0) : 0, need: t.qty, key: t.mat };
+  }
+
+  function renderRuneList(){
+    const list = document.getElementById('craftList');
+    let html = '<div class="food-info">🔮 Forge <b>runes</b> from monster materials and slot them into your gear sockets from the item sheet. Merge 3 of a tier into the next tier.</div>';
+    const types = runeTypes();
+    Object.keys(types).forEach(k => {
+      const total = runeCount(k + ':1') + runeCount(k + ':2') + runeCount(k + ':3');
+      const mi = runeMatInfo(k);
+      const ready = mi.have >= mi.need && playerGold >= runeForgeGold();
+      html += '<div class="cg-card rar-uncommon' + (ready || total ? ' is-ready' : '') + '" data-open-rune="' + k + '">'
+        + (total ? '<div class="cg-badge stock">x' + total + '</div>' : (ready ? '<div class="cg-badge ready">READY</div>' : ''))
+        + '<div class="cg-emoji">' + types[k].icon + '</div>'
+        + '<div class="cg-name">' + types[k].name + '</div>'
+        + '<div class="cg-prog"><i style="width:' + Math.round(Math.min(1, mi.have / mi.need) * 100) + '%"></i></div></div>';
+    });
+    list.innerHTML = html;
+    list.querySelectorAll('[data-open-rune]').forEach(el => el.addEventListener('click', () => openRuneSheet(el.dataset.openRune)));
+  }
+
+  function openRuneSheet(type){
+    const t = runeTypes()[type];
+    if(!t) return;
+    const sheet = document.getElementById('craftSheet');
+    const mi = runeMatInfo(type);
+    const okMat = mi.have >= mi.need;
+    const forgeOk = okMat && playerGold >= runeForgeGold();
+    const stockHtml = '<div class="rune-tiers">' + [1, 2, 3].map(n =>
+      '<div><b style="font-weight:normal;color:var(--amber)">x' + runeCount(type + ':' + n) + '</b><small>' + (runeTierName(n).trim() || 'Normal') + '<br>' + t.fmt(t.vals[n - 1]) + '</small></div>').join('') + '</div>';
+    const matRow = '<div class="cs-mat"><div class="cs-mat-row"><div class="mat-icon" style="background-image:url(\'' + mi.img + '\')"></div><div class="mn">' + mi.name + '</div>'
+      + '<div class="mc ' + (okMat ? 'ok' : 'short') + '">' + mi.have + '/' + mi.need + '</div></div>'
+      + '<div class="cs-bar' + (okMat ? ' ok' : '') + '"><i style="width:' + Math.min(100, Math.round(mi.have / mi.need * 100)) + '%"></i></div>' + (okMat ? '' : sourceHintHtml(mi)) + '</div>';
+    const m1 = runeCount(type + ':1') >= 3 && playerGold >= runeMergeGold(1);
+    const m2 = runeCount(type + ':2') >= 3 && playerGold >= runeMergeGold(2);
+    sheet.className = 'craft-sheet rar-uncommon';
+    sheet.innerHTML = '<div class="cs-grab"></div>'
+      + '<div class="cs-head"><div class="cs-icon emoji">' + t.icon + '</div><div><div class="cs-name">' + t.name + ' Rune</div><div class="cs-pill">rune · socket gem</div></div></div>'
+      + '<div class="cs-desc">' + t.fmt(t.vals[0]) + ' / ' + t.fmt(t.vals[1]) + ' / ' + t.fmt(t.vals[2]) + ' per socket, by tier.</div>'
+      + '<div class="cs-sec">YOUR RUNES</div>' + stockHtml
+      + '<div class="cs-sec">FORGE</div>' + matRow
+      + '<div class="cs-craft' + (forgeOk ? ' ready' : '') + '" id="runeForgeBtn">FORGE LESSER — ' + runeForgeGold() + ' 🪙</div>'
+      + '<div class="cs-craft' + (m1 ? ' ready' : '') + '" id="runeMerge1">MERGE 3 LESSER → RUNE — ' + runeMergeGold(1) + ' 🪙</div>'
+      + '<div class="cs-craft' + (m2 ? ' ready' : '') + '" id="runeMerge2">MERGE 3 RUNES → GREATER — ' + runeMergeGold(2) + ' 🪙</div>';
+    document.getElementById('craftSheetBackdrop').classList.add('show');
+    requestAnimationFrame(() => sheet.classList.add('show'));
+    sheet.querySelectorAll('[data-go-hunt]').forEach(el => el.addEventListener('click', () => { closeCraftSheet(); goTo('screen-quest'); }));
+    document.getElementById('runeForgeBtn').addEventListener('click', () => forgeRune(type));
+    document.getElementById('runeMerge1').addEventListener('click', () => mergeRune(type, 1));
+    document.getElementById('runeMerge2').addEventListener('click', () => mergeRune(type, 2));
+  }
+
+  function afterRuneChange(type, toast, img){
+    SFX.buy();
+    updateGoldChip();
+    const ge = document.getElementById('craftGoldAmount'); if(ge) ge.textContent = playerGold;
+    saveGame();
+    renderRuneList();
+    openRuneSheet(type);
+    showSellToast(toast[0], toast[1], null);
+  }
+  function forgeRune(type){
+    const t = runeTypes()[type];
+    const mi = runeMatInfo(type);
+    if(mi.have < mi.need || playerGold < runeForgeGold()) return;
+    const item = ITEMS.material.find(i => i.key === t.mat);
+    item.qty = Math.max(0, (item.qty || 0) - t.qty);
+    playerGold -= runeForgeGold();
+    runeAdd(type + ':1', 1);
+    afterRuneChange(type, ['RUNE FORGED', runeName(type + ':1') + ' — ' + runeEffect(type + ':1')]);
+  }
+  function mergeRune(type, fromTier){
+    if(runeCount(type + ':' + fromTier) < 3 || playerGold < runeMergeGold(fromTier)) return;
+    playerGold -= runeMergeGold(fromTier);
+    runeAdd(type + ':' + fromTier, -3);
+    runeAdd(type + ':' + (fromTier + 1), 1);
+    afterRuneChange(type, ['RUNES MERGED', runeName(type + ':' + (fromTier + 1)) + ' — ' + runeEffect(type + ':' + (fromTier + 1))]);
+  }
+
+  // ---- slotting runes into gear (item sheet) ----
+  function updateSheetSockets(item, category){
+    const box = document.getElementById('sheetSocketBox');
+    if(!box) return;
+    if(!item || item.locked || (category !== 'weapon' && category !== 'armor' && category !== 'accessory')){ box.style.display = 'none'; return; }
+    box.style.display = '';
+    const socks = itemSockets(item);
+    let html = '<div class="bonus-title">SOCKETS</div><div class="sock-row">';
+    socks.forEach((k, i) => {
+      if(k){
+        const r = runeParse(k);
+        html += '<div class="sock filled" data-sock="' + i + '">' + runeTypes()[r.type].icon + ' ' + runeEffect(k) + '</div>';
+      } else {
+        html += '<div class="sock' + (socketPick === i ? ' pick' : '') + '" data-sock="' + i + '">◇ empty</div>';
+      }
+    });
+    html += '</div>';
+    if(socketPick !== null && !socks[socketPick]){
+      const owned = Object.keys(runeStock).filter(k => runeParse(k)).sort((a, b) => runeParse(b).tier - runeParse(a).tier);
+      html += owned.length
+        ? owned.map(k => '<div class="rune-pick" data-rune-insert="' + k + '"><div class="ri">' + runeTypes()[runeParse(k).type].icon + '</div><div class="rt">' + runeName(k) + '<small>' + runeEffect(k) + '</small></div><div class="rc">x' + runeCount(k) + '</div></div>').join('')
+        : '<div class="bonus-line empty">You have no runes. Forge some in Craft → RUNE.</div>';
+    } else if(socks.some(k => !k)){
+      html += '<div class="bonus-line empty">Tap an empty socket to slot a rune. Tap a filled one to take the rune out.</div>';
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('[data-sock]').forEach(el => el.addEventListener('click', () => tapSocket(parseInt(el.dataset.sock, 10))));
+    box.querySelectorAll('[data-rune-insert]').forEach(el => el.addEventListener('click', () => insertRune(el.dataset.runeInsert)));
+  }
+  function tapSocket(i){
+    const item = currentSheetItemObj();
+    if(!item) return;
+    const category = currentSheetItem.category;
+    const socks = itemSockets(item);
+    if(socks[i]){ // take the rune out
+      runeAdd(socks[i], 1);
+      socks[i] = null;
+      socketPick = null;
+      saveGame(); renderHeroStats();
+    } else {
+      socketPick = (socketPick === i) ? null : i;
+    }
+    updateSheetSockets(item, category);
+  }
+  function insertRune(key){
+    const item = currentSheetItemObj();
+    if(!item || socketPick === null || runeCount(key) < 1) return;
+    const category = currentSheetItem.category;
+    const socks = itemSockets(item);
+    if(socks[socketPick]) return;
+    runeAdd(key, -1);
+    socks[socketPick] = key;
+    socketPick = null;
+    SFX.buy();
+    saveGame(); renderHeroStats();
+    updateSheetSockets(item, category);
+    showSellToast('RUNE SOCKETED', runeName(key) + ' — ' + runeEffect(key), item.img);
+  }
+
   // ================= TALENTS =================
   // Every 5 levels (5, 10 ... 30) you pick ONE of three passive perks for that tier.
   // Choices are permanent until you pay to reset them. Plain functions (no top-level
@@ -5176,16 +5395,17 @@
     }
 
     // ---- rerolled gear bonuses (one per equipped piece) ----
-    const gb = { atkPct:0, hpPct:0, luck:0, ult:0, crit:0, dodge:0, regen:0, gold:0 };
+    const gb = { atkPct:0, hpPct:0, luck:0, ult:0, crit:0, dodge:0, regen:0, gold:0, resist:0 };
     ['weapon', 'armor', 'accessory'].forEach(cat => {
       (ITEMS[cat] || []).forEach(it => {
         if(it.equipped && it.bonus && gb[it.bonus.type] !== undefined) gb[it.bonus.type] += it.bonus.value;
+        if(it.equipped) runeAddTo(gb, it); // socketed runes
       });
     });
     if(gb.atkPct) stats.atk = Math.round(stats.atk * (1 + gb.atkPct / 100));
     if(gb.hpPct) stats.maxHp = Math.round(stats.maxHp * (1 + gb.hpPct / 100));
     stats.luck += gb.luck; stats.ultGainPct += gb.ult;
-    stats.bonusCrit = gb.crit; stats.bonusDodge = gb.dodge; stats.bonusRegen = gb.regen; stats.bonusGold = gb.gold;
+    stats.bonusCrit = gb.crit; stats.bonusDodge = gb.dodge; stats.bonusRegen = gb.regen; stats.bonusGold = gb.gold; stats.bonusResist = gb.resist;
 
     // ---- talents: passive perks chosen every 5 levels ----
     const tal = talentAgg();
@@ -5728,9 +5948,12 @@
       updateSheetDurability(item, category);
       sellArmed = null;
       updateSheetSellRow(item, category);
+      socketPick = null;
       updateSheetBonus(item, category);
+      updateSheetSockets(item, category);
     } else {
       document.getElementById('sheetBonusBox').style.display = 'none';
+      document.getElementById('sheetSocketBox').style.display = 'none';
       sheetDuraRow.style.display = 'none';
       sheetRepairBtn.style.display = 'none';
       document.getElementById('sheetSellRow').style.display = 'none';
@@ -5879,6 +6102,7 @@
       item.locked = true; item.equipped = false; item.favorite = false;
       item.enchant = 0; item.extra = 0; item.isNew = false;
       item.bonus = null; item.pendingBonus = null; item.rerolls = 0;
+      returnRunes(item); // socketed runes go back to your stock
       item.durability = getMaxDurability(item);
       applyEnchantStats(item);
     }
@@ -6048,6 +6272,7 @@
     sheetRepairBtn.style.display = 'none';
     document.getElementById('sheetSellRow').style.display = 'none';
     document.getElementById('sheetBonusBox').style.display = 'none';
+    document.getElementById('sheetSocketBox').style.display = 'none';
     updateFoodSheetButton(key);
     overlay.classList.add('open');
   }
@@ -8731,6 +8956,7 @@
     list.classList.toggle('craft-grid', currentCraftCategory !== 'enchant');
     if(currentCraftCategory === 'enchant'){ renderEnchantList(); return; }
     if(currentCraftCategory === 'food'){ renderFoodList(); return; }
+    if(currentCraftCategory === 'rune'){ renderRuneList(); return; }
 
     const infos = [];
     Object.keys(RECIPES).forEach(key => {
