@@ -1251,6 +1251,19 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- talents ---------- */
+  .tal-tier{ background:linear-gradient(160deg, rgba(255,255,255,0.06), rgba(0,0,0,0.28)), var(--panel); border:1.5px solid var(--line); border-radius:14px; padding:9px 11px; }
+  .tal-tier.open{ border-color:var(--amber); box-shadow:0 0 12px -4px var(--amber); }
+  .tal-tier.locked{ opacity:0.55; }
+  .tal-head{ display:flex; justify-content:space-between; align-items:center; font-size:16px; color:var(--bone); }
+  .tal-head small{ font-family:'Press Start 2P', monospace; font-size:8px; color:var(--bone-dim); }
+  .tal-chosen{ margin-top:5px; font-size:15px; color:var(--moss); line-height:1.1; }
+  .tal-opt{ margin-top:7px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; background:rgba(0,0,0,0.3); cursor:pointer; }
+  .tal-opt:active{ border-color:var(--amber); background:rgba(242,169,59,0.1); }
+  .tal-opt b{ display:block; font-weight:normal; font-size:16px; color:var(--amber); }
+  .tal-opt span{ font-size:14px; color:var(--bone); line-height:1.1; }
+  .tal-reset{ text-align:center; font-family:'Press Start 2P', monospace; font-size:8px; color:var(--bone-dim); border:1.5px solid var(--line); border-radius:10px; padding:10px; cursor:pointer; background:var(--panel-2); }
+
   /* ---------- gear presets + expeditions ---------- */
   .preset-row{ display:flex; gap:8px; margin:8px 14px 0 14px; }
   .preset-card{ flex:1; min-width:0; padding:8px 6px; border:1.5px solid var(--line); border-radius:12px; background:linear-gradient(160deg, rgba(255,255,255,0.06), rgba(0,0,0,0.28)), var(--panel); text-align:center; }
@@ -2304,6 +2317,9 @@
         <div class="hero-stat-card"><div class="hero-stat-label">WEAPON ELEMENT</div><div class="hero-stat-value small" id="heroWeaponElem">—</div></div>
       </div>
 
+      <div class="list-label"><span>TALENTS</span></div>
+      <div class="set-panel" id="heroTalentPanel"></div>
+
       <div class="list-label"><span>HUNTER RANK</span></div>
       <div class="set-panel" id="heroRankPanel"></div>
 
@@ -2609,6 +2625,7 @@
       <span class="nav-icon icon-img" style="background-image:url('assets/icon_armor.webp')"></span><span class="nav-label">CRAFT</span>
     </div>
     <div class="nav-item" data-goto="screen-hero">
+      <span class="nav-dot" id="heroNavDot"></span>
       <span class="nav-icon">🧙</span><span class="nav-label">HERO</span>
     </div>
   </div>
@@ -3412,6 +3429,7 @@
   const DAILY_BONUS = { gold:400, crystal:1, items:[{category:'potion', key:'potion_health', qty:2}], xp:100 };
   const DAILY_ELEM_LABELS = { fire:'🔥 Fire', water:'💧 Water', wind:'💨 Wind', earth:'🪨 Earth', dark:'🌑 Dark', light:'✨ Light' };
   let dailyState = { day:'', quests:[], bonusClaimed:false };
+  let talents = [null, null, null, null, null, null]; // chosen talent (0-2) for each tier, null = not chosen yet
   let gearPresets = [null, null, null];                  // 3 saved equipment sets
   let expedition = null, expSel = { element:'fire', dur:'30m' }; // idle expedition in progress, and the picker's selection
   let towerRun = null, towerBest = 0; // Endless Tower: the run in progress (not saved), and the best floor cleared
@@ -4005,6 +4023,10 @@
       if(heroStats){ // bonuses rolled on equipped gear
         base.crit += (heroStats.bonusCrit || 0) / 100; base.dodge += (heroStats.bonusDodge || 0) / 100;
         base.regen += heroStats.bonusRegen || 0; base.gold *= 1 + (heroStats.bonusGold || 0) / 100;
+        const t = heroStats.tal || {}; // talents
+        base.crit += (t.crit || 0) / 100; base.dodge += (t.dodge || 0) / 100; base.regen += t.regen || 0;
+        base.resist += t.resist || 0; base.gold *= 1 + (t.gold || 0) / 100; base.drop *= 1 + (t.drop || 0) / 100;
+        base.pDmg *= 1 + (t.allDmg || 0) / 100; base.mDmg *= 1 + (t.mDmg || 0) / 100;
       }
     } catch(e){}
     try {
@@ -4244,7 +4266,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -4313,6 +4335,8 @@
       restoreWeekly(data.weekly);
       hunterRp = Math.max(0, parseInt(data.rank, 10) || 0);
       towerBest = Math.max(0, parseInt(data.tower, 10) || 0);
+      talents = [null, null, null, null, null, null];
+      if(Array.isArray(data.talents)) data.talents.slice(0, 6).forEach((c, i) => { if(c === 0 || c === 1 || c === 2) talents[i] = c; });
       gearPresets = [null, null, null];
       if(Array.isArray(data.presets)){
         data.presets.slice(0, 3).forEach((pr, i) => {
@@ -4900,6 +4924,108 @@
       + '<div class="set-tier">Win hunts to earn RP: Normal +1, Hard +3, Nightmare +6, plus 1 per elite affix.</div></div>';
   }
 
+  // ================= TALENTS =================
+  // Every 5 levels (5, 10 ... 30) you pick ONE of three passive perks for that tier.
+  // Choices are permanent until you pay to reset them. Plain functions (no top-level
+  // consts) because computeHeroStats() uses them while the game is still loading.
+  function talentTiers(){
+    return [
+      { lv:5,  opts:[ { name:'Sharpened Blade', desc:'ATK +6%',                         fx:{ atkPct:6 } },
+                      { name:'Thick Skin',      desc:'Max HP +8%',                      fx:{ hpPct:8 } },
+                      { name:'Quick Hands',     desc:'Light attacks refund +4 more stamina', fx:{ lightRefund:4 } } ] },
+      { lv:10, opts:[ { name:'Eagle Eye',       desc:'Crit chance +8%',                 fx:{ crit:8 } },
+                      { name:'Light Feet',      desc:'Perfect dodge chance +6%',        fx:{ dodge:6 } },
+                      { name:'Second Breath',   desc:'Stamina regen +3 per turn',       fx:{ regen:3 } } ] },
+      { lv:15, opts:[ { name:'Heavy Hitter',    desc:'Heavy attack damage +20%',        fx:{ heavyPct:20 } },
+                      { name:'Arcane Focus',    desc:'Skill damage +20%',               fx:{ skillPct:20 } },
+                      { name:'Rapid Strikes',   desc:'Light attack damage +20%',        fx:{ lightPct:20 } } ] },
+      { lv:20, opts:[ { name:'Bloodthirst',     desc:'Heal 5% of the damage you deal',  fx:{ lifesteal:5 } },
+                      { name:'Evasive Spirit',  desc:'A perfect dodge restores 8% max HP', fx:{ dodgeHeal:8 } },
+                      { name:'Elemental Ward',  desc:'Elemental resist +12%',           fx:{ resist:12 } } ] },
+      { lv:25, opts:[ { name:'Overcharge',      desc:'ULT gauge fills 30% faster',      fx:{ ult:30 } },
+                      { name:'Treasure Hunter', desc:'Gold +15% and Luck +8',           fx:{ gold:15, luck:8 } },
+                      { name:'Iron Will',       desc:'Enemy damage −10%',               fx:{ mDmg:-10 } } ] },
+      { lv:30, opts:[ { name:'Master Duelist',  desc:'All damage +10% and Crit +5%',    fx:{ allDmg:10, crit:5 } },
+                      { name:'Immortal',        desc:'Max HP +15% and stamina regen +2', fx:{ hpPct:15, regen:2 } },
+                      { name:"Fortune's Favor", desc:'Gold +20% and drops +10%',        fx:{ gold:20, drop:10 } } ] }
+    ];
+  }
+  function talentAgg(){
+    const out = {};
+    talentTiers().forEach((t, i) => {
+      const c = talents[i];
+      if(c === null || c === undefined || heroLevel < t.lv || !t.opts[c]) return;
+      const f = t.opts[c].fx;
+      Object.keys(f).forEach(k => { out[k] = (out[k] || 0) + f[k]; });
+    });
+    return out;
+  }
+  function talentPending(){
+    let n = 0;
+    talentTiers().forEach((t, i) => { if(heroLevel >= t.lv && (talents[i] === null || talents[i] === undefined)) n++; });
+    return n;
+  }
+  function updateTalentDot(){
+    const d = document.getElementById('heroNavDot');
+    if(d) d.classList.toggle('show', talentPending() > 0);
+  }
+  function talentHeal(dmg){
+    const p = ((heroStats && heroStats.tal) || {}).lifesteal || 0;
+    if(!p || dmg <= 0) return;
+    const h = Math.max(1, Math.round(dmg * p / 100));
+    playerHp = Math.min(playerMaxHp, playerHp + h);
+    playerHpFill.style.width = (playerHp / playerMaxHp * 100) + '%';
+    playerHpNumber.textContent = playerHp + '/' + playerMaxHp;
+  }
+  function talentResetCost(){ return 1000; }
+
+  function renderTalentPanel(){
+    const el = document.getElementById('heroTalentPanel');
+    if(!el) return;
+    let html = '';
+    talentTiers().forEach((t, i) => {
+      const c = talents[i];
+      const unlocked = heroLevel >= t.lv;
+      if(!unlocked){
+        html += '<div class="tal-tier locked"><div class="tal-head"><span>🔒 Level ' + t.lv + '</span><small>LOCKED</small></div></div>';
+      } else if(c === null || c === undefined){
+        html += '<div class="tal-tier open"><div class="tal-head"><span>⭐ Level ' + t.lv + ' — choose one</span><small>NEW</small></div>'
+          + t.opts.map((o, j) => '<div class="tal-opt" data-tal-tier="' + i + '" data-tal-pick="' + j + '"><b>' + o.name + '</b><span>' + o.desc + '</span></div>').join('') + '</div>';
+      } else {
+        html += '<div class="tal-tier"><div class="tal-head"><span>Level ' + t.lv + '</span><small>CHOSEN</small></div>'
+          + '<div class="tal-chosen">✓ ' + t.opts[c].name + ' — ' + t.opts[c].desc + '</div></div>';
+      }
+    });
+    const any = talents.some(c => c !== null && c !== undefined);
+    if(any) html += '<div class="tal-reset" id="talentResetBtn">RESET TALENTS — ' + talentResetCost() + ' 🪙</div>';
+    el.innerHTML = html;
+    el.querySelectorAll('[data-tal-pick]').forEach(o => o.addEventListener('click', () => pickTalent(parseInt(o.dataset.talTier, 10), parseInt(o.dataset.talPick, 10))));
+    const rb = document.getElementById('talentResetBtn');
+    if(rb) rb.addEventListener('click', resetTalents);
+  }
+
+  function pickTalent(tier, pick){
+    const t = talentTiers()[tier];
+    if(!t || heroLevel < t.lv || (talents[tier] !== null && talents[tier] !== undefined)) return;
+    talents[tier] = pick;
+    SFX.buy();
+    saveGame();
+    renderHeroStats();
+    showSellToast('TALENT LEARNED', t.opts[pick].name + ' — ' + t.opts[pick].desc, null);
+  }
+
+  function resetTalents(){
+    const cost = talentResetCost();
+    if(playerGold < cost){ showSellToast('NOT ENOUGH GOLD', 'You need ' + cost + ' gold to reset your talents.', null); return; }
+    if(!confirm('Reset all talents for ' + cost + ' gold? You can choose again right away.')) return;
+    playerGold -= cost;
+    talents = [null, null, null, null, null, null];
+    updateGoldChip();
+    saveGame();
+    renderHeroStats();
+    showSellToast('TALENTS RESET', 'Choose your perks again.', null);
+  }
+
   // ---------- set bonus: matching-element gear pieces ----------
   // weapon + armor + talisman + accessory each carry an element; wearing 2/3/4
   // pieces of the SAME element unlocks stacking bonuses. Kept as a plain
@@ -5017,6 +5143,15 @@
     stats.luck += gb.luck; stats.ultGainPct += gb.ult;
     stats.bonusCrit = gb.crit; stats.bonusDodge = gb.dodge; stats.bonusRegen = gb.regen; stats.bonusGold = gb.gold;
 
+    // ---- talents: passive perks chosen every 5 levels ----
+    const tal = talentAgg();
+    stats.tal = tal;
+    if(tal.luck) stats.luck += tal.luck;
+    if(tal.maxSta) stats.maxStamina += tal.maxSta;
+    if(tal.ult) stats.ultGainPct += tal.ult;
+    if(tal.hpPct) stats.maxHp = Math.round(stats.maxHp * (1 + tal.hpPct / 100));
+    if(tal.atkPct) stats.atk = Math.round(stats.atk * (1 + tal.atkPct / 100));
+
     // base-vs-gear breakdown, shown on the Hero screen so it's clear how much
     // of each total comes from the hunter's own base stats vs equipped gear
     stats.gearAtk = stats.atk - HERO_BASE.atk - lvBonus.atk;
@@ -5114,6 +5249,7 @@
     setBreakdown('heroLuckSub', HERO_BASE.luck, s.levelBonus.luck, s.gearLuck);
     renderHeroLevelCard();
 
+    try{ renderTalentPanel(); updateTalentDot(); }catch(e){}
     try{ renderRankPanel(); }catch(e){}
     try{ renderPresetRow(); }catch(e){}
     try{
@@ -7637,8 +7773,10 @@
     // Luck gives a small nudge to crit chance on top of the base 18%.
     const critChance = 0.18 + (heroStats.luck || 0) / 200 + modEffects(currentMonster).crit;
     const crit = Math.random() < critChance;
-    const finalDmg = crit ? Math.floor(dmg*1.5) : dmg;
     const isHeavyBtn = btn === btnHeavy;
+    const tal = (heroStats && heroStats.tal) || {};
+    const typedDmg = Math.round(dmg * (1 + (isHeavyBtn ? (tal.heavyPct || 0) : (tal.lightPct || 0)) / 100)); // talents
+    const finalDmg = crit ? Math.floor(typedDmg*1.5) : typedDmg;
     const superEffective = !!(heroStats.weaponElement && currentMonster.element
       && elementAdvantage(heroStats.weaponElement, currentMonster.element) === 1);
 
@@ -7646,12 +7784,13 @@
     staminaFill.style.width = (stamina / playerMaxStamina * 100) + '%';
     staminaNumber.textContent = stamina + '/' + playerMaxStamina;
     if(!isHeavyBtn){
-      gainStamina(LIGHT_ATTACK_STAMINA_REFUND);
-      logMsg('⚔ Momentum! +' + LIGHT_ATTACK_STAMINA_REFUND + ' Stamina');
+      gainStamina(LIGHT_ATTACK_STAMINA_REFUND + (tal.lightRefund || 0));
+      logMsg('⚔ Momentum! +' + (LIGHT_ATTACK_STAMINA_REFUND + (tal.lightRefund || 0)) + ' Stamina');
     }
     addUlt(isHeavyBtn ? ULT_GAIN.heavy : ULT_GAIN.light);
 
     monsterHp = Math.max(0, monsterHp - finalDmg);
+    talentHeal(finalDmg);
     monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
     monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
 
@@ -7838,13 +7977,14 @@
     let totalDmg = 0;
     let anyCrit = false;
     for(let i=0; i<hits; i++){
-      let dmg = computeAttackDamage(skill.minRatio / hits, skill.maxRatio / hits);
+      let dmg = Math.round(computeAttackDamage(skill.minRatio / hits, skill.maxRatio / hits) * (1 + (((heroStats.tal || {}).skillPct) || 0) / 100));
       if(comboPrimed) dmg = Math.round(dmg * SKILL_COMBO_DMG_MULT);
       const crit = Math.random() < critChance;
       const finalDmg = crit ? Math.floor(dmg*1.5) : dmg;
       totalDmg += finalDmg;
       anyCrit = anyCrit || crit;
       monsterHp = Math.max(0, monsterHp - finalDmg);
+      talentHeal(finalDmg);
     }
     // Inferno Burst releases every remaining tick of burn in one go
     let detonated = 0;
@@ -8061,6 +8201,8 @@
           gainStamina(PERFECT_DODGE_STAMINA_GAIN);
           logMsg('💨 Perfect dodge! +' + PERFECT_DODGE_STAMINA_GAIN + ' Stamina');
           addUlt(ULT_GAIN.dodge);
+          const dh = ((heroStats.tal || {}).dodgeHeal) || 0;
+          if(dh){ const hh = Math.max(1, Math.round(playerMaxHp * dh / 100)); playerHp = Math.min(playerMaxHp, playerHp + hh); playerHpFill.style.width = (playerHp / playerMaxHp * 100) + '%'; playerHpNumber.textContent = playerHp + '/' + playerMaxHp; logMsg('✨ Evasive Spirit restores ' + hh + ' HP.'); }
         } else {
           finalDmg = Math.round(mDmg * 0.4);
         }
@@ -8358,6 +8500,7 @@
 
   // green dot on the Craft tab whenever something can be crafted right now
   function updateCraftBadge(){
+    try{ updateTalentDot(); }catch(e){}
     try {
       const dot = document.getElementById('craftNavDot');
       if(!dot) return;
