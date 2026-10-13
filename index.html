@@ -1251,6 +1251,23 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- gear presets + expeditions ---------- */
+  .preset-row{ display:flex; gap:8px; margin:8px 14px 0 14px; }
+  .preset-card{ flex:1; min-width:0; padding:8px 6px; border:1.5px solid var(--line); border-radius:12px; background:linear-gradient(160deg, rgba(255,255,255,0.06), rgba(0,0,0,0.28)), var(--panel); text-align:center; }
+  .preset-card.active{ border-color:var(--amber); box-shadow:0 0 12px -4px var(--amber); }
+  .preset-name{ font-family:'Press Start 2P', monospace; font-size:8px; color:var(--amber); }
+  .preset-sub{ font-size:13px; color:var(--bone-dim); line-height:1.1; margin:5px 0 7px 0; min-height:2.2em; overflow:hidden; }
+  .preset-btns{ display:flex; gap:5px; }
+  .preset-btns div{ flex:1; font-family:'Press Start 2P', monospace; font-size:7px; padding:8px 2px; border:1.5px solid var(--line); border-radius:8px; background:var(--panel-2); color:var(--bone); cursor:pointer; }
+  .preset-btns div.go{ background:linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; border-color:#000; }
+  .preset-btns div.off{ opacity:0.4; cursor:default; }
+  .exp-banner{ border-color:#4fa36a; background:linear-gradient(135deg, rgba(79,163,106,0.16), rgba(0,0,0,0.28)); box-shadow:0 0 14px -6px #4fa36a; }
+  .exp-banner .mod-title{ color:#8fd9a8; }
+  .exp-banner .save-btn.go{ background:linear-gradient(180deg, #5fbf7e, #2f7a49); color:#fff; border-color:#000; }
+  .exp-chips{ display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; }
+  .exp-chip{ font-size:14px; padding:5px 10px; border:1.5px solid var(--line); border-radius:999px; background:var(--panel-2); color:var(--bone-dim); cursor:pointer; }
+  .exp-chip.on{ color:#0f130a; background:linear-gradient(180deg, #5fbf7e, #2f7a49); border-color:#000; }
+
   /* ---------- endless tower + relics ---------- */
   .tower-banner{ margin:8px 14px 0 14px; padding:9px 12px; border:1.5px solid #8a6cc9; border-radius:12px; background:linear-gradient(135deg, rgba(138,108,201,0.18), rgba(0,0,0,0.28)); box-shadow:0 0 14px -6px #8a6cc9; }
   .tower-banner .mod-title{ color:#c9b3ff; }
@@ -1919,6 +1936,7 @@
     <div class="mod-banner" id="modBanner"></div>
     <div class="diff-banner" id="diffBanner"></div>
     <div class="tower-banner" id="towerBanner"></div>
+    <div class="tower-banner exp-banner" id="expBanner"></div>
 
     <div class="featured pixel-frame">
       <span class="tag bounty" id="questTag">🏆 FEATURED BOUNTY</span>
@@ -2266,6 +2284,7 @@
 
     <div class="hero-stats-scroll">
       <div class="loadout" id="heroLoadoutPanel"></div>
+      <div class="preset-row" id="presetRow"></div>
 
       <div class="hero-level-card">
         <div class="hero-level-row">
@@ -3393,6 +3412,8 @@
   const DAILY_BONUS = { gold:400, crystal:1, items:[{category:'potion', key:'potion_health', qty:2}], xp:100 };
   const DAILY_ELEM_LABELS = { fire:'🔥 Fire', water:'💧 Water', wind:'💨 Wind', earth:'🪨 Earth', dark:'🌑 Dark', light:'✨ Light' };
   let dailyState = { day:'', quests:[], bonusClaimed:false };
+  let gearPresets = [null, null, null];                  // 3 saved equipment sets
+  let expedition = null, expSel = { element:'fire', dur:'30m' }; // idle expedition in progress, and the picker's selection
   let towerRun = null, towerBest = 0; // Endless Tower: the run in progress (not saved), and the best floor cleared
   let tutorialDone = false, tutIdx = 0; // has the new-player tutorial been seen?
   let hunterRp = 0, lastRankResult = null; // Hunter Rank points, and what the last win gave
@@ -4034,6 +4055,7 @@
     const mod = getDailyModifier();
     renderDiffBanner();
     renderTowerBanner();
+    renderExpBanner();
     el.innerHTML = '<div class="mod-title">DAILY MODIFIER</div>'
       + '<div class="mod-desc"><b>' + mod.title + '</b> — ' + mod.desc + '</div>'
       + '<div class="mod-note">Changes every day. Applies to all hunts.</div>'
@@ -4222,7 +4244,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -4291,6 +4313,19 @@
       restoreWeekly(data.weekly);
       hunterRp = Math.max(0, parseInt(data.rank, 10) || 0);
       towerBest = Math.max(0, parseInt(data.tower, 10) || 0);
+      gearPresets = [null, null, null];
+      if(Array.isArray(data.presets)){
+        data.presets.slice(0, 3).forEach((pr, i) => {
+          if(!pr || typeof pr !== 'object') return;
+          const clean = {};
+          ['weapon', 'armor', 'accessory'].forEach(c => { clean[c] = Array.isArray(pr[c]) ? pr[c].filter(k => typeof k === 'string') : []; });
+          gearPresets[i] = clean;
+        });
+      }
+      expedition = null;
+      if(data.expedition && typeof data.expedition === 'object' && typeof data.expedition.start === 'number' && typeof data.expedition.dur === 'string' && typeof data.expedition.element === 'string'){
+        expedition = { start: data.expedition.start, dur: data.expedition.dur, element: data.expedition.element };
+      }
       if(data.food && typeof data.food === 'object'){
         foodStock = {};
         Object.keys(data.food.stock || {}).forEach(k => { const n = parseInt(data.food.stock[k], 10); if(n > 0) foodStock[k] = n; });
@@ -5080,6 +5115,7 @@
     renderHeroLevelCard();
 
     try{ renderRankPanel(); }catch(e){}
+    try{ renderPresetRow(); }catch(e){}
     try{
       const setPanel = document.getElementById('heroSetPanel');
       if(setPanel){
@@ -9309,6 +9345,161 @@
 
   document.getElementById('towerNextBtn').addEventListener('click', openRelicChoice);
   document.getElementById('towerEndBtn').addEventListener('click', () => { endTower('ended'); goTo('screen-quest'); });
+
+  // ================= GEAR PRESETS =================
+  // Three saved equipment sets (weapon, armor and accessory/talisman). Handy with set
+  // bonuses and element hunting: swap a whole loadout with one tap.
+  function currentGearKeys(){
+    const o = {};
+    ['weapon', 'armor', 'accessory'].forEach(c => { o[c] = ITEMS[c].filter(i => i.equipped).map(i => i.key); });
+    return o;
+  }
+  function gearKeysSig(o){ return ['weapon', 'armor', 'accessory'].map(c => (o[c] || []).slice().sort().join(',')).join('|'); }
+
+  function renderPresetRow(){
+    const row = document.getElementById('presetRow');
+    if(!row) return;
+    const nowSig = gearKeysSig(currentGearKeys());
+    let html = '';
+    for(let i = 0; i < 3; i++){
+      const pr = gearPresets[i];
+      let sub = 'Empty';
+      if(pr){
+        const w = ITEMS.weapon.find(it => (pr.weapon || []).indexOf(it.key) !== -1);
+        sub = (w ? w.name : 'No weapon') + '<br>+' + ((pr.armor || []).length + (pr.accessory || []).length) + ' pieces';
+      }
+      html += '<div class="preset-card' + (pr && gearKeysSig(pr) === nowSig ? ' active' : '') + '"><div class="preset-name">PRESET ' + (i + 1) + '</div>'
+        + '<div class="preset-sub">' + sub + '</div>'
+        + '<div class="preset-btns"><div data-preset-save="' + i + '">SAVE</div><div class="' + (pr ? 'go' : 'off') + '" data-preset-load="' + i + '">EQUIP</div></div></div>';
+    }
+    row.innerHTML = html;
+    row.querySelectorAll('[data-preset-save]').forEach(b => b.addEventListener('click', () => savePreset(parseInt(b.dataset.presetSave, 10))));
+    row.querySelectorAll('[data-preset-load]').forEach(b => b.addEventListener('click', () => loadPreset(parseInt(b.dataset.presetLoad, 10))));
+  }
+
+  function savePreset(i){
+    gearPresets[i] = currentGearKeys();
+    saveGame();
+    renderPresetRow();
+    showSellToast('PRESET ' + (i + 1) + ' SAVED', 'Your current equipment was saved.', null);
+  }
+
+  function loadPreset(i){
+    const pr = gearPresets[i];
+    if(!pr) return;
+    let missing = 0;
+    ['weapon', 'armor', 'accessory'].forEach(c => {
+      const wanted = pr[c] || [];
+      const owned = ITEMS[c].filter(it => wanted.indexOf(it.key) !== -1 && !it.locked);
+      missing += wanted.length - owned.length;
+      if(wanted.length && !owned.length) return; // nothing from the preset is left in this slot: keep what you're wearing
+      ITEMS[c].forEach(it => { it.equipped = !it.locked && wanted.indexOf(it.key) !== -1; });
+    });
+    renderLoadout();
+    renderInventory(currentCategory);
+    renderHeroStats();
+    saveGame();
+    showSellToast('PRESET ' + (i + 1) + ' EQUIPPED', missing ? missing + ' piece(s) are no longer owned and were skipped.' : 'Loadout swapped.', null);
+  }
+
+  // ================= IDLE EXPEDITIONS =================
+  // Send the hero out for 30 minutes to 8 hours while you are away. The haul comes from
+  // the loot tables of monsters of the element you choose, so it feeds your crafting.
+  // One expedition at a time. It runs on real time (the device clock).
+  function expeditionDurations(){
+    return {
+      '30m': { ms: 30 * 60000,   label:'30 MIN',  rolls:4,  gold:100,  xp:40,  crystal:0 },
+      '2h':  { ms: 2 * 3600000,  label:'2 HOURS', rolls:14, gold:350,  xp:140, crystal:0 },
+      '8h':  { ms: 8 * 3600000,  label:'8 HOURS', rolls:50, gold:1200, xp:500, crystal:1 }
+    };
+  }
+  function expeditionElements(){
+    const out = [];
+    Object.keys(MONSTERS).forEach(k => { const e = MONSTERS[k].element; if(e && DAILY_ELEM_LABELS[e] && out.indexOf(e) === -1) out.push(e); });
+    return out;
+  }
+  function expeditionLeftMs(){
+    if(!expedition) return 0;
+    const d = expeditionDurations()[expedition.dur];
+    return d ? Math.max(0, expedition.start + d.ms - Date.now()) : 0;
+  }
+  function fmtLeft(ms){
+    const m = Math.ceil(ms / 60000);
+    return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + 'm';
+  }
+
+  function renderExpBanner(){
+    const el = document.getElementById('expBanner');
+    if(!el) return;
+    const durs = expeditionDurations();
+    let html = '<div class="mod-title">🧭 EXPEDITION</div>';
+    if(expedition){
+      const d = durs[expedition.dur] || durs['30m'];
+      const done = expeditionLeftMs() <= 0;
+      html += '<div class="mod-desc">' + DAILY_ELEM_LABELS[expedition.element] + ' expedition (' + d.label + '): '
+        + (done ? '<b>complete!</b> Your hero is back with the haul.' : 'returns in <b id="expTimer">' + fmtLeft(expeditionLeftMs()) + '</b>.') + '</div>'
+        + '<div class="save-btns">' + (done ? '<div class="save-btn go" id="expCollectBtn">COLLECT</div>' : '<div class="save-btn" id="expCancelBtn">CANCEL</div>') + '</div>';
+    } else {
+      const els = expeditionElements();
+      if(els.indexOf(expSel.element) === -1) expSel.element = els[0] || 'fire';
+      html += '<div class="mod-desc">Send your hero out while you are away. Pick an element to bring back its monster materials. No ticket needed.</div>'
+        + '<div class="exp-chips">' + els.map(e => '<div class="exp-chip' + (expSel.element === e ? ' on' : '') + '" data-exp-el="' + e + '">' + DAILY_ELEM_LABELS[e] + '</div>').join('') + '</div>'
+        + '<div class="exp-chips">' + Object.keys(durs).map(k => '<div class="exp-chip' + (expSel.dur === k ? ' on' : '') + '" data-exp-dur="' + k + '">' + durs[k].label + '</div>').join('') + '</div>'
+        + '<div class="save-btns"><div class="save-btn go" id="expStartBtn">SEND HERO</div></div>';
+    }
+    el.innerHTML = html;
+    el.querySelectorAll('[data-exp-el]').forEach(c => c.addEventListener('click', () => { expSel.element = c.dataset.expEl; renderExpBanner(); }));
+    el.querySelectorAll('[data-exp-dur]').forEach(c => c.addEventListener('click', () => { expSel.dur = c.dataset.expDur; renderExpBanner(); }));
+    const st = document.getElementById('expStartBtn'); if(st) st.addEventListener('click', startExpedition);
+    const co = document.getElementById('expCollectBtn'); if(co) co.addEventListener('click', collectExpedition);
+    const ca = document.getElementById('expCancelBtn'); if(ca) ca.addEventListener('click', () => {
+      if(confirm('Cancel the expedition? You will not get any rewards.')){ expedition = null; saveGame(); renderExpBanner(); }
+    });
+  }
+
+  function startExpedition(){
+    if(expedition) return;
+    expedition = { start: Date.now(), dur: expSel.dur, element: expSel.element };
+    saveGame();
+    renderExpBanner();
+    showSellToast('EXPEDITION STARTED', DAILY_ELEM_LABELS[expSel.element] + ' · ' + expeditionDurations()[expSel.dur].label, null);
+  }
+
+  function collectExpedition(){
+    if(!expedition || expeditionLeftMs() > 0) return;
+    const d = expeditionDurations()[expedition.dur];
+    const keys = Object.keys(MONSTERS).filter(k => MONSTERS[k].element === expedition.element && !bossConfig(MONSTERS[k]));
+    const bag = {};
+    for(let i = 0; i < d.rolls && keys.length; i++){
+      const mm = MONSTERS[keys[Math.floor(Math.random() * keys.length)]];
+      (mm.loot || []).forEach(e => {
+        if(Math.random() <= Math.min(1, e.chance * 0.8)) bag[e.key] = (bag[e.key] || 0) + rollQty(e.min, e.max);
+      });
+    }
+    const lvScale = 1 + Math.min(1, 0.03 * (heroLevel - 1)); // a higher-level hero brings back more gold
+    const bundle = {
+      gold: Math.round(d.gold * lvScale * (0.9 + Math.random() * 0.2)),
+      crystal: d.crystal,
+      items: Object.keys(bag).filter(k => ITEMS.material.some(m => m.key === k)).map(k => ({ category:'material', key:k, qty:bag[k] }))
+    };
+    expedition = null;
+    grantBundle(bundle);
+    const text = bundleEntries(bundle).slice(0, 4).map(e => e.label).join(' · ') + (bundle.items.length > 3 ? ' …' : '');
+    saveGame();
+    renderExpBanner();
+    showSellToast('EXPEDITION COMPLETE', text, null);
+    afterDailyClaim(grantBonusXp(d.xp));
+  }
+
+  // keep the countdown ticking while the Quest Board is open, and flip to COLLECT when done
+  setInterval(() => {
+    if(!expedition) return;
+    const qs = document.getElementById('screen-quest');
+    if(!qs || !qs.classList.contains('active')) return;
+    const t = document.getElementById('expTimer');
+    if(expeditionLeftMs() <= 0) renderExpBanner();
+    else if(t) t.textContent = fmtLeft(expeditionLeftMs());
+  }, 1000);
 
   // ---------- daily quests: boot + midnight rollover ----------
   // Runs last on purpose: quest generation reads MONSTERS, which loadGame()
