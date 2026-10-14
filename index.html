@@ -1251,6 +1251,18 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- companion pets ---------- */
+  .hero-stats-scroll[data-htab="pet"] > .ht:not(.ht-pet){ display:none !important; }
+  #heroTabs .qb-tab{ font-size:6px; padding:10px 1px; }
+  .pet-head{ display:flex; align-items:center; gap:10px; }
+  .pet-mini{ display:inline-block; width:20px; height:20px; vertical-align:middle; margin:-4px 5px -4px 0; background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; }
+  .pet-ic{ width:60px; height:60px; flex-shrink:0; background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; }
+  .pet-name{ font-size:18px; color:var(--bone); line-height:1.1; }
+  .pet-name small{ display:block; font-family:'Press Start 2P', monospace; font-size:7px; color:var(--amber); margin-top:3px; }
+  .pet-feed{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .pet-feed div{ font-size:14px; padding:6px 10px; border:1.5px solid var(--line); border-radius:999px; background:var(--panel-2); color:var(--bone); cursor:pointer; }
+  .pet-feed div:active{ border-color:var(--amber); }
+
   /* ---------- boss barrier ---------- */
   .affix-chip.barrier{ border-color:#6fb7ff; color:#9fd0ff; }
   .affix-chip.stunned{ border-color:var(--amber); color:var(--amber); animation: cgReadyPulse 0.8s ease-in-out infinite; }
@@ -2373,6 +2385,9 @@
       <div class="list-label ht ht-skills"><span>SKILLS</span></div>
       <div class="skills-panel ht ht-skills" id="heroSkillsPanel"></div>
 
+      <div class="list-label ht ht-pet"><span>COMPANION</span></div>
+      <div class="set-panel ht ht-pet" id="heroPetPanel"></div>
+
       <div class="list-label ht ht-stats"><span>ELEMENTAL RESISTANCE</span></div>
       <div class="resist-list ht ht-stats" id="heroResistList"></div>
 
@@ -3476,6 +3491,8 @@
   let dailyState = { day:'', quests:[], bonusClaimed:false };
   let heroTab = 'stats'; // which tab of the Hero screen is showing
   let qbOpen = null; // which quest-board info panel is expanded (null = all collapsed)
+  let petState = { owned:{}, active:null }; // adopted pets { key: {lvl, xp} } and the one fighting with you
+  let petShield = 0, petLastTurn = -1;      // Stonepup's shield, and the last enemy turn a pet acted on
   let runeStock = {};      // 'might:1' -> how many of that rune you hold (tier 1-3)
   let socketPick = null;   // which socket of the open item sheet is being filled
   let talents = [null, null, null, null, null, null]; // chosen talent (0-2) for each tier, null = not chosen yet
@@ -4317,7 +4334,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, pets: petState, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -4392,6 +4409,15 @@
       if(Array.isArray(data.talents)) data.talents.slice(0, 6).forEach((c, i) => { if(c === 0 || c === 1 || c === 2) talents[i] = c; });
       runeStock = {};
       Object.keys(data.runes || {}).forEach(k => { const n = parseInt(data.runes[k], 10); if(n > 0 && runeParse(k)) runeStock[k] = n; });
+      petState = { owned:{}, active:null };
+      if(data.pets && typeof data.pets === 'object'){
+        Object.keys(data.pets.owned || {}).forEach(k => {
+          const o = data.pets.owned[k];
+          if(!petDefs()[k] || !o) return;
+          petState.owned[k] = { lvl: Math.min(10, Math.max(1, parseInt(o.lvl, 10) || 1)), xp: Math.max(0, parseInt(o.xp, 10) || 0) };
+        });
+        if(data.pets.active && petState.owned[data.pets.active]) petState.active = data.pets.active;
+      }
       gearPresets = [null, null, null];
       if(Array.isArray(data.presets)){
         data.presets.slice(0, 3).forEach((pr, i) => {
@@ -5174,6 +5200,185 @@
     showSellToast('RUNE SOCKETED', runeName(key) + ' — ' + runeEffect(key), runeTypes()[runeParse(key).type].img);
   }
 
+  // ================= COMPANION PETS =================
+  // Adopt a pet (materials + gold), set one as your companion, and it acts on every 3rd
+  // enemy turn. Pets level up from your hunt wins and from meals you feed them (max level 10).
+  // Plain functions (no top-level consts) so they are safe to call while loading.
+  function petDefs(){
+    return {
+      ember: { name:'Emberfox',  icon:'🦊', img:'assets/pet_ember.webp', element:'fire',  mat:'material_emberfang_fang',    blurb:'Strikes the enemy' },
+      tide:  { name:'Mistotter', icon:'🦦', img:'assets/pet_tide.webp', element:'water', mat:'material_aquafin_scale',     blurb:'Heals you' },
+      gale:  { name:'Galehawk',  icon:'🦅', img:'assets/pet_gale.webp', element:'wind',  mat:'material_stormwing_feather', blurb:'Restores your stamina' },
+      stone: { name:'Stonepup',  icon:'🐢', img:'assets/pet_stone.webp', element:'earth', mat:'material_rockhide_plating',  blurb:'Shields you from damage' },
+      shade: { name:'Shadowcat', icon:'🐈', img:'assets/pet_shade.webp', element:'dark',  mat:'material_shadow_pelt',       blurb:'Bites and drains HP' },
+      lumen: { name:'Lumiowl',   icon:'🦉', img:'assets/pet_lumen.webp', element:'light', mat:'material_lumen_dust',        blurb:'Charges your ULT and cures poison' }
+    };
+  }
+  function petAdoptCost(){ return { gold:800, qty:8 }; }
+  function petXpNeed(lvl){ return 5 * lvl; }
+  function petMult(lvl){ return 1 + 0.12 * (lvl - 1); }
+  function petAbilityText(key, lvl){
+    const m = petMult(lvl);
+    return {
+      ember: 'Every 3 turns: strikes for ' + Math.round(35 * m) + '-' + Math.round(50 * m) + '% of your attack',
+      tide:  'Every 3 turns: heals you for ' + Math.round(8 * m) + '% max HP',
+      gale:  'Every 3 turns: restores ' + Math.round(16 * m) + ' stamina',
+      stone: 'Every 3 turns: a shield worth ' + Math.round(10 * m) + '% max HP',
+      shade: 'Every 3 turns: bites for ' + Math.round(30 * m) + '-' + Math.round(45 * m) + '% attack and heals you for half',
+      lumen: 'Every 3 turns: +' + Math.round(14 * m) + '% ULT gauge and cures poison'
+    }[key] || '';
+  }
+
+  function addPetXp(key, amt){
+    const st = petState.owned[key];
+    if(!st || st.lvl >= 10) return 0;
+    st.xp += amt;
+    let ups = 0;
+    while(st.lvl < 10 && st.xp >= petXpNeed(st.lvl)){ st.xp -= petXpNeed(st.lvl); st.lvl++; ups++; }
+    if(st.lvl >= 10) st.xp = 0;
+    return ups;
+  }
+  function awardPetXp(){
+    const key = petState.active;
+    if(!key || !petState.owned[key]) return;
+    const ups = addPetXp(key, 1);
+    if(ups){
+      const d = petDefs()[key], lv = petState.owned[key].lvl;
+      setTimeout(() => showAchToast({ icon:d.icon, name:d.name + ' reached level ' + lv, toastTitle:'PET LEVEL UP', toastSub:petAbilityText(key, lv) }), 2200);
+    }
+  }
+
+  // runs at the start of your turn; returns true if the pet's attack ended the fight
+  function petAssist(){
+    const key = petState.active;
+    const st = key && petState.owned[key];
+    if(!st || fightOver) return false;
+    if(monsterTurnCount <= 0 || monsterTurnCount % 3 !== 0 || petLastTurn === monsterTurnCount) return false;
+    petLastTurn = monsterTurnCount;
+    const d = petDefs()[key], m = petMult(st.lvl);
+    const refreshMonster = () => {
+      monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
+      monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
+    };
+    const heal = (n) => {
+      playerHp = Math.min(playerMaxHp, playerHp + n);
+      playerHpFill.style.width = (playerHp / playerMaxHp * 100) + '%';
+      playerHpNumber.textContent = playerHp + '/' + playerMaxHp;
+    };
+    const strike = (lo, hi) => {
+      const dmg = computeAttackDamage(lo * m, hi * m);
+      monsterHp = Math.max(0, monsterHp - barrierAbsorb(dmg, false));
+      refreshMonster();
+      flashMonsterHit(false);
+      spawnDamage(dmg, false, false);
+      return dmg;
+    };
+    if(key === 'ember'){
+      logMsg(d.icon + ' ' + d.name + ' strikes! -' + strike(0.35, 0.50) + ' HP');
+    } else if(key === 'shade'){
+      const dmg = strike(0.30, 0.45), back = Math.max(1, Math.round(dmg / 2));
+      heal(back);
+      logMsg(d.icon + ' ' + d.name + ' bites for ' + dmg + ' and heals you for ' + back + '.');
+    } else if(key === 'tide'){
+      const n = Math.max(1, Math.round(playerMaxHp * 0.08 * m));
+      heal(n);
+      logMsg(d.icon + ' ' + d.name + ' heals you for ' + n + ' HP.');
+    } else if(key === 'gale'){
+      const n = Math.round(16 * m);
+      gainStamina(n);
+      logMsg(d.icon + ' ' + d.name + ' restores ' + n + ' stamina.');
+    } else if(key === 'stone'){
+      petShield = Math.max(petShield, Math.round(playerMaxHp * 0.10 * m));
+      logMsg(d.icon + ' ' + d.name + ' raises a shield (' + petShield + ').');
+    } else if(key === 'lumen'){
+      const n = Math.round(14 * m);
+      addUlt(n);
+      poisonTurnsLeft = 0;
+      logMsg(d.icon + ' ' + d.name + ' gives you +' + n + '% ULT charge and cures poison.');
+    }
+    renderStatusBadges();
+    if(monsterHp <= 0 && !fightOver){ triggerVictory(); return true; }
+    return false;
+  }
+
+  // ---- hero screen: PET tab ----
+  function petMatInfo(key){
+    const d = petDefs()[key];
+    const mi = ITEMS.material.find(i => i.key === d.mat);
+    return { name: mi ? mi.name : d.mat, have: mi ? (mi.qty || 0) : 0, item: mi };
+  }
+  function renderPetPanel(){
+    const el = document.getElementById('heroPetPanel');
+    if(!el) return;
+    const defs = petDefs();
+    const act = petState.active && petState.owned[petState.active] ? petState.active : null;
+    let html = '';
+    if(act){
+      const d = defs[act], st = petState.owned[act];
+      const maxed = st.lvl >= 10;
+      const pct = maxed ? 100 : Math.round(st.xp / petXpNeed(st.lvl) * 100);
+      const meals = foodDishes().filter(x => (foodStock[x.key] || 0) > 0);
+      const xpFor = { common:4, uncommon:6, rare:8, epic:12 };
+      html += '<div class="set-card active"><div class="pet-head"><div class="pet-ic" style="background-image:url(\'' + d.img + '\')"></div>'
+        + '<div class="pet-name">' + d.name + '<small>LEVEL ' + st.lvl + (maxed ? ' · MAX' : '') + ' · ACTIVE</small></div></div>'
+        + '<div class="ach-track" style="margin-top:8px"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
+        + '<div class="set-tier">' + (maxed ? 'Max level reached.' : st.xp + ' / ' + petXpNeed(st.lvl) + ' XP · +1 XP for every hunt you win') + '</div>'
+        + '<div class="set-tier on">' + petAbilityText(act, st.lvl) + '</div>'
+        + (!maxed && meals.length ? '<div class="set-tier">Feed a meal for bonus XP:</div><div class="pet-feed">' + meals.map(x => '<div data-pet-feed="' + x.key + '">' + x.icon + ' ' + x.name + ' ×' + foodStock[x.key] + ' (+' + (xpFor[x.rarity] || 4) + ')</div>').join('') + '</div>' : '')
+        + '</div>';
+    } else {
+      html += '<div class="set-empty">No companion yet. Adopt one below. It fights alongside you and acts every 3rd enemy turn.</div>';
+    }
+    Object.keys(defs).forEach(k => {
+      if(k === act) return;
+      const d = defs[k], owned = petState.owned[k];
+      if(owned){
+        html += '<div class="set-card"><div class="pet-head"><div class="pet-ic" style="background-image:url(\'' + d.img + '\')"></div><div class="pet-name">' + d.name + '<small>LEVEL ' + owned.lvl + '</small></div></div>'
+          + '<div class="set-tier">' + petAbilityText(k, owned.lvl) + '</div>'
+          + '<div class="save-btns"><div class="save-btn go" data-pet-active="' + k + '">SET ACTIVE</div></div></div>';
+      } else {
+        const c = petAdoptCost(), mi = petMatInfo(k);
+        const ok = mi.have >= c.qty && playerGold >= c.gold;
+        html += '<div class="set-card"><div class="pet-head"><div class="pet-ic" style="opacity:0.55; background-image:url(\'' + d.img + '\')"></div><div class="pet-name">' + d.name + '<small>' + d.element.toUpperCase() + ' · ' + d.blurb.toUpperCase() + '</small></div></div>'
+          + '<div class="set-tier">' + petAbilityText(k, 1) + '</div>'
+          + '<div class="set-tier">Adopt: ' + mi.name + ' ' + mi.have + '/' + c.qty + ' · ' + c.gold + ' gold</div>'
+          + '<div class="save-btns"><div class="save-btn' + (ok ? ' go' : '') + '" style="' + (ok ? '' : 'opacity:0.45') + '" data-pet-adopt="' + k + '">ADOPT</div></div></div>';
+      }
+    });
+    el.innerHTML = html;
+    el.querySelectorAll('[data-pet-adopt]').forEach(b => b.addEventListener('click', () => adoptPet(b.dataset.petAdopt)));
+    el.querySelectorAll('[data-pet-active]').forEach(b => b.addEventListener('click', () => { petState.active = b.dataset.petActive; saveGame(); renderPetPanel(); }));
+    el.querySelectorAll('[data-pet-feed]').forEach(b => b.addEventListener('click', () => feedPet(b.dataset.petFeed)));
+  }
+  function adoptPet(key){
+    const d = petDefs()[key];
+    if(!d || petState.owned[key]) return;
+    const c = petAdoptCost(), mi = petMatInfo(key);
+    if(mi.have < c.qty || playerGold < c.gold){ showSellToast('CANNOT ADOPT YET', 'You need ' + c.qty + '× ' + mi.name + ' and ' + c.gold + ' gold.', null); return; }
+    mi.item.qty = Math.max(0, (mi.item.qty || 0) - c.qty);
+    playerGold -= c.gold;
+    petState.owned[key] = { lvl:1, xp:0 };
+    if(!petState.active) petState.active = key;
+    SFX.buy();
+    updateGoldChip();
+    saveGame();
+    renderPetPanel();
+    showSellToast('NEW COMPANION', d.name + ' joined you!', d.img);
+  }
+  function feedPet(dishKey){
+    const key = petState.active, st = key && petState.owned[key];
+    if(!st || st.lvl >= 10 || !(foodStock[dishKey] > 0)) return;
+    const dish = foodDish(dishKey);
+    const xp = { common:4, uncommon:6, rare:8, epic:12 }[dish.rarity] || 4;
+    foodStock[dishKey] -= 1;
+    if(foodStock[dishKey] <= 0) delete foodStock[dishKey];
+    const ups = addPetXp(key, xp);
+    SFX.buy();
+    saveGame();
+    renderPetPanel();
+    showSellToast(ups ? 'PET LEVEL UP!' : 'YUM!', petDefs()[key].name + (ups ? ' is now level ' + st.lvl : ' gained ' + xp + ' XP'), dish.img);
+  }
+
   // ================= TALENTS =================
   // Every 5 levels (5, 10 ... 30) you pick ONE of three passive perks for that tier.
   // Choices are permanent until you pay to reset them. Plain functions (no top-level
@@ -5232,7 +5437,7 @@
     const el = document.getElementById('heroTabs');
     if(!el) return;
     const pending = talentPending() > 0;
-    const tabs = [['stats','📊 STATS',''], ['gear','🛡 GEAR',''], ['talents','⭐ TALENTS' + (pending ? ' •' : ''), pending ? ' alert' : ''], ['skills','✨ SKILLS','']];
+    const tabs = [['stats','📊 STATS',''], ['gear','🛡 GEAR',''], ['talents','⭐ TALENTS' + (pending ? ' •' : ''), pending ? ' alert' : ''], ['skills','✨ SKILLS',''], ['pet','🐾 PET','']];
     el.innerHTML = tabs.map(t => '<div class="qb-tab' + (heroTab === t[0] ? ' on' : '') + t[2] + '" data-htab-go="' + t[0] + '">' + t[1] + '</div>').join('');
     const sc = document.querySelector('#screen-hero .hero-stats-scroll');
     if(sc) sc.dataset.htab = heroTab;
@@ -5520,6 +5725,7 @@
     renderHeroLevelCard();
 
     try{ renderTalentPanel(); updateTalentDot(); renderHeroTabs(); }catch(e){}
+    try{ renderPetPanel(); }catch(e){}
     try{ renderRankPanel(); }catch(e){}
     try{ renderPresetRow(); }catch(e){}
     try{
@@ -7443,6 +7649,10 @@
     if(poisonTurnsLeft > 0){
       html += '<div class="status-badge poison">☠ POISON x' + poisonTurnsLeft + '</div>';
     }
+    if(petState.active && petDefs()[petState.active]){
+      const pd = petDefs()[petState.active];
+      html += '<div class="status-badge resist"><span class="pet-mini" style="background-image:url(\'' + pd.img + '\')"></span>' + pd.name.toUpperCase() + ' · ' + (3 - (monsterTurnCount % 3)) + '</div>';
+    }
     if(huntMeal && foodDish(huntMeal)){
       html += '<div class="status-badge resist">🍲 ' + foodDish(huntMeal).name.toUpperCase() + '</div>';
     }
@@ -7887,6 +8097,7 @@
     bossBarrierMax = bossConfig(currentMonster) ? Math.round(monsterMaxHp * 0.2) : 0;
     bossBarrier = bossBarrierMax; bossStunned = false;
     updateBarrierRow();
+    petShield = 0; petLastTurn = -1;
     if(autoMode) setAutoMode(false); // auto is opt-in per hunt
     renderStatusBadges();
     renderMonsterStatusBadges();
@@ -7925,6 +8136,11 @@
   // ending the fight — that's the item's whole point, so it doesn't need
   // to be selected manually from the item menu.
   function applyDamageToPlayer(amount){
+    if(amount > 0 && petShield > 0){ // Stonepup's shield soaks the hit first
+      const soaked = Math.min(petShield, amount);
+      petShield -= soaked; amount -= soaked;
+      logMsg('🛡 Your companion absorbs ' + soaked + ' damage!');
+    }
     if(amount > 0){
       fightTookDamage = true;
       playerHp = Math.max(0, playerHp - amount);
@@ -8037,6 +8253,7 @@
     dailyCollect = [];
     if(huntDifficulty !== 'normal' && !towerRun) weeklyProgress('hardWins'); // Hard/Nightmare win
     lastRankResult = awardRankXp(loot);
+    awardPetXp();
     if(towerRun) towerFloorCleared();   // daily quests finished by this kill are listed on the reward screen instead of toasting
     grantLoot(loot);
     const xpResult = grantXp(currentMonsterKey, loot.bounty);
@@ -8445,6 +8662,7 @@
     // end the fight (or trigger a Phoenix revive) on its own
     const poisonResult = tickPoison();
     if(poisonResult === 'defeated') return;
+    if(petAssist()) return; // the companion acts every 3rd enemy turn; it can even finish the fight
 
     turn = 'player';
     playerDodging = false;
@@ -8475,6 +8693,7 @@
     if(turnCounterEl) turnCounterEl.textContent = 'TURN ' + Math.min(huntTurnCount, MAX_HUNT_TURNS) + '/' + MAX_HUNT_TURNS;
     updateSkillButton(); // the combo window depends on the turn count that was just bumped
     updateIntentChip();
+    renderStatusBadges();
     if(autoMode) scheduleAuto();
   }
 
