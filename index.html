@@ -1291,7 +1291,8 @@
   .hero-stats-scroll .set-panel{ margin-left:14px; margin-right:14px; }
 
   /* ---------- quest board: collapsible info panels ---------- */
-  #modBanner, #diffBanner, #towerBanner, #expBanner{ display:none; }
+  #modBanner, #diffBanner, #towerBanner, #expBanner, #eventBanner{ display:none; }
+  #screen-quest[data-qb="event"] #eventBanner{ display:block; }
   #screen-quest[data-qb="mod"] #modBanner,
   #screen-quest[data-qb="diff"] #diffBanner,
   #screen-quest[data-qb="tower"] #towerBanner,
@@ -1299,6 +1300,9 @@
   .qb-tabs{ display:flex; gap:6px; margin:8px 14px 0 14px; }
   .qb-tab{ flex:1; min-width:0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:'Press Start 2P', monospace; font-size:7px; padding:10px 2px; border:1.5px solid var(--line); border-radius:999px; background:linear-gradient(160deg, rgba(255,255,255,0.06), rgba(0,0,0,0.25)), var(--panel); color:var(--bone-dim); cursor:pointer; }
   .qb-tab.on{ color:#1a1006; background:linear-gradient(180deg, var(--amber), #c9781f); border-color:#000; box-shadow:0 0 12px -4px var(--amber); }
+  .event-banner{ border-color:var(--amber); background:linear-gradient(135deg, rgba(242,169,59,0.18), rgba(0,0,0,0.28)); box-shadow:0 0 14px -6px var(--amber); }
+  .event-banner .mod-title{ color:var(--amber); }
+  .event-banner .save-btn.go{ background:linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; border-color:#000; }
   .qb-tab.alert{ border-color:var(--moss); color:var(--moss); animation: cgReadyPulse 1.6s ease-in-out infinite; }
 
   /* ---------- talents ---------- */
@@ -2001,6 +2005,7 @@
     <div class="diff-banner" id="diffBanner"></div>
     <div class="tower-banner" id="towerBanner"></div>
     <div class="tower-banner exp-banner" id="expBanner"></div>
+    <div class="tower-banner event-banner" id="eventBanner"></div>
 
     <div class="featured pixel-frame">
       <span class="tag bounty" id="questTag">🏆 FEATURED BOUNTY</span>
@@ -3491,6 +3496,8 @@
   let dailyState = { day:'', quests:[], bonusClaimed:false };
   let heroTab = 'stats'; // which tab of the Hero screen is showing
   let qbOpen = null; // which quest-board info panel is expanded (null = all collapsed)
+  let eventState = { week:'', kills:0 };                 // weekly event boss: kills this week
+  let eventFight = false, eventStartPending = false;   // is the current fight the event boss?
   let petState = { owned:{}, active:null }; // adopted pets { key: {lvl, xp} } and the one fighting with you
   let petShield = 0, petLastTurn = -1;      // Stonepup's shield, and the last enemy turn a pet acted on
   let runeStock = {};      // 'might:1' -> how many of that rune you hold (tier 1-3)
@@ -4047,10 +4054,12 @@
     for(let i = 0; i < nAffix && pool.length; i++){
       huntAffixes.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     }
+    if(eventFight) huntAffixes = eventAffixKeys().slice(); // the week's fixed affixes
     const row = document.getElementById('monsterAffixRow');
     if(!row) return;
     let html = '';
-    if(towerRun) html += '<span class="affix-chip diff-nightmare">🗼 FLOOR ' + towerRun.floor + '</span>';
+    if(eventFight) html += '<span class="affix-chip diff-nightmare">👑 EVENT BOSS</span>';
+    else if(towerRun) html += '<span class="affix-chip diff-nightmare">🗼 FLOOR ' + towerRun.floor + '</span>';
     else if(huntDifficulty !== 'normal') html += '<span class="affix-chip diff-' + huntDifficulty + '">' + dd.label + '</span>';
     huntAffixes.forEach(a => { const d = affixDefs()[a]; html += '<span class="affix-chip">' + d.icon + ' ' + d.name + '</span>'; });
     row.innerHTML = html;
@@ -4112,12 +4121,14 @@
         const f = towerRun.floor - 1;
         base.hp *= 1 + 0.15 * f; base.mDmg *= 1 + 0.07 * f; base.defMult *= 1 + 0.03 * f;
         base.gold *= 1 + 0.05 * f; base.drop *= 1 + 0.02 * Math.min(f, 25);
+      } else if(eventFight){ // weekly event boss: tougher, richer, ignores the Hard/Nightmare setting
+        base.hp *= 2.0; base.mDmg *= 1.35; base.defMult *= 1.2; base.gold *= 1.5; base.drop *= 1.5;
       } else {
         base.hp *= dd.hp; base.mDmg *= dd.atk; base.defMult *= dd.def;
         base.gold *= dd.gold; base.drop *= dd.drop; base.crystal += dd.crystal;
       }
       base.gold *= 1 + 0.01 * hunterRankLevel(); // Hunter Rank economy bonus
-      if(huntDifficulty !== 'normal' && !towerRun){ const sb = 1 + 0.05 * Math.min(huntStreak, 8); base.gold *= sb; base.drop *= sb; } // win-streak bonus, up to +40%
+      if(huntDifficulty !== 'normal' && !towerRun && !eventFight){ const sb = 1 + 0.05 * Math.min(huntStreak, 8); base.gold *= sb; base.drop *= sb; } // win-streak bonus, up to +40%
       (huntAffixes || []).forEach(a => {
         base.gold *= 1.12; base.drop *= 1.1; // every elite affix pays a little extra
         if(a === 'armored') base.defMult *= 1.5;
@@ -4145,6 +4156,7 @@
     renderDiffBanner();
     renderTowerBanner();
     renderExpBanner();
+    renderEventBanner();
     renderQbTabs();
     el.innerHTML = '<div class="mod-title">DAILY MODIFIER</div>'
       + '<div class="mod-desc"><b>' + mod.title + '</b> — ' + mod.desc + '</div>'
@@ -4334,7 +4346,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, pets: petState, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, event: eventState, pets: petState, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -4409,6 +4421,8 @@
       if(Array.isArray(data.talents)) data.talents.slice(0, 6).forEach((c, i) => { if(c === 0 || c === 1 || c === 2) talents[i] = c; });
       runeStock = {};
       Object.keys(data.runes || {}).forEach(k => { const n = parseInt(data.runes[k], 10); if(n > 0 && runeParse(k)) runeStock[k] = n; });
+      eventState = { week:'', kills:0 };
+      if(data.event && typeof data.event.week === 'string') eventState = { week: data.event.week, kills: Math.max(0, parseInt(data.event.kills, 10) || 0) };
       petState = { owned:{}, active:null };
       if(data.pets && typeof data.pets === 'object'){
         Object.keys(data.pets.owned || {}).forEach(k => {
@@ -4976,7 +4990,7 @@
 
   // called once per win; returns { gain, before, after }
   function awardRankXp(loot){
-    const base = towerRun ? (2 + Math.floor(towerRun.floor / 5)) : ({ normal:1, hard:3, nightmare:6 }[huntDifficulty] || 1);
+    const base = towerRun ? (2 + Math.floor(towerRun.floor / 5)) : (eventFight ? 6 : ({ normal:1, hard:3, nightmare:6 }[huntDifficulty] || 1));
     const gain = base + huntAffixes.length + (loot.boss ? 3 : 0) + (loot.bounty ? 1 : 0);
     const before = hunterRankLevel();
     hunterRp += gain;
@@ -8032,6 +8046,9 @@
         + (lastRankResult ? '<span class="reward-chip">🎖 +' + lastRankResult.gain + ' RP' + (lastRankResult.after > lastRankResult.before ? ' · RANK ' + lastRankResult.after + '!' : '') + '</span>' : '')
         + huntAffixes.map(a => '<span class="reward-chip">' + affixDefs()[a].icon + ' ' + affixDefs()[a].name + '</span>').join('')
         + '</div>';
+      if(eventFight){
+        html += '<div class="reward-sum"><span class="reward-chip">👑 Event boss defeated · ' + eventState.kills + ' this week</span></div>';
+      }
       if(towerRun){
         const rl = towerRelicDefs();
         const owned = Object.keys(towerRun.relics).map(k => rl[k].icon + '×' + towerRun.relics[k]).join(' ');
@@ -8049,6 +8066,7 @@
   }
 
   function resetCombat(){
+    eventFight = eventStartPending; eventStartPending = false; // only the event button sets this
     // recompute in case the player changed gear since the last hunt
     // the queued meal is eaten as the hunt starts and buffs just this hunt
     if(!(towerRun && towerRun.floor > 1)){ // in the tower the meal eaten on floor 1 keeps buffing the whole run
@@ -8168,7 +8186,7 @@
     void arenaHero.offsetWidth;
     arenaHero.classList.add('hero-defeated');
     if(towerRun){ endTower('defeated'); }
-    else if(huntDifficulty !== 'normal' && huntStreak > 0){ huntStreak = 0; saveGame(); }
+    else if(huntDifficulty !== 'normal' && huntStreak > 0 && !eventFight){ huntStreak = 0; saveGame(); }
     document.getElementById('defeatSub').textContent = currentMonster.name + ' was too strong this time';
     animator.play('idle');
     SFX.defeat();
@@ -8249,11 +8267,12 @@
 
     // roll & grant the actual haul for THIS monster, then build the reward screen from it
     const loot = generateLoot(currentMonsterKey);
-    if(huntDifficulty !== 'normal' && !towerRun) huntStreak = Math.min(99, huntStreak + 1);
+    if(huntDifficulty !== 'normal' && !towerRun && !eventFight) huntStreak = Math.min(99, huntStreak + 1);
     dailyCollect = [];
-    if(huntDifficulty !== 'normal' && !towerRun) weeklyProgress('hardWins'); // Hard/Nightmare win
+    if(huntDifficulty !== 'normal' && !towerRun && !eventFight) weeklyProgress('hardWins'); // Hard/Nightmare win
     lastRankResult = awardRankXp(loot);
     awardPetXp();
+    if(eventFight) awardEventBoss();
     if(towerRun) towerFloorCleared();   // daily quests finished by this kill are listed on the reward screen instead of toasting
     grantLoot(loot);
     const xpResult = grantXp(currentMonsterKey, loot.bounty);
@@ -8959,7 +8978,7 @@
   if(btnFlee) btnFlee.addEventListener('click', ()=>{
     if(fightOver || turn !== 'player') return;
     if(towerRun){ endTower('fled'); }
-    else if(huntDifficulty !== 'normal' && huntStreak > 0){ huntStreak = 0; saveGame(); }
+    else if(huntDifficulty !== 'normal' && huntStreak > 0 && !eventFight){ huntStreak = 0; saveGame(); }
     goTo('screen-quest');
   });
 
@@ -9959,6 +9978,97 @@
     }, 400);
   }
 
+  // ================= WEEKLY EVENT BOSS =================
+  // One boss per week (Monday to Sunday), picked from the game's bosses by a week-seeded RNG.
+  // It is tougher than a normal boss and carries two fixed elite affixes. The FIRST kill each
+  // week pays a big bundle with a guaranteed Greater Rune; up to 4 more kills that week still
+  // pay smaller rewards with a chance at a Greater Rune or a Legendary Recipe Scroll.
+  // Each attempt costs one hunt ticket, like any hunt.
+  function eventBossKey(){
+    const pool = Object.keys(MONSTERS).filter(k => bossConfig(MONSTERS[k])).sort();
+    if(!pool.length) return null;
+    const rnd = dailyRng('monsterhunt-event-' + weekKey());
+    return pool[Math.floor(rnd() * pool.length)];
+  }
+  function eventAffixKeys(){
+    const rnd = dailyRng('monsterhunt-eventaffix-' + weekKey());
+    const pool = Object.keys(affixDefs());
+    const out = [];
+    for(let i = 0; i < 2 && pool.length; i++) out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    return out;
+  }
+  function eventEnsure(){
+    const wk = weekKey();
+    if(eventState.week !== wk) eventState = { week: wk, kills: 0 };
+  }
+  function eventKillsNow(){ eventEnsure(); return eventState.kills; }
+
+  function awardEventBoss(){
+    eventEnsure();
+    eventState.kills += 1;
+    const first = eventState.kills === 1;
+    const bundle = { gold: 0, crystal: 0, items: [] };
+    let rune = null;
+    if(first){
+      bundle.gold = 2000; bundle.crystal = 3;
+      rune = Object.keys(runeTypes())[Math.floor(Math.random() * Object.keys(runeTypes()).length)];
+    } else if(eventState.kills <= 5){
+      bundle.gold = 500;
+      if(Math.random() < 0.25) rune = Object.keys(runeTypes())[Math.floor(Math.random() * Object.keys(runeTypes()).length)];
+      if(Math.random() < 0.08) bundle.items.push({ category:'scroll', key:'recipe_scroll_legendary', qty:1 });
+    }
+    if(rune) runeAdd(rune + ':3', 1);
+    if(bundle.gold || bundle.crystal || bundle.items.length) grantBundle(bundle);
+    const parts = [];
+    if(bundle.gold) parts.push('+' + bundle.gold + ' gold');
+    if(bundle.crystal) parts.push('+' + bundle.crystal + ' Crystal');
+    if(rune) parts.push(runeName(rune + ':3'));
+    if(bundle.items.length) parts.push('Legendary Recipe Scroll!');
+    if(parts.length){
+      setTimeout(() => showAchToast({ icon:'👑', name:(first ? 'First clear this week' : 'Event boss kill ' + eventState.kills + '/5'), toastTitle:'EVENT BOSS REWARD', toastSub:parts.join(' · ') }), 2000);
+    }
+  }
+
+  function renderEventBanner(){
+    const el = document.getElementById('eventBanner');
+    if(!el) return;
+    const key = eventBossKey();
+    if(!key){ el.innerHTML = '<div class="mod-title">👑 WEEKLY EVENT BOSS</div><div class="mod-desc">No event boss available.</div>'; return; }
+    const m = MONSTERS[key];
+    const kills = eventKillsNow();
+    const affixes = eventAffixKeys().map(a => affixDefs()[a].icon + ' ' + affixDefs()[a].name).join(', ');
+    el.innerHTML = '<div class="mod-title">👑 WEEKLY EVENT BOSS</div>'
+      + '<div class="mod-desc"><b>' + m.name + '</b> · tier ' + m.tier + (m.element && DAILY_ELEM_LABELS[m.element] ? ' · ' + DAILY_ELEM_LABELS[m.element] : '') + '</div>'
+      + '<div class="mod-note">Boss HP ×2, ATK ×1.35, plus affixes: ' + affixes + '. Gold ×1.5 and drops ×1.5.</div>'
+      + '<div class="mod-note">First kill each week: 2,000 gold, 3 Crystal and a Greater Rune. Kills 2 to 5: 500 gold, 25% Greater Rune, 8% Legendary Recipe Scroll.</div>'
+      + '<div class="mod-note">Kills this week: ' + kills + ' · ' + weeklyResetText() + ' · costs 1 hunt ticket</div>'
+      + '<div class="save-btns"><div class="save-btn go" id="eventFightBtn">FIGHT</div></div>';
+    document.getElementById('eventFightBtn').addEventListener('click', startEventBoss);
+  }
+
+  function startEventBoss(){
+    const key = eventBossKey();
+    if(!key) return;
+    if(towerRun){ showSellToast('TOWER RUN ACTIVE', 'Finish or abandon your tower run first.', null); return; }
+    if(hasBrokenEquippedGear()){ gearBrokenSheetOverlay.classList.add('open'); return; }
+    refreshDailyTickets();
+    if(playerTickets <= 0){
+      pendingHuntTarget = document.getElementById('eventFightBtn'); // after buying a ticket, the tap is replayed
+      document.getElementById('ticketBuyPrice').textContent = TICKET_CRYSTAL_PRICE;
+      document.getElementById('ticketBuyBtn').classList.toggle('disabled', playerCrystal < TICKET_CRYSTAL_PRICE);
+      ticketSheetOverlay.classList.add('open');
+      return;
+    }
+    playerTickets -= 1;
+    updateTicketChip();
+    wearEquippedGear();
+    saveGame();
+    eventStartPending = true;
+    loadMonster(key);
+    goTo('screen-combat');
+    resetCombat();
+  }
+
   // ================= ENDLESS TOWER =================
   // A run costs ONE hunt ticket. You climb floor after floor: monsters get tougher
   // every floor, HP carries over (with a small heal between floors), and after each
@@ -10200,9 +10310,10 @@
     }
     const tabs = [
       ['mod',   '🌟 DAILY', ''],
-      ['diff',  '🔥 ' + diff.label, ''],
+      ['diff',  '🔥 ' + ({ normal:'NORMAL', hard:'HARD', nightmare:'NMARE' }[diff.key] || diff.label), ''],
       ['tower', '🗼 TOWER' + (towerRun ? ' •' : ''), towerRun ? ' alert' : ''],
-      ['exp',   '🧭 ' + expLabel, expCls]
+      ['exp',   '🧭 ' + expLabel, expCls],
+      ['event', '👑 EVENT', (eventBossKey() && eventKillsNow() === 0) ? ' alert' : '']
     ];
     el.innerHTML = tabs.map(t => '<div class="qb-tab' + (qbOpen === t[0] ? ' on' : '') + t[2] + '" data-qb="' + t[0] + '">' + t[1] + '</div>').join('');
     const qs = document.getElementById('screen-quest');
