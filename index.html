@@ -1262,7 +1262,8 @@
   .sock.pick{ border-style:solid; border-color:var(--moss); color:var(--moss); }
   .rune-pick{ display:flex; align-items:center; gap:10px; margin-top:7px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; background:rgba(0,0,0,0.3); cursor:pointer; }
   .rune-pick:active{ border-color:var(--amber); }
-  .rune-pick .ri{ font-size:22px; width:28px; text-align:center; }
+  .rune-pick .ri{ width:36px; height:36px; flex-shrink:0; background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; }
+  .sock-ic{ display:inline-block; width:24px; height:24px; vertical-align:middle; margin-right:5px; background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; }
   .rune-pick .rt{ flex:1; font-size:15px; color:var(--bone); line-height:1.1; }
   .rune-pick .rt small{ display:block; font-size:13px; color:var(--bone-dim); }
   .rune-pick .rc{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--amber); }
@@ -4983,14 +4984,14 @@
   // a Rune, 3 Runes make a Greater Rune. Taking a rune out is free (it goes back to stock).
   function runeTypes(){
     return {
-      might:     { name:'Might',     icon:'🗡', vals:[2,4,6],   fmt:v => 'ATK +' + v + '%',            stat:'atkPct', mat:'material_emberfang_fang',    qty:4 },
-      vitality:  { name:'Vitality',  icon:'❤', vals:[3,6,9],   fmt:v => 'Max HP +' + v + '%',         stat:'hpPct',  mat:'material_grubling_shell',    qty:4 },
-      fortune:   { name:'Fortune',   icon:'🍀', vals:[2,4,6],   fmt:v => 'Luck +' + v,                 stat:'luck',   mat:'material_beast_hide',        qty:4 },
-      precision: { name:'Precision', icon:'🎯', vals:[2,4,6],   fmt:v => 'Crit chance +' + v + '%',    stat:'crit',   mat:'material_claw',              qty:4 },
-      evasion:   { name:'Evasion',   icon:'💨', vals:[2,4,6],   fmt:v => 'Perfect dodge +' + v + '%',  stat:'dodge',  mat:'material_stormwing_feather', qty:4 },
-      warding:   { name:'Warding',   icon:'🔰', vals:[4,8,12],  fmt:v => 'Elemental resist +' + v,     stat:'resist', mat:'material_rockhide_plating',  qty:4 },
-      greed:     { name:'Greed',     icon:'🪙', vals:[4,8,12],  fmt:v => 'Gold from hunts +' + v + '%', stat:'gold',  mat:'material_shadow_pelt',       qty:4 },
-      surge:     { name:'Surge',     icon:'💥', vals:[6,12,18], fmt:v => 'ULT gauge gain +' + v + '%',  stat:'ult',   mat:'material_aquafin_scale',     qty:4 }
+      might:     { name:'Might',     icon:'🗡', img:'assets/rune_might.webp', vals:[2,4,6],   fmt:v => 'ATK +' + v + '%',            stat:'atkPct', mat:'material_emberfang_fang',    qty:4 },
+      vitality:  { name:'Vitality',  icon:'❤', img:'assets/rune_vitality.webp', vals:[3,6,9],   fmt:v => 'Max HP +' + v + '%',         stat:'hpPct',  mat:'material_grubling_shell',    qty:4 },
+      fortune:   { name:'Fortune',   icon:'🍀', img:'assets/rune_fortune.webp', vals:[2,4,6],   fmt:v => 'Luck +' + v,                 stat:'luck',   mat:'material_beast_hide',        qty:4 },
+      precision: { name:'Precision', icon:'🎯', img:'assets/rune_precision.webp', vals:[2,4,6],   fmt:v => 'Crit chance +' + v + '%',    stat:'crit',   mat:'material_claw',              qty:4 },
+      evasion:   { name:'Evasion',   icon:'💨', img:'assets/rune_evasion.webp', vals:[2,4,6],   fmt:v => 'Perfect dodge +' + v + '%',  stat:'dodge',  mat:'material_stormwing_feather', qty:4 },
+      warding:   { name:'Warding',   icon:'🔰', img:'assets/rune_warding.webp', vals:[4,8,12],  fmt:v => 'Elemental resist +' + v,     stat:'resist', mat:'material_rockhide_plating',  qty:4 },
+      greed:     { name:'Greed',     icon:'🪙', img:'assets/rune_greed.webp', vals:[4,8,12],  fmt:v => 'Gold from hunts +' + v + '%', stat:'gold',  mat:'material_shadow_pelt',       qty:4 },
+      surge:     { name:'Surge',     icon:'💥', img:'assets/rune_surge.webp', vals:[6,12,18], fmt:v => 'ULT gauge gain +' + v + '%',  stat:'ult',   mat:'material_aquafin_scale',     qty:4 }
     };
   }
   function runeParse(key){
@@ -5048,7 +5049,7 @@
       const ready = mi.have >= mi.need && playerGold >= runeForgeGold();
       html += '<div class="cg-card rar-uncommon' + (ready || total ? ' is-ready' : '') + '" data-open-rune="' + k + '">'
         + (total ? '<div class="cg-badge stock">x' + total + '</div>' : (ready ? '<div class="cg-badge ready">READY</div>' : ''))
-        + '<div class="cg-emoji">' + types[k].icon + '</div>'
+        + '<div class="cg-icon" style="background-image:url(\'' + types[k].img + '\')"></div>'
         + '<div class="cg-name">' + types[k].name + '</div>'
         + '<div class="cg-prog"><i style="width:' + Math.round(Math.min(1, mi.have / mi.need) * 100) + '%"></i></div></div>';
     });
@@ -5072,7 +5073,7 @@
     const m2 = runeCount(type + ':2') >= 3 && playerGold >= runeMergeGold(2);
     sheet.className = 'craft-sheet rar-uncommon';
     sheet.innerHTML = '<div class="cs-grab"></div>'
-      + '<div class="cs-head"><div class="cs-icon emoji">' + t.icon + '</div><div><div class="cs-name">' + t.name + ' Rune</div><div class="cs-pill">rune · socket gem</div></div></div>'
+      + '<div class="cs-head"><div class="cs-icon" style="background-image:url(\'' + t.img + '\')"></div><div><div class="cs-name">' + t.name + ' Rune</div><div class="cs-pill">rune · socket gem</div></div></div>'
       + '<div class="cs-desc">' + t.fmt(t.vals[0]) + ' / ' + t.fmt(t.vals[1]) + ' / ' + t.fmt(t.vals[2]) + ' per socket, by tier.</div>'
       + '<div class="cs-sec">YOUR RUNES</div>' + stockHtml
       + '<div class="cs-sec">FORGE</div>' + matRow
@@ -5094,7 +5095,7 @@
     saveGame();
     renderRuneList();
     openRuneSheet(type);
-    showSellToast(toast[0], toast[1], null);
+    showSellToast(toast[0], toast[1], runeTypes()[type].img);
   }
   function forgeRune(type){
     const t = runeTypes()[type];
@@ -5125,7 +5126,7 @@
     socks.forEach((k, i) => {
       if(k){
         const r = runeParse(k);
-        html += '<div class="sock filled" data-sock="' + i + '">' + runeTypes()[r.type].icon + ' ' + runeEffect(k) + '</div>';
+        html += '<div class="sock filled" data-sock="' + i + '"><span class="sock-ic" style="background-image:url(\'' + runeTypes()[r.type].img + '\')"></span>' + runeEffect(k) + '</div>';
       } else {
         html += '<div class="sock' + (socketPick === i ? ' pick' : '') + '" data-sock="' + i + '">◇ empty</div>';
       }
@@ -5134,7 +5135,7 @@
     if(socketPick !== null && !socks[socketPick]){
       const owned = Object.keys(runeStock).filter(k => runeParse(k)).sort((a, b) => runeParse(b).tier - runeParse(a).tier);
       html += owned.length
-        ? owned.map(k => '<div class="rune-pick" data-rune-insert="' + k + '"><div class="ri">' + runeTypes()[runeParse(k).type].icon + '</div><div class="rt">' + runeName(k) + '<small>' + runeEffect(k) + '</small></div><div class="rc">x' + runeCount(k) + '</div></div>').join('')
+        ? owned.map(k => '<div class="rune-pick" data-rune-insert="' + k + '"><div class="ri" style="background-image:url(\'' + runeTypes()[runeParse(k).type].img + '\')"></div><div class="rt">' + runeName(k) + '<small>' + runeEffect(k) + '</small></div><div class="rc">x' + runeCount(k) + '</div></div>').join('')
         : '<div class="bonus-line empty">You have no runes. Forge some in Craft → RUNE.</div>';
     } else if(socks.some(k => !k)){
       html += '<div class="bonus-line empty">Tap an empty socket to slot a rune. Tap a filled one to take the rune out.</div>';
@@ -5170,7 +5171,7 @@
     SFX.buy();
     saveGame(); renderHeroStats();
     updateSheetSockets(item, category);
-    showSellToast('RUNE SOCKETED', runeName(key) + ' — ' + runeEffect(key), item.img);
+    showSellToast('RUNE SOCKETED', runeName(key) + ' — ' + runeEffect(key), runeTypes()[runeParse(key).type].img);
   }
 
   // ================= TALENTS =================
