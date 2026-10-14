@@ -2069,6 +2069,7 @@
       <div class="tab" data-category="scroll">SCROLLS</div>
       <div class="tab" data-category="potion">POTIONS</div>
       <div class="tab" data-category="food">FOOD</div>
+      <div class="tab" data-category="rune">RUNES</div>
     </div>
 
     <div class="filter-row">
@@ -5088,13 +5089,12 @@
     document.getElementById('runeMerge2').addEventListener('click', () => mergeRune(type, 2));
   }
 
-  function afterRuneChange(type, toast, img){
+  function afterRuneChange(type, toast, fromInv){
     SFX.buy();
     updateGoldChip();
     const ge = document.getElementById('craftGoldAmount'); if(ge) ge.textContent = playerGold;
     saveGame();
-    renderRuneList();
-    openRuneSheet(type);
+    if(!fromInv){ renderRuneList(); openRuneSheet(type); }
     showSellToast(toast[0], toast[1], runeTypes()[type].img);
   }
   function forgeRune(type){
@@ -5107,12 +5107,12 @@
     runeAdd(type + ':1', 1);
     afterRuneChange(type, ['RUNE FORGED', runeName(type + ':1') + ' — ' + runeEffect(type + ':1')]);
   }
-  function mergeRune(type, fromTier){
+  function mergeRune(type, fromTier, fromInv){
     if(runeCount(type + ':' + fromTier) < 3 || playerGold < runeMergeGold(fromTier)) return;
     playerGold -= runeMergeGold(fromTier);
     runeAdd(type + ':' + fromTier, -3);
     runeAdd(type + ':' + (fromTier + 1), 1);
-    afterRuneChange(type, ['RUNES MERGED', runeName(type + ':' + (fromTier + 1)) + ' — ' + runeEffect(type + ':' + (fromTier + 1))]);
+    afterRuneChange(type, ['RUNES MERGED', runeName(type + ':' + (fromTier + 1)) + ' — ' + runeEffect(type + ':' + (fromTier + 1))], fromInv);
   }
 
   // ---- slotting runes into gear (item sheet) ----
@@ -5870,6 +5870,7 @@
   // tracks which item (category + key) the sheet is currently showing,
   // so the EQUIP button knows exactly which object in ITEMS to mutate
   let currentSheetItem = null;
+  let currentSheetRune = null; // set while the item sheet is showing a rune from your stock
   let currentSheetFood = null; // set while the item sheet is showing a cooked meal instead of gear
 
   // only weapon/armor have equip "slots" — materials & potions are just held, not worn
@@ -5926,6 +5927,7 @@
     const item = (ITEMS[category] || []).find(i => i.key === key);
     currentSheetItem = item ? { category: category, key: key } : null;
     currentSheetFood = null;
+    currentSheetRune = null;
 
     document.getElementById('sheetName').textContent = itemEl.dataset.name;
     document.getElementById('sheetType').textContent = itemEl.dataset.type;
@@ -6258,6 +6260,7 @@
     const d = foodDish(key);
     if(!d) return;
     currentSheetItem = null;
+    currentSheetRune = null;
     currentSheetFood = key;
     document.getElementById('sheetName').textContent = d.name;
     document.getElementById('sheetType').textContent = 'Meal · x' + (foodStock[key] || 0) + ' in stock';
@@ -6300,12 +6303,104 @@
     document.getElementById('sheetType').textContent = 'Meal · x' + (foodStock[key] || 0) + ' in stock';
   }
 
+  // ---------- runes in the inventory (RUNES tab) ----------
+  // Runes live in runeStock (not ITEMS), so they don't use bag slots.
+  function renderRuneInventory(){
+    currentCategory = 'rune';
+    const grid = document.getElementById('inventoryGrid');
+    const keys = Object.keys(runeStock).filter(k => runeParse(k)).sort((a, b) => {
+      const ra = runeParse(a), rb = runeParse(b);
+      return ra.type === rb.type ? rb.tier - ra.tier : (ra.type < rb.type ? -1 : 1);
+    });
+    let html = '';
+    keys.forEach(k => {
+      const r = runeParse(k);
+      const rar = ['uncommon', 'rare', 'epic'][r.tier - 1];
+      html += '<div class="item item-art rar-' + rar + '" data-rune="' + k + '" style="background-image:url(\'' + runeTypes()[r.type].img + '\')">'
+        + '<span class="qty-badge">x' + runeCount(k) + '</span>'
+        + '<div class="name-bar">' + runeName(k) + '<span class="rarity-label">' + rar.toUpperCase() + '</span></div></div>';
+    });
+    if(!keys.length){
+      html = '<div style="grid-column:1/-1; text-align:center; color:var(--bone-dim); font-size:14px; padding:30px 10px; line-height:1.2;">No runes yet.<br>Forge one in Craft → RUNE.</div>';
+    }
+    grid.innerHTML = html;
+    grid.querySelectorAll('[data-rune]').forEach(el => el.addEventListener('click', () => openRuneItemSheet(el.dataset.rune)));
+    updateSlotsChip();
+  }
+
+  function openRuneItemSheet(key){
+    const r = runeParse(key);
+    if(!r) return;
+    const t = runeTypes()[r.type];
+    const rar = ['uncommon', 'rare', 'epic'][r.tier - 1];
+    currentSheetItem = null; currentSheetFood = null;
+    currentSheetRune = key;
+    document.getElementById('sheetName').textContent = runeName(key);
+    document.getElementById('sheetType').textContent = 'Rune · x' + runeCount(key) + ' in stock';
+    sheetIconEmoji.textContent = '';
+    sheetIconEl.style.backgroundImage = "url('" + t.img + "')";
+    sheetIconEl.style.backgroundSize = 'contain';
+    sheetIconEl.style.backgroundPosition = 'center';
+    sheetIconEl.style.backgroundRepeat = 'no-repeat';
+    document.getElementById('sheetAtkRow').style.display = 'none';
+    document.getElementById('sheetElemLabel').textContent = 'Socket bonus';
+    document.getElementById('sheetElem').textContent = runeEffect(key);
+    document.getElementById('sheetDesc').textContent = 'Slot it into a gear socket from that gear\'s item sheet. Merge 3 of the same tier in Craft → RUNE (or right here) to make the next tier.';
+    document.getElementById('sheetRarityBar').className = 'rarity-bar r-' + rar;
+    const rt = document.getElementById('sheetRarityText');
+    rt.className = 'sheet-rarity-text rar-' + rar;
+    rt.textContent = rar.toUpperCase();
+    sheetDuraRow.style.display = 'none';
+    sheetRepairBtn.style.display = 'none';
+    document.getElementById('sheetSellRow').style.display = 'none';
+    document.getElementById('sheetBonusBox').style.display = 'none';
+    document.getElementById('sheetSocketBox').style.display = 'none';
+    updateRuneSheetButton();
+    overlay.classList.add('open');
+  }
+
+  function updateRuneSheetButton(){
+    const key = currentSheetRune;
+    const r = key && runeParse(key);
+    if(!r) return;
+    sheetEquipBtn.style.display = '';
+    const canMerge = r.tier < 3 && runeCount(key) >= 3;
+    if(canMerge){
+      const cost = runeMergeGold(r.tier);
+      sheetEquipBtn.textContent = 'MERGE 3 → ' + runeTierName(r.tier + 1).trim() + (r.tier === 1 ? ' RUNE' : ' GREATER') + ' · ' + cost + '🪙';
+      sheetEquipBtn.classList.toggle('disabled', playerGold < cost);
+    } else {
+      sheetEquipBtn.textContent = r.tier >= 3 ? 'MAX TIER' : 'GO TO FORGE';
+      sheetEquipBtn.classList.toggle('disabled', r.tier >= 3);
+    }
+  }
+
+  function runeSheetAction(){
+    const key = currentSheetRune;
+    const r = key && runeParse(key);
+    if(!r || r.tier >= 3) return;
+    if(runeCount(key) >= 3){
+      if(playerGold < runeMergeGold(r.tier)) return;
+      mergeRune(r.type, r.tier, true);
+      const newKey = r.type + ':' + (r.tier + 1);
+      renderRuneInventory();
+      if(runeCount(key) > 0) openRuneItemSheet(key); // still have some of this tier: keep the sheet open on it
+      else openRuneItemSheet(newKey);
+    } else {
+      overlay.classList.remove('open');
+      goTo('screen-craft');
+      const tab = document.querySelector('#screen-craft .tab[data-category="rune"]');
+      if(tab) tab.click();
+    }
+  }
+
   // ---------- equip / unequip logic ----------
   // weapons: only one can be equipped at a time.
   // armor: "Talisman" items and non-Talisman items are separate slots,
   // so equipping a talisman doesn't unequip the body armor and vice versa.
   function toggleEquip(){
     if(currentSheetFood){ eatFromInventory(); return; }
+    if(currentSheetRune){ runeSheetAction(); return; }
     if(!currentSheetItem) return;
     const { category, key } = currentSheetItem;
     const items = ITEMS[category] || [];
@@ -6387,6 +6482,7 @@
   function renderInventory(category){
     currentCategory = category;
     if(category === 'food'){ renderFoodInventory(); return; }
+    if(category === 'rune'){ renderRuneInventory(); return; }
     const grid = document.getElementById('inventoryGrid');
     const allItems = ITEMS[category] || [];
     const items = allItems.filter(it => matchesFilter(it, currentFilter));
