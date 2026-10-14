@@ -1251,6 +1251,10 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- boss barrier ---------- */
+  .affix-chip.barrier{ border-color:#6fb7ff; color:#9fd0ff; }
+  .affix-chip.stunned{ border-color:var(--amber); color:var(--amber); animation: cgReadyPulse 0.8s ease-in-out infinite; }
+
   /* ---------- runes + sockets ---------- */
   .sock-row{ display:flex; gap:8px; margin-top:8px; }
   .sock{ flex:1; min-width:0; text-align:center; padding:10px 4px; border:1.5px dashed var(--line); border-radius:10px; font-size:14px; line-height:1.1; color:var(--bone-dim); background:rgba(0,0,0,0.25); cursor:pointer; }
@@ -2209,6 +2213,7 @@
           <span class="hud-bar-num" id="monsterHpNumber">100/100</span>
         </div>
         <div class="affix-row" id="monsterAffixRow"></div>
+        <div class="affix-row" id="bossBarrierRow"></div>
         <div class="hud-part" id="monsterHudPart">🪨 Cangkang utuh</div>
         <div class="hud-sub"><span>ATK <b id="monsterHudAtk">—</b></span><span>DEF <b id="monsterHudDef">—</b></span></div>
         <div class="status-badges" id="monsterStatusBadges"></div>
@@ -7199,6 +7204,7 @@
   const playerStatusBadges = document.getElementById('playerStatusBadges');
 
   let monsterHp = 100, monsterMaxHp = 100, stamina = 100, playerHp = 100, playerMaxHp = 100, playerMaxStamina = 100, fightOver = false;
+  let bossBarrier = 0, bossBarrierMax = 0, bossStunned = false; // boss mechanic: a barrier soaks damage; breaking it stuns the boss
   let autoMode = false, autoTimer = null, autoFailures = 0; // AUTO button: simple battle autopilot
   let ultGauge = 0; // 0-100, fills as you fight; at 100 the ULT button fires a big finisher
   // status effects: poison ticks HP down at the start of each of your turns;
@@ -7781,6 +7787,9 @@
     telegraphBadge.classList.remove('show');
     updateIntentChip();
     ultGauge = 0; updateUltUi();
+    bossBarrierMax = bossConfig(currentMonster) ? Math.round(monsterMaxHp * 0.2) : 0;
+    bossBarrier = bossBarrierMax; bossStunned = false;
+    updateBarrierRow();
     if(autoMode) setAutoMode(false); // auto is opt-in per hunt
     renderStatusBadges();
     renderMonsterStatusBadges();
@@ -7987,7 +7996,7 @@
       const crit = Math.random() < critChance;
       const finalDmg = crit ? Math.floor(dmg * 1.5) : dmg;
       total += finalDmg; anyCrit = anyCrit || crit;
-      monsterHp = Math.max(0, monsterHp - finalDmg);
+      monsterHp = Math.max(0, monsterHp - barrierAbsorb(finalDmg, false));
     }
     const superEffective = !!(el && currentMonster.element && elementAdvantage(el, currentMonster.element) === 1);
     monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
@@ -8024,6 +8033,37 @@
   }
   btnUlt.addEventListener('click', useUltimate);
 
+  // ---------- BOSS BARRIER ----------
+  // Bosses (A and S tier) fight behind a barrier worth 20% of their HP. Damage hits the
+  // barrier first, and HEAVY attacks chew through it 50% faster. Breaking it stuns the boss:
+  // it loses its next turn (any charge-up is cancelled) and you get a little ULT charge.
+  // Burning damage ignores the barrier. Every 6th boss turn it raises a new, weaker barrier.
+  function updateBarrierRow(){
+    const row = document.getElementById('bossBarrierRow');
+    if(!row) return;
+    let html = '';
+    if(!fightOver){
+      if(bossStunned) html = '<span class="affix-chip stunned">💫 STUNNED</span>';
+      else if(bossBarrier > 0) html = '<span class="affix-chip barrier">🛡 BARRIER ' + bossBarrier + '/' + bossBarrierMax + '</span>';
+    }
+    row.innerHTML = html;
+  }
+  // takes the damage about to hit the boss, returns what is left for its HP
+  function barrierAbsorb(dmg, heavy){
+    if(bossBarrier <= 0 || dmg <= 0) return dmg;
+    const mult = heavy ? 1.5 : 1;
+    const used = Math.min(bossBarrier, dmg * mult);
+    bossBarrier = Math.max(0, Math.round(bossBarrier - used));
+    const leftover = Math.max(0, Math.round(dmg - used / mult));
+    if(bossBarrier <= 0){
+      bossStunned = true;
+      logMsg('💥 BARRIER BROKEN! ' + currentMonster.name + ' is stunned and will lose its next turn.');
+      addUlt(8);
+    }
+    updateBarrierRow();
+    return leftover;
+  }
+
   // ---------- free stamina recovery (no items needed) ----------
   // Light attacks "build momentum" and a clean dodge lets you catch your breath,
   // so skills can be used again just by playing the fight well.
@@ -8058,7 +8098,7 @@
     }
     addUlt(isHeavyBtn ? ULT_GAIN.heavy : ULT_GAIN.light);
 
-    monsterHp = Math.max(0, monsterHp - finalDmg);
+    monsterHp = Math.max(0, monsterHp - barrierAbsorb(finalDmg, isHeavyBtn));
     talentHeal(finalDmg);
     monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
     monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
@@ -8252,7 +8292,7 @@
       const finalDmg = crit ? Math.floor(dmg*1.5) : dmg;
       totalDmg += finalDmg;
       anyCrit = anyCrit || crit;
-      monsterHp = Math.max(0, monsterHp - finalDmg);
+      monsterHp = Math.max(0, monsterHp - barrierAbsorb(finalDmg, false));
       talentHeal(finalDmg);
     }
     // Inferno Burst releases every remaining tick of burn in one go
@@ -8403,6 +8443,22 @@
     // boss soft-enrage timer, and a phase check in case the burn tick above crossed a threshold
     checkBossPhase();
     checkBossTimer();
+
+    // boss barrier: a stunned boss skips its whole turn, and every 6th turn it raises a fresh barrier
+    if(bossBarrierMax > 0 && !bossStunned && monsterTurnCount % 6 === 0 && bossBarrier < Math.round(bossBarrierMax * 0.6)){
+      bossBarrier = Math.round(bossBarrierMax * 0.6);
+      logMsg('🛡 ' + currentMonster.name + ' raises a new barrier!');
+      updateBarrierRow();
+    }
+    if(bossStunned){
+      bossStunned = false;
+      telegraphPending = false;
+      telegraphBadge.classList.remove('show');
+      logMsg('💫 ' + currentMonster.name + ' is stunned and loses its turn!');
+      updateBarrierRow();
+      setTimeout(() => { animator.play('idle'); setTimeout(startPlayerTurn, sp(400)); }, sp(700));
+      return;
+    }
 
     // Every 4th monster turn (every 3rd/2nd in a boss's later phases) — when
     // nothing is already telegraphed — the monster winds up instead of
@@ -8629,7 +8685,7 @@
     else if(can2 && isComboPrimed())             useSkill(2);
     else if(can1)                                useSkill(1);
     else if(can2)                                useSkill(2);
-    else if(stamina >= 60)                       btnHeavy.click();
+    else if(stamina >= 60 || (bossBarrier > 0 && stamina >= 30)) btnHeavy.click(); // heavy attacks break barriers faster
     else                                         btnLight.click();
 
     // safety net: if nothing happened (e.g. not enough stamina), don't spin forever
