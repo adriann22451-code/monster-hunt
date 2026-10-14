@@ -8445,7 +8445,7 @@
     checkBossTimer();
 
     // boss barrier: a stunned boss skips its whole turn, and every 6th turn it raises a fresh barrier
-    if(bossBarrierMax > 0 && !bossStunned && monsterTurnCount % 6 === 0 && bossBarrier < Math.round(bossBarrierMax * 0.6)){
+    if(bossBarrierMax > 0 && !bossStunned && monsterTurnCount % 6 === 0 && bossBarrier <= 0){ // only after the old one was broken
       bossBarrier = Math.round(bossBarrierMax * 0.6);
       logMsg('🛡 ' + currentMonster.name + ' raises a new barrier!');
       updateBarrierRow();
