@@ -1251,6 +1251,20 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- hunt history ---------- */
+  .hist-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 14px; }
+  .hist-stat{ background:linear-gradient(160deg, rgba(255,255,255,0.06), rgba(0,0,0,0.28)), var(--panel); border:1.5px solid var(--line); border-radius:12px; padding:8px 10px; }
+  .hist-stat small{ display:block; font-family:'Press Start 2P', monospace; font-size:7px; color:var(--bone-dim); }
+  .hist-stat b{ display:block; font-weight:normal; font-size:20px; color:var(--amber); margin-top:4px; }
+  .hist-list{ margin:8px 14px 0 14px; display:flex; flex-direction:column; gap:6px; }
+  .hist-row{ display:flex; align-items:center; gap:10px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px; background:rgba(0,0,0,0.28); font-size:15px; color:var(--bone); line-height:1.1; }
+  .hist-row .hr{ font-size:18px; width:22px; text-align:center; flex-shrink:0; }
+  .hist-row.win .hr{ color:var(--moss); } .hist-row.loss .hr{ color:var(--blood); } .hist-row.fled .hr{ color:var(--bone-dim); }
+  .hist-row .hm{ flex:1; min-width:0; }
+  .hist-row .hm small{ display:block; font-size:13px; color:var(--bone-dim); margin-top:2px; }
+  .hist-row .hg{ font-size:14px; color:var(--amber); text-align:right; white-space:nowrap; }
+  .hist-empty{ margin:0 14px; font-size:14px; color:var(--bone-dim); }
+
   /* ---------- companion pets ---------- */
   .hero-stats-scroll[data-htab="pet"] > .ht:not(.ht-pet){ display:none !important; }
   #heroTabs .qb-tab{ font-size:6px; padding:10px 1px; }
@@ -2396,6 +2410,10 @@
       <div class="list-label ht ht-stats"><span>ELEMENTAL RESISTANCE</span></div>
       <div class="resist-list ht ht-stats" id="heroResistList"></div>
 
+      <div class="list-label ht ht-stats"><span>HUNT HISTORY</span></div>
+      <div class="hist-grid ht ht-stats" id="heroHistStats"></div>
+      <div class="hist-list ht ht-stats" id="heroHistList"></div>
+
       <div style="height:76px; flex-shrink:0;"></div>
     </div>
   </div>
@@ -3496,6 +3514,8 @@
   let dailyState = { day:'', quests:[], bonusClaimed:false };
   let heroTab = 'stats'; // which tab of the Hero screen is showing
   let qbOpen = null; // which quest-board info panel is expanded (null = all collapsed)
+  let huntLog = [];                                       // the last 12 hunts (newest first)
+  let huntStats = { wins:0, losses:0, flees:0, bestStreak:0, biggestHit:0, totalGold:0 }; // lifetime numbers
   let eventState = { week:'', kills:0 };                 // weekly event boss: kills this week
   let eventFight = false, eventStartPending = false;   // is the current fight the event boss?
   let petState = { owned:{}, active:null }; // adopted pets { key: {lvl, xp} } and the one fighting with you
@@ -4346,7 +4366,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, event: eventState, pets: petState, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, hist: huntLog, hstats: huntStats, event: eventState, pets: petState, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -4421,6 +4441,18 @@
       if(Array.isArray(data.talents)) data.talents.slice(0, 6).forEach((c, i) => { if(c === 0 || c === 1 || c === 2) talents[i] = c; });
       runeStock = {};
       Object.keys(data.runes || {}).forEach(k => { const n = parseInt(data.runes[k], 10); if(n > 0 && runeParse(k)) runeStock[k] = n; });
+      huntLog = [];
+      if(Array.isArray(data.hist)){
+        data.hist.slice(0, 12).forEach(h => {
+          if(!h || typeof h.name !== 'string' || ['win', 'loss', 'fled'].indexOf(h.result) === -1) return;
+          huntLog.push({ t: Number(h.t) || 0, name: h.name.slice(0, 40), tier: String(h.tier || ''), mode: String(h.mode || 'NORMAL').slice(0, 24), result: h.result,
+                         turns: Math.max(0, parseInt(h.turns, 10) || 0), hp: Math.max(0, Math.min(100, parseInt(h.hp, 10) || 0)), gold: Math.max(0, parseInt(h.gold, 10) || 0) });
+        });
+      }
+      huntStats = { wins:0, losses:0, flees:0, bestStreak:0, biggestHit:0, totalGold:0 };
+      if(data.hstats && typeof data.hstats === 'object'){
+        Object.keys(huntStats).forEach(k => { huntStats[k] = Math.max(0, parseInt(data.hstats[k], 10) || 0); });
+      }
       eventState = { week:'', kills:0 };
       if(data.event && typeof data.event.week === 'string') eventState = { week: data.event.week, kills: Math.max(0, parseInt(data.event.kills, 10) || 0) };
       petState = { owned:{}, active:null };
@@ -5740,6 +5772,7 @@
 
     try{ renderTalentPanel(); updateTalentDot(); renderHeroTabs(); }catch(e){}
     try{ renderPetPanel(); }catch(e){}
+    try{ renderHistoryPanel(); }catch(e){}
     try{ renderRankPanel(); }catch(e){}
     try{ renderPresetRow(); }catch(e){}
     try{
@@ -8185,6 +8218,7 @@
     arenaHero.classList.remove('hero-hit', 'hero-dodge', 'attack-light', 'attack-heavy', 'show-slash');
     void arenaHero.offsetWidth;
     arenaHero.classList.add('hero-defeated');
+    logHunt('loss'); saveGame();
     if(towerRun){ endTower('defeated'); }
     else if(huntDifficulty !== 'normal' && huntStreak > 0 && !eventFight){ huntStreak = 0; saveGame(); }
     document.getElementById('defeatSub').textContent = currentMonster.name + ' was too strong this time';
@@ -8202,6 +8236,7 @@
   }
 
   function spawnDamage(amount, crit, superEffective){
+    if(amount > huntStats.biggestHit) huntStats.biggestHit = amount; // lifetime stat
     const pop = document.createElement('div');
     pop.className = 'dmg-pop' + (crit ? ' crit' : '') + (superEffective ? ' super' : '');
     pop.textContent = '-' + amount;
@@ -8272,6 +8307,7 @@
     if(huntDifficulty !== 'normal' && !towerRun && !eventFight) weeklyProgress('hardWins'); // Hard/Nightmare win
     lastRankResult = awardRankXp(loot);
     awardPetXp();
+    logHunt('win', loot);
     if(eventFight) awardEventBoss();
     if(towerRun) towerFloorCleared();   // daily quests finished by this kill are listed on the reward screen instead of toasting
     grantLoot(loot);
@@ -8977,6 +9013,7 @@
   const btnFlee = document.getElementById('btnFlee');
   if(btnFlee) btnFlee.addEventListener('click', ()=>{
     if(fightOver || turn !== 'player') return;
+    logHunt('fled'); saveGame();
     if(towerRun){ endTower('fled'); }
     else if(huntDifficulty !== 'normal' && huntStreak > 0 && !eventFight){ huntStreak = 0; saveGame(); }
     goTo('screen-quest');
@@ -9976,6 +10013,49 @@
       const ls = document.getElementById('loadingScreen');
       if(!ls || ls.classList.contains('is-hidden')){ clearInterval(tutWait); setTimeout(openTutorial, 500); }
     }, 400);
+  }
+
+  // ================= HUNT HISTORY =================
+  // The last 12 hunts and a few lifetime numbers, shown at the bottom of Hero → STATS.
+  function logHunt(result, loot){
+    try {
+      const mode = eventFight ? 'EVENT BOSS' : (towerRun ? 'TOWER F' + towerRun.floor : (difficultyDefs()[huntDifficulty] || difficultyDefs().normal).label);
+      const gold = (result === 'win' && loot) ? (loot.gold || 0) : 0;
+      huntLog.unshift({
+        t: Date.now(), name: currentMonster.name, tier: currentMonster.tier || '', mode: mode, result: result,
+        turns: Math.min(huntTurnCount, MAX_HUNT_TURNS), hp: Math.max(0, Math.round(playerHp / playerMaxHp * 100)), gold: gold
+      });
+      if(huntLog.length > 12) huntLog.length = 12;
+      if(result === 'win'){ huntStats.wins++; huntStats.totalGold += gold; huntStats.bestStreak = Math.max(huntStats.bestStreak, huntStreak); }
+      else if(result === 'loss') huntStats.losses++;
+      else huntStats.flees++;
+    } catch(e){ /* history is a bonus: never break a fight over it */ }
+  }
+  function timeAgo(t){
+    if(!t) return '';
+    const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if(m < 1) return 'just now';
+    if(m < 60) return m + 'm ago';
+    const h = Math.round(m / 60);
+    return h < 48 ? h + 'h ago' : Math.round(h / 24) + 'd ago';
+  }
+  function renderHistoryPanel(){
+    const g = document.getElementById('heroHistStats'), l = document.getElementById('heroHistList');
+    if(!g || !l) return;
+    const total = huntStats.wins + huntStats.losses;
+    const rate = total ? Math.round(huntStats.wins / total * 100) + '%' : '—';
+    const stat = (label, val) => '<div class="hist-stat"><small>' + label + '</small><b>' + val + '</b></div>';
+    g.innerHTML = stat('HUNTS WON', huntStats.wins) + stat('DEFEATS', huntStats.losses)
+      + stat('WIN RATE', rate) + stat('BEST STREAK', huntStats.bestStreak)
+      + stat('BEST TOWER FLOOR', towerBest) + stat('EVENT KILLS (WEEK)', eventKillsNow())
+      + stat('BIGGEST HIT', huntStats.biggestHit) + stat('GOLD FROM HUNTS', huntStats.totalGold.toLocaleString('en-US'));
+    l.innerHTML = huntLog.length ? huntLog.map(h => {
+      const icon = h.result === 'win' ? '✓' : (h.result === 'loss' ? '✗' : '↩');
+      const word = h.result === 'win' ? 'Won' : (h.result === 'loss' ? 'Defeated' : 'Fled');
+      return '<div class="hist-row ' + h.result + '"><div class="hr">' + icon + '</div><div class="hm">' + h.name + ' <span style="color:var(--bone-dim)">· ' + h.mode + '</span>'
+        + '<small>' + word + ' · ' + h.turns + ' turns · ' + h.hp + '% HP left · ' + timeAgo(h.t) + '</small></div>'
+        + '<div class="hg">' + (h.gold ? '+' + h.gold + '🪙' : '') + '</div></div>';
+    }).join('') : '<div class="hist-empty">No hunts recorded yet. Win, lose or flee a hunt and it will show up here.</div>';
   }
 
   // ================= WEEKLY EVENT BOSS =================
