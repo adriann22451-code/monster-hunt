@@ -2208,7 +2208,7 @@
       <div class="back-btn" data-goto="screen-quest">◀</div>
       <div class="speed-toggle-btn" id="btnSpeedToggle">1X</div>
       <div class="auto-toggle-btn" id="btnAutoToggle">AUTO</div>
-      <div class="combat-timer" id="combatTurnCounter">TURN 1/15</div>
+      <div class="combat-timer" id="combatTurnCounter">TURN 1</div>
     </div>
 
     <!-- TOP BATTLE HUD: hero card on the left, monster card on the right -->
@@ -2608,6 +2608,10 @@
         <div class="save-btns">
           <div class="save-btn" id="btnExportSave">EXPORT</div>
           <div class="save-btn" id="btnImportSave">IMPORT</div>
+        </div>
+        <div class="save-btns">
+          <div class="save-btn" id="btnCopySave">COPY CODE</div>
+          <div class="save-btn" id="btnPasteSave">PASTE CODE</div>
         </div>
         <div class="save-status" id="saveStatus">Save a backup file so your progress stays safe if the browser cache is cleared.</div>
         <input type="file" id="importSaveFile" accept=".json,application/json" style="display:none">
@@ -7754,7 +7758,7 @@
   // a hunt has a turn budget instead of a wall-clock timer, so the pressure
   // comes from decision-making, not from a clock ticking while you read the banner
   const MAX_HUNT_TURNS = 15;
-  let huntTurnCount = 1; // counts player turns; shown as "TURN n/15"
+  let huntTurnCount = 1; // counts player turns; shown as "TURN n" (no limit)
 
   // ---------- monster telegraph ----------
   // every few monster turns, instead of attacking immediately the monster
@@ -8068,7 +8072,7 @@
     });
     // ---- hunt summary: how the fight went + what to craft next ----
     try {
-      const turnsUsed = Math.min(huntTurnCount, MAX_HUNT_TURNS);
+      const turnsUsed = huntTurnCount;
       const hpPct = Math.max(0, Math.round(playerHp / playerMaxHp * 100));
       html += '<div class="reward-sum">'
         + '<span class="reward-chip">⏱ ' + turnsUsed + ' turns</span>'
@@ -8141,7 +8145,7 @@
     refreshMonsterHudAtk();
     huntTurnCount = 1; monsterTurnCount = 0; telegraphPending = false;
     const turnCounterEl = document.getElementById('combatTurnCounter');
-    if(turnCounterEl) turnCounterEl.textContent = 'TURN 1/' + MAX_HUNT_TURNS;
+    if(turnCounterEl) turnCounterEl.textContent = 'TURN 1';
     telegraphBadge.classList.remove('show');
     updateIntentChip();
     ultGauge = 0; updateUltUi();
@@ -8745,7 +8749,7 @@
 
     huntTurnCount += 1;
     const turnCounterEl = document.getElementById('combatTurnCounter');
-    if(turnCounterEl) turnCounterEl.textContent = 'TURN ' + Math.min(huntTurnCount, MAX_HUNT_TURNS) + '/' + MAX_HUNT_TURNS;
+    if(turnCounterEl) turnCounterEl.textContent = 'TURN ' + huntTurnCount; // a fight lasts until someone falls: there is no turn limit
     updateSkillButton(); // the combo window depends on the turn count that was just bumped
     updateIntentChip();
     renderStatusBadges();
@@ -9707,28 +9711,92 @@
     const statusEl = document.getElementById('saveStatus');
     const say = (t) => { if(statusEl) statusEl.textContent = t; };
 
+    const SAVE_FILENAME = 'pixelhunt-save.json';
+
+    // Browsers that support the File System Access API (e.g. desktop Chrome) can keep writing
+    // to the SAME file: we remember the file you picked and overwrite it on every export.
+    function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('pixelhunt-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+    async function idbGet(k){ const db = await idb(); return new Promise((res, rej) => { const q = db.transaction('h').objectStore('h').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+    async function idbSet(k, v){ const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('h', 'readwrite'); tx.objectStore('h').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+
+    function buildPayload(){
+      saveGame(); // make sure what we export is the very latest state
+      const raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return null;
+      return JSON.stringify({ game:'pixelhunt', version:2, exportedAt:new Date().toISOString(), save: JSON.parse(raw) });
+    }
+
+    async function writeToSavedFile(payload){
+      let handle = null;
+      try { handle = await idbGet('saveHandle'); } catch(e){}
+      if(handle){
+        try {
+          let perm = await handle.queryPermission({ mode:'readwrite' });
+          if(perm !== 'granted') perm = await handle.requestPermission({ mode:'readwrite' });
+          if(perm !== 'granted') handle = null;
+        } catch(e){ handle = null; }
+      }
+      if(!handle){
+        handle = await window.showSaveFilePicker({ suggestedName: SAVE_FILENAME, types:[{ description:'Pixel Hunt save', accept:{ 'application/json':['.json'] } }] });
+        try { await idbSet('saveHandle', handle); } catch(e){}
+      }
+      const w = await handle.createWritable();
+      await w.write(payload);
+      await w.close();
+      return handle.name;
+    }
+
     document.getElementById('btnExportSave').addEventListener('click', async () => {
       try {
-        saveGame(); // make sure what we export is the very latest state
-        const raw = localStorage.getItem(SAVE_KEY);
-        if(!raw){ say('No progress to back up yet.'); return; }
-        const payload = JSON.stringify({ game:'pixelhunt', version:2, exportedAt:new Date().toISOString(), save: JSON.parse(raw) });
+        const payload = buildPayload();
+        if(!payload){ say('No progress to back up yet.'); return; }
+        if(window.showSaveFilePicker){
+          try {
+            const name = await writeToSavedFile(payload);
+            say('Backup saved to ' + name + '. The same file is overwritten on every export.');
+            return;
+          } catch(e){
+            if(e && e.name === 'AbortError'){ say('Export cancelled.'); return; }
+            console.warn('pixelhunt: file overwrite failed, falling back to a download', e);
+          }
+        }
+        // fallback: a normal download with a FIXED name (no date), so there is only ever one name to look for
         const blob = new Blob([payload], { type:'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        const d = new Date();
-        a.href = url;
-        a.download = 'pixelhunt-save-' + d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + '.json';
+        a.href = url; a.download = SAVE_FILENAME;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         let copied = false;
         try { await navigator.clipboard.writeText(payload); copied = true; } catch(e){}
-        say('Backup saved as a file' + (copied ? ' and copied to clipboard.' : '.') + ' Keep it somewhere safe.');
+        say('Saved as ' + SAVE_FILENAME + (copied ? ' (also copied to the clipboard)' : '') + '. This browser cannot overwrite an old file, so it may add (1), (2) to the name: delete the old copies, or use COPY CODE and keep the code in a single note.');
       } catch(e){
         console.warn('pixelhunt: export failed', e);
         say('Failed to create the backup.');
       }
     });
+
+    document.getElementById('btnCopySave').addEventListener('click', async () => {
+      const payload = buildPayload();
+      if(!payload){ say('No progress to back up yet.'); return; }
+      try { await navigator.clipboard.writeText(payload); say('Save code copied. Paste it into a note, and use PASTE CODE later to restore it.'); }
+      catch(e){ say('Could not access the clipboard in this browser. Use EXPORT instead.'); }
+    });
+
+    // shared by IMPORT (file) and PASTE CODE (text)
+    function importFromText(text){
+      try {
+        const parsed = JSON.parse(text);
+        const save = (parsed && parsed.game === 'pixelhunt' && parsed.save) ? parsed.save : parsed;
+        if(!save || typeof save !== 'object' || !save.items || typeof save.items !== 'object') throw new Error('bad format');
+        if(!confirm('Overwrite your current progress with this backup? Your current progress will be lost.')) { say('Import cancelled.'); return; }
+        localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+        say('Import successful. Reloading...');
+        setTimeout(() => location.reload(), 600);
+      } catch(e){
+        say('Invalid backup. Use one made with the EXPORT or COPY CODE button.');
+      }
+    }
 
     const fileInput = document.getElementById('importSaveFile');
     document.getElementById('btnImportSave').addEventListener('click', () => fileInput.click());
@@ -9737,21 +9805,13 @@
       fileInput.value = '';
       if(!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          const save = (parsed && parsed.game === 'pixelhunt' && parsed.save) ? parsed.save : parsed;
-          if(!save || typeof save !== 'object' || !save.items || typeof save.items !== 'object') throw new Error('bad format');
-          if(!confirm('Overwrite your current progress with this backup file? Your current progress will be lost.')) { say('Import cancelled.'); return; }
-          localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-          say('Import successful. Reloading...');
-          setTimeout(() => location.reload(), 600);
-        } catch(e){
-          say('Invalid file. Use a backup made with the EXPORT button.');
-        }
-      };
+      reader.onload = () => importFromText(reader.result);
       reader.onerror = () => say('Failed to read the file.');
       reader.readAsText(file);
+    });
+    document.getElementById('btnPasteSave').addEventListener('click', () => {
+      const t = prompt('Paste your save code here:');
+      if(t && t.trim()) importFromText(t.trim());
     });
   })();
   updateCraftBadge();
@@ -10023,7 +10083,7 @@
       const gold = (result === 'win' && loot) ? (loot.gold || 0) : 0;
       huntLog.unshift({
         t: Date.now(), name: currentMonster.name, tier: currentMonster.tier || '', mode: mode, result: result,
-        turns: Math.min(huntTurnCount, MAX_HUNT_TURNS), hp: Math.max(0, Math.round(playerHp / playerMaxHp * 100)), gold: gold
+        turns: huntTurnCount, hp: Math.max(0, Math.round(playerHp / playerMaxHp * 100)), gold: gold
       });
       if(huntLog.length > 12) huntLog.length = 12;
       if(result === 'win'){ huntStats.wins++; huntStats.totalGold += gold; huntStats.bestStreak = Math.max(huntStats.bestStreak, huntStreak); }
