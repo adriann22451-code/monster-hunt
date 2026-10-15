@@ -1251,6 +1251,34 @@
   .stamina-number{ font-family:'Press Start 2P', monospace; font-size:9px; color:var(--bone); width:64px; flex-shrink:0; text-align:right; }
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
+  /* ---------- tier looks (runes, pets) + charts ---------- */
+  .tier-pips{ position:absolute; top:4px; left:6px; font-size:11px; letter-spacing:1px; color:var(--amber); text-shadow:0 0 4px #000, 1px 1px 0 #000; pointer-events:none; }
+  .sock-ic.t2{ filter:drop-shadow(0 0 3px rgba(111,183,255,0.9)); }
+  .sock-ic.t3{ filter:drop-shadow(0 0 4px rgba(255,209,102,1)) drop-shadow(0 0 8px rgba(255,170,60,0.8)); }
+  .item[data-rune].tier2{ box-shadow:0 0 14px -3px #6fb7ff; }
+  .item[data-rune].tier3{ box-shadow:0 0 18px -2px #ffd166, inset 0 0 0 1.5px #ffd166; }
+  .pet-ic.pt2{ filter:drop-shadow(0 0 5px rgba(111,183,255,0.9)); }
+  .pet-ic.pt3{ filter:drop-shadow(0 0 6px rgba(181,123,255,0.95)); }
+  .pet-ic.pt4{ filter:drop-shadow(0 0 5px rgba(255,209,102,1)) drop-shadow(0 0 10px rgba(255,170,60,0.9)); }
+  .pet-mini.pt2{ filter:drop-shadow(0 0 3px #6fb7ff); } .pet-mini.pt3{ filter:drop-shadow(0 0 3px #b57bff); } .pet-mini.pt4{ filter:drop-shadow(0 0 4px #ffd166); }
+  .charts-card{ max-height:88%; overflow-y:auto; text-align:left; max-width:360px; }
+  .chart-title{ font-family:'Press Start 2P', monospace; font-size:8px; color:var(--amber); margin:14px 0 6px 0; letter-spacing:0.5px; }
+  .chart-title:first-child{ margin-top:2px; }
+  .chart-bars{ display:flex; align-items:flex-end; gap:4px; height:84px; padding:4px 2px 0 2px; border-bottom:1.5px solid var(--line); }
+  .chart-bar{ flex:1; min-width:0; min-height:2px; border-radius:3px 3px 0 0; background:var(--moss); position:relative; }
+  .chart-bar.loss{ background:var(--blood); } .chart-bar.fled{ background:var(--bone-dim); }
+  .chart-bar span{ position:absolute; left:50%; bottom:100%; transform:translateX(-50%); font-size:11px; color:var(--bone-dim); white-space:nowrap; }
+  .chart-note{ font-size:13px; color:var(--bone-dim); margin-top:4px; }
+  .chart-hrow{ display:flex; align-items:center; gap:8px; margin-top:6px; font-size:15px; color:var(--bone); }
+  .chart-hrow .hl{ width:88px; flex-shrink:0; }
+  .chart-hrow .ht{ flex:1; height:12px; border-radius:6px; background:rgba(0,0,0,0.4); overflow:hidden; }
+  .chart-hrow .ht i{ display:block; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--ember), var(--amber)); }
+  .chart-hrow .hv{ width:34px; text-align:right; color:var(--amber); }
+  .chart-ring{ display:flex; align-items:center; gap:14px; }
+  .chart-ring svg{ width:108px; height:108px; flex-shrink:0; }
+  .chart-legend div{ font-size:15px; color:var(--bone); margin-top:4px; }
+  .chart-legend i{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+
   /* ---------- hunt history ---------- */
   .hist-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 14px; }
   .hist-stat{ background:linear-gradient(160deg, rgba(255,255,255,0.06), rgba(0,0,0,0.28)), var(--panel); border:1.5px solid var(--line); border-radius:12px; padding:8px 10px; }
@@ -2411,6 +2439,7 @@
       <div class="resist-list ht ht-stats" id="heroResistList"></div>
 
       <div class="list-label ht ht-stats"><span>HUNT HISTORY</span></div>
+      <div class="save-btns ht ht-stats" style="margin:0 14px 8px 14px"><div class="save-btn go" id="btnCharts">📊 VIEW CHARTS</div></div>
       <div class="hist-grid ht ht-stats" id="heroHistStats"></div>
       <div class="hist-list ht ht-stats" id="heroHistList"></div>
 
@@ -2562,6 +2591,14 @@
   </audio>
 
   <!-- ---------- SETTINGS SHEET ---------- -->
+  <div class="tut-overlay" id="chartsOverlay">
+    <div class="tut-card charts-card">
+      <div class="tut-title" style="margin-bottom:6px">HUNTER STATS</div>
+      <div id="chartsBody"></div>
+      <div class="tut-btns" style="margin-top:14px"><div class="sheet-btn close" id="chartsClose">CLOSE</div></div>
+    </div>
+  </div>
+
   <div class="tut-overlay" id="relicOverlay">
     <div class="tut-card">
       <div class="tut-step" id="relicStep"></div>
@@ -3518,6 +3555,7 @@
   let dailyState = { day:'', quests:[], bonusClaimed:false };
   let heroTab = 'stats'; // which tab of the Hero screen is showing
   let qbOpen = null; // which quest-board info panel is expanded (null = all collapsed)
+  let huntModeWins = {}, huntElemWins = {};              // wins by mode and by monster element (for the charts)
   let huntLog = [];                                       // the last 12 hunts (newest first)
   let huntStats = { wins:0, losses:0, flees:0, bestStreak:0, biggestHit:0, totalGold:0 }; // lifetime numbers
   let eventState = { week:'', kills:0 };                 // weekly event boss: kills this week
@@ -4370,7 +4408,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, hist: huntLog, hstats: huntStats, event: eventState, pets: petState, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, hist: huntLog, hstats: huntStats, hmode: huntModeWins, helem: huntElemWins, event: eventState, pets: petState, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -4453,6 +4491,11 @@
                          turns: Math.max(0, parseInt(h.turns, 10) || 0), hp: Math.max(0, Math.min(100, parseInt(h.hp, 10) || 0)), gold: Math.max(0, parseInt(h.gold, 10) || 0) });
         });
       }
+      huntModeWins = {}; huntElemWins = {};
+      [['hmode', huntModeWins], ['helem', huntElemWins]].forEach(pair => {
+        const src = data[pair[0]];
+        if(src && typeof src === 'object') Object.keys(src).slice(0, 20).forEach(k => { const n = parseInt(src[k], 10); if(n > 0) pair[1][String(k).slice(0, 24)] = n; });
+      });
       huntStats = { wins:0, losses:0, flees:0, bestStreak:0, biggestHit:0, totalGold:0 };
       if(data.hstats && typeof data.hstats === 'object'){
         Object.keys(huntStats).forEach(k => { huntStats[k] = Math.max(0, parseInt(data.hstats[k], 10) || 0); });
@@ -5202,7 +5245,7 @@
     socks.forEach((k, i) => {
       if(k){
         const r = runeParse(k);
-        html += '<div class="sock filled" data-sock="' + i + '"><span class="sock-ic" style="background-image:url(\'' + runeTypes()[r.type].img + '\')"></span>' + runeEffect(k) + '</div>';
+        html += '<div class="sock filled" data-sock="' + i + '"><span class="sock-ic t' + r.tier + '" style="background-image:url(\'' + runeTypes()[r.type].img + '\')"></span>' + runeEffect(k) + ' ' + '★'.repeat(r.tier) + '</div>';
       } else {
         html += '<div class="sock' + (socketPick === i ? ' pick' : '') + '" data-sock="' + i + '">◇ empty</div>';
       }
@@ -5264,6 +5307,8 @@
       lumen: { name:'Lumiowl',   icon:'🦉', img:'assets/pet_lumen.webp', element:'light', mat:'material_lumen_dust',        blurb:'Charges your ULT and cures poison' }
     };
   }
+  function petTierOf(lvl){ return lvl >= 10 ? 4 : (lvl >= 7 ? 3 : (lvl >= 4 ? 2 : 1)); }
+  function petTierName(lvl){ return ['Cub', 'Adept', 'Elite', 'Legend'][petTierOf(lvl) - 1]; }
   function petAdoptCost(){ return { gold:800, qty:8 }; }
   function petXpNeed(lvl){ return 5 * lvl; }
   function petMult(lvl){ return 1 + 0.12 * (lvl - 1); }
@@ -5369,8 +5414,8 @@
       const pct = maxed ? 100 : Math.round(st.xp / petXpNeed(st.lvl) * 100);
       const meals = foodDishes().filter(x => (foodStock[x.key] || 0) > 0);
       const xpFor = { common:4, uncommon:6, rare:8, epic:12 };
-      html += '<div class="set-card active"><div class="pet-head"><div class="pet-ic" style="background-image:url(\'' + d.img + '\')"></div>'
-        + '<div class="pet-name">' + d.name + '<small>LEVEL ' + st.lvl + (maxed ? ' · MAX' : '') + ' · ACTIVE</small></div></div>'
+      html += '<div class="set-card active"><div class="pet-head"><div class="pet-ic pt' + petTierOf(st.lvl) + '" style="background-image:url(\'' + d.img + '\')"></div>'
+        + '<div class="pet-name">' + d.name + '<small>LEVEL ' + st.lvl + ' · ' + petTierName(st.lvl).toUpperCase() + (maxed ? ' · MAX' : '') + ' · ACTIVE</small></div></div>'
         + '<div class="ach-track" style="margin-top:8px"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
         + '<div class="set-tier">' + (maxed ? 'Max level reached.' : st.xp + ' / ' + petXpNeed(st.lvl) + ' XP · +1 XP for every hunt you win') + '</div>'
         + '<div class="set-tier on">' + petAbilityText(act, st.lvl) + '</div>'
@@ -5383,7 +5428,7 @@
       if(k === act) return;
       const d = defs[k], owned = petState.owned[k];
       if(owned){
-        html += '<div class="set-card"><div class="pet-head"><div class="pet-ic" style="background-image:url(\'' + d.img + '\')"></div><div class="pet-name">' + d.name + '<small>LEVEL ' + owned.lvl + '</small></div></div>'
+        html += '<div class="set-card"><div class="pet-head"><div class="pet-ic pt' + petTierOf(owned.lvl) + '" style="background-image:url(\'' + d.img + '\')"></div><div class="pet-name">' + d.name + '<small>LEVEL ' + owned.lvl + ' · ' + petTierName(owned.lvl).toUpperCase() + '</small></div></div>'
           + '<div class="set-tier">' + petAbilityText(k, owned.lvl) + '</div>'
           + '<div class="save-btns"><div class="save-btn go" data-pet-active="' + k + '">SET ACTIVE</div></div></div>';
       } else {
@@ -6573,7 +6618,8 @@
     keys.forEach(k => {
       const r = runeParse(k);
       const rar = ['uncommon', 'rare', 'epic'][r.tier - 1];
-      html += '<div class="item item-art rar-' + rar + '" data-rune="' + k + '" style="background-image:url(\'' + runeTypes()[r.type].img + '\')">'
+      html += '<div class="item item-art rar-' + rar + ' tier' + r.tier + '" data-rune="' + k + '" style="background-image:url(\'' + runeTypes()[r.type].img + '\')">'
+        + '<span class="tier-pips">' + '★'.repeat(r.tier) + '</span>'
         + '<span class="qty-badge">x' + runeCount(k) + '</span>'
         + '<div class="name-bar">' + runeName(k) + '<span class="rarity-label">' + rar.toUpperCase() + '</span></div></div>';
     });
@@ -7702,7 +7748,7 @@
     }
     if(petState.active && petDefs()[petState.active]){
       const pd = petDefs()[petState.active];
-      html += '<div class="status-badge resist"><span class="pet-mini" style="background-image:url(\'' + pd.img + '\')"></span>' + pd.name.toUpperCase() + ' · ' + (3 - (monsterTurnCount % 3)) + '</div>';
+      html += '<div class="status-badge resist"><span class="pet-mini pt' + petTierOf((petState.owned[petState.active] || { lvl:1 }).lvl) + '" style="background-image:url(\'' + pd.img + '\')"></span>' + pd.name.toUpperCase() + ' · ' + (3 - (monsterTurnCount % 3)) + '</div>';
     }
     if(huntMeal && foodDish(huntMeal)){
       html += '<div class="status-badge resist">🍲 ' + foodDish(huntMeal).name.toUpperCase() + '</div>';
@@ -10086,7 +10132,11 @@
         turns: huntTurnCount, hp: Math.max(0, Math.round(playerHp / playerMaxHp * 100)), gold: gold
       });
       if(huntLog.length > 12) huntLog.length = 12;
-      if(result === 'win'){ huntStats.wins++; huntStats.totalGold += gold; huntStats.bestStreak = Math.max(huntStats.bestStreak, huntStreak); }
+      if(result === 'win'){
+        const mk = eventFight ? 'EVENT BOSS' : (towerRun ? 'TOWER' : (difficultyDefs()[huntDifficulty] || difficultyDefs().normal).label);
+        huntModeWins[mk] = (huntModeWins[mk] || 0) + 1;
+        if(currentMonster.element) huntElemWins[currentMonster.element] = (huntElemWins[currentMonster.element] || 0) + 1;
+        huntStats.wins++; huntStats.totalGold += gold; huntStats.bestStreak = Math.max(huntStats.bestStreak, huntStreak); }
       else if(result === 'loss') huntStats.losses++;
       else huntStats.flees++;
     } catch(e){ /* history is a bonus: never break a fight over it */ }
@@ -10117,6 +10167,60 @@
         + '<div class="hg">' + (h.gold ? '+' + h.gold + '🪙' : '') + '</div></div>';
     }).join('') : '<div class="hist-empty">No hunts recorded yet. Win, lose or flee a hunt and it will show up here.</div>';
   }
+
+  // ---------- stats charts (opened from Hero → STATS → VIEW CHARTS) ----------
+  function chartBars(values, classes, maxVal, suffix){
+    const mx = Math.max(maxVal || 0, ...values, 1);
+    return '<div class="chart-bars">' + values.map((v, i) =>
+      '<div class="chart-bar ' + (classes[i] || '') + '" style="height:' + Math.max(2, Math.round(v / mx * 100)) + '%"><span>' + (v ? v + (suffix || '') : '') + '</span></div>').join('') + '</div>';
+  }
+  function chartHRows(map, labelFn){
+    const keys = Object.keys(map).sort((a, b) => map[b] - map[a]);
+    if(!keys.length) return '<div class="chart-note">Nothing recorded yet.</div>';
+    const mx = Math.max(...keys.map(k => map[k]), 1);
+    return keys.map(k => '<div class="chart-hrow"><div class="hl">' + labelFn(k) + '</div><div class="ht"><i style="width:' + Math.round(map[k] / mx * 100) + '%"></i></div><div class="hv">' + map[k] + '</div></div>').join('');
+  }
+  function renderCharts(){
+    const body = document.getElementById('chartsBody');
+    if(!body) return;
+    const w = huntStats.wins, l = huntStats.losses, f = huntStats.flees, total = w + l + f;
+    // results ring (three arcs on one circle)
+    const R = 40, C = 2 * Math.PI * R;
+    let off = 0;
+    const arc = (n, color) => {
+      const len = total ? n / total * C : 0;
+      const el = '<circle cx="50" cy="50" r="' + R + '" fill="none" stroke="' + color + '" stroke-width="14" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 50 50)"/>';
+      off += len;
+      return el;
+    };
+    const rate = (w + l) ? Math.round(w / (w + l) * 100) + '%' : '—';
+    const ring = '<div class="chart-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="' + R + '" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="14"/>'
+      + arc(w, '#7a9a4a') + arc(l, '#c0452b') + arc(f, '#8a7a66')
+      + '<text x="50" y="55" text-anchor="middle" font-size="16" fill="#f2e6cf" font-family="monospace">' + rate + '</text></svg>'
+      + '<div class="chart-legend"><div><i style="background:#7a9a4a"></i>Won ' + w + '</div><div><i style="background:#c0452b"></i>Defeated ' + l + '</div><div><i style="background:#8a7a66"></i>Fled ' + f + '</div></div></div>';
+
+    const last = huntLog.slice().reverse(); // oldest to newest
+    const cls = last.map(h => h.result);
+    const recent = last.length
+      ? '<div class="chart-title">GOLD PER HUNT (LAST ' + last.length + ')</div>' + chartBars(last.map(h => h.gold), cls)
+        + '<div class="chart-title">TURNS PER HUNT</div>' + chartBars(last.map(h => h.turns), cls)
+        + '<div class="chart-title">HP LEFT AFTER EACH HUNT</div>' + chartBars(last.map(h => h.hp), cls, 100, '%')
+        + '<div class="chart-note">Oldest on the left, newest on the right. Green = won, red = defeated, gray = fled.</div>'
+      : '<div class="chart-note">Play a few hunts and the recent-hunt charts will fill in here.</div>';
+
+    const elemLabel = k => (DAILY_ELEM_LABELS[k] || k);
+    body.innerHTML = '<div class="chart-title">HUNT RESULTS</div>' + ring
+      + '<div class="chart-title">WINS BY MODE</div>' + chartHRows(huntModeWins, k => k)
+      + '<div class="chart-title">WINS BY MONSTER ELEMENT</div>' + chartHRows(huntElemWins, elemLabel)
+      + recent
+      + '<div class="chart-title">RECORDS</div>'
+      + '<div class="chart-hrow"><div class="hl" style="width:auto;flex:1">Biggest hit</div><div class="hv" style="width:auto">' + huntStats.biggestHit + '</div></div>'
+      + '<div class="chart-hrow"><div class="hl" style="width:auto;flex:1">Best win streak</div><div class="hv" style="width:auto">' + huntStats.bestStreak + '</div></div>'
+      + '<div class="chart-hrow"><div class="hl" style="width:auto;flex:1">Best tower floor</div><div class="hv" style="width:auto">' + towerBest + '</div></div>'
+      + '<div class="chart-hrow"><div class="hl" style="width:auto;flex:1">Gold from hunts</div><div class="hv" style="width:auto">' + huntStats.totalGold.toLocaleString('en-US') + '</div></div>';
+  }
+  document.getElementById('btnCharts').addEventListener('click', () => { renderCharts(); document.getElementById('chartsOverlay').classList.add('open'); });
+  document.getElementById('chartsClose').addEventListener('click', () => document.getElementById('chartsOverlay').classList.remove('open'));
 
   // ================= WEEKLY EVENT BOSS =================
   // One boss per week (Monday to Sunday), picked from the game's bosses by a week-seeded RNG.
