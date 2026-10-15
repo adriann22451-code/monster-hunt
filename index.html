@@ -4039,9 +4039,9 @@
   function affixDefs(){
     return {
       armored:      { name:'Armored',      icon:'🛡', desc:'DEF +50%' },
-      vampiric:     { name:'Vampiric',     icon:'🩸', desc:'Heals 30% of the damage it deals' },
+      vampiric:     { name:'Vampiric',     icon:'🩸', desc:'Heals 15% of the damage it deals (fades after turn 12)' },
       frenzied:     { name:'Frenzied',     icon:'💢', desc:'Hits harder every turn (up to +60%)' },
-      regenerating: { name:'Regenerating', icon:'💚', desc:'Heals 4% max HP every turn' },
+      regenerating: { name:'Regenerating', icon:'💚', desc:'Heals 2% max HP every turn (fades after turn 12)' },
       venomous:     { name:'Venomous',     icon:'☠', desc:'40% chance to poison you on hit' }
     };
   }
@@ -4122,7 +4122,7 @@
         base.hp *= 1 + 0.15 * f; base.mDmg *= 1 + 0.07 * f; base.defMult *= 1 + 0.03 * f;
         base.gold *= 1 + 0.05 * f; base.drop *= 1 + 0.02 * Math.min(f, 25);
       } else if(eventFight){ // weekly event boss: tougher, richer, ignores the Hard/Nightmare setting
-        base.hp *= 2.0; base.mDmg *= 1.35; base.defMult *= 1.2; base.gold *= 1.5; base.drop *= 1.5;
+        base.hp *= 1.6; base.mDmg *= 1.35; base.defMult *= 1.2; base.gold *= 1.5; base.drop *= 1.5;
       } else {
         base.hp *= dd.hp; base.mDmg *= dd.atk; base.defMult *= dd.def;
         base.gold *= dd.gold; base.drop *= dd.drop; base.crystal += dd.crystal;
@@ -8921,8 +8921,8 @@
 
         // elite affixes that trigger on a landed hit
         if(result !== 'defeated' && finalDmg > 0){
-          if(huntAffixes.indexOf('vampiric') !== -1){
-            const drain = Math.max(1, Math.round(finalDmg * 0.3));
+          if(huntAffixes.indexOf('vampiric') !== -1 && monsterTurnCount < 12){
+            const drain = Math.max(1, Math.round(finalDmg * 0.15));
             monsterHp = Math.min(monsterMaxHp, monsterHp + drain);
             monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
             monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
@@ -8943,8 +8943,8 @@
       }
 
       // Regenerating elite: patches itself up at the end of its turn
-      if(huntAffixes.indexOf('regenerating') !== -1 && monsterHp > 0 && monsterHp < monsterMaxHp){
-        const mend = Math.max(1, Math.round(monsterMaxHp * 0.04));
+      if(huntAffixes.indexOf('regenerating') !== -1 && monsterTurnCount < 12 && monsterHp > 0 && monsterHp < monsterMaxHp){
+        const mend = Math.max(1, Math.round(monsterMaxHp * 0.02));
         monsterHp = Math.min(monsterMaxHp, monsterHp + mend);
         monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
         monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
@@ -9992,7 +9992,7 @@
   }
   function eventAffixKeys(){
     const rnd = dailyRng('monsterhunt-eventaffix-' + weekKey());
-    const pool = Object.keys(affixDefs());
+    const pool = ['armored', 'frenzied', 'venomous']; // no healing affixes on the event boss: it has a barrier already
     const out = [];
     for(let i = 0; i < 2 && pool.length; i++) out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
     return out;
@@ -10039,7 +10039,7 @@
     const affixes = eventAffixKeys().map(a => affixDefs()[a].icon + ' ' + affixDefs()[a].name).join(', ');
     el.innerHTML = '<div class="mod-title">👑 WEEKLY EVENT BOSS</div>'
       + '<div class="mod-desc"><b>' + m.name + '</b> · tier ' + m.tier + (m.element && DAILY_ELEM_LABELS[m.element] ? ' · ' + DAILY_ELEM_LABELS[m.element] : '') + '</div>'
-      + '<div class="mod-note">Boss HP ×2, ATK ×1.35, plus affixes: ' + affixes + '. Gold ×1.5 and drops ×1.5.</div>'
+      + '<div class="mod-note">Boss HP ×1.6, ATK ×1.35, plus affixes: ' + affixes + '. Gold ×1.5 and drops ×1.5.</div>'
       + '<div class="mod-note">First kill each week: 2,000 gold, 3 Crystal and a Greater Rune. Kills 2 to 5: 500 gold, 25% Greater Rune, 8% Legendary Recipe Scroll.</div>'
       + '<div class="mod-note">Kills this week: ' + kills + ' · ' + weeklyResetText() + ' · costs 1 hunt ticket</div>'
       + '<div class="save-btns"><div class="save-btn go" id="eventFightBtn">FIGHT</div></div>';
