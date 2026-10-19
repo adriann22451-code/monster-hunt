@@ -840,6 +840,20 @@
     100%{ transform: scale(1); }
   }
 
+  /* ---------- sprite-sheet VFX (see the Vfx module in the script) ---------- */
+  .vfx-layer{ position:absolute; inset:0; z-index:8; pointer-events:none; overflow:visible; }
+  .vfx{ position:absolute; left:0; top:0; background-repeat:no-repeat; pointer-events:none; will-change:transform, background-position; }
+  .vfx.pix{ image-rendering:pixelated; }
+  .vfx.screen{ mix-blend-mode:screen; }
+  /* burning monster: dithered fire loops at its feet; the white-hot base fades out so it never hides the sprite */
+  .vfx.burn{
+    opacity:0.85;
+    -webkit-mask-image:linear-gradient(to top, transparent 0%, #000 45%), linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(to top, transparent 0%, #000 45%), linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    mask-composite:intersect;
+  }
+
   .player-hud{ position:relative; z-index:5; margin:0 14px 8px 14px; }
   .status-badges{ display:flex; gap:6px; margin-bottom:6px; flex-wrap:wrap; min-height:0; }
   .status-badge{
@@ -1800,6 +1814,9 @@
       "assets/armor_wind_epic.webp","assets/armor_wind_legendary.webp","assets/armor_wind_rare.webp","assets/armor_wind_uncommon.webp",
       "assets/flareclaw.webp","assets/emberfang.webp","assets/sparkmite.webp","assets/gravemole.webp","assets/ripfin.webp","assets/duskhowl.webp",
       "assets/arena_fire.webp","assets/arena_water.webp","assets/arena_wind.webp","assets/arena_earth.webp","assets/arena_dark.webp","assets/arena_light.webp",
+      "assets/fx_pfire.webp","assets/fx_explode.webp","assets/fx_charged.webp","assets/fx_vortex.webp","assets/fx_hit_wind.webp","assets/fx_wheel_wind.webp",
+      "assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp","assets/fx_worm_dark.webp","assets/fx_wheel.webp",
+      "assets/fx_explode2_light.webp","assets/fx_hit.webp","assets/fx_dfire.webp",
       "assets/gem_premium.webp","assets/gold_coin.webp","assets/grubling.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/icon_armor.webp",
       "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/material_aquafin_membrane.webp",
       "assets/material_aquafin_scale.webp","assets/material_beast_hide.webp","assets/material_claw.webp","assets/material_ember_core.webp",
@@ -7745,10 +7762,159 @@
     light: 'rgba(255,226,122,0.9)'
   };
 
+  // ================= SPRITE-SHEET VFX =================
+  // Frame-by-frame effects (assets/fx_*.webp, 30 fps source). Each sheet is a
+  // grid: fw/fh = one frame, cols = frames per row, n = frame count, pix = draw
+  // crisp (pixel art) instead of smooth, w = on-screen width in px, screen =
+  // additive-style blend (good for glowing effects on the dark arena).
+  const VFX_SHEETS = {
+    pfire:         { f:'fx_pfire',          fw:173, fh:193, cols:6, n:30, pix:1, w:190 },
+    explode:       { f:'fx_explode',        fw:256, fh:256, cols:6, n:24, w:300, screen:1 },
+    charged:       { f:'fx_charged',        fw:256, fh:296, cols:8, n:23, w:270, screen:1 },
+    vortex:        { f:'fx_vortex',         fw:256, fh:258, cols:6, n:23, w:250, screen:1 },
+    hit_wind:      { f:'fx_hit_wind',       fw:256, fh:254, cols:6, n:13, w:150, screen:1 },
+    wheel_wind:    { f:'fx_wheel_wind',     fw:256, fh:256, cols:6, n:24, w:260, screen:1 },
+    puff_earth:    { f:'fx_puff_earth',     fw:240, fh:218, cols:7, n:29, pix:1, w:250 },
+    explode2_earth:{ f:'fx_explode2_earth', fw:256, fh:256, cols:6, n:24, w:310, screen:1 },
+    blood:         { f:'fx_blood',          fw:207, fh:180, cols:6, n:16, pix:1, w:170 },
+    worm_dark:     { f:'fx_worm_dark',      fw:413, fh:369, cols:6, n:30, pix:1, w:240 },
+    wheel:         { f:'fx_wheel',          fw:256, fh:256, cols:6, n:24, w:250, screen:1 },
+    explode2_light:{ f:'fx_explode2_light', fw:256, fh:256, cols:6, n:24, w:310, screen:1 },
+    hit:           { f:'fx_hit',            fw:256, fh:254, cols:6, n:13, w:170, screen:1 },
+    dfire:         { f:'fx_dfire',          fw:517, fh:246, cols:6, n:30, pix:1, w:210 }
+  };
+  // which effect(s) each hero skill plays. at:'m' = on the monster, 'h' = on
+  // the hero; t = start delay (ms), s = size multiplier, jit = random offset (px)
+  const VFX_SKILLS = {
+    fire:  { 1:[{k:'pfire'}],
+             2:[{k:'explode'}] },
+    water: { 1:[{k:'charged', s:0.9}],
+             2:[{k:'vortex'}] },
+    wind:  { 1:[{k:'hit_wind',t:0,jit:22,rot:1},{k:'hit_wind',t:110,jit:22,rot:1},{k:'hit_wind',t:220,jit:22,rot:1}],
+             2:[{k:'wheel_wind'},{k:'hit_wind',t:80,jit:30,rot:1},{k:'hit_wind',t:160,jit:30,rot:1},{k:'hit_wind',t:240,jit:30,rot:1},{k:'hit_wind',t:320,jit:30,rot:1},{k:'hit_wind',t:400,jit:30,rot:1}] },
+    earth: { 1:[{k:'puff_earth', s:0.9}],
+             2:[{k:'explode2_earth'},{k:'puff_earth',t:140,s:1.15}] },
+    dark:  { 1:[{k:'blood'}],
+             2:[{k:'worm_dark', ab:1, s:0.8}] },
+    light: { 1:[{k:'wheel', s:0.8}],
+             2:[{k:'explode2_light'},{k:'wheel',t:120,s:1.1}] }
+  };
+
+  const Vfx = (function(){
+    let layer = null;
+    const loaded = {};
+    function ensureLayer(){
+      if(layer && layer.parentNode === combatArena) return layer;
+      layer = document.createElement('div');
+      layer.className = 'vfx-layer';
+      combatArena.appendChild(layer);
+      return layer;
+    }
+    // preloads a sheet once so the first cast doesn't flash an empty frame
+    function warm(sheet){
+      if(loaded[sheet.f]) return;
+      loaded[sheet.f] = true;
+      const im = new Image(); im.src = 'assets/' + sheet.f + '.webp';
+    }
+    function monsterCenter(){
+      const a = combatArena.getBoundingClientRect(), m = arenaMonster.getBoundingClientRect();
+      // sprite is drawn at 0.62 scale from its bottom edge (see .arena-monster-sprite)
+      return { x:(m.left + m.width/2) - a.left, y:(m.bottom - (m.height*0.62)/2) - a.top,
+               bottom:m.bottom - a.top, w:m.width * 0.62 };
+    }
+    function heroCenter(){
+      const a = combatArena.getBoundingClientRect(), h = arenaHero.getBoundingClientRect();
+      return { x:(h.left + h.width/2) - a.left, y:(h.top + h.height*0.45) - a.top };
+    }
+    // plays one effect once and removes it when the last frame is shown.
+    // opts: x,y = centre in arena px; s = size multiplier; rot = degrees; flip; loop(fn) = keep looping while fn() is true
+    function play(key, opts){
+      const sh = VFX_SHEETS[key]; if(!sh) return null;
+      warm(sh);
+      opts = opts || {};
+      const L = ensureLayer();
+      const w = sh.w * (opts.s || 1), sc = w / sh.fw, h = sh.fh * sc;
+      const el = document.createElement('div');
+      el.className = 'vfx' + (sh.pix ? ' pix' : '') + (sh.screen ? ' screen' : '') + (opts.cls ? ' ' + opts.cls : '');
+      el.style.width = w + 'px'; el.style.height = h + 'px';
+      el.style.backgroundImage = "url('assets/" + sh.f + ".webp')";
+      el.style.backgroundSize = (sh.fw * sh.cols * sc) + 'px ' + (sh.fh * Math.ceil(sh.n / sh.cols) * sc) + 'px';
+      const ax = opts.anchorBottom ? '-50%,-100%' : '-50%,-50%';
+      el.style.transform = 'translate(' + (opts.x - 0) + 'px,' + (opts.y - 0) + 'px) translate(' + ax + ') rotate(' + (opts.rot || 0) + 'deg) scaleX(' + (opts.flip ? -1 : 1) + ')';
+      el.style.opacity = '0';
+      L.appendChild(el);
+      const fps = 30 * (fastMode ? 2.2 : 1);
+      let t0 = null, last = -1, dead = false;
+      function step(ts){
+        if(dead) return;
+        if(t0 === null) t0 = ts;
+        let f = Math.floor((ts - t0) * fps / 1000);
+        if(f >= sh.n){
+          if(opts.loop && opts.loop()){ t0 = ts; f = 0; }
+          else { el.remove(); return; }
+        }
+        if(opts.loop && !opts.loop()){ el.remove(); return; }
+        if(f !== last){
+          last = f;
+          el.style.opacity = '1';
+          el.style.backgroundPosition = (-(f % sh.cols) * sh.fw * sc) + 'px ' + (-Math.floor(f / sh.cols) * sh.fh * sc) + 'px';
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+      return { el:el, stop:function(){ dead = true; el.remove(); } };
+    }
+    function playAfter(delay, key, opts){
+      if(delay > 0) setTimeout(()=>{ if(!fightOver || opts.force) play(key, opts); }, sp(delay));
+      else play(key, opts);
+    }
+    // the sprite effect(s) for one hero skill; `big` = ultimate finisher
+    function skill(el, slot, big){
+      const set = VFX_SKILLS[el] && VFX_SKILLS[el][slot === 2 || big ? 2 : 1];
+      if(!set) return;
+      const c = monsterCenter();
+      set.forEach(function(e){
+        const j = e.jit || 0;
+        playAfter(e.t || 0, e.k, {
+          x:c.x + (j ? (Math.random()*2-1)*j : 0),
+          y:(e.ab ? c.bottom - 2 : c.y) + (j ? (Math.random()*2-1)*j : 0),
+          anchorBottom:!!e.ab,
+          s:(e.s || 1) * (big ? 1.25 : 1), rot:e.rot ? Math.random()*360 : 0, force:true
+        });
+      });
+      if(big){ // the ultimate adds two extra neutral hits on top
+        playAfter(160, 'hit', { x:c.x - 18, y:c.y - 10, s:1.1, rot:-25, force:true });
+        playAfter(300, 'hit', { x:c.x + 16, y:c.y + 12, s:1.3, rot:30,  force:true });
+      }
+    }
+    // plain attack impact on the monster
+    function hit(strong){
+      const c = monsterCenter();
+      play('hit', { x:c.x + (Math.random()*2-1)*14, y:c.y + (Math.random()*2-1)*14,
+                    s:strong ? 1.15 : 0.7, rot:Math.random()*360 });
+    }
+    // monster lands a hit on the hero
+    function heroHit(strong){
+      const c = heroCenter();
+      play('blood', { x:c.x, y:c.y, s:strong ? 0.85 : 0.6, flip:true });
+    }
+    // dithered fire at the monster's feet for as long as it is burning
+    let burn = null;
+    function syncBurn(){
+      if(burn && !burn.el.isConnected) burn = null; // it removes itself once the burn ends
+      if(burn || monsterBurnTurnsLeft <= 0 || fightOver) return;
+      const c = monsterCenter();
+      const s = Math.max(0.8, Math.min(1.6, c.w / VFX_SHEETS.dfire.w * 1.1));
+      burn = play('dfire', { x:c.x, y:c.bottom - 4, anchorBottom:true, s:s, cls:'burn',
+                             loop:function(){ return monsterBurnTurnsLeft > 0 && !fightOver; } });
+    }
+    return { skill:skill, hit:hit, heroHit:heroHit, syncBurn:syncBurn, play:play, monsterCenter:monsterCenter };
+  })();
+
   // the full skill-cast visual: colored screen flash, an icon burst over the
   // monster, a bigger screen shake, a colored flash on the monster sprite,
   // and a glowing wind-up pulse on the hero — all tinted to the element firing
-  function playSkillCastAnimation(elementKey, icon){
+  function playSkillCastAnimation(elementKey, icon, slot){
     const color = ELEMENT_SKILL_COLORS[elementKey] || 'rgba(255,255,255,0.9)';
     combatArena.style.setProperty('--skill-color', color);
 
@@ -7766,11 +7932,11 @@
     skillBurstWrap.style.left = centerX + 'px';
     skillBurstWrap.style.top = centerY + 'px';
 
-    skillBurst.textContent = icon;
+    // the emoji burst and conic rays are replaced by the sprite-sheet effect
+    // (Vfx.skill below); the colored flash and ring stay as the shockwave
     skillFlash.classList.remove('show'); void skillFlash.offsetWidth; skillFlash.classList.add('show');
-    skillBurst.classList.remove('show'); void skillBurst.offsetWidth; skillBurst.classList.add('show');
     skillRing.classList.remove('show'); void skillRing.offsetWidth; skillRing.classList.add('show');
-    skillRays.classList.remove('show'); void skillRays.offsetWidth; skillRays.classList.add('show');
+    Vfx.skill(elementKey, slot, slot === 'ult');
 
     // scatter a ring of small particles outward from the same point, each
     // flying a slightly different direction/distance for a less mechanical look
@@ -7838,6 +8004,7 @@
     if(bossCfg && bossPhase > 0) html += '<div class="status-badge enrage">💢 ' + bossCfg.names[bossPhase - 1] + '</div>';
     if(bossTimerEnraged) html += '<div class="status-badge enrage">⏳ ENRAGE</div>';
     el.innerHTML = html;
+    Vfx.syncBurn(); // dithered fire at the monster's feet while it burns
   }
 
   // resolves poison at the start of a player turn: ticks damage down (through
@@ -8486,7 +8653,7 @@
     arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
     arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
     arenaHero.classList.add('attack-heavy', 'show-slash');
-    if(el) playSkillCastAnimation(el, '💥');
+    if(el) playSkillCastAnimation(el, '💥', 'ult');
     flashMonsterHit(true);
     spawnDamage(total, anyCrit, superEffective);
     SFX.swing(); SFX.crit();
@@ -8588,6 +8755,7 @@
     arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
     arenaHero.classList.add(isHeavyBtn ? 'attack-heavy' : 'attack-light', 'show-slash');
     flashMonsterHit(crit || isHeavyBtn);
+    Vfx.hit(crit || isHeavyBtn);
     spawnDamage(finalDmg, crit, superEffective);
     SFX.swing();
     crit ? SFX.crit() : SFX.hit();
@@ -8793,7 +8961,7 @@
     arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
     arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
     arenaHero.classList.add('attack-heavy', 'show-slash');
-    playSkillCastAnimation(elementKey, skill.icon);
+    playSkillCastAnimation(elementKey, skill.icon, slot);
     spawnDamage(totalDmg, anyCrit, superEffective);
     SFX.swing(); SFX.crit();
     logMsg(skill.icon + ' ' + skill.name + '! ' + (comboPrimed ? 'COMBO! ' : '') + (superEffective ? 'Super effective! ' : '') + '-' + totalDmg + ' HP');
@@ -9046,6 +9214,7 @@
         logMsg(empowered ? 'You dodge the powerful strike completely!' : 'You dodge the attack completely!');
       } else {
         arenaHero.classList.remove('hero-hit'); void arenaHero.offsetWidth; arenaHero.classList.add('hero-hit');
+        if(finalDmg > 0) Vfx.heroHit(empowered);
         const atkLabel = empowered ? ' unleashes a powerful strike! -' : ' attacks! -';
         logMsg(playerDodging
           ? currentMonster.name + ' hits through your dodge! -' + finalDmg + ' HP'
