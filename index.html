@@ -7816,15 +7816,24 @@
       loaded[sheet.f] = true;
       const im = new Image(); im.src = 'assets/' + sheet.f + '.webp';
     }
+    // The whole game (.device) is scaled with a CSS transform to fit the
+    // window, and getBoundingClientRect() reports post-transform screen px.
+    // Effects are positioned in the arena's own (unscaled) px, so every rect
+    // is divided by the live scale factor before it is used.
+    function arenaScale(a){
+      return { x:(combatArena.offsetWidth  ? a.width  / combatArena.offsetWidth  : 1) || 1,
+               y:(combatArena.offsetHeight ? a.height / combatArena.offsetHeight : 1) || 1 };
+    }
     function monsterCenter(){
-      const a = combatArena.getBoundingClientRect(), m = arenaMonster.getBoundingClientRect();
+      const a = combatArena.getBoundingClientRect(), m = arenaMonster.getBoundingClientRect(), k = arenaScale(a);
       // sprite is drawn at 0.62 scale from its bottom edge (see .arena-monster-sprite)
-      return { x:(m.left + m.width/2) - a.left, y:(m.bottom - (m.height*0.62)/2) - a.top,
-               bottom:m.bottom - a.top, w:m.width * 0.62 };
+      return { x:((m.left + m.width/2) - a.left) / k.x,
+               y:((m.bottom - (m.height*0.62)/2) - a.top) / k.y,
+               bottom:(m.bottom - a.top) / k.y, w:(m.width * 0.62) / k.x };
     }
     function heroCenter(){
-      const a = combatArena.getBoundingClientRect(), h = arenaHero.getBoundingClientRect();
-      return { x:(h.left + h.width/2) - a.left, y:(h.top + h.height*0.45) - a.top };
+      const a = combatArena.getBoundingClientRect(), h = arenaHero.getBoundingClientRect(), k = arenaScale(a);
+      return { x:((h.left + h.width/2) - a.left) / k.x, y:((h.top + h.height*0.45) - a.top) / k.y };
     }
     // plays one effect once and removes it when the last frame is shown.
     // opts: x,y = centre in arena px; s = size multiplier; rot = degrees; flip; loop(fn) = keep looping while fn() is true
@@ -7927,8 +7936,12 @@
     const spriteScale = 0.62;
     const arenaRect = combatArena.getBoundingClientRect();
     const monsterRect = arenaMonster.getBoundingClientRect();
-    const centerX = (monsterRect.left + monsterRect.width / 2) - arenaRect.left;
-    const centerY = (monsterRect.bottom - (monsterRect.height * spriteScale) / 2) - arenaRect.top;
+    // rects are post-transform screen px (the whole game is CSS-scaled to fit
+    // the window); convert back to the arena's own px before positioning
+    const kx = (combatArena.offsetWidth  ? arenaRect.width  / combatArena.offsetWidth  : 1) || 1;
+    const ky = (combatArena.offsetHeight ? arenaRect.height / combatArena.offsetHeight : 1) || 1;
+    const centerX = ((monsterRect.left + monsterRect.width / 2) - arenaRect.left) / kx;
+    const centerY = ((monsterRect.bottom - (monsterRect.height * spriteScale) / 2) - arenaRect.top) / ky;
     skillBurstWrap.style.left = centerX + 'px';
     skillBurstWrap.style.top = centerY + 'px';
 
