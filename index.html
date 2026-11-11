@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Monster Hunt</title>
+<!-- Telegram Mini App: load the SDK only when opened from Telegram (launch params are in the URL hash / sessionStorage),
+     so normal browser/PWA visitors never wait on telegram.org -->
+<script>
+(function(){
+  var inTG = false;
+  try{
+    inTG = /tgWebAppData=|tgWebAppVersion=/.test(location.hash) ||
+           !!window.TelegramWebviewProxy ||
+           !!sessionStorage.getItem('__telegram__initParams');
+  }catch(e){}
+  if(inTG){ document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\/script>'); }
+})();
+</script>
 <!-- installable web app (PWA): manifest + icons here, service worker is registered in the script below -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#120d0a">
@@ -25,6 +38,9 @@
     --common:#8a8577; --uncommon:#7fae5c; --rare:#6fb3c9; --epic:#b07de0; --legendary:#f2a93b;
     --line:rgba(233,223,198,0.12);
   }
+  /* Telegram Mini App: no PWA install pill, no file-based backup buttons (cloud sync + copy/paste code remain) */
+  .is-telegram #installBtn{ display:none !important; }
+  .is-telegram #btnExportSave, .is-telegram #btnImportSave{ display:none !important; }
   *{ box-sizing:border-box; margin:0; padding:0; }
   html,body{
     height:100%; width:100%; background:#0a0705;
@@ -1783,7 +1799,7 @@
   // dialog. iOS Safari has no such event, so there the pill shows a short
   // "Add to Home Screen" hint instead. Nothing shows once it's installed.
   (function(){
-    if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData)){
       window.addEventListener('load', function(){
         navigator.serviceWorker.register('sw.js').catch(function(err){ console.warn('Service worker not registered:', err); });
       });
@@ -1840,6 +1856,94 @@
       lastTouchEnd = now;
     }, { passive:false });
   })();
+</script>
+<script>
+// ---------- Telegram Mini App bridge ----------
+// Does nothing outside Telegram. Inside Telegram it: signals ready, expands to full height,
+// stops swipe-down from closing the game, locks portrait, matches colors, pauses music when
+// the Mini App is hidden, and mirrors the save to Telegram CloudStorage (syncs across devices).
+(function(){
+  var tg = window.Telegram && Telegram.WebApp;
+  if(!tg || !tg.initData) return;
+  var SAVE_KEY = 'pixelhunt_save_v2', TS_KEY = 'pixelhunt_cloud_ts';
+  var CHUNK = 3500, BG = '#120d0a';
+  function at(v){ try{ return tg.isVersionAtLeast(v); }catch(e){ return false; } }
+  function safe(fn){ try{ fn(); }catch(e){ console.warn('tg:', e); } }
+
+  document.documentElement.classList.add('is-telegram');
+  safe(function(){ tg.ready(); });
+  safe(function(){ tg.expand(); });
+  if(at('7.7')) safe(function(){ tg.disableVerticalSwipes(); });
+  if(at('6.2')) safe(function(){ tg.enableClosingConfirmation(); });
+  if(at('8.0')) safe(function(){ tg.lockOrientation(); });
+  if(at('6.1')) safe(function(){ tg.setHeaderColor(BG); tg.setBackgroundColor(BG); });
+  if(at('7.10')) safe(function(){ tg.setBottomBarColor(BG); });
+
+  // pause audio while the Mini App is hidden, resume what was playing
+  var wasPlaying = [];
+  document.addEventListener('visibilitychange', function(){
+    var els = document.querySelectorAll('audio');
+    if(document.hidden){
+      wasPlaying = [];
+      els.forEach(function(a){ if(!a.paused){ wasPlaying.push(a); a.pause(); } });
+      flush();
+    } else {
+      wasPlaying.forEach(function(a){ var p = a.play(); if(p && p.catch) p.catch(function(){}); });
+      wasPlaying = [];
+    }
+  });
+
+  // ----- CloudStorage sync (needs Bot API 6.9) -----
+  if(!at('6.9') || !tg.CloudStorage) return;
+  var cs = tg.CloudStorage;
+  function csSet(k,v){ return new Promise(function(res,rej){ cs.setItem(k,v,function(e,ok){ (e||!ok)?rej(e):res(); }); }); }
+  function csGet(keys){ return new Promise(function(res,rej){ cs.getItems(keys,function(e,v){ e?rej(e):res(v||{}); }); }); }
+  function csDel(keys){ return new Promise(function(res){ if(!keys.length) return res(); cs.removeItems(keys,function(){ res(); }); }); }
+
+  var pending = null, timer = null, busy = false, lastN = 0;
+  function schedule(v){ pending = v; clearTimeout(timer); timer = setTimeout(flush, 2500); }
+  function flush(){
+    clearTimeout(timer); timer = null;
+    if(pending === null || busy) return;
+    var data = pending; pending = null; busy = true;
+    var ts = Date.now(), n = Math.ceil(data.length / CHUNK), chain = Promise.resolve();
+    for(var i=0;i<n;i++){ (function(i){ chain = chain.then(function(){ return csSet('ph_'+i, data.slice(i*CHUNK,(i+1)*CHUNK)); }); })(i); }
+    chain.then(function(){ return csSet('ph_meta', JSON.stringify({n:n, ts:ts})); })   // meta last = set is complete
+      .then(function(){
+        try{ localStorage.setItem(TS_KEY, String(ts)); }catch(e){}
+        var extra=[]; for(var j=n;j<lastN;j++) extra.push('ph_'+j); lastN = n;
+        return csDel(extra);
+      })
+      .catch(function(e){ console.warn('tg cloud save failed', e); })
+      .then(function(){ busy = false; if(pending !== null) schedule(pending); });
+  }
+
+  // mirror every save of the game into the cloud
+  var origSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(k, v){
+    origSet.apply(this, arguments);
+    if(this === window.localStorage && k === SAVE_KEY) schedule(String(v));
+  };
+
+  // on launch: if the cloud copy is newer than this device's (or this device has none), pull it and reload once
+  csGet(['ph_meta']).then(function(o){
+    if(!o.ph_meta) return;                                   // nothing in the cloud yet; first save will upload
+    var meta = JSON.parse(o.ph_meta); lastN = meta.n;
+    var localTs = +(localStorage.getItem(TS_KEY) || 0);
+    var hasLocal = !!localStorage.getItem(SAVE_KEY);
+    if(hasLocal && localTs >= meta.ts) return;               // this device is up to date
+    if(sessionStorage.getItem('ph_pulled')) return;          // never loop
+    var keys=[]; for(var i=0;i<meta.n;i++) keys.push('ph_'+i);
+    return csGet(keys).then(function(v){
+      var out=''; for(var i=0;i<meta.n;i++){ if(typeof v['ph_'+i] !== 'string') throw new Error('missing chunk '+i); out += v['ph_'+i]; }
+      JSON.parse(out);                                       // sanity check before overwriting
+      origSet.call(localStorage, SAVE_KEY, out);
+      origSet.call(localStorage, TS_KEY, String(meta.ts));
+      sessionStorage.setItem('ph_pulled','1');
+      location.reload();
+    });
+  }).catch(function(e){ console.warn('tg cloud load failed', e); });
+})();
 </script>
 </head>
 <body>
@@ -10171,6 +10275,14 @@
       reader.readAsText(file);
     });
     document.getElementById('btnPasteSave').addEventListener('click', () => {
+      const tgw = window.Telegram && Telegram.WebApp;
+      if(tgw && tgw.initData && typeof tgw.readTextFromClipboard === 'function'){
+        tgw.readTextFromClipboard(function(txt){
+          if(txt && txt.trim()) importFromText(txt.trim());
+          else say('Clipboard is empty. Tap COPY CODE on your other device, paste it into a chat/note, copy it, then tap PASTE CODE here.');
+        });
+        return;
+      }
       const t = prompt('Paste your save code here:');
       if(t && t.trim()) importFromText(t.trim());
     });
