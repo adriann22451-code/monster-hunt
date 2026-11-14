@@ -4342,6 +4342,7 @@
   // day; once they're gone, the only way to keep hunting is spending
   // Crystal on more — that's what actually keeps Crystal scarce.
   const DAILY_FREE_TICKETS = 10;
+  const TEST_TICKETS = 100; // TESTING ONLY: tickets are topped up to this on load. Set to 0 to turn the cheat off.
   const TICKET_CRYSTAL_PRICE = 3;
   let playerTickets = DAILY_FREE_TICKETS;
   let lastTicketDay = todayString();
@@ -4539,7 +4540,7 @@
     const today = todayString();
     if(today !== lastTicketDay){
       lastTicketDay = today;
-      playerTickets = DAILY_FREE_TICKETS;
+      playerTickets = Math.max(DAILY_FREE_TICKETS, TEST_TICKETS);
       updateTicketChip();
       saveGame();
     }
@@ -4880,6 +4881,7 @@
 
   loadGame();
   refreshDailyTickets(); // tops tickets back up if a new day started since the last save
+  if(TEST_TICKETS) playerTickets = Math.max(playerTickets, TEST_TICKETS);
   updateTicketChip();
   updateInboxBadge();
 
@@ -8929,7 +8931,7 @@
   }
 
   function useUltimate(){
-    if(fightOver || turn !== 'player') return;
+    if(fightOver || (turn !== 'player' && turn !== 'action')) return; // 'action' = real-time mode
     if(ultGauge < 100){ logMsg('ULT gauge not full (' + ultGauge + '%).'); return; }
     const el = heroStats.weaponElement;
     const critChance = 0.18 + (heroStats.luck || 0) / 200 + 0.25 + modEffects(currentMonster).crit;
@@ -9210,7 +9212,7 @@
   // slot 1 = the element's first skill, slot 2 = its stronger second skill
   function useSkill(slot){
     slot = (slot === 2) ? 2 : 1;
-    if(fightOver || turn !== 'player') return;
+    if(fightOver || (turn !== 'player' && turn !== 'action')) return; // 'action' = real-time mode
     const elementKey = heroStats.weaponElement;
     const skill = elementKey && (slot === 2 ? ELEMENT_SKILLS_2[elementKey] : ELEMENT_SKILLS[elementKey]);
     if(!skill){ logMsg('Equip an elemental weapon to use a Skill!'); return; }
@@ -9351,6 +9353,7 @@
   function endPlayerTurn(){
     if(fightOver) return;
     checkBossPhase(); // the player's hit may have just pushed a boss into its next phase
+    if(turn === 'action') return; // real-time mode: no turn hand-off, the monster acts on its own
     turn = 'monster';
     setButtonsEnabled(false);
     turnBanner.textContent = currentMonster.name + "'S TURN";
@@ -9666,7 +9669,7 @@
   (function(){
     let on = true, active = false, last = 0, face = 1;
     let hx = 0, hy = 0, mx = 0, my = 0, baseH = 0, baseM = 0, atkCd = 0, mCd = 1, mWind = 0;
-    let vx = 0, vy = 0, dashT = 0, dashCd = 0, iT = 0, stopT = 0, mkx = 0, hkx = 0, retreat = 0, walkT = 0, tm = 0;
+    let stAcc = 0, tickAcc = 0, vx = 0, vy = 0, dashT = 0, dashCd = 0, iT = 0, stopT = 0, mkx = 0, hkx = 0, retreat = 0, walkT = 0, tm = 0;
     const key = {}, joy = {x:0, y:0};
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const st = document.createElement('style');
@@ -9679,8 +9682,7 @@
     const kn = jb.firstChild;
     const tg = document.createElement('div'); tg.id = 'btnActMode'; tg.textContent = 'ACTION: ON';
     combatArena.appendChild(jb); combatArena.appendChild(tg);
-    const shH = document.createElement('div'), shM = document.createElement('div');
-    [shH, shM].forEach(el => { el.style.cssText = 'position:absolute;z-index:1;height:12px;border-radius:50%;background:rgba(0,0,0,.4);filter:blur(2px);pointer-events:none;display:none'; combatArena.appendChild(el); });
+
     const heroSprite = arenaHero.querySelector('.arena-hero-sprite');
     const monSprite = document.getElementById('arenaMonsterSprite');
 
@@ -9716,9 +9718,6 @@
       arenaMonster.style.right = 'auto'; arenaMonster.style.left = mx + 'px'; arenaMonster.style.bottom = (baseM + my) + 'px';
       const mw = arenaMonster.offsetWidth;
       heroSprite.style.transform = face < 0 ? 'scaleX(-1)' : '';
-      shH.style.display = shM.style.display = 'block';
-      shH.style.width = '70px'; shH.style.left = (hx + 15) + 'px'; shH.style.bottom = (baseH + hy - 5) + 'px';
-      shM.style.width = (mw * 0.8) + 'px'; shM.style.left = (mx + mw * 0.1) + 'px'; shM.style.bottom = (baseM + my - 5) + 'px';
     }
     function begin(){
       active = true; turn = 'action';
@@ -9726,12 +9725,12 @@
       baseH = parseFloat(getComputedStyle(arenaHero).bottom) || 0;
       baseM = parseFloat(getComputedStyle(arenaMonster).bottom) || 0;
       hx = a * 0.08; hy = 0; face = 1; mx = a - a * 0.06 - mw; my = 0;
-      atkCd = 0; mCd = 1.2; mWind = 0; vx = vy = dashT = dashCd = iT = stopT = mkx = hkx = retreat = 0; jb.style.display = 'block'; place();
+      atkCd = 0; mCd = 1.2; mWind = 0; vx = vy = dashT = dashCd = iT = stopT = mkx = hkx = retreat = stAcc = tickAcc = 0; jb.style.display = 'block'; place();
     }
     function end(){
       active = false; jb.style.display = 'none'; jend();
       ['left', 'right', 'bottom'].forEach(p => { arenaHero.style[p] = ''; arenaMonster.style[p] = ''; });
-      shH.style.display = shM.style.display = 'none'; arenaHero.style.opacity = ''; vx = vy = 0; arenaHero.classList.remove('walking');
+      arenaHero.style.opacity = ''; vx = vy = 0; arenaHero.classList.remove('walking');
       heroSprite.style.transform = ''; if(monSprite) monSprite.style.transform = '';
       arenaMonster.classList.remove('act-windup');
       if(!fightOver && turn === 'action') turn = 'player';
@@ -9776,7 +9775,9 @@
     function monsterStrike(){
       if(iT > 0){ trackStat('dodges'); return; }
       const m = currentMonster.atk;
-      const d = Math.max(1, Math.round((m.min + Math.random() * (m.max - m.min)) * (100 / (100 + heroStats.def * 4))));
+      let d0 = (m.min + Math.random() * (m.max - m.min)) * (100 / (100 + heroStats.def * 4));
+      if(monsterAtkDownTurnsLeft > 0) d0 *= (1 - monsterAtkDownAmount / 100);
+      const d = Math.max(1, Math.round(d0));
       arenaHero.classList.remove('hero-hit'); void arenaHero.offsetWidth; arenaHero.classList.add('hero-hit');
       Vfx.heroHit(false); hkx = Math.sign((hx + 50) - (mx + arenaMonster.offsetWidth / 2)) * 240;
       applyDamageToPlayer(d);
@@ -9820,11 +9821,32 @@
         if(mCd <= 0 && Math.abs(dx) < mw * 0.5 + 60){ mWind = 0.5; arenaMonster.classList.add('act-windup'); }
       }
       mkx *= Math.exp(-9 * dt); mx = clamp(mx + mkx * dt, 0, a - mw);
-      if(monSprite) monSprite.style.transform = 'scaleX(' + (dx > 0 ? -1 : 1) + ') translateY(' + (-Math.abs(Math.sin(tm * 6)) * 3) + 'px)';
+      if(monSprite) monSprite.style.transform = 'scale(0.62) scaleX(' + (dx > 0 ? -1 : 1) + ') translateY(' + (-Math.abs(Math.sin(tm * 6)) * 3) + 'px)';
       atkCd = Math.max(0, atkCd - dt);
-      stamina = Math.min(playerMaxStamina, stamina + 12 * dt);
-      staminaFill.style.width = (stamina / playerMaxStamina * 100) + '%';
-      staminaNumber.textContent = Math.floor(stamina) + '/' + playerMaxStamina;
+      stAcc += 12 * dt;
+      if(stAcc >= 1){
+        const n = Math.floor(stAcc); stAcc -= n; stamina = Math.min(playerMaxStamina, stamina + n);
+        staminaFill.style.width = (stamina / playerMaxStamina * 100) + '%';
+        staminaNumber.textContent = stamina + '/' + playerMaxStamina;
+      }
+      // status clock: every 1.5s counts like one old "turn" for cooldowns, burn and debuffs
+      tickAcc += dt;
+      if(tickAcc >= 1.5){
+        tickAcc -= 1.5; huntTurnCount += 1;
+        if(skillCooldownLeft > 0) skillCooldownLeft -= 1;
+        if(skill2CooldownLeft > 0) skill2CooldownLeft -= 1;
+        if(monsterDefDownTurnsLeft > 0) monsterDefDownTurnsLeft -= 1;
+        if(monsterAtkDownTurnsLeft > 0) monsterAtkDownTurnsLeft -= 1;
+        if(monsterBurnTurnsLeft > 0){
+          monsterBurnTurnsLeft -= 1;
+          monsterHp = Math.max(0, monsterHp - monsterBurnDmgPerTurn);
+          monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
+          monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
+          spawnDamage(monsterBurnDmgPerTurn, false, false);
+        }
+        updateSkillButton(); renderMonsterStatusBadges();
+        if(monsterHp <= 0 && !fightOver) triggerVictory();
+      }
       if(!fightOver) place();
     }
     requestAnimationFrame(frame);
@@ -9869,7 +9891,7 @@
   }
 
   function useCombatPotion(key){
-    if(fightOver || turn !== 'player') return;
+    if(fightOver || (turn !== 'player' && turn !== 'action')) return; // 'action' = real-time mode
     const def = COMBAT_USABLE_POTIONS.find(d => d.key === key);
     const item = def && ITEMS.potion.find(i => i.key === key);
     if(!def || !item || (item.qty || 0) <= 0) return;
@@ -9910,7 +9932,7 @@
   }
 
   btnItem.addEventListener('click', ()=>{
-    if(fightOver || turn !== 'player') return;
+    if(fightOver || (turn !== 'player' && turn !== 'action')) return; // 'action' = real-time mode
     renderCombatItemList();
     itemSheetOverlay.classList.add('open');
   });
