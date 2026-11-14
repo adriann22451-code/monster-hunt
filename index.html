@@ -678,7 +678,7 @@
   }
   .arena-hero-sprite{
     width:78.52px; height:100%; margin:0 auto;
-    background-image:url('assets/hero_idle_sheet.webp');
+    background-image:var(--hero-idle, url('assets/hero_idle_sheet.webp'));
     background-size:485.16px 609.38px; background-repeat:no-repeat;
     image-rendering:pixelated;
     /* idle = 24-frame sprite sheet (6x4, 134x256 per frame) played at 8 fps */
@@ -714,7 +714,7 @@
      Declared before the attack/hit rules so those still win when both classes are present. */
   .arena-hero.walking .arena-hero-sprite{
     width:103.71px; margin:0 0 0 -1.86px;
-    background-image:url('assets/hero_walk_sheet.webp');
+    background-image:var(--hero-walk, url('assets/hero_walk_sheet.webp'));
     background-size:424.22px 457.03px;
     animation: heroWalkSheet 0.8s steps(1,end) infinite;
   }
@@ -741,7 +741,7 @@
   .arena-hero.attack-light .arena-hero-sprite,
   .arena-hero.attack-heavy .arena-hero-sprite{
     width:118.36px; margin:0 0 0 -9.18px;
-    background-image:url('assets/hero_attack_sheet.webp');
+    background-image:var(--hero-attack, url('assets/hero_attack_sheet.webp'));
     background-size:482.81px 457.03px; background-position:0 0;
     animation: heroAttackSheet calc(0.35s * var(--spd, 1)) steps(1,end) forwards;
   }
@@ -763,7 +763,7 @@
   }
   .arena-hero.hero-hit .arena-hero-sprite{
     width:100%; margin:0;
-    background-image:url('assets/hero_hit.webp');
+    background-image:var(--hero-hit, url('assets/hero_hit.webp'));
     background-size:contain; background-position:center bottom;
   }
   .arena-hero-slash{
@@ -7074,11 +7074,154 @@
   }
   sheetEquipBtn.addEventListener('click', toggleEquip);
 
+
+  // ================= HERO LOOK: layered equipment (paper doll) =================
+  // The hero sprite sheets are composed on a canvas from separate layers and handed to the CSS
+  // keyframes through --hero-idle / --hero-walk / --hero-attack / --hero-hit, so every existing
+  // animation keeps working untouched. Nothing changes visually until layer art exists:
+  // a missing file is simply skipped, and with no layers at all the original sheets are used.
+  //
+  // Layer files (all PNG/WEBP, SAME frame grid and pixel size as the matching base sheet, transparent bg):
+  //   assets/hero_layers/body/<anim>.webp               naked body (optional; falls back to the original sheet)
+  //   assets/hero_layers/armor/<shape>/<anim>.webp      shape: light | heavy
+  //   assets/hero_layers/weapon/<shape>/<anim>.webp     shape: dagger | swordshield | dualblade | bow | greatsword
+  //   assets/hero_layers/accessory/<shape>/<anim>.webp  shape: ring | pendant | amulet | bracelet   (optional)
+  //   assets/hero_layers/talisman/<shape>/<anim>.webp   shape: talisman                             (optional)
+  //   <anim> = idle | walk | attack | hit
+  // Layers drawn in grey are tinted with the item's element colour (fire/water/wind/earth/light/dark),
+  // so ~2 armor shapes + 5 weapon shapes cover every item. Per-item override, set on the item in ITEMS:
+  //   look:{ shape:'my_custom', tint:false | '#rrggbb', element:'fire', behind:true }
+  const HERO_LOOK = {
+    dir: 'assets/hero_layers/',
+    anims: {
+      idle:   'assets/hero_idle_sheet.webp',
+      walk:   'assets/hero_walk_sheet.webp',
+      attack: 'assets/hero_attack_sheet.webp',
+      hit:    'assets/hero_hit.webp'
+    },
+    order: ['armor', 'accessory', 'talisman', 'weapon'],          // drawn back to front, on top of the body
+    tint: { fire:'#e0692a', water:'#6fb3c9', wind:'#9bd08a', earth:'#8b6a3e', light:'#f4e6a0', dark:'#7a4fa0' },
+    armorShape:  { 'Light Armor':'light', 'Heavy Armor':'heavy' },
+    weaponShape: { 'Dagger':'dagger', 'Sword & Shield':'swordshield', 'Dual Blade':'dualblade', 'Bow':'bow', 'Greatsword':'greatsword' }
+  };
+  const _heroImgCache = new Map();
+  const _heroLookCache = new Map();   // signature -> { idle:blobUrl, ... } (or null = nothing to draw)
+  let _heroLookSig = null, _heroLookTok = 0;
+
+  function heroLayerImg(url){
+    if(!_heroImgCache.has(url)){
+      _heroImgCache.set(url, new Promise(res => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => res(null);   // missing art is fine, the layer is skipped
+        im.src = url;
+      }));
+    }
+    return _heroImgCache.get(url);
+  }
+
+  // what is worn right now -> list of { slot, shape, color, behind }
+  function heroLookParts(){
+    const worn = (cat, f) => (ITEMS[cat] || []).find(i => i.equipped && (!f || f(i)));
+    const slots = [
+      ['armor',     worn('armor')],
+      ['weapon',    worn('weapon')],
+      ['talisman',  worn('accessory', i => i.sub === 'Talisman')],
+      ['accessory', worn('accessory', i => i.sub !== 'Talisman')]
+    ];
+    const parts = [];
+    slots.forEach(([slot, it]) => {
+      if(!it) return;
+      const look = it.look || {};
+      let shape = look.shape;
+      if(!shape){
+        if(slot === 'armor') shape = HERO_LOOK.armorShape[it.sub];
+        else if(slot === 'weapon') shape = HERO_LOOK.weaponShape[it.sub];
+        else if(slot === 'talisman') shape = 'talisman';
+        else shape = String(it.sub || '').toLowerCase();
+      }
+      if(!shape) return;
+      // element comes from the key (armor_fire_rare -> fire) unless the item says otherwise
+      const el = look.element || (String(it.key).split('_')[1] || '');
+      let color = null;
+      if(look.tint === false) color = null;
+      else if(typeof look.tint === 'string') color = look.tint;
+      else color = HERO_LOOK.tint[el] || null;
+      parts.push({ slot, shape, color, behind: !!look.behind });
+    });
+    return parts;
+  }
+
+  function heroTinted(img, W, H, color){
+    const t = document.createElement('canvas'); t.width = W; t.height = H;
+    const c = t.getContext('2d'); c.imageSmoothingEnabled = false;
+    c.drawImage(img, 0, 0, W, H);
+    c.globalCompositeOperation = 'multiply';        // grey layer x element colour
+    c.fillStyle = color; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'destination-in';  // put the layer's own alpha back
+    c.drawImage(img, 0, 0, W, H);
+    return t;
+  }
+
+  async function heroComposeAnim(anim, parts){
+    const body = await heroLayerImg(HERO_LOOK.dir + 'body/' + anim + '.webp');
+    const base = body || await heroLayerImg(HERO_LOOK.anims[anim]);
+    if(!base) return null;
+    const layers = [];
+    for(const p of parts){
+      const img = await heroLayerImg(HERO_LOOK.dir + p.slot + '/' + p.shape + '/' + anim + '.webp');
+      if(img) layers.push({ img, p });
+    }
+    if(!body && !layers.length) return null;        // nothing new to show: keep the original sheet
+    const W = base.naturalWidth, H = base.naturalHeight;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const draw = l => ctx.drawImage(l.p.color ? heroTinted(l.img, W, H, l.p.color) : l.img, 0, 0, W, H);
+    const rank = l => HERO_LOOK.order.indexOf(l.p.slot);
+    layers.sort((a, b) => rank(a) - rank(b));
+    layers.filter(l => l.p.behind).forEach(draw);
+    ctx.drawImage(base, 0, 0, W, H);
+    layers.filter(l => !l.p.behind).forEach(draw);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    return blob ? URL.createObjectURL(blob) : cv.toDataURL('image/png');
+  }
+
+  async function rebuildHeroLook(){
+    const parts = heroLookParts();
+    const sig = parts.map(p => p.slot + ':' + p.shape + ':' + (p.color || '') + (p.behind ? ':b' : '')).join('|');
+    if(sig === _heroLookSig) return;               // same outfit as last time (loadout re-renders a lot)
+    _heroLookSig = sig;
+    const tok = ++_heroLookTok;
+    let set = _heroLookCache.get(sig);
+    if(set === undefined){
+      const names = Object.keys(HERO_LOOK.anims);
+      const urls = await Promise.all(names.map(a => heroComposeAnim(a, parts)));
+      set = {}; let any = false;
+      names.forEach((a, i) => { if(urls[i]){ set[a] = urls[i]; any = true; } });
+      if(!any) set = null;
+      _heroLookCache.set(sig, set);
+      // keep memory in check: drop the oldest outfits (never the current one)
+      if(_heroLookCache.size > 12){
+        const oldest = _heroLookCache.keys().next().value;
+        const o = _heroLookCache.get(oldest);
+        if(o) Object.values(o).forEach(u => { if(String(u).indexOf('blob:') === 0) URL.revokeObjectURL(u); });
+        _heroLookCache.delete(oldest);
+      }
+    }
+    if(tok !== _heroLookTok) return;               // outfit changed again while we were drawing
+    const root = document.documentElement.style;
+    Object.keys(HERO_LOOK.anims).forEach(a => {
+      if(set && set[a]) root.setProperty('--hero-' + a, "url('" + set[a] + "')");
+      else root.removeProperty('--hero-' + a);     // CSS falls back to the original sheet
+    });
+  }
+
   // ---------- equipped loadout panel (Weapon / Armor / Talisman / Accessory) ----------
   // Laid out as a hex ring around the hunter avatar portrait.
   const AVATAR_SVG = '<div class="icon" style="background-image:url(\'assets/hero_avatar.webp\')"></div>';
 
   function renderLoadout(panelId){
+    try{ rebuildHeroLook(); }catch(e){ console.error('hero look failed:', e); } // layered hero sprite follows the loadout
     const panel = document.getElementById(panelId || 'loadoutPanel');
     if(!panel) return;
     const weapon    = ITEMS.weapon.find(i => i.equipped);
