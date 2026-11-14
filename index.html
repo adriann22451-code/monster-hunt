@@ -7901,6 +7901,14 @@
     if(e.target === arenaHero && (e.animationName === 'heroLunge' || e.animationName === 'heroLungeHeavy')){
       arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash');
     }
+    // same for taking a hit / dodging: the class used to stay on until the fight reset,
+    // which froze the hero on the hit pose and blocked the idle loop
+    if(e.target === arenaHero && e.animationName === 'heroHit'){
+      arenaHero.classList.remove('hero-hit');
+    }
+    if(e.target === arenaHero && e.animationName === 'heroDodge'){
+      arenaHero.classList.remove('hero-dodge');
+    }
   });
   const combatArena = document.getElementById('combatArena');
   const combatLog = document.getElementById('combatLog');
