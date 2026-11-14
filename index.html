@@ -7909,6 +7909,12 @@
     if(e.target === arenaHero && e.animationName === 'heroDodge'){
       arenaHero.classList.remove('hero-dodge');
     }
+    // cast-skill was never removed, so its animation (declared later in the CSS) kept
+    // overriding heroLunge/heroHit; those never ran, their animationend never fired and
+    // the attack/hit pose stayed on forever (hero frozen after one animation)
+    if(e.target === arenaHero && e.animationName === 'heroCastGlow'){
+      arenaHero.classList.remove('cast-skill');
+    }
   });
   const combatArena = document.getElementById('combatArena');
   const combatLog = document.getElementById('combatLog');
@@ -8704,7 +8710,7 @@
     playerHpNumber.textContent = playerMaxHp + '/' + playerMaxHp;
     victoryOverlay.classList.remove('show');
     defeatOverlay.classList.remove('show');
-    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'attack-light', 'attack-heavy', 'show-slash');
+    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill');
     arenaHero.style.transform = '';
     arenaHero.style.opacity = '';
     turnBanner.textContent = 'YOUR TURN';
