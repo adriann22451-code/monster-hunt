@@ -675,16 +675,73 @@
     user-select:none;
   }
   .arena-hero-sprite{
-    width:100%; height:100%;
-    background-image:url('assets/hero_idle.webp');
-    background-size:contain; background-repeat:no-repeat; background-position:center bottom;
+    width:78.52px; height:100%; margin:0 auto;
+    background-image:url('assets/hero_idle_sheet.webp');
+    background-size:485.16px 609.38px; background-repeat:no-repeat;
     image-rendering:pixelated;
+    /* idle = 24-frame sprite sheet (6x4, 134x256 per frame) played at 8 fps */
+    animation: heroIdleSheet 3s steps(1,end) infinite;
   }
-  /* pose swap: reuses the same classes the JS already toggles for the lunge/
-     hit animations below, so no extra JS is needed to pick the right art */
+  @keyframes heroIdleSheet{
+    0%{ background-position: -1.17px -1.17px; }
+    4.1667%{ background-position: -82.03px -1.17px; }
+    8.3333%{ background-position: -162.89px -1.17px; }
+    12.5%{ background-position: -243.75px -1.17px; }
+    16.6667%{ background-position: -324.61px -1.17px; }
+    20.8333%{ background-position: -405.47px -1.17px; }
+    25%{ background-position: -1.17px -153.52px; }
+    29.1667%{ background-position: -82.03px -153.52px; }
+    33.3333%{ background-position: -162.89px -153.52px; }
+    37.5%{ background-position: -243.75px -153.52px; }
+    41.6667%{ background-position: -324.61px -153.52px; }
+    45.8333%{ background-position: -405.47px -153.52px; }
+    50%{ background-position: -1.17px -305.86px; }
+    54.1667%{ background-position: -82.03px -305.86px; }
+    58.3333%{ background-position: -162.89px -305.86px; }
+    62.5%{ background-position: -243.75px -305.86px; }
+    66.6667%{ background-position: -324.61px -305.86px; }
+    70.8333%{ background-position: -405.47px -305.86px; }
+    75%{ background-position: -1.17px -458.20px; }
+    79.1667%{ background-position: -82.03px -458.20px; }
+    83.3333%{ background-position: -162.89px -458.20px; }
+    87.5%{ background-position: -243.75px -458.20px; }
+    91.6667%{ background-position: -324.61px -458.20px; }
+    95.8333%{ background-position: -405.47px -458.20px; }
+  }
+  /* pose swap: attack/hit still use the single-image poses, so switch the
+     sprite box back to a plain contained image and stop the idle loop */
+  /* attack = 12-frame sprite sheet (4x3, 202x256 per frame), played once over the
+     lunge's duration and held on the last frame until the lunge ends (JS then
+     drops the attack class and the idle loop resumes). Feet sit at the frame's
+     horizontal centre, so the wider box is centred on the 100px hero box. */
   .arena-hero.attack-light .arena-hero-sprite,
-  .arena-hero.attack-heavy .arena-hero-sprite{ background-image:url('assets/hero_attack.webp'); }
-  .arena-hero.hero-hit .arena-hero-sprite{ background-image:url('assets/hero_hit.webp'); }
+  .arena-hero.attack-heavy .arena-hero-sprite{
+    width:118.36px; margin:0 0 0 -9.18px;
+    background-image:url('assets/hero_attack_sheet.webp');
+    background-size:482.81px 457.03px; background-position:0 0;
+    animation: heroAttackSheet 0.35s steps(1,end) forwards;
+  }
+  .arena-hero.attack-heavy .arena-hero-sprite{ animation-duration:0.5s; }
+  @keyframes heroAttackSheet{
+    0%{ background-position: -1.17px -1.17px; }
+    8.3333%{ background-position: -121.88px -1.17px; }
+    16.6667%{ background-position: -242.58px -1.17px; }
+    25%{ background-position: -363.28px -1.17px; }
+    33.3333%{ background-position: -1.17px -153.52px; }
+    41.6667%{ background-position: -121.88px -153.52px; }
+    50%{ background-position: -242.58px -153.52px; }
+    58.3333%{ background-position: -363.28px -153.52px; }
+    66.6667%{ background-position: -1.17px -305.86px; }
+    75%{ background-position: -121.88px -305.86px; }
+    83.3333%{ background-position: -242.58px -305.86px; }
+    91.6667%{ background-position: -363.28px -305.86px; }
+    100%{ background-position: -363.28px -305.86px; }
+  }
+  .arena-hero.hero-hit .arena-hero-sprite{
+    width:100%; margin:0;
+    background-image:url('assets/hero_hit.webp');
+    background-size:contain; background-position:center bottom;
+  }
   .arena-hero-slash{
     position:absolute; left:100%; top:28%; transform:translate(0,-50%) scale(0.5) rotate(-20deg);
     font-size:32px; opacity:0; pointer-events:none;
@@ -1991,7 +2048,7 @@
       "assets/fx_pfire.webp","assets/fx_explode.webp","assets/fx_charged.webp","assets/fx_vortex.webp","assets/fx_hit_wind.webp","assets/fx_wheel_wind.webp",
       "assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp","assets/fx_worm_dark.webp","assets/fx_wheel.webp",
       "assets/fx_explode2_light.webp","assets/fx_hit.webp","assets/fx_dfire.webp",
-      "assets/gem_premium.webp","assets/gold_coin.webp","assets/grubling.webp","assets/grubling_idle.webp","assets/grubling_attack.webp","assets/grubling_hit.webp","assets/grubling_defeat.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/icon_armor.webp",
+      "assets/gem_premium.webp","assets/gold_coin.webp","assets/grubling.webp","assets/grubling_idle.webp","assets/grubling_attack.webp","assets/grubling_hit.webp","assets/grubling_defeat.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_idle_sheet.webp","assets/hero_attack_sheet.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/icon_armor.webp",
       "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/material_aquafin_membrane.webp",
       "assets/material_aquafin_scale.webp","assets/material_beast_hide.webp","assets/material_claw.webp","assets/material_ember_core.webp",
       "assets/material_grubling_shell.webp","assets/material_monster_bone.webp","assets/material_rockhide_core.webp",
@@ -7354,7 +7411,7 @@
       anims: {
         idle: { url: 'assets/grubling_idle.webp', frameW: 220, frameH: 256, bgSize: '1540px 1792px', total: 49, fps: 24, loop: true, positions: [[0,0],[220,0],[440,0],[660,0],[880,0],[1100,0],[1320,0],[0,256],[220,256],[440,256],[660,256],[880,256],[1100,256],[1320,256],[0,512],[220,512],[440,512],[660,512],[880,512],[1100,512],[1320,512],[0,768],[220,768],[440,768],[660,768],[880,768],[1100,768],[1320,768],[0,1024],[220,1024],[440,1024],[660,1024],[880,1024],[1100,1024],[1320,1024],[0,1280],[220,1280],[440,1280],[660,1280],[880,1280],[1100,1280],[1320,1280],[0,1536],[220,1536],[440,1536],[660,1536],[880,1536],[1100,1536],[1320,1536]] },
         attack: { url: 'assets/grubling_attack.webp', frameW: 256, frameH: 123, bgSize: '1792px 861px', total: 49, fps: 55, loop: false, flip: true, positions: [[0,0],[256,0],[512,0],[768,0],[1024,0],[1280,0],[1536,0],[0,123],[256,123],[512,123],[768,123],[1024,123],[1280,123],[1536,123],[0,246],[256,246],[512,246],[768,246],[1024,246],[1280,246],[1536,246],[0,369],[256,369],[512,369],[768,369],[1024,369],[1280,369],[1536,369],[0,492],[256,492],[512,492],[768,492],[1024,492],[1280,492],[1536,492],[0,615],[256,615],[512,615],[768,615],[1024,615],[1280,615],[1536,615],[0,738],[256,738],[512,738],[768,738],[1024,738],[1280,738],[1536,738]] },
-        hit: { url: 'assets/grubling_hit.webp', frameW: 201, frameH: 260, bgSize: '2010px 2600px', total: 27, fps: 36, loop: false, positions: [[1608,0],[1809,0],[0,260],[201,260],[402,260],[603,260],[804,260],[1005,260],[1206,260],[1407,260],[1608,260],[1809,260],[0,520],[201,520],[402,520],[603,520],[804,520],[1005,520],[1206,520],[1407,520],[1608,520],[1809,520],[0,780],[201,780],[402,780],[603,780],[804,780]] },
+        hit: { url: 'assets/grubling_hit.webp', frameW: 201, frameH: 260, bgSize: '2010px 1040px', total: 27, fps: 36, loop: false, positions: [[1608,0],[1809,0],[0,260],[201,260],[402,260],[603,260],[804,260],[1005,260],[1206,260],[1407,260],[1608,260],[1809,260],[0,520],[201,520],[402,520],[603,520],[804,520],[1005,520],[1206,520],[1407,520],[1608,520],[1809,520],[0,780],[201,780],[402,780],[603,780],[804,780]] },
         defeat: { url: 'assets/grubling_defeat.webp', frameW: 245, frameH: 260, bgSize: '2450px 2600px', total: 96, fps: 30, loop: false, positions: [[0,0],[245,0],[490,0],[735,0],[980,0],[1225,0],[1470,0],[1715,0],[1960,0],[2205,0],[0,260],[245,260],[490,260],[735,260],[980,260],[1225,260],[1470,260],[1715,260],[1960,260],[2205,260],[0,520],[245,520],[490,520],[735,520],[980,520],[1225,520],[1470,520],[1715,520],[1960,520],[2205,520],[0,780],[245,780],[490,780],[735,780],[980,780],[1225,780],[1470,780],[1715,780],[1960,780],[2205,780],[0,1040],[245,1040],[490,1040],[735,1040],[980,1040],[1225,1040],[1470,1040],[1715,1040],[1960,1040],[2205,1040],[0,1300],[245,1300],[490,1300],[735,1300],[980,1300],[1225,1300],[1470,1300],[1715,1300],[1960,1300],[2205,1300],[0,1560],[245,1560],[490,1560],[735,1560],[980,1560],[1225,1560],[1470,1560],[1715,1560],[1960,1560],[2205,1560],[0,1820],[245,1820],[490,1820],[735,1820],[980,1820],[1225,1820],[1470,1820],[1715,1820],[1960,1820],[2205,1820],[0,2080],[245,2080],[490,2080],[735,2080],[980,2080],[1225,2080],[1470,2080],[1715,2080],[1960,2080],[2205,2080],[0,2340],[245,2340],[490,2340],[735,2340],[980,2340],[1225,2340]] }
       }
     },
@@ -7839,6 +7896,12 @@
   const playerHpNumber = document.getElementById('playerHpNumber');
   const arenaMonster = document.getElementById('arenaMonster');
   const arenaHero = document.getElementById('arenaHero');
+  // when the lunge finishes, drop the attack pose so the idle loop takes over again
+  arenaHero.addEventListener('animationend', function(e){
+    if(e.target === arenaHero && (e.animationName === 'heroLunge' || e.animationName === 'heroLungeHeavy')){
+      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash');
+    }
+  });
   const combatArena = document.getElementById('combatArena');
   const combatLog = document.getElementById('combatLog');
   const dodgeFlash = document.getElementById('dodgeFlash');
