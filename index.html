@@ -1102,47 +1102,50 @@
   .action-btn.turn-disabled{ pointer-events:none; opacity:0.35; }
   .action-btn.turn-disabled .circle{ filter:grayscale(0.6); }
 
-  /* ---------- RPG thumb-arc layout ----------
-     Two pads, one per thumb, like a mobile action RPG:
-       left  = movement-side utilities (DODGE big, ITEM beside it, FLEE far corner)
-       right = attack cluster (HEAVY big in the corner, LIGHT beside it, the two
-               skills fanning out above in an arc)
-     Every button is absolutely positioned inside its pad; offsets are measured
-     from the bottom edge of the pad. IDs/classes are unchanged, so the combat
-     JS is untouched. */
+  /* ---------- RPG thumb layout: two tidy 2x2 pads ----------
+     One pad per thumb, each a 2x2 grid with the main button in the outer
+     bottom corner. Every button of the same rank has the same size:
+       main   68px  HEAVY (right) and DODGE (left)
+       other  52px  everything else
+       left  :  FLEE  ULT          right :  SKILL  SKILL2
+                DODGE ITEM                  LIGHT  HEAVY
+     IDs/classes are unchanged, so the combat JS is untouched. */
   .combat-controls{
     position:relative; z-index:5; flex-shrink:0;
     height:178px; padding:0; display:block;
     background: linear-gradient(180deg, rgba(10,7,5,0) 0%, rgba(10,7,5,0.55) 100%);
   }
-  .combat-pad{ position:absolute; top:0; bottom:10px; width:50%; }
+  .combat-pad{
+    position:absolute; top:0; bottom:10px; width:50%; box-sizing:border-box; padding:0 10px;
+    display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto auto;
+    align-content:end; justify-items:center; align-items:end; row-gap:12px;
+  }
   .combat-pad-left{ left:0; }
   .combat-pad-right{
     right:0;
-    /* soft glow behind the main attack button to anchor the arc */
-    background: radial-gradient(circle 120px at right 46px bottom 62px, rgba(242,169,59,0.10), transparent 70%);
+    /* soft glow behind the main attack button to anchor the pad */
+    background: radial-gradient(circle 110px at right 54px bottom 58px, rgba(242,169,59,0.10), transparent 70%);
   }
-  .combat-controls .action-btn{ position:absolute; gap:3px; }
+  .combat-controls .action-btn{ position:relative; gap:3px; width:68px; }
   .combat-controls .action-btn .tag{ color:var(--bone); text-shadow:1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
   .combat-controls .action-btn .circle{ border-width:3px; box-shadow:0 3px 0 rgba(0,0,0,0.55); }
 
-  /* right pad — coordinates are relative to the pad's bottom-right */
-  .combat-controls #btnHeavy{ right:6px; bottom:0; width:76px; }
-  .combat-controls #btnHeavy .circle{ width:72px; height:72px; font-size:32px; }
-  .combat-controls #btnLight{ right:88px; bottom:0; width:64px; }
-  .combat-controls #btnLight .circle{ width:54px; height:54px; font-size:23px; }
-  .combat-controls #btnSkill{ right:84px; bottom:76px; width:60px; }
-  .combat-controls #btnSkill2{ right:20px; bottom:98px; width:60px; }
-  .combat-controls #btnSkill .circle,
-  .combat-controls #btnSkill2 .circle{ width:48px; height:48px; font-size:21px; }
-  /* cooldown number sits in the middle of the (now 48px) circle */
-  .combat-controls .action-btn.skill .cd-num{ top:17px; }
+  /* button sizes: 52px by default, 68px for the two main buttons */
+  .combat-controls .combat-pad .action-btn .circle{ width:52px; height:52px; font-size:22px; }
+  .combat-controls .combat-pad #btnHeavy .circle,
+  .combat-controls .combat-pad #btnDodge .circle{ width:68px; height:68px; font-size:30px; }
+  /* cooldown / ult number sits in the middle of the 52px circle */
+  .combat-controls .action-btn.skill .cd-num{ top:20px; }
 
-  /* left pad — coordinates are relative to the pad's bottom-left */
-  .combat-controls #btnDodge{ left:12px; bottom:0; width:68px; }
-  .combat-controls #btnDodge .circle{ width:60px; height:60px; font-size:26px; }
-  .combat-controls #btnItem{ left:84px; bottom:52px; width:60px; }
-  .combat-controls #btnItem .circle{ width:48px; height:48px; font-size:21px; }
+  /* grid cells: top row / bottom row, left column / right column */
+  .combat-controls #btnFlee{ grid-area:1 / 1; }
+  .combat-controls #btnUlt{ grid-area:1 / 2; z-index:2; }
+  .combat-controls #btnDodge{ grid-area:2 / 1; }
+  .combat-controls #btnItem{ grid-area:2 / 2; }
+  .combat-controls #btnSkill{ grid-area:1 / 1; }
+  .combat-controls #btnSkill2{ grid-area:1 / 2; }
+  .combat-controls #btnLight{ grid-area:2 / 1; }
+  .combat-controls #btnHeavy{ grid-area:2 / 2; }
   /* the ITEM button also carries the inventory-card class ".item" (border,
      square aspect ratio, clipped overflow) — neutralise it so it renders as
      a plain round button like the others */
@@ -1205,8 +1208,6 @@
   }
   .arena-monster::after{ left:18%; right:18%; bottom:-7px; height:16px; }
   .arena-hero::after{ left:4%; right:4%; bottom:-6px; height:14px; }
-  .combat-controls #btnFlee{ left:8px; bottom:96px; width:52px; }
-  .combat-controls #btnFlee .circle{ width:38px; height:38px; font-size:17px; }
 
   /* ================= SCREEN 5: REWARD ================= */
   #screen-reward{
@@ -1632,11 +1633,9 @@
   /* ---------- ULTIMATE gauge, set bonus panel, hunt summary ---------- */
   .ult-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--ember), var(--amber)); transition:width 0.25s ease; }
   .hud-bar.ult.full{ box-shadow:0 0 8px 1px var(--amber); }
-  /* centred between the two pads so it clears Flee, Item, Dodge and the right-hand buttons */
-  .combat-controls #btnUlt{ left:calc(100% - 30px); bottom:44px; width:60px; z-index:2; }
-  .combat-controls #btnUlt .circle{ width:48px; height:48px; font-size:21px; background:linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; }
+  .combat-controls #btnUlt .circle{ background:linear-gradient(180deg, var(--amber), #c9781f); color:#1a1006; }
   .combat-controls .action-btn.ult.ult-ready .circle{ box-shadow:0 0 0 2px #fff3c4, 0 0 14px 3px rgba(242,169,59,0.9); animation:comboPulse 0.7s ease-in-out infinite alternate; }
-  .ult-num{ position:absolute; top:17px; left:0; right:0; text-align:center; font-family:'Press Start 2P', monospace; font-size:8px; color:#fff; text-shadow:1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; pointer-events:none; }
+  .ult-num{ position:absolute; top:20px; left:0; right:0; text-align:center; font-family:'Press Start 2P', monospace; font-size:8px; color:#fff; text-shadow:1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; pointer-events:none; }
   .set-panel{ display:flex; flex-direction:column; gap:8px; margin-bottom:6px; }
   .set-card{ background:var(--panel); border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; }
   .set-card.active{ border-color:var(--amber); box-shadow:0 0 12px -4px var(--amber); }
