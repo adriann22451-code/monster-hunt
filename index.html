@@ -9637,6 +9637,139 @@
     document.documentElement.style.setProperty('--spd', fastMode ? '0.45' : '1');
   });
 
+  // ---------- ACTION MODE: real-time movement + combat (phase 1) ----------
+  // While on, the hero is moved with a joystick / WASD, LIGHT and HEAVY (or J / K) swing at whatever is
+  // in front of the hero, and the monster chases and strikes on its own. The old turn flow is parked
+  // (turn = 'action'); skills, items, dodge and boss phases are still turn-based and come in later phases.
+  (function(){
+    let on = true, active = false, last = 0, face = 1;
+    let hx = 0, hy = 0, mx = 0, my = 0, baseH = 0, baseM = 0, atkCd = 0, mCd = 1, mWind = 0;
+    const key = {}, joy = {x:0, y:0};
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const st = document.createElement('style');
+    st.textContent = '#actJoy{position:absolute;left:12px;bottom:12px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);touch-action:none;z-index:9;display:none}'
+      + '#actKnob{position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.35);pointer-events:none}'
+      + '#btnActMode{position:absolute;left:8px;top:8px;z-index:9;font:9px "Press Start 2P",monospace;padding:6px 8px;color:#fff;background:rgba(0,0,0,.55);border:2px solid #888;cursor:pointer}'
+      + '.arena-monster.act-windup{filter:brightness(1.8) saturate(1.5)}';
+    document.head.appendChild(st);
+    const jb = document.createElement('div'); jb.id = 'actJoy'; jb.innerHTML = '<div id="actKnob"></div>';
+    const kn = jb.firstChild;
+    const tg = document.createElement('div'); tg.id = 'btnActMode'; tg.textContent = 'ACTION: ON';
+    combatArena.appendChild(jb); combatArena.appendChild(tg);
+    const heroSprite = arenaHero.querySelector('.arena-hero-sprite');
+    const monSprite = document.getElementById('arenaMonsterSprite');
+
+    function jset(e){
+      const r = jb.getBoundingClientRect();
+      let dx = e.clientX - (r.left + 56), dy = e.clientY - (r.top + 56);
+      const l = Math.hypot(dx, dy) || 1, m = Math.min(l, 44);
+      dx = dx / l * m; dy = dy / l * m;
+      joy.x = dx / 44; joy.y = dy / 44;
+      kn.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    }
+    function jend(){ joy.x = joy.y = 0; kn.style.transform = ''; }
+    jb.addEventListener('pointerdown', e => { jb.setPointerCapture(e.pointerId); jset(e); });
+    jb.addEventListener('pointermove', e => { if(jb.hasPointerCapture(e.pointerId)) jset(e); });
+    jb.addEventListener('pointerup', jend); jb.addEventListener('pointercancel', jend);
+    addEventListener('keydown', e => {
+      const k = e.key.toLowerCase(); key[k] = 1;
+      if(active && k === 'j') strike(false);
+      if(active && k === 'k') strike(true);
+    });
+    addEventListener('keyup', e => { key[e.key.toLowerCase()] = 0; });
+    btnLight.addEventListener('click', () => { if(active) strike(false); });
+    btnHeavy.addEventListener('click', () => { if(active) strike(true); });
+    tg.addEventListener('click', () => {
+      on = !on; tg.textContent = 'ACTION: ' + (on ? 'ON' : 'OFF');
+      if(!on && active) end();
+    });
+
+    function place(){
+      arenaHero.style.left = hx + 'px'; arenaHero.style.bottom = (baseH + hy) + 'px';
+      arenaMonster.style.right = 'auto'; arenaMonster.style.left = mx + 'px'; arenaMonster.style.bottom = (baseM + my) + 'px';
+      heroSprite.style.transform = face < 0 ? 'scaleX(-1)' : '';
+    }
+    function begin(){
+      active = true; turn = 'action';
+      const a = combatArena.clientWidth, mw = arenaMonster.offsetWidth;
+      baseH = parseFloat(getComputedStyle(arenaHero).bottom) || 0;
+      baseM = parseFloat(getComputedStyle(arenaMonster).bottom) || 0;
+      hx = a * 0.08; hy = 0; face = 1; mx = a - a * 0.06 - mw; my = 0;
+      atkCd = 0; mCd = 1.2; mWind = 0; jb.style.display = 'block'; place();
+    }
+    function end(){
+      active = false; jb.style.display = 'none'; jend();
+      ['left', 'right', 'bottom'].forEach(p => { arenaHero.style[p] = ''; arenaMonster.style[p] = ''; });
+      heroSprite.style.transform = ''; if(monSprite) monSprite.style.transform = '';
+      arenaMonster.classList.remove('act-windup');
+      if(!fightOver && turn === 'action') turn = 'player';
+    }
+    function strike(heavy){
+      if(!active || atkCd > 0 || fightOver) return;
+      const cost = heavy ? 30 : 15;
+      if(stamina < cost) return;
+      stamina -= cost; atkCd = heavy ? 0.8 : 0.4;
+      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
+      arenaHero.classList.add(heavy ? 'attack-heavy' : 'attack-light', 'show-slash');
+      SFX.swing();
+      const dx = (mx + arenaMonster.offsetWidth / 2) - (hx + 50), dy = my - hy;
+      if(dx * face < -20 || Math.abs(dx) > (heavy ? 150 : 120) || Math.abs(dy) > 45) return; // whiff
+      const dmg = computeAttackDamage(heavy ? 0.85 : 0.35, heavy ? 1.25 : 0.6);
+      const crit = Math.random() < 0.18 + (heroStats.luck || 0) / 200;
+      const fin = crit ? Math.floor(dmg * 1.5) : dmg;
+      monsterHp = Math.max(0, monsterHp - fin);
+      monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
+      monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
+      arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
+      flashMonsterHit(crit || heavy); Vfx.hit(crit || heavy); spawnDamage(fin, crit, false);
+      crit ? SFX.crit() : SFX.hit();
+      if(monsterHp <= 0 && !fightOver) triggerVictory();
+    }
+    function monsterStrike(){
+      const m = currentMonster.atk;
+      const d = Math.max(1, Math.round((m.min + Math.random() * (m.max - m.min)) * (100 / (100 + heroStats.def * 4))));
+      arenaHero.classList.remove('hero-hit'); void arenaHero.offsetWidth; arenaHero.classList.add('hero-hit');
+      Vfx.heroHit(false);
+      applyDamageToPlayer(d);
+    }
+    function frame(t){
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (t - last) / 1000) * (fastMode ? 1.6 : 1); last = t;
+      const vis = combatArena.offsetParent !== null;
+      if(on && vis && !fightOver && turn === 'player' && !active) begin();
+      if(active && (fightOver || !vis)) end();
+      if(!active) return;
+      const a = combatArena.clientWidth, mw = arenaMonster.offsetWidth;
+      let ix = (key.d || key.arrowright ? 1 : 0) - (key.a || key.arrowleft ? 1 : 0) + joy.x;
+      let iy = (key.s || key.arrowdown ? 1 : 0) - (key.w || key.arrowup ? 1 : 0) + joy.y;
+      const l = Math.hypot(ix, iy); if(l > 1){ ix /= l; iy /= l; }
+      hx = clamp(hx + ix * 170 * dt, 0, a - 100); hy = clamp(hy - iy * 100 * dt, 0, 70);
+      if(Math.abs(ix) > 0.15) face = ix > 0 ? 1 : -1;
+      const dx = (hx + 50) - (mx + mw / 2), dy = hy - my;
+      if(mWind > 0){
+        mWind -= dt;
+        if(mWind <= 0){
+          arenaMonster.classList.remove('act-windup');
+          if(Math.abs(dx) < mw * 0.5 + 70 && Math.abs(dy) < 45) monsterStrike();
+          mCd = 1.3;
+        }
+      } else {
+        if(Math.abs(dx) > mw * 0.5 + 30) mx += Math.sign(dx) * 55 * dt;
+        my += Math.sign(dy) * Math.min(Math.abs(dy), 45 * dt);
+        mCd -= dt;
+        if(mCd <= 0 && Math.abs(dx) < mw * 0.5 + 60){ mWind = 0.5; arenaMonster.classList.add('act-windup'); }
+      }
+      mx = clamp(mx, 0, a - mw);
+      if(monSprite) monSprite.style.transform = dx > 0 ? 'scaleX(-1)' : '';
+      atkCd = Math.max(0, atkCd - dt);
+      stamina = Math.min(playerMaxStamina, stamina + 12 * dt);
+      staminaFill.style.width = (stamina / playerMaxStamina * 100) + '%';
+      staminaNumber.textContent = Math.floor(stamina) + '/' + playerMaxStamina;
+      if(!fightOver) place();
+    }
+    requestAnimationFrame(frame);
+  })();
+
   // ---------- combat items: potions actually do something now ----------
   // Health/stamina potions are a plain instant restore. Antidote and the
   // Elemental Resist Tonic drive the status-effect system above (poison /
