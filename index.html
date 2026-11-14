@@ -9644,6 +9644,7 @@
   (function(){
     let on = true, active = false, last = 0, face = 1;
     let hx = 0, hy = 0, mx = 0, my = 0, baseH = 0, baseM = 0, atkCd = 0, mCd = 1, mWind = 0;
+    let vx = 0, vy = 0, dashT = 0, dashCd = 0, iT = 0, stopT = 0, mkx = 0, hkx = 0, retreat = 0, walkT = 0, tm = 0;
     const key = {}, joy = {x:0, y:0};
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const st = document.createElement('style');
@@ -9656,6 +9657,8 @@
     const kn = jb.firstChild;
     const tg = document.createElement('div'); tg.id = 'btnActMode'; tg.textContent = 'ACTION: ON';
     combatArena.appendChild(jb); combatArena.appendChild(tg);
+    const shH = document.createElement('div'), shM = document.createElement('div');
+    [shH, shM].forEach(el => { el.style.cssText = 'position:absolute;z-index:1;height:12px;border-radius:50%;background:rgba(0,0,0,.4);filter:blur(2px);pointer-events:none;display:none'; combatArena.appendChild(el); });
     const heroSprite = arenaHero.querySelector('.arena-hero-sprite');
     const monSprite = document.getElementById('arenaMonsterSprite');
 
@@ -9675,10 +9678,12 @@
       const k = e.key.toLowerCase(); key[k] = 1;
       if(active && k === 'j') strike(false);
       if(active && k === 'k') strike(true);
+      if(active && (k === ' ' || k === 'l')){ e.preventDefault(); dash(); }
     });
     addEventListener('keyup', e => { key[e.key.toLowerCase()] = 0; });
     btnLight.addEventListener('click', () => { if(active) strike(false); });
     btnHeavy.addEventListener('click', () => { if(active) strike(true); });
+    btnDodge.addEventListener('click', () => { if(active) dash(); });
     tg.addEventListener('click', () => {
       on = !on; tg.textContent = 'ACTION: ' + (on ? 'ON' : 'OFF');
       if(!on && active) end();
@@ -9687,7 +9692,11 @@
     function place(){
       arenaHero.style.left = hx + 'px'; arenaHero.style.bottom = (baseH + hy) + 'px';
       arenaMonster.style.right = 'auto'; arenaMonster.style.left = mx + 'px'; arenaMonster.style.bottom = (baseM + my) + 'px';
-      heroSprite.style.transform = face < 0 ? 'scaleX(-1)' : '';
+      const bob = Math.abs(Math.sin(walkT)), mv = Math.min(1, Math.hypot(vx, vy) / 170), mw = arenaMonster.offsetWidth;
+      heroSprite.style.transform = 'scaleX(' + face + ') translateY(' + (-bob * 4 * mv) + 'px) scale(' + (1 + bob * 0.03 * mv) + ',' + (1 - bob * 0.03 * mv) + ')';
+      shH.style.display = shM.style.display = 'block';
+      shH.style.width = '70px'; shH.style.left = (hx + 15) + 'px'; shH.style.bottom = (baseH + hy - 5) + 'px';
+      shM.style.width = (mw * 0.8) + 'px'; shM.style.left = (mx + mw * 0.1) + 'px'; shM.style.bottom = (baseM + my - 5) + 'px';
     }
     function begin(){
       active = true; turn = 'action';
@@ -9695,11 +9704,12 @@
       baseH = parseFloat(getComputedStyle(arenaHero).bottom) || 0;
       baseM = parseFloat(getComputedStyle(arenaMonster).bottom) || 0;
       hx = a * 0.08; hy = 0; face = 1; mx = a - a * 0.06 - mw; my = 0;
-      atkCd = 0; mCd = 1.2; mWind = 0; jb.style.display = 'block'; place();
+      atkCd = 0; mCd = 1.2; mWind = 0; vx = vy = dashT = dashCd = iT = stopT = mkx = hkx = retreat = 0; jb.style.display = 'block'; place();
     }
     function end(){
       active = false; jb.style.display = 'none'; jend();
       ['left', 'right', 'bottom'].forEach(p => { arenaHero.style[p] = ''; arenaMonster.style[p] = ''; });
+      shH.style.display = shM.style.display = 'none'; arenaHero.style.opacity = ''; vx = vy = 0;
       heroSprite.style.transform = ''; if(monSprite) monSprite.style.transform = '';
       arenaMonster.classList.remove('act-windup');
       if(!fightOver && turn === 'action') turn = 'player';
@@ -9723,13 +9733,30 @@
       arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
       flashMonsterHit(crit || heavy); Vfx.hit(crit || heavy); spawnDamage(fin, crit, false);
       crit ? SFX.crit() : SFX.hit();
+      mkx = face * (heavy ? 280 : 150); stopT = (crit || heavy) ? 0.09 : 0.05; // knockback + hit-stop
       if(monsterHp <= 0 && !fightOver) triggerVictory();
     }
+    function input(){
+      let ix = (key.d || key.arrowright ? 1 : 0) - (key.a || key.arrowleft ? 1 : 0) + joy.x;
+      let iy = (key.s || key.arrowdown ? 1 : 0) - (key.w || key.arrowup ? 1 : 0) + joy.y;
+      const l = Math.hypot(ix, iy); if(l > 1){ ix /= l; iy /= l; }
+      return [ix, iy];
+    }
+    // dash: short burst with i-frames (monster strikes that land during it whiff)
+    function dash(){
+      if(!active || dashCd > 0 || dashT > 0 || fightOver || stamina < 20) return;
+      stamina -= 20;
+      const [ix, iy] = input(), l = Math.hypot(ix, iy);
+      const ux = l > 0.2 ? ix / l : face, uy = l > 0.2 ? iy / l : 0;
+      vx = ux * 520; vy = -uy * 260; if(Math.abs(ux) > 0.15) face = ux > 0 ? 1 : -1;
+      dashT = 0.18; iT = 0.3; dashCd = 0.7; SFX.swing();
+    }
     function monsterStrike(){
+      if(iT > 0){ trackStat('dodges'); return; }
       const m = currentMonster.atk;
       const d = Math.max(1, Math.round((m.min + Math.random() * (m.max - m.min)) * (100 / (100 + heroStats.def * 4))));
       arenaHero.classList.remove('hero-hit'); void arenaHero.offsetWidth; arenaHero.classList.add('hero-hit');
-      Vfx.heroHit(false);
+      Vfx.heroHit(false); hkx = Math.sign((hx + 50) - (mx + arenaMonster.offsetWidth / 2)) * 240;
       applyDamageToPlayer(d);
     }
     function frame(t){
@@ -9739,28 +9766,39 @@
       if(on && vis && !fightOver && turn === 'player' && !active) begin();
       if(active && (fightOver || !vis)) end();
       if(!active) return;
+      if(stopT > 0){ stopT -= dt; return; }
       const a = combatArena.clientWidth, mw = arenaMonster.offsetWidth;
-      let ix = (key.d || key.arrowright ? 1 : 0) - (key.a || key.arrowleft ? 1 : 0) + joy.x;
-      let iy = (key.s || key.arrowdown ? 1 : 0) - (key.w || key.arrowup ? 1 : 0) + joy.y;
-      const l = Math.hypot(ix, iy); if(l > 1){ ix /= l; iy /= l; }
-      hx = clamp(hx + ix * 170 * dt, 0, a - 100); hy = clamp(hy - iy * 100 * dt, 0, 70);
-      if(Math.abs(ix) > 0.15) face = ix > 0 ? 1 : -1;
+      const [ix, iy] = input();
+      if(dashT > 0) dashT -= dt;
+      else {
+        const k = Math.min(1, ((ix || iy) ? 14 : 9) * dt);
+        vx += (ix * 170 - vx) * k; vy += (-iy * 100 - vy) * k;
+        if(Math.abs(ix) > 0.15) face = ix > 0 ? 1 : -1;
+      }
+      hkx *= Math.exp(-9 * dt);
+      hx = clamp(hx + (vx + hkx) * dt, 0, a - 100); hy = clamp(hy + vy * dt, 0, 70);
+      dashCd = Math.max(0, dashCd - dt); iT = Math.max(0, iT - dt);
+      walkT += Math.hypot(vx, vy) * dt * 0.09;
+      arenaHero.style.opacity = iT > 0 ? '0.55' : '';
       const dx = (hx + 50) - (mx + mw / 2), dy = hy - my;
       if(mWind > 0){
         mWind -= dt;
         if(mWind <= 0){
           arenaMonster.classList.remove('act-windup');
           if(Math.abs(dx) < mw * 0.5 + 70 && Math.abs(dy) < 45) monsterStrike();
-          mCd = 1.3;
+          mCd = 1.3; retreat = 0.45;
         }
       } else {
-        if(Math.abs(dx) > mw * 0.5 + 30) mx += Math.sign(dx) * 55 * dt;
-        my += Math.sign(dy) * Math.min(Math.abs(dy), 45 * dt);
+        tm += dt;
+        if(retreat > 0){ retreat -= dt; mx -= Math.sign(dx) * 70 * dt; }
+        else if(Math.abs(dx) > mw * 0.5 + 30) mx += Math.sign(dx) * 55 * dt;
+        const ty = clamp(hy + (Math.abs(dx) < 220 ? Math.sin(tm * 1.4) * 30 : 0), 0, 70);
+        my += Math.sign(ty - my) * Math.min(Math.abs(ty - my), 45 * dt);
         mCd -= dt;
         if(mCd <= 0 && Math.abs(dx) < mw * 0.5 + 60){ mWind = 0.5; arenaMonster.classList.add('act-windup'); }
       }
-      mx = clamp(mx, 0, a - mw);
-      if(monSprite) monSprite.style.transform = dx > 0 ? 'scaleX(-1)' : '';
+      mkx *= Math.exp(-9 * dt); mx = clamp(mx + mkx * dt, 0, a - mw);
+      if(monSprite) monSprite.style.transform = 'scaleX(' + (dx > 0 ? -1 : 1) + ') translateY(' + (-Math.abs(Math.sin(tm * 6)) * 3) + 'px)';
       atkCd = Math.max(0, atkCd - dt);
       stamina = Math.min(playerMaxStamina, stamina + 12 * dt);
       staminaFill.style.width = (stamina / playerMaxStamina * 100) + '%';
