@@ -579,7 +579,14 @@
     background-size:cover; background-position:center; background-repeat:no-repeat;
     filter: saturate(0.9) brightness(0.85);
   }
+  /* darken the top (HUD) and bottom (joystick/buttons) so the UI stays readable
+     on any arena, while the fighting floor in the middle stays bright */
+  .combat-arena-bg::after{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background: linear-gradient(180deg, rgba(10,7,5,0.55) 0%, rgba(10,7,5,0) 26%, rgba(10,7,5,0) 62%, rgba(10,7,5,0.6) 100%);
+  }
   .combat-bg-hills{
+    display:none; /* the painted arenas have their own horizon */
     position:absolute; bottom:150px; left:0; right:0; height:120px;
     background: var(--panel-2);
     clip-path: polygon(0% 100%,0% 55%,15% 35%,30% 60%,45% 25%,60% 55%,75% 20%,90% 50%,100% 35%,100% 100%);
@@ -2068,7 +2075,7 @@
       "assets/armor_water_legendary.webp","assets/armor_water_rare.webp","assets/armor_water_uncommon.webp","assets/armor_wind_common.webp",
       "assets/armor_wind_epic.webp","assets/armor_wind_legendary.webp","assets/armor_wind_rare.webp","assets/armor_wind_uncommon.webp",
       "assets/flareclaw.webp","assets/emberfang.webp","assets/sparkmite.webp","assets/gravemole.webp","assets/ripfin.webp","assets/duskhowl.webp",
-      "assets/arena_fire.webp","assets/arena_water.webp","assets/arena_wind.webp","assets/arena_earth.webp","assets/arena_dark.webp","assets/arena_light.webp",
+      "assets/arena3_fire.webp","assets/arena2_water.webp","assets/arena2_wind.webp","assets/arena2_earth.webp","assets/arena2_dark.webp","assets/arena2_light.webp",
       "assets/fx_pfire.webp","assets/fx_explode.webp","assets/fx_charged.webp","assets/fx_vortex.webp","assets/fx_hit_wind.webp","assets/fx_wheel_wind.webp",
       "assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp","assets/fx_worm_dark.webp","assets/fx_wheel.webp",
       "assets/fx_explode2_light.webp","assets/fx_hit.webp","assets/fx_dfire.webp",
@@ -7655,12 +7662,12 @@
   // battle-screen background per monster element — falls back to the plain
   // gradient (no image) if a monster somehow has no element set
   const ELEMENT_ARENA_BG = {
-    fire:  'assets/arena_fire.webp',
-    water: 'assets/arena_water.webp',
-    wind:  'assets/arena_wind.webp',
-    earth: 'assets/arena_earth.webp',
-    dark:  'assets/arena_dark.webp',
-    light: 'assets/arena_light.webp'
+    fire:  'assets/arena3_fire.webp',
+    water: 'assets/arena2_water.webp',
+    wind:  'assets/arena2_wind.webp',
+    earth: 'assets/arena2_earth.webp',
+    dark:  'assets/arena2_dark.webp',
+    light: 'assets/arena2_light.webp'
   };
 
   // how far above the bottom of the arena the fighters' feet sit, per arena
