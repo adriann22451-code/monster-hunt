@@ -710,6 +710,28 @@
     91.6667%{ background-position: -324.61px -458.20px; }
     95.8333%{ background-position: -405.47px -458.20px; }
   }
+  /* walk = 12-frame sprite sheet (4x3, 177x256 per frame), looped while the hero moves in action mode.
+     Declared before the attack/hit rules so those still win when both classes are present. */
+  .arena-hero.walking .arena-hero-sprite{
+    width:103.71px; margin:0 0 0 -1.86px;
+    background-image:url('assets/hero_walk_sheet.webp');
+    background-size:424.22px 457.03px;
+    animation: heroWalkSheet 0.8s steps(1,end) infinite;
+  }
+  @keyframes heroWalkSheet{
+    0.0000%{ background-position: -1.17px -1.17px; }
+    8.3333%{ background-position: -107.23px -1.17px; }
+    16.6667%{ background-position: -213.28px -1.17px; }
+    25.0000%{ background-position: -319.34px -1.17px; }
+    33.3333%{ background-position: -1.17px -153.52px; }
+    41.6667%{ background-position: -107.23px -153.52px; }
+    50.0000%{ background-position: -213.28px -153.52px; }
+    58.3333%{ background-position: -319.34px -153.52px; }
+    66.6667%{ background-position: -1.17px -305.86px; }
+    75.0000%{ background-position: -107.23px -305.86px; }
+    83.3333%{ background-position: -213.28px -305.86px; }
+    91.6667%{ background-position: -319.34px -305.86px; }
+  }
   /* pose swap: attack/hit still use the single-image poses, so switch the
      sprite box back to a plain contained image and stop the idle loop */
   /* attack = 12-frame sprite sheet (4x3, 202x256 per frame), played once over the
@@ -2050,7 +2072,7 @@
       "assets/fx_pfire.webp","assets/fx_explode.webp","assets/fx_charged.webp","assets/fx_vortex.webp","assets/fx_hit_wind.webp","assets/fx_wheel_wind.webp",
       "assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp","assets/fx_worm_dark.webp","assets/fx_wheel.webp",
       "assets/fx_explode2_light.webp","assets/fx_hit.webp","assets/fx_dfire.webp",
-      "assets/gem_premium.webp","assets/gold_coin.webp","assets/grubling.webp","assets/grubling_idle.webp","assets/grubling_attack.webp","assets/grubling_hit.webp","assets/grubling_defeat.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_idle_sheet.webp","assets/hero_attack_sheet.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/icon_armor.webp",
+      "assets/hero_walk_sheet.webp","assets/gem_premium.webp","assets/gold_coin.webp","assets/grubling.webp","assets/grubling_idle.webp","assets/grubling_attack.webp","assets/grubling_hit.webp","assets/grubling_defeat.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_idle_sheet.webp","assets/hero_attack_sheet.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/icon_armor.webp",
       "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/material_aquafin_membrane.webp",
       "assets/material_aquafin_scale.webp","assets/material_beast_hide.webp","assets/material_claw.webp","assets/material_ember_core.webp",
       "assets/material_grubling_shell.webp","assets/material_monster_bone.webp","assets/material_rockhide_core.webp",
@@ -9692,8 +9714,8 @@
     function place(){
       arenaHero.style.left = hx + 'px'; arenaHero.style.bottom = (baseH + hy) + 'px';
       arenaMonster.style.right = 'auto'; arenaMonster.style.left = mx + 'px'; arenaMonster.style.bottom = (baseM + my) + 'px';
-      const bob = Math.abs(Math.sin(walkT)), mv = Math.min(1, Math.hypot(vx, vy) / 170), mw = arenaMonster.offsetWidth;
-      heroSprite.style.transform = 'scaleX(' + face + ') translateY(' + (-bob * 4 * mv) + 'px) scale(' + (1 + bob * 0.03 * mv) + ',' + (1 - bob * 0.03 * mv) + ')';
+      const mw = arenaMonster.offsetWidth;
+      heroSprite.style.transform = face < 0 ? 'scaleX(-1)' : '';
       shH.style.display = shM.style.display = 'block';
       shH.style.width = '70px'; shH.style.left = (hx + 15) + 'px'; shH.style.bottom = (baseH + hy - 5) + 'px';
       shM.style.width = (mw * 0.8) + 'px'; shM.style.left = (mx + mw * 0.1) + 'px'; shM.style.bottom = (baseM + my - 5) + 'px';
@@ -9709,7 +9731,7 @@
     function end(){
       active = false; jb.style.display = 'none'; jend();
       ['left', 'right', 'bottom'].forEach(p => { arenaHero.style[p] = ''; arenaMonster.style[p] = ''; });
-      shH.style.display = shM.style.display = 'none'; arenaHero.style.opacity = ''; vx = vy = 0;
+      shH.style.display = shM.style.display = 'none'; arenaHero.style.opacity = ''; vx = vy = 0; arenaHero.classList.remove('walking');
       heroSprite.style.transform = ''; if(monSprite) monSprite.style.transform = '';
       arenaMonster.classList.remove('act-windup');
       if(!fightOver && turn === 'action') turn = 'player';
@@ -9778,7 +9800,7 @@
       hkx *= Math.exp(-9 * dt);
       hx = clamp(hx + (vx + hkx) * dt, 0, a - 100); hy = clamp(hy + vy * dt, 0, 70);
       dashCd = Math.max(0, dashCd - dt); iT = Math.max(0, iT - dt);
-      walkT += Math.hypot(vx, vy) * dt * 0.09;
+      arenaHero.classList.toggle('walking', Math.hypot(vx, vy) > 25);
       arenaHero.style.opacity = iT > 0 ? '0.55' : '';
       const dx = (hx + 50) - (mx + mw / 2), dy = hy - my;
       if(mWind > 0){
