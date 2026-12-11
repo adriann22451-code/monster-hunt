@@ -2344,6 +2344,10 @@
     filter:brightness(0.72) saturate(1.05);
     -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent); mask-image:linear-gradient(180deg,#000 62%,transparent); }
   .tile-back i{ background-image:url('assets/tileset_earth.webp'); background-size:400% 400%; display:block; }
+
+  /* ---------- pixel tileset arena (earth) ---------- */
+  .tile-scene{ position:absolute; inset:0; display:grid; grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(17,1fr); }
+  .tile-scene i{ background-image:url('assets/tileset_pixel_earth.webp'); background-size:400% 400%; display:block; image-rendering:pixelated; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -2562,7 +2566,7 @@
       "assets/armor_water_legendary.webp","assets/armor_water_rare.webp","assets/armor_water_uncommon.webp","assets/armor_wind_common.webp",
       "assets/armor_wind_epic.webp","assets/armor_wind_legendary.webp","assets/armor_wind_rare.webp","assets/armor_wind_uncommon.webp",
       "assets/flareclaw.webp","assets/emberfang.webp","assets/sparkmite.webp","assets/gravemole.webp","assets/ripfin.webp","assets/duskhowl.webp",
-      "assets/arena4_fire.webp","assets/arena4_water.webp","assets/arena4_wind.webp","assets/arena4_earth.webp","assets/tileset_earth.webp","assets/arena4_dark.webp","assets/arena4_light.webp",
+      "assets/arena4_fire.webp","assets/arena4_water.webp","assets/arena4_wind.webp","assets/arena4_earth.webp","assets/tileset_earth.webp","assets/tileset_pixel_earth.webp","assets/arena4_dark.webp","assets/arena4_light.webp",
       "assets/fx_pfire.webp","assets/fx_explode.webp","assets/fx_charged.webp","assets/fx_vortex.webp","assets/fx_hit_wind.webp","assets/fx_wheel_wind.webp",
       "assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp","assets/fx_worm_dark.webp","assets/fx_wheel.webp",
       "assets/fx_explode2_light.webp","assets/fx_hit.webp","assets/fx_dfire.webp",
@@ -3029,6 +3033,7 @@
       <div class="a3-far"></div>
       <div class="a3-mid"></div>
       <div class="tile-back" id="tileBack" style="display:none"></div>
+      <div class="tile-scene" id="tileScene" style="display:none"></div>
       <div class="tile-floor" id="tileFloor" style="display:none"></div>
       <div class="a3-glow"></div>
       <div class="a3-particles" id="a3Particles"></div>
@@ -9483,6 +9488,15 @@
       const bg = ELEMENT_ARENA_BG[currentMonster.element];
       scrCombat.style.setProperty('--arena-img', bg ? "url('" + bg + "')" : 'none');
       scrCombat.style.setProperty('--arena-pos', currentMonster.element === 'wind' ? 'center 50%' : 'center 58%');
+      var ts=document.getElementById('tileScene');
+      if(ts){ if(currentMonster.element==='earth'){ ts.style.display='grid'; if(mid) mid.style.display='none';
+        if(!ts.children.length){ var rows=[
+          [12,8,9,8,12,8,9,12],[8,9,12,8,8,9,12,8],[9,8,8,12,9,8,8,9],[8,12,9,8,12,9,8,12],
+          [12,8,9,11,8,9,12,8],[8,9,8,12,9,8,11,9],[4,5,4,4,5,4,5,4],[4,4,13,4,4,13,4,4],
+          [1,0,1,2,0,1,2,1],[0,1,2,1,0,2,1,0],[1,2,0,7,1,0,2,1],[2,1,0,1,2,1,0,2],
+          [0,1,1,0,2,1,1,0],[1,0,2,1,0,1,2,1],[2,1,0,1,1,2,0,1],[1,2,1,0,1,0,2,1],[0,1,2,1,0,2,1,0]];
+          rows.flat().forEach(function(t){ var i=document.createElement('i'); i.style.backgroundPosition=(t%4)*33.333+'% '+Math.floor(t/4)*33.333+'%'; ts.appendChild(i); }); } }
+        else { ts.style.display='none'; if(mid) mid.style.display=''; } }
       var tf=document.getElementById('tileFloor');
       var tb=document.getElementById('tileBack');
       var mid=document.querySelector('.a3-mid');
