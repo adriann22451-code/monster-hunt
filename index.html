@@ -2170,6 +2170,30 @@
     45%{ transform:translate3d(calc(var(--px,0px) - 78px), calc(var(--py,0px) - 6px), 0); }
     100%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - 40px), 0); }
   }
+
+  .ult-cinematic{
+    position:absolute; inset:0; z-index:40; background:#000; display:none;
+    overflow:hidden; cursor:pointer;
+  }
+  .ult-cinematic.show{ display:block; }
+  .ult-cinematic img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    animation:ultCineZoom 0.85s ease-out forwards;
+  }
+  @keyframes ultCineZoom{ from{ transform:scale(1.14); filter:brightness(1.5);} to{ transform:scale(1.02); filter:brightness(1);} }
+  .ult-cinematic::before,.ult-cinematic::after{
+    content:''; position:absolute; left:0; right:0; height:11%; background:#000; z-index:2;
+  }
+  .ult-cinematic::before{ top:0; } .ult-cinematic::after{ bottom:0; }
+  .ult-cine-title{
+    position:absolute; left:0; right:0; bottom:13%; z-index:3; text-align:center;
+    font-family:'Press Start 2P', monospace; font-size:26px; color:#ffd166;
+    text-shadow:0 0 22px rgba(255,170,40,0.95), 3px 3px 0 #000; letter-spacing:3px;
+  }
+  .ult-cine-skip{
+    position:absolute; right:14px; bottom:4%; z-index:3;
+    font-size:13px; letter-spacing:2px; color:rgba(255,255,255,0.65);
+  }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -2409,7 +2433,7 @@
       "assets/talisman_dark.webp","assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
       "assets/talisman_wind.webp","assets/village3d_default.webp","assets/village3d_dark.webp","assets/village3d_dragon.webp",
       "assets/village3d_earth.webp","assets/village3d_fire.webp","assets/village3d_light.webp","assets/village3d_water.webp",
-      "assets/village3d_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/icon_ult.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp","assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp","assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp","assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp","assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
+      "assets/village3d_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/icon_ult.webp","assets/ult_frame1.webp","assets/ult_frame2.webp","assets/ult_frame3.webp","assets/ult_frame4.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp","assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp","assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp","assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp","assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
       "assets/weapon_dark_legendary.webp","assets/weapon_dark_rare.webp","assets/weapon_dark_uncommon.webp","assets/weapon_earth_common.webp",
       "assets/weapon_earth_epic.webp","assets/weapon_earth_legendary.webp","assets/weapon_earth_rare.webp","assets/weapon_earth_uncommon.webp",
       "assets/weapon_fire_common.webp","assets/weapon_fire_epic.webp","assets/weapon_fire_legendary.webp","assets/weapon_fire_rare.webp",
@@ -2922,6 +2946,7 @@
       <div class="arena-pet" id="arenaPet"><div class="arena-pet-sprite" id="arenaPetSprite"></div><div class="arena-pet-fx" id="arenaPetFx"></div></div>
       <div class="arena-monster" id="arenaMonster"><div class="arena-monster-sprite" id="arenaMonsterSprite"></div><span id="arenaMonsterEmoji" style="display:none;"></span></div>
       <div class="skill-flash" id="skillFlash"></div>
+      <div class="ult-cinematic" id="ultCinematic"><img alt=""><div class="ult-cine-title">ULTIMATE</div><div class="ult-cine-skip">TAP TO SKIP</div></div>
       <div class="skill-cutin" id="skillCutin"><div class="cutin-icon"></div><div class="cutin-text"><div class="cutin-name"></div><div class="cutin-sub"></div></div></div>
       <div class="skill-burst-wrap" id="skillBurstWrap">
         <div class="skill-burst-rays" id="skillRays"></div>
@@ -9546,9 +9571,32 @@
     updateUltUi();
   }
 
+  let ultCinePlayed = false;
+  function playUltCinematic(done){
+    const el = document.getElementById('ultCinematic');
+    if(!el){ done(); return; }
+    const img = el.querySelector('img');
+    let frame = 0, finished = false;
+    el.classList.add('show');
+    function finish(){
+      if(finished) return; finished = true;
+      clearInterval(timer); el.classList.remove('show'); el.onclick = null; done();
+    }
+    function next(){
+      frame += 1;
+      if(frame > 4){ finish(); return; }
+      img.src = 'assets/ult_frame' + frame + '.webp';
+      img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+    }
+    el.onclick = finish;
+    next();
+    const timer = setInterval(next, 780);
+  }
   function useUltimate(){
     if(fightOver || (turn !== 'player' && turn !== 'action')) return; // 'action' = real-time mode
     if(ultGauge < 100){ logMsg('ULT gauge not full (' + ultGauge + '%).'); return; }
+    if(!ultCinePlayed){ ultCinePlayed = true; playUltCinematic(useUltimate); return; }
+    ultCinePlayed = false;
     const el = heroStats.weaponElement;
     const critChance = 0.18 + (heroStats.luck || 0) / 200 + 0.25 + modEffects(currentMonster).crit;
     let total = 0, anyCrit = false;
