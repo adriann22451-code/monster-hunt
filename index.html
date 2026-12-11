@@ -9708,7 +9708,7 @@
   function useUltimate(){
     if(fightOver || (turn !== 'player' && turn !== 'action')) return; // 'action' = real-time mode
     if(ultGauge < 100){ logMsg('ULT gauge not full (' + ultGauge + '%).'); return; }
-    if(!ultCinePlayed){ ultCinePlayed = true; playUltCinematic(useUltimate); return; }
+    if(!ultCinePlayed && !autoMode){ ultCinePlayed = true; playUltCinematic(useUltimate); return; } // AUTO skips the film, damage lands right away
     ultCinePlayed = false;
     const el = heroStats.weaponElement;
     const critChance = 0.18 + (heroStats.luck || 0) / 200 + 0.25 + modEffects(currentMonster).crit;
