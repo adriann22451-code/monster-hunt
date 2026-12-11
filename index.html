@@ -1937,7 +1937,7 @@
      Full-screen arena with floating glass HUD and thumb controls overlaid
      on the scene (no separate panel strip at the bottom), glossy pill
      bars, and gold-ringed glass action buttons. */
-  #screen-combat{ position:relative; }
+  /* #screen-combat stays position:absolute inset:0 from .screen */
   .combat-arena{ position:absolute; inset:0; z-index:3; }
   .a3-mid{ background-size:124% auto; background-position:center 40%; }
   .combat-top{
@@ -2002,6 +2002,7 @@
   #screen-combat.act-on .combat-controls{ height:auto; padding-left:138px; }
   .combat-controls .action-btn{ pointer-events:auto; }
   .combat-controls .action-btn .circle{
+    aspect-ratio:1; flex-shrink:0;
     border:1.5px solid rgba(242,201,120,0.65);
     background:radial-gradient(circle at 32% 26%, rgba(255,255,255,0.35), rgba(255,255,255,0) 45%),
                linear-gradient(165deg, rgba(52,42,66,0.82), rgba(18,13,26,0.88));
