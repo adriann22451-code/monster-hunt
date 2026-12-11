@@ -1479,7 +1479,7 @@
   @keyframes petDash{ 0%{ transform:translate3d(var(--petx,0px),var(--pety,0px),0) scale(1); } 40%{ transform:translate3d(calc(var(--petx,0px) + 170px),var(--pety,0px),0) scale(1.25); } 100%{ transform:translate3d(var(--petx,0px),var(--pety,0px),0) scale(1); } }
   @keyframes petHop{ 0%,100%{ transform:translate3d(var(--petx,0px),var(--pety,0px),0) scale(1); } 40%{ transform:translate3d(var(--petx,0px),calc(var(--pety,0px) - 22px),0) scale(1.2); } }
   /* flying pets hover above the hero instead of walking at his feet */
-  .arena-pet.flying{ bottom:calc(var(--ground, 17%) + 118px); }
+  .arena-pet.flying{ bottom:calc(var(--ground, 24%) + 102px); }
   .arena-pet.flying::before{ display:none; }
   .arena-pet-fx{ position:absolute; left:50%; top:-6px; transform:translateX(-50%); font-size:24px; opacity:0; pointer-events:none; }
   .arena-pet-fx.go{ animation:petFx 0.9s ease-out; }
@@ -2069,6 +2069,27 @@
     backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
   }
   .btn:active{ transform:scale(0.98); }
+
+  /* arena fills the whole screen (cover crop) so fighters stand IN the
+     scene instead of on a pasted picture; pet scaled to companion size */
+  .a3-far{ display:none; }
+  .a3-mid{ background-size:cover; background-position:center 58%; }
+  .a3-vignette{
+    background:
+      linear-gradient(180deg, rgba(8,5,4,0.5) 0%, transparent 20%, transparent 68%, rgba(8,5,4,0.55) 100%),
+      radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,0.3) 100%);
+  }
+  .battle-hud{ align-items:flex-start; }
+  .combat-log{ top:228px; }
+  .arena-pet{ width:58px; height:58px; }
+  .arena-pet-sprite{ background-size:232px 116px; }
+  @keyframes petIdleSheet{
+    0%{ background-position:0 0; } 12.5%{ background-position:-58px 0; }
+    25%{ background-position:-116px 0; } 37.5%{ background-position:-174px 0; }
+    50%{ background-position:0 -58px; } 62.5%{ background-position:-58px -58px; }
+    75%{ background-position:-116px -58px; } 87.5%{ background-position:-174px -58px; }
+    100%{ background-position:0 0; }
+  }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -10233,7 +10254,7 @@
       if(pet){
         const flying = pet.classList.contains('flying');
         const px = Math.max(0, Math.min(combatArena.clientWidth - 76, face > 0 ? hx - 46 : hx + 82));
-        const py = -(hy - 2) - (flying ? 118 + Math.sin(performance.now() / 380) * 7 : 0);
+        const py = -(hy - 2) - (flying ? 102 + Math.sin(performance.now() / 380) * 6 : 0);
         pet.style.left = '0px'; pet.style.bottom = baseH + 'px';
         pet.style.setProperty('--petx', px + 'px');
         pet.style.setProperty('--pety', py + 'px');
