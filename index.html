@@ -2193,6 +2193,42 @@
     position:absolute; right:14px; bottom:4%; z-index:3;
     font-size:13px; letter-spacing:2px; color:rgba(255,255,255,0.65);
   }
+
+  /* ---------- hero stats modern ---------- */
+  #screen-hero{ background:linear-gradient(180deg,#171021,#0d0a14 40%,#0a0710); }
+  #heroTabs{ padding:10px 12px 2px; gap:6px; }
+  #heroTabs .qb-tab{ border-radius:999px; border:1.5px solid rgba(242,201,120,0.35); background:rgba(20,15,28,0.7); color:var(--bone-dim); }
+  #heroTabs .qb-tab.active{ background:linear-gradient(180deg,#f2c978,#c9781f); color:#1a1006; border-color:#ffe2a8; }
+  .hero-banner{ margin:12px 14px 0; height:132px; border-radius:20px; overflow:hidden; position:relative; flex-shrink:0;
+    background:linear-gradient(90deg,rgba(10,6,16,0.25),rgba(10,6,16,0.72) 62%), url('assets/village3d_default.webp') center 30%/cover;
+    border:1.5px solid rgba(242,201,120,0.5); box-shadow:0 10px 24px rgba(0,0,0,0.5); }
+  .hero-banner-sprite{ position:absolute; left:6px; bottom:-6px; width:128px; height:128px;
+    background:url('assets/hero_real_idle_sheet.webp') 0 0/512px 256px no-repeat;
+    filter:drop-shadow(0 6px 8px rgba(0,0,0,0.7)); animation:heroBannerIdle 1.6s steps(1,end) infinite; }
+  @keyframes heroBannerIdle{
+    0%{background-position:0 0} 12.5%{background-position:-128px 0} 25%{background-position:-256px 0} 37.5%{background-position:-384px 0}
+    50%{background-position:0 -128px} 62.5%{background-position:-128px -128px} 75%{background-position:-256px -128px} 87.5%{background-position:-384px -128px} }
+  .hero-banner-info{ position:absolute; right:16px; top:50%; transform:translateY(-50%); text-align:right; }
+  .hero-banner-name{ font-family:'Press Start 2P',monospace; font-size:13px; color:#ffe9bb; text-shadow:2px 2px 0 #000; letter-spacing:1px; }
+  .hero-banner-power{ margin-top:8px; color:var(--bone-dim); font-size:13px; letter-spacing:2px; }
+  .hero-banner-power b{ display:block; font-size:34px; line-height:1; color:var(--amber); text-shadow:0 0 14px rgba(242,169,59,0.55); }
+  .hero-banner-elem{ margin-top:7px; display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; letter-spacing:1px;
+    color:#ffe2a8; border:1px solid rgba(242,201,120,0.55); background:rgba(0,0,0,0.45); }
+  #screen-hero .hero-level-card{ border-radius:16px; border:1.5px solid rgba(242,201,120,0.35);
+    background:linear-gradient(160deg,rgba(255,255,255,0.07),rgba(0,0,0,0.3)),var(--panel); }
+  #screen-hero .hero-level-track{ height:14px; border:none; border-radius:999px; background:rgba(0,0,0,0.55); box-shadow:inset 0 2px 4px rgba(0,0,0,0.7); }
+  #screen-hero .hero-level-fill{ border-radius:999px; background:linear-gradient(90deg,#ff7a2a,#ffd166); }
+  #screen-hero .hero-stats-grid{ grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  #screen-hero .hero-stat-card{ border-radius:16px; border:1.5px solid rgba(242,201,120,0.28); padding:10px 8px; text-align:center;
+    background:linear-gradient(165deg,rgba(255,255,255,0.08),rgba(0,0,0,0.32)),var(--panel); }
+  #screen-hero .hero-stat-label{ font-size:7px; }
+  #screen-hero .hero-stat-value{ font-size:24px; color:#ffe9bb; }
+  #screen-hero .hero-stat-sub{ font-size:10px; line-height:1.25; }
+  #screen-hero .resist-list{ flex-direction:row; flex-wrap:wrap; gap:8px; background:none; border:none; padding:0; }
+  #screen-hero .resist-row{ flex:1 1 28%; flex-direction:column; gap:2px; padding:9px 4px; text-align:center; font-size:13px;
+    border:1.5px solid rgba(242,201,120,0.28); border-radius:14px; background:linear-gradient(165deg,rgba(255,255,255,0.07),rgba(0,0,0,0.3)),var(--panel); }
+  #screen-hero .resist-row b{ font-size:18px; }
+  #screen-hero .list-label{ margin-top:16px; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -3056,6 +3092,15 @@
     <div class="hero-stats-scroll" data-htab="stats">
       <div class="loadout ht ht-gear" id="heroLoadoutPanel"></div>
       <div class="preset-row ht ht-gear" id="presetRow"></div>
+
+      <div class="hero-banner ht ht-stats">
+        <div class="hero-banner-sprite"></div>
+        <div class="hero-banner-info">
+          <div class="hero-banner-name">HUNTER</div>
+          <div class="hero-banner-power"><span>POWER</span><b id="heroPower">0</b></div>
+          <div class="hero-banner-elem" id="heroBannerElem">—</div>
+        </div>
+      </div>
 
       <div class="hero-level-card ht ht-stats">
         <div class="hero-level-row">
@@ -6616,6 +6661,7 @@
     set('heroAtk', s.atk);
     set('heroDef', s.def);
     set('heroLuck', s.luck);
+    set('heroPower', Math.round(s.maxHp + s.atk*12 + s.def*10 + s.luck*6 + s.maxStamina*0.5));
 
     // e.g. "Base 10 + " + gear bonus in amber-highlighted <b>, or just the
     // base number alone when nothing equipped is contributing to that stat
@@ -6663,6 +6709,8 @@
         ? (ELEMENT_LABELS[s.weaponElement] + ' +' + s.weaponElementAmount)
         : '— none equipped —';
     }
+    const bannerElem = document.getElementById('heroBannerElem');
+    if(bannerElem) bannerElem.textContent = s.weaponElement ? (ELEMENT_LABELS[s.weaponElement] + ' WEAPON') : 'NO ELEMENT WEAPON';
 
     // Skills list: shows whichever element skills the currently equipped
     // weapon grants, so the hunter can see them at a glance before heading
