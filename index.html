@@ -2229,6 +2229,40 @@
     border:1.5px solid rgba(242,201,120,0.28); border-radius:14px; background:linear-gradient(165deg,rgba(255,255,255,0.07),rgba(0,0,0,0.3)),var(--panel); }
   #screen-hero .resist-row b{ font-size:18px; }
   #screen-hero .list-label{ margin-top:16px; }
+
+  /* ---------- modern menus (inventory/shop/craft/quest/bestiary/daily/achievements/inbox) ---------- */
+  .screen:not(#screen-menu):not(#screen-combat){ background:radial-gradient(120% 60% at 50% -10%, #2a1d3d 0%, #171021 45%, #0a0710 100%); }
+  .screen .header{ background:linear-gradient(180deg,rgba(28,20,40,0.92),rgba(16,11,24,0.75)); border-bottom:1.5px solid rgba(242,201,120,0.35); backdrop-filter:blur(8px); }
+  .screen .back-btn{ border-radius:999px; border:1.5px solid rgba(242,201,120,0.5); background:rgba(0,0,0,0.4); }
+  .screen .chip, .screen .slots-chip{ border-radius:999px; border:1.5px solid rgba(242,201,120,0.45); background:rgba(0,0,0,0.45); padding:5px 12px; }
+  .screen .tabs{ gap:6px; padding:10px 12px 2px; background:none; border:none; overflow-x:auto; scrollbar-width:none; }
+  .screen .tabs::-webkit-scrollbar{ display:none; }
+  .screen .tab{ border-radius:999px; border:1.5px solid rgba(242,201,120,0.35); background:rgba(20,15,28,0.75); color:var(--bone-dim); padding:9px 14px; white-space:nowrap; flex-shrink:0; }
+  .screen .tab.active{ background:linear-gradient(180deg,#f2c978,#c9781f); color:#1a1006; border-color:#ffe2a8; box-shadow:0 4px 14px rgba(242,169,59,0.35); }
+  .screen .filter-row{ gap:6px; padding:8px 12px 2px; overflow-x:auto; scrollbar-width:none; }
+  .screen .filter-row::-webkit-scrollbar{ display:none; }
+  .screen .filter-chip{ border-radius:999px; border:1.5px solid rgba(255,255,255,0.18); background:rgba(0,0,0,0.4); color:var(--bone-dim); padding:6px 13px; white-space:nowrap; flex-shrink:0; }
+  .screen .filter-chip.active{ border-color:var(--amber); color:#ffe2a8; background:rgba(242,169,59,0.16); }
+  /* inventory grid */
+  #screen-inventory .loadout{ border-radius:20px; border:1.5px solid rgba(242,201,120,0.4);
+    background:linear-gradient(160deg,rgba(255,255,255,0.07),rgba(0,0,0,0.35)),radial-gradient(90% 90% at 50% 0%,#33224d,#171021); box-shadow:0 10px 24px rgba(0,0,0,0.45); }
+  #screen-inventory .grid{ gap:10px; }
+  #screen-inventory .item{ border-radius:16px; border-width:1.5px;
+    background:linear-gradient(165deg,rgba(255,255,255,0.09),rgba(0,0,0,0.35)),var(--panel-2);
+    box-shadow:0 6px 14px rgba(0,0,0,0.4), 0 0 10px -2px var(--rc,transparent); transition:transform 0.12s ease; }
+  #screen-inventory .item:active{ transform:scale(0.94); }
+  #screen-inventory .item .name-bar{ font-size:10px; padding-bottom:5px; }
+  /* cards everywhere */
+  .screen .quest-card, .screen .beast-card, .screen .daily-card, .screen .ach-card, .screen .mail-card,
+  .screen .shop-item, .screen .craft-item, .screen .skill-card, .screen .set-card{
+    border-radius:16px; border:1.5px solid rgba(242,201,120,0.28);
+    background:linear-gradient(165deg,rgba(255,255,255,0.07),rgba(0,0,0,0.32)),var(--panel);
+    box-shadow:0 6px 16px rgba(0,0,0,0.35); }
+  .screen .quest-card:active, .screen .beast-card:active{ transform:scale(0.985); }
+  .screen .ach-icon, .screen .skill-card-icon{ border-radius:12px; border:1.5px solid rgba(242,201,120,0.4); background:rgba(0,0,0,0.45); }
+  .screen .ach-track, .screen .daily-track{ border:none; border-radius:999px; background:rgba(0,0,0,0.55); }
+  .screen .ach-fill{ border-radius:999px; }
+  .screen .daily-claim{ border-radius:999px; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
