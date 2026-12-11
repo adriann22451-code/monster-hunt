@@ -289,48 +289,31 @@
   .title .accent{ color:var(--blood); -webkit-text-stroke:1px #000; }
   .tagline{ margin-top:8px; font-size:19px; color:var(--bone-dim); letter-spacing:1px; }
 
-  #screen-menu{
+  #screen-menu{ --menu-bg:url('assets/village3d_default.webp'); position:relative; overflow:hidden; background:#120c08; }
+  #screen-menu.bg-dragon{ --menu-bg:url('assets/village3d_dragon.webp'); }
+  #screen-menu.bg-fire{ --menu-bg:url('assets/village3d_fire.webp'); }
+  #screen-menu.bg-water{ --menu-bg:url('assets/village3d_water.webp'); }
+  #screen-menu.bg-wind{ --menu-bg:url('assets/village3d_wind.webp'); }
+  #screen-menu.bg-earth{ --menu-bg:url('assets/village3d_earth.webp'); }
+  #screen-menu.bg-dark{ --menu-bg:url('assets/village3d_dark.webp'); }
+  #screen-menu.bg-light{ --menu-bg:url('assets/village3d_light.webp'); }
+  /* living wallpaper: the diorama slowly pushes in and drifts, like a
+     camera floating through the village (transform-only, GPU cheap) */
+  #screen-menu::before{
+    content:''; position:absolute; inset:-6%; z-index:0; pointer-events:none;
     background-image:
-      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
-      url('assets/village_bg.webp');
-    background-size: cover;
-    background-position: center;
+      linear-gradient(180deg, rgba(10,7,5,0.12) 0%, rgba(10,7,5,0.3) 55%, rgba(10,7,5,0.82) 100%),
+      var(--menu-bg);
+    background-size:cover; background-position:center;
+    animation:menuDrift 36s ease-in-out infinite alternate;
+    will-change:transform;
   }
-  #screen-menu.bg-dragon{
-    background-image:
-      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
-      url('assets/village_bg_dragon.webp');
+  @keyframes menuDrift{
+    0%{ transform:translate3d(-1.2%,0,0) scale(1.02); }
+    50%{ transform:translate3d(0,-1.4%,0) scale(1.09); }
+    100%{ transform:translate3d(1.2%,0.6%,0) scale(1.04); }
   }
-  #screen-menu.bg-fire{
-    background-image:
-      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
-      url('assets/village_bg_fire.webp');
-  }
-  #screen-menu.bg-water{
-    background-image:
-      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
-      url('assets/village_bg_water.webp');
-  }
-  #screen-menu.bg-wind{
-    background-image:
-      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
-      url('assets/village_bg_wind.webp');
-  }
-  #screen-menu.bg-earth{
-    background-image:
-      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
-      url('assets/village_bg_earth.webp');
-  }
-  #screen-menu.bg-dark{
-    background-image:
-      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
-      url('assets/village_bg_dark.webp');
-  }
-  #screen-menu.bg-light{
-    background-image:
-      linear-gradient(180deg, rgba(10,7,5,0.15) 0%, rgba(10,7,5,0.35) 55%, rgba(10,7,5,0.85) 100%),
-      url('assets/village_bg_light.webp');
-  }
+  #screen-menu > *{ position:relative; z-index:1; }
 
   /* ---------- background picker (Settings sheet) ---------- */
   .bg-picker{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:10px; }
@@ -585,99 +568,52 @@
     content:''; position:absolute; inset:0; pointer-events:none;
     background: linear-gradient(180deg, rgba(10,7,5,0.55) 0%, rgba(10,7,5,0) 26%, rgba(10,7,5,0) 62%, rgba(10,7,5,0.6) 100%);
   }
-  /* ---------- 3D-feel battle arena: parallax layers over the painted bg,
-     a perspective floor ring, fog, light rays, particles and foreground
-     silhouettes. --camx is driven by the fighters' midpoint in JS. ---------- */
-  #screen-combat{ --elem:#b57bff; --elem-soft:rgba(181,123,255,0.35); --camx:0px; --arena-img:none; perspective:720px; }
+  /* ---------- 3D diorama battle arena ----------
+     One sharp painted diorama (raised circular platform, framed sides,
+     layered background) over a blurred cover fill, with a whisper of
+     camera parallax. Deliberately NO animated blur/mix-blend overlays:
+     those repaint every frame on mobile GPUs and made movement flicker. */
+  #screen-combat{ --elem:#b57bff; --elem-soft:rgba(181,123,255,0.35); --camx:0px; --arena-img:none; }
   .combat-arena-bg{ display:none; }
-  .arena3d{ position:absolute; inset:-4%; z-index:0; pointer-events:none; overflow:hidden; }
+  .arena3d{ position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; background:#0a0710; }
   .arena3d > div{ position:absolute; pointer-events:none; }
   .a3-far{
-    inset:-7%; background-image:var(--arena-img); background-size:cover; background-position:center 26%;
-    filter:blur(2.5px) brightness(0.6) saturate(0.85);
-    transform:translateX(calc(var(--camx) * 0.25)) scale(1.14);
-    animation:a3Drift 26s ease-in-out infinite alternate;
+    inset:-8%; background-image:var(--arena-img); background-size:cover; background-position:center;
+    filter:blur(18px) brightness(0.55) saturate(1.1);
+    transform:translate3d(calc(var(--camx) * 0.3),0,0) scale(1.15);
+    will-change:transform;
   }
-  @keyframes a3Drift{ from{ background-position:center 24%; } to{ background-position:center 30%; } }
   .a3-mid{
-    inset:-3%; background-image:var(--arena-img); background-size:cover; background-position:center 64%;
-    filter:brightness(0.94) saturate(1.06) contrast(1.03);
-    -webkit-mask-image:linear-gradient(180deg, transparent 30%, #000 56%);
-            mask-image:linear-gradient(180deg, transparent 30%, #000 56%);
-    transform:translateX(calc(var(--camx) * 0.55)) scale(1.07);
+    inset:0; background-image:var(--arena-img); background-repeat: no-repeat;
+    background-size:118% auto; background-position:center 44%;
+    filter:saturate(1.08) contrast(1.04);
+    transform:translate3d(var(--camx),0,0);
+    will-change:transform;
   }
-  .a3-rays{
-    top:-12%; left:16%; width:68%; height:74%;
-    background:linear-gradient(180deg, var(--elem-soft), transparent 78%);
-    clip-path:polygon(38% 0, 62% 0, 100% 100%, 0 100%);
-    opacity:0.16; mix-blend-mode:screen; filter:blur(6px);
-    transform-origin:top center; animation:a3Sway 9s ease-in-out infinite alternate;
-  }
-  @keyframes a3Sway{ from{ transform:rotate(-2.4deg); } to{ transform:rotate(2.4deg); } }
-  .a3-fog{
-    left:-20%; right:-20%; bottom:14%; height:36%;
-    background:
-      radial-gradient(ellipse 55% 60% at 30% 60%, var(--elem-soft), transparent 70%),
-      radial-gradient(ellipse 60% 55% at 72% 45%, rgba(255,255,255,0.10), transparent 70%);
-    filter:blur(14px); opacity:0.55; mix-blend-mode:screen;
-    animation:a3Fog 11s ease-in-out infinite alternate;
-  }
-  @keyframes a3Fog{ from{ transform:translateX(-3.5%); } to{ transform:translateX(3.5%); } }
-  .a3-floor{
-    left:-28%; right:-28%; bottom:-14%; height:48%;
-    transform:rotateX(64deg); transform-origin:bottom center;
-    border-radius:50%;
-    background:
-      radial-gradient(ellipse at center, transparent 0 30%, var(--elem-soft) 31%, transparent 34%),
-      repeating-radial-gradient(circle at center, rgba(255,255,255,0.07) 0 2px, transparent 2px 56px),
-      repeating-conic-gradient(from 0deg at center, rgba(255,255,255,0.055) 0 2deg, transparent 2deg 18deg),
-      radial-gradient(ellipse at center, rgba(0,0,0,0) 0 42%, rgba(0,0,0,0.5) 78%, rgba(0,0,0,0.85) 100%);
-    -webkit-mask-image:radial-gradient(ellipse at center, #000 0 62%, transparent 78%);
-            mask-image:radial-gradient(ellipse at center, #000 0 62%, transparent 78%);
-    opacity:0.95;
-  }
-  .a3-ring{
-    left:50%; top:50%; width:46%; aspect-ratio:1; margin:-23% 0 0 -23%;
-    border:3px dashed var(--elem); border-radius:50%; opacity:0.5;
-    filter:drop-shadow(0 0 6px var(--elem));
-    animation:a3Spin 24s linear infinite;
-  }
-  @keyframes a3Spin{ to{ transform:rotate(360deg); } }
   .a3-glow{
-    left:12%; right:12%; bottom:13%; height:40%;
+    left:10%; right:10%; bottom:16%; height:36%;
     background:radial-gradient(ellipse at center, var(--elem-soft), transparent 68%);
-    mix-blend-mode:screen; filter:blur(8px);
-    animation:a3Pulse 3.2s ease-in-out infinite alternate;
+    opacity:0.5;
   }
-  @keyframes a3Pulse{ from{ opacity:0.45; transform:scale(0.96); } to{ opacity:0.85; transform:scale(1.05); } }
   .a3-particles{ inset:0; overflow:hidden; }
   .a3-particles i{
     position:absolute; bottom:-3%; border-radius:50%;
-    background:var(--elem); box-shadow:0 0 8px 2px var(--elem-soft);
-    opacity:0; animation:a3Rise linear infinite;
+    background:radial-gradient(circle, #fff 0%, var(--elem) 45%, transparent 72%);
+    opacity:0; animation:a3Rise linear infinite; will-change:transform,opacity;
   }
   @keyframes a3Rise{
-    0%{ transform:translate(0,0) scale(1); opacity:0; }
-    12%{ opacity:0.9; }
-    55%{ transform:translate(14px,-46vh) scale(0.85); opacity:0.7; }
-    100%{ transform:translate(-10px,-92vh) scale(0.5); opacity:0; }
+    0%{ transform:translate3d(0,0,0) scale(1); opacity:0; }
+    12%{ opacity:0.85; }
+    55%{ transform:translate3d(12px,-44vh,0) scale(0.85); opacity:0.6; }
+    100%{ transform:translate3d(-8px,-88vh,0) scale(0.5); opacity:0; }
   }
   .a3-vignette{
     inset:0;
     background:
-      linear-gradient(180deg, rgba(8,5,4,0.62) 0%, transparent 24%, transparent 60%, rgba(8,5,4,0.66) 100%),
-      radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.58) 100%);
+      linear-gradient(180deg, rgba(8,5,4,0.66) 0%, transparent 22%, transparent 62%, rgba(8,5,4,0.7) 100%),
+      radial-gradient(ellipse at center, transparent 56%, rgba(0,0,0,0.42) 100%);
   }
-  .a3-fore{
-    position:absolute; inset:-4%; z-index:4; pointer-events:none;
-    background:
-      radial-gradient(ellipse 46% 30% at -4% 104%, rgba(5,3,8,0.92), transparent 70%),
-      radial-gradient(ellipse 50% 34% at 104% 106%, rgba(5,3,8,0.92), transparent 70%),
-      radial-gradient(ellipse 30% 18% at 50% 112%, rgba(5,3,8,0.75), transparent 70%);
-    filter:blur(7px); opacity:0.9;
-    transform:translateX(calc(var(--camx) * -0.9));
-  }
-
+  .a3-fore{ display:none; }
   .combat-bg-hills{
     display:none; /* the painted arenas have their own horizon */
     position:absolute; bottom:150px; left:0; right:0; height:120px;
@@ -715,18 +651,21 @@
     position:absolute; right:6%; bottom:14%; z-index:3;
     font-size:110px;
     filter: drop-shadow(0 0 24px rgba(224,105,42,0.35));
-    transition: transform 0.08s ease;
+    transform:translate3d(var(--px,0px),var(--py,0px),0);
+    will-change:transform;
     user-select:none;
     display:flex; align-items:flex-end; justify-content:center;
     overflow:visible;
   }
   .arena-monster.hit{ animation: monsterHit calc(0.25s * var(--spd, 1)) ease; }
-  @keyframes monsterHit{ 0%{ transform: translateX(0) scale(1);} 30%{ transform: translateX(-6px) scale(0.97);} 60%{ transform: translateX(4px);} 100%{ transform: translateX(0) scale(1);} }
+  @keyframes monsterHit{ 0%{ transform: translate3d(var(--px,0px),var(--py,0px),0) scale(1);} 30%{ transform: translate3d(calc(var(--px,0px) - 6px),var(--py,0px),0) scale(0.97);} 60%{ transform: translate3d(calc(var(--px,0px) + 4px),var(--py,0px),0);} 100%{ transform: translate3d(var(--px,0px),var(--py,0px),0) scale(1);} }
 
   .arena-monster-sprite{
     background-repeat: no-repeat;
-    image-rendering: pixelated;
-    transform: scale(0.62);
+    image-rendering:auto;
+    will-change:transform;
+    backface-visibility:hidden;
+    transform: scale(calc(0.62 * var(--mscale, 1)));
     transform-origin: bottom center;
     filter: drop-shadow(0 0 22px rgba(224,105,42,0.3));
     max-width:100%;
@@ -773,12 +712,16 @@
   .arena-hero{
     position:absolute; left:8%; bottom:14%; z-index:2;
     width:100px; height:150px;
+    transform:translate3d(var(--px,0px),var(--py,0px),0);
+    will-change:transform;
     filter: drop-shadow(0 0 14px rgba(111,179,201,0.35));
     user-select:none;
   }
   /* realistic hero sheets: 384x384 frames shown at 150x150, feet near frame bottom */
   .arena-hero-sprite{
     width:150px; height:150px; margin:0 0 0 -25px;
+    will-change:transform;
+    backface-visibility:hidden;
     background-image:url('assets/hero_real_idle_sheet.webp');
     background-size:600px 300px; background-repeat:no-repeat;
     animation: heroIdleSheet 1.6s steps(1,end) infinite;
@@ -905,28 +848,28 @@
   .arena-hero.attack-light{ animation: heroLunge calc(0.45s * var(--spd, 1)) ease; }
   .arena-hero.attack-heavy{ animation: heroLungeHeavy calc(0.65s * var(--spd, 1)) ease; }
   @keyframes heroLunge{
-    0%{ transform: translateX(0) rotate(0deg); }
-    40%{ transform: translateX(46px) rotate(-6deg); }
-    100%{ transform: translateX(0) rotate(0deg); }
+    0%{ transform: translate3d(var(--px,0px),var(--py,0px),0) rotate(0deg); }
+    40%{ transform: translate3d(calc(var(--px,0px) + 46px),var(--py,0px),0) rotate(-6deg); }
+    100%{ transform: translate3d(var(--px,0px),var(--py,0px),0) rotate(0deg); }
   }
   @keyframes heroLungeHeavy{
-    0%{ transform: translateX(0) scale(1) rotate(0deg); }
-    35%{ transform: translateX(60px) scale(1.08) rotate(-10deg); }
-    100%{ transform: translateX(0) scale(1) rotate(0deg); }
+    0%{ transform: translate3d(var(--px,0px),var(--py,0px),0) scale(1) rotate(0deg); }
+    35%{ transform: translate3d(calc(var(--px,0px) + 60px),var(--py,0px),0) scale(1.08) rotate(-10deg); }
+    100%{ transform: translate3d(var(--px,0px),var(--py,0px),0) scale(1) rotate(0deg); }
   }
   .arena-hero.hero-hit{ animation: heroHit calc(0.55s * var(--spd, 1)) ease; }
   @keyframes heroHit{
-    0%{ transform: translateX(0); }
-    30%{ transform: translateX(8px) rotate(4deg); }
-    60%{ transform: translateX(-5px) rotate(-2deg); }
-    100%{ transform: translateX(0) rotate(0deg); }
+    0%{ transform: translate3d(var(--px,0px),var(--py,0px),0); }
+    30%{ transform: translate3d(calc(var(--px,0px) + 8px),var(--py,0px),0) rotate(4deg); }
+    60%{ transform: translate3d(calc(var(--px,0px) - 5px),var(--py,0px),0) rotate(-2deg); }
+    100%{ transform: translate3d(var(--px,0px),var(--py,0px),0) rotate(0deg); }
   }
   .arena-hero.hero-dodge{ animation: heroDodge calc(0.4s * var(--spd, 1)) ease; }
   @keyframes heroDodge{
-    0%{ transform: translateX(0); opacity:1; }
-    40%{ transform: translateX(-18px) translateY(-6px); opacity:0.5; }
-    70%{ transform: translateX(6px); opacity:0.85; }
-    100%{ transform: translateX(0); opacity:1; }
+    0%{ transform: translate3d(var(--px,0px),var(--py,0px),0); opacity:1; }
+    40%{ transform: translate3d(calc(var(--px,0px) - 18px),calc(var(--py,0px) - 6px),0); opacity:0.5; }
+    70%{ transform: translate3d(calc(var(--px,0px) + 6px),var(--py,0px),0); opacity:0.85; }
+    100%{ transform: translate3d(var(--px,0px),var(--py,0px),0); opacity:1; }
   }
   .arena-hero.hero-defeated{ animation: heroDefeat 1.2s ease forwards; }
   @keyframes heroDefeat{
@@ -1509,13 +1452,28 @@
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
   /* ---------- companion in the battle arena ---------- */
-  .arena-pet{ position:absolute; left:2%; bottom:5%; width:64px; height:64px; z-index:4; display:none; pointer-events:none; }
+  .arena-pet{ position:absolute; left:2%; bottom:5%; width:76px; height:76px; z-index:4; display:none; pointer-events:none; will-change:transform; }
   .arena-pet.show{ display:block; }
-  .arena-pet-sprite{ width:100%; height:100%; background-size:contain; background-repeat:no-repeat; background-position:center bottom; image-rendering:pixelated; filter:drop-shadow(0 3px 3px rgba(0,0,0,0.6)); animation:petBob 1.5s ease-in-out infinite; }
+  .arena-pet-sprite{
+    width:100%; height:100%; background-repeat:no-repeat;
+    background-image:var(--pet-idle); background-size:304px 152px; background-position:0 0;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,0.6));
+    animation:petIdleSheet 1.15s steps(1,end) infinite;
+    will-change:background-position;
+  }
+  @keyframes petIdleSheet{
+    0%{ background-position:0 0; } 12.5%{ background-position:-76px 0; }
+    25%{ background-position:-152px 0; } 37.5%{ background-position:-228px 0; }
+    50%{ background-position:0 -76px; } 62.5%{ background-position:-76px -76px; }
+    75%{ background-position:-152px -76px; } 87.5%{ background-position:-228px -76px; }
+  }
+  .arena-pet.act-strike .arena-pet-sprite, .arena-pet.act-support .arena-pet-sprite{
+    background-image:var(--pet-attack);
+    animation:petIdleSheet 0.6s steps(1,end) forwards;
+  }
   .arena-pet.pt2 .arena-pet-sprite{ filter:drop-shadow(0 0 5px rgba(111,183,255,0.9)); }
   .arena-pet.pt3 .arena-pet-sprite{ filter:drop-shadow(0 0 6px rgba(181,123,255,0.95)); }
   .arena-pet.pt4 .arena-pet-sprite{ filter:drop-shadow(0 0 5px rgba(255,209,102,1)) drop-shadow(0 0 10px rgba(255,170,60,0.9)); }
-  @keyframes petBob{ 0%,100%{ transform:translateY(0) scaleX(var(--flip, 1)); } 50%{ transform:translateY(-4px) scaleX(var(--flip, 1)); } }
   .arena-pet.act-strike{ animation:petDash 0.6s ease; }
   .arena-pet.act-support{ animation:petHop 0.6s ease; }
   @keyframes petDash{ 0%{ transform:translateX(0) scale(1); } 40%{ transform:translateX(170px) scale(1.25); } 100%{ transform:translateX(0) scale(1); } }
@@ -2189,7 +2147,7 @@
       "assets/armor_water_legendary.webp","assets/armor_water_rare.webp","assets/armor_water_uncommon.webp","assets/armor_wind_common.webp",
       "assets/armor_wind_epic.webp","assets/armor_wind_legendary.webp","assets/armor_wind_rare.webp","assets/armor_wind_uncommon.webp",
       "assets/flareclaw.webp","assets/emberfang.webp","assets/sparkmite.webp","assets/gravemole.webp","assets/ripfin.webp","assets/duskhowl.webp",
-      "assets/arena3_fire.webp","assets/arena3_water.webp","assets/arena3_wind.webp","assets/arena3_earth.webp","assets/arena3_dark.webp","assets/arena3_light.webp",
+      "assets/arena4_fire.webp","assets/arena4_water.webp","assets/arena4_wind.webp","assets/arena4_earth.webp","assets/arena4_dark.webp","assets/arena4_light.webp",
       "assets/fx_pfire.webp","assets/fx_explode.webp","assets/fx_charged.webp","assets/fx_vortex.webp","assets/fx_hit_wind.webp","assets/fx_wheel_wind.webp",
       "assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp","assets/fx_worm_dark.webp","assets/fx_wheel.webp",
       "assets/fx_explode2_light.webp","assets/fx_hit.webp","assets/fx_dfire.webp",
@@ -2208,9 +2166,9 @@
       "assets/material_deepmaw_plate.webp","assets/material_abyssal_pearl.webp","assets/material_tidal_core.webp",
       "assets/material_skyrender_scale.webp","assets/material_thunderglass_shard.webp","assets/material_eye_of_the_storm.webp",
       "assets/talisman_dark.webp","assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
-      "assets/talisman_wind.webp","assets/village_bg.webp","assets/village_bg_dark.webp","assets/village_bg_dragon.webp",
-      "assets/village_bg_earth.webp","assets/village_bg_fire.webp","assets/village_bg_light.webp","assets/village_bg_water.webp",
-      "assets/village_bg_wind.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
+      "assets/talisman_wind.webp","assets/village3d_default.webp","assets/village3d_dark.webp","assets/village3d_dragon.webp",
+      "assets/village3d_earth.webp","assets/village3d_fire.webp","assets/village3d_light.webp","assets/village3d_water.webp",
+      "assets/village3d_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
       "assets/weapon_dark_legendary.webp","assets/weapon_dark_rare.webp","assets/weapon_dark_uncommon.webp","assets/weapon_earth_common.webp",
       "assets/weapon_earth_epic.webp","assets/weapon_earth_legendary.webp","assets/weapon_earth_rare.webp","assets/weapon_earth_uncommon.webp",
       "assets/weapon_fire_common.webp","assets/weapon_fire_epic.webp","assets/weapon_fire_legendary.webp","assets/weapon_fire_rare.webp",
@@ -2655,9 +2613,6 @@
     <div class="arena3d" id="arena3d">
       <div class="a3-far"></div>
       <div class="a3-mid"></div>
-      <div class="a3-rays"></div>
-      <div class="a3-fog"></div>
-      <div class="a3-floor"><div class="a3-ring"></div></div>
       <div class="a3-glow"></div>
       <div class="a3-particles" id="a3Particles"></div>
       <div class="a3-vignette"></div>
@@ -3440,14 +3395,14 @@
   // data-driven so adding another wallpaper later is just one more entry here
   // (matching #screen-menu.bg-<key> CSS rule + assets/village_bg_<key>.webp)
   const BG_OPTIONS = [
-    { key:'camp',   label:'Camp',              file:'assets/village_bg.webp' },
-    { key:'dragon', label:'Dragon Ridge',       file:'assets/village_bg_dragon.webp' },
-    { key:'fire',   label:'Volcanic Outpost',   file:'assets/village_bg_fire.webp' },
-    { key:'water',  label:'Sunken Harbor',      file:'assets/village_bg_water.webp' },
-    { key:'wind',   label:'Cliffside Aerie',    file:'assets/village_bg_wind.webp' },
-    { key:'earth',  label:'Canyon Ruins',       file:'assets/village_bg_earth.webp' },
-    { key:'dark',   label:'Cursed Hollow',      file:'assets/village_bg_dark.webp' },
-    { key:'light',  label:'Radiant Sanctuary',  file:'assets/village_bg_light.webp' }
+    { key:'camp',   label:'Camp',              file:'assets/village3d_default.webp' },
+    { key:'dragon', label:'Dragon Ridge',       file:'assets/village3d_dragon.webp' },
+    { key:'fire',   label:'Volcanic Outpost',   file:'assets/village3d_fire.webp' },
+    { key:'water',  label:'Sunken Harbor',      file:'assets/village3d_water.webp' },
+    { key:'wind',   label:'Cliffside Aerie',    file:'assets/village3d_wind.webp' },
+    { key:'earth',  label:'Canyon Ruins',       file:'assets/village3d_earth.webp' },
+    { key:'dark',   label:'Cursed Hollow',      file:'assets/village3d_dark.webp' },
+    { key:'light',  label:'Radiant Sanctuary',  file:'assets/village3d_light.webp' }
   ];
   let menuBg = localStorage.getItem('pixelhunt_bg') || 'camp';
   const screenMenuEl = document.getElementById('screen-menu');
@@ -5912,8 +5867,9 @@
     if(!box || !sp) return;
     const key = petState.active, st = key && petState.owned[key];
     if(!st || !petDefs()[key]){ box.classList.remove('show'); return; }
-    sp.style.backgroundImage = "url('" + petDefs()[key].img + "')";
-    sp.style.setProperty('--flip', petDefs()[key].flip ? -1 : 1); // pets drawn facing left are mirrored to face the monster
+    sp.style.setProperty('--pet-idle', "url('assets/pet_" + key + "_idle_sheet.webp')");
+    sp.style.setProperty('--pet-attack', "url('assets/pet_" + key + "_attack_sheet.webp')");
+    ['idle','attack'].forEach(a => { const im = new Image(); im.src = 'assets/pet_' + key + '_' + a + '_sheet.webp'; if(im.decode) im.decode().catch(()=>{}); });
     box.className = 'arena-pet show pt' + petTierOf(st.lvl);
   }
   function playPetAnim(key){
@@ -7919,21 +7875,29 @@
       this.fallbackEl = fallbackEl;
       this.monster = null;
       this.frame = 0;
-      this.timer = null;
+      this.raf = null;
       this.onCompleteCb = null;
+      this.state = null;
     }
     setMonster(monster){
       this.monster = monster;
+      // decode every sheet up front so switching idle/attack/hit never
+      // flashes a blank or half-decoded frame mid-fight
+      Object.values(monster.anims || {}).forEach(a => {
+        if(a && a.url){ const im = new Image(); im.src = a.url; if(im.decode) im.decode().catch(()=>{}); }
+      });
       this.play('idle');
     }
     play(state, { onComplete } = {}){
       if(!this.monster) return;
+      if(state === this.state && !onComplete) return; // already playing it
       const anim = this.monster.anims[state] || this.monster.anims.idle;
-      clearInterval(this.timer);
+      if(this.raf) cancelAnimationFrame(this.raf);
+      this.raf = null;
+      this.state = state;
       this.onCompleteCb = onComplete || null;
 
       if(!anim){
-        // no sprite at all yet for this monster -> fall back to emoji
         this.el.style.display = 'none';
         this.fallbackEl.textContent = this.monster.emojiFallback || '❓';
         this.fallbackEl.style.display = '';
@@ -7946,26 +7910,37 @@
       this.el.style.backgroundSize = anim.bgSize || 'auto';
       this.el.style.width = anim.frameW + 'px';
       this.el.style.height = anim.frameH + 'px';
-      this.el.style.transform = anim.flip ? 'scaleX(-1) scale(0.62)' : ''; // flip = sheet faces right, hero is on the left
-      this.frame = 0;
-      const interval = 1000 / anim.fps;
-
-      this.timer = setInterval(()=>{
-        const [px, py] = anim.positions[this.frame];
+      const show = i => {
+        const [px, py] = anim.positions[i];
         this.el.style.backgroundPosition = `-${px}px -${py}px`;
-        this.frame++;
-        if(this.frame >= anim.total){
-          if(anim.loop){
-            this.frame = 0;
-          } else {
-            clearInterval(this.timer);
-            const cb = this.onCompleteCb;
-            this.onCompleteCb = null;
-            if(cb) cb();
-            else this.play('idle'); // default: return to idle if there's no callback
+      };
+      this.frame = 0;
+      show(0); // first frame now, not one interval later (that was a flicker)
+      const frameMs = 1000 / anim.fps;
+      let last = performance.now(), acc = 0;
+      const tick = now => {
+        acc += now - last; last = now;
+        while(acc >= frameMs){
+          acc -= frameMs;
+          this.frame++;
+          if(this.frame >= anim.total){
+            if(anim.loop){
+              this.frame = 0;
+            } else {
+              this.raf = null;
+              this.state = null;
+              const cb = this.onCompleteCb;
+              this.onCompleteCb = null;
+              if(cb) cb();
+              else this.play('idle');
+              return;
+            }
           }
+          show(this.frame);
         }
-      }, interval);
+        this.raf = requestAnimationFrame(tick);
+      };
+      this.raf = requestAnimationFrame(tick);
     }
   }
 
@@ -7973,6 +7948,15 @@
   const arenaSprite = document.getElementById('arenaMonsterSprite');
   const arenaMonsterEmoji = document.getElementById('arenaMonsterEmoji');
   const animator = new SpriteAnimator(arenaSprite, arenaMonsterEmoji);
+  // body size per monster: small critters stay small, S-tier behemoths tower
+  // over the hero (hero sprite is ~150px tall on screen)
+  const MONSTER_SCALE = {
+    grubling:0.78, mudwisp:0.82, sparkmite:0.76, aquafin:0.9, emberfang:1.0,
+    lumenmoth:0.96, ripfin:1.0, thornmaw:1.06, gravemole:1.1, duskhowl:1.06,
+    stormwing:1.06, galehorn:1.12, brinefang:1.12, rockhide:1.16, deepmaw:1.16,
+    seraph:1.12, voidfang:1.18, flareclaw:1.24, skyrender:1.28, titanback:1.38
+  };
+  function monsterScale(){ return MONSTER_SCALE[currentMonsterKey] || 1; }
   let currentMonster = MONSTERS.grubling;
   let currentMonsterKey = 'grubling';
 
@@ -7983,6 +7967,7 @@
     document.getElementById('monsterHudPart').textContent = currentMonster.part;
     document.getElementById('monsterHudAtk').textContent = currentMonster.atk ? (currentMonster.atk.min + '-' + currentMonster.atk.max) : '—';
     document.getElementById('monsterHudDef').textContent = (typeof currentMonster.def === 'number') ? currentMonster.def : '—';
+    document.getElementById('arenaMonster').style.setProperty('--mscale', monsterScale());
     animator.setMonster(currentMonster);
   }
 
@@ -8009,25 +7994,25 @@
   // battle-screen background per monster element — falls back to the plain
   // gradient (no image) if a monster somehow has no element set
   const ELEMENT_ARENA_BG = {
-    fire:  'assets/arena3_fire.webp',
-    water: 'assets/arena3_water.webp',
-    wind:  'assets/arena3_wind.webp',
-    earth: 'assets/arena3_earth.webp',
-    dark:  'assets/arena3_dark.webp',
-    light: 'assets/arena3_light.webp'
+    fire:  'assets/arena4_fire.webp',
+    water: 'assets/arena4_water.webp',
+    wind:  'assets/arena4_wind.webp',
+    earth: 'assets/arena4_earth.webp',
+    dark:  'assets/arena4_dark.webp',
+    light: 'assets/arena4_light.webp'
   };
 
   // how far above the bottom of the arena the fighters' feet sit, per arena
   // background. Bigger number = characters stand higher / further back on the
   // floor. Tweak an element here if its floor line doesn't match.
   const ELEMENT_ARENA_GROUND = {
-    default: '12%',
-    fire:  '12%',
-    water: '12%',
-    wind:  '12%',
-    earth: '12%',
-    dark:  '12%',
-    light: '12%'
+    default: '17%',
+    fire:  '17%',
+    water: '17%',
+    wind:  '17%',
+    earth: '17%',
+    dark:  '17%',
+    light: '17%'
   };
 
   // one entry per rank tab. "featured" is the highlighted event at the top;
@@ -9061,7 +9046,7 @@
       const pWrap = document.getElementById('a3Particles');
       if(pWrap){
         let ph = '';
-        for(let i = 0; i < 26; i++){
+        for(let i = 0; i < 14; i++){
           const sz = (2 + Math.random() * 3.5).toFixed(1);
           ph += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + sz + 'px;height:' + sz
               + 'px;animation-duration:' + (5 + Math.random() * 7).toFixed(1) + 's;animation-delay:-'
@@ -10093,18 +10078,22 @@
     btnDodge.addEventListener('click', () => { if(active) dash(); });
 
     function place(){
-      arenaHero.style.left = hx + 'px'; arenaHero.style.bottom = (baseH + hy) + 'px';
-      arenaMonster.style.right = 'auto'; arenaMonster.style.left = mx + 'px'; arenaMonster.style.bottom = (baseM + my) + 'px';
+      // transform-only positioning: no layout work per frame, no flicker
+      arenaHero.style.setProperty('--px', hx + 'px');
+      arenaHero.style.setProperty('--py', (-hy) + 'px');
+      arenaMonster.style.setProperty('--px', mx + 'px');
+      arenaMonster.style.setProperty('--py', (-my) + 'px');
       const mw = arenaMonster.offsetWidth;
       // depth: fighters higher on screen are further away, so draw them smaller;
       // the arena layers parallax against the fighters' midpoint (camera)
       heroSprite.style.transform = 'scale(' + (1 - hy / 70 * 0.13) + ') scaleX(' + face + ')';
       const midX = ((hx + 50) + (mx + mw / 2)) / 2;
-      scr.style.setProperty('--camx', clamp((combatArena.clientWidth / 2 - midX) * 0.07, -16, 16) + 'px');
+      scr.style.setProperty('--camx', clamp((combatArena.clientWidth / 2 - midX) * 0.035, -8, 8) + 'px');
       // the companion trails the hero instead of standing on top of it
       if(pet){
         const px = Math.max(0, Math.min(combatArena.clientWidth - 64, face > 0 ? hx - 50 : hx + 86));
-        pet.style.left = px + 'px'; pet.style.bottom = Math.max(0, baseH + hy - 2) + 'px';
+        pet.style.left = '0px'; pet.style.bottom = baseH + 'px';
+        pet.style.transform = 'translate3d(' + px + 'px,' + (-(hy - 2)) + 'px,0)';
       }
     }
     function begin(){
@@ -10113,12 +10102,17 @@
       baseH = parseFloat(getComputedStyle(arenaHero).bottom) || 0;
       baseM = parseFloat(getComputedStyle(arenaMonster).bottom) || 0;
       hx = a * 0.08; hy = 0; face = 1; mx = a - a * 0.06 - mw; my = 0;
+      arenaHero.style.left = '0px'; arenaHero.style.bottom = baseH + 'px';
+      arenaMonster.style.right = 'auto'; arenaMonster.style.left = '0px'; arenaMonster.style.bottom = baseM + 'px';
       atkCd = 0; mCd = 1.2; mWind = 0; vx = vy = dashT = dashCd = iT = stopT = mkx = hkx = retreat = stAcc = tickAcc = 0;
       mvx = mvy = mWalk = mMoveAmt = mLunge = mLungeT = mHop = 0; mFace = 1; jb.style.display = 'block'; place();
     }
     function end(){
       active = false; jb.style.display = 'none'; jend();
       ['left', 'right', 'bottom'].forEach(p => { arenaHero.style[p] = ''; arenaMonster.style[p] = ''; if(pet) pet.style[p] = ''; });
+      [arenaHero, arenaMonster].forEach(el => { el.style.removeProperty('--px'); el.style.removeProperty('--py'); });
+      if(pet) pet.style.transform = '';
+      scr.style.setProperty('--camx', '0px');
       arenaHero.style.opacity = ''; vx = vy = 0; arenaHero.classList.remove('walking');
       heroSprite.style.transform = ''; if(monSprite) monSprite.style.transform = '';
       arenaMonster.classList.remove('act-windup'); mWind = 0; mLunge = 0;
@@ -10244,7 +10238,8 @@
       tm += dt;
       // --- monster locomotion: walk toward the hero, wind up, lunge in to
       // strike, then walk back out to a natural fighting distance ---
-      const spacing = mw * 0.5 + 42;              // preferred centre-to-centre distance
+      const mScale = monsterScale();
+      const spacing = mw * 0.5 + 42 + (mScale - 1) * 80; // preferred centre-to-centre distance
       let wantVx = 0, wantVy = 0;
       if(mLunge > 0){
         // lunge: fast ease-out dash that ends right at striking distance
@@ -10268,7 +10263,7 @@
           animator.play('attack');
           mLungeT = mLunge = 0.3;
           mFromX = mx; mFromY = my;
-          const contact = 118;                    // land nose-to-nose, not inside the hero
+          const contact = 118 + (monsterScale() - 1) * 70; // land nose-to-nose, not inside the hero
           mToX = clamp((hx + 50) - Math.sign(dx || -1) * contact - mw / 2, 0, a - mw);
           mToY = clamp(hy, 0, 70);
         }
@@ -10307,7 +10302,7 @@
       const breathe = 1 + Math.sin(tm * 2.1) * 0.008 * (1 - mMoveAmt);
       const lean = clamp(mvx / 90, -1, 1) * 2.2 * mFace;
       if(monSprite) monSprite.style.transform =
-        'scale(' + (0.62 * breathe * (1 - my / 70 * 0.13)) + ') scaleX(' + mFace + ') translateY(' + bob + 'px)'
+        'scale(' + (0.62 * monsterScale() * breathe * (1 - my / 70 * 0.13)) + ') scaleX(' + mFace + ') translateY(' + bob + 'px)'
         + ' scaleY(' + crouch + ') rotate(' + lean + 'deg)';
       atkCd = Math.max(0, atkCd - dt);
       stAcc += 12 * dt;
