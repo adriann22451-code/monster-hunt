@@ -1479,7 +1479,7 @@
   @keyframes petDash{ 0%{ transform:translate3d(var(--petx,0px),var(--pety,0px),0) scale(1); } 40%{ transform:translate3d(calc(var(--petx,0px) + 170px),var(--pety,0px),0) scale(1.25); } 100%{ transform:translate3d(var(--petx,0px),var(--pety,0px),0) scale(1); } }
   @keyframes petHop{ 0%,100%{ transform:translate3d(var(--petx,0px),var(--pety,0px),0) scale(1); } 40%{ transform:translate3d(var(--petx,0px),calc(var(--pety,0px) - 22px),0) scale(1.2); } }
   /* flying pets hover above the hero instead of walking at his feet */
-  .arena-pet.flying{ bottom:calc(var(--ground, 24%) + 102px); }
+  .arena-pet.flying{ bottom:calc(var(--ground, 28.5%) + 96px); }
   .arena-pet.flying::before{ display:none; }
   .arena-pet-fx{ position:absolute; left:50%; top:-6px; transform:translateX(-50%); font-size:24px; opacity:0; pointer-events:none; }
   .arena-pet-fx.go{ animation:petFx 0.9s ease-out; }
@@ -2088,6 +2088,17 @@
     25%{ background-position:-116px 0; } 37.5%{ background-position:-174px 0; }
     50%{ background-position:0 -58px; } 62.5%{ background-position:-58px -58px; }
     75%{ background-position:-116px -58px; } 87.5%{ background-position:-174px -58px; }
+    100%{ background-position:0 0; }
+  }
+
+  /* fighters stand on the platform surface, pet a touch smaller */
+  .arena-pet{ width:50px; height:50px; }
+  .arena-pet-sprite{ background-size:200px 100px; }
+  @keyframes petIdleSheet{
+    0%{ background-position:0 0; } 12.5%{ background-position:-50px 0; }
+    25%{ background-position:-100px 0; } 37.5%{ background-position:-150px 0; }
+    50%{ background-position:0 -50px; } 62.5%{ background-position:-50px -50px; }
+    75%{ background-position:-100px -50px; } 87.5%{ background-position:-150px -50px; }
     100%{ background-position:0 0; }
   }
 </style>
@@ -8167,13 +8178,13 @@
   // background. Bigger number = characters stand higher / further back on the
   // floor. Tweak an element here if its floor line doesn't match.
   const ELEMENT_ARENA_GROUND = {
-    default: '24%',
-    fire:  '24%',
-    water: '24%',
-    wind:  '24%',
-    earth: '24%',
-    dark:  '24%',
-    light: '24%'
+    default: '28.5%',
+    fire:  '28.5%',
+    water: '28.5%',
+    wind:  '28.5%',
+    earth: '28.5%',
+    dark:  '28.5%',
+    light: '28.5%'
   };
 
   // one entry per rank tab. "featured" is the highlighted event at the top;
@@ -10254,7 +10265,7 @@
       if(pet){
         const flying = pet.classList.contains('flying');
         const px = Math.max(0, Math.min(combatArena.clientWidth - 76, face > 0 ? hx - 46 : hx + 82));
-        const py = -(hy - 2) - (flying ? 102 + Math.sin(performance.now() / 380) * 6 : 0);
+        const py = -(hy - 2) - (flying ? 96 + Math.sin(performance.now() / 380) * 6 : 0);
         pet.style.left = '0px'; pet.style.bottom = baseH + 'px';
         pet.style.setProperty('--petx', px + 'px');
         pet.style.setProperty('--pety', py + 'px');
