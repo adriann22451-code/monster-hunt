@@ -2327,6 +2327,12 @@
     -webkit-mask-image:linear-gradient(180deg,transparent,#000 26%); mask-image:linear-gradient(180deg,transparent,#000 26%);
     filter:saturate(1.05) brightness(0.96); }
   .tile-floor i{ background-image:url('assets/tileset_earth.webp'); background-size:400% 400%; display:block; }
+
+  /* tileset floor: raise into view, brighter; empty log hidden */
+  .tile-floor{ height:64%; bottom:-2%; transform:perspective(460px) rotateX(46deg);
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 18%); mask-image:linear-gradient(180deg,transparent,#000 18%);
+    filter:saturate(1.12) brightness(1.08); }
+  .combat-log:empty{ display:none; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
