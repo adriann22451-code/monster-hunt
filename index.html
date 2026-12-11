@@ -9486,11 +9486,11 @@
       var tf=document.getElementById('tileFloor');
       var tb=document.getElementById('tileBack');
       var mid=document.querySelector('.a3-mid');
-      if(tb){ if(currentMonster.element==='earth'){ tb.style.display='grid'; if(mid) mid.style.display='none';
+      if(tb){ if(false){ tb.style.display='grid'; if(mid) mid.style.display='none';
         if(!tb.children.length){ var back=[8,12,11,8,4, 12,8,7,11,8, 8,9,12,8,11, 4,8,12,9,8, 7,12,8,11,4];
           back.forEach(function(t){ var i=document.createElement('i'); i.style.backgroundPosition=(t%4)*33.333+'% '+Math.floor(t/4)*33.333+'%'; tb.appendChild(i); }); } }
         else { tb.style.display='none'; if(mid) mid.style.display=''; } }
-      if(tf){ if(currentMonster.element==='earth'){ tf.style.display='grid'; if(!tf.children.length){ var layout=[1,2,0,13,2,1,6, 2,0,15,5,15,2,1, 0,13,2,2,0,6,2, 6,2,1,0,13,2,6];
+      if(tf){ if(false){ tf.style.display='grid'; if(!tf.children.length){ var layout=[1,2,0,13,2,1,6, 2,0,15,5,15,2,1, 0,13,2,2,0,6,2, 6,2,1,0,13,2,6];
         layout.forEach(function(t){ var i=document.createElement('i'); i.style.backgroundPosition=(t%4)*33.333+'% '+Math.floor(t/4)*33.333+'%'; tf.appendChild(i); }); } }
         else tf.style.display='none'; }
 
