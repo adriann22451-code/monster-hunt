@@ -9795,6 +9795,7 @@
     let active = false, last = 0, face = 1;
     let hx = 0, hy = 0, mx = 0, my = 0, baseH = 0, baseM = 0, atkCd = 0, mCd = 1, mWind = 0;
     let stAcc = 0, tickAcc = 0, vx = 0, vy = 0, dashT = 0, dashCd = 0, iT = 0, stopT = 0, mkx = 0, hkx = 0, retreat = 0, walkT = 0, tm = 0;
+    let mvx = 0, mvy = 0, mFace = 1, mWalk = 0, mMoveAmt = 0, mLunge = 0, mLungeT = 0, mFromX = 0, mFromY = 0, mToX = 0, mToY = 0, mHop = 0;
     const key = {}, joy = {x:0, y:0}, auto = {x:0, y:0};
     let autoT = 0;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -9852,14 +9853,16 @@
       baseH = parseFloat(getComputedStyle(arenaHero).bottom) || 0;
       baseM = parseFloat(getComputedStyle(arenaMonster).bottom) || 0;
       hx = a * 0.08; hy = 0; face = 1; mx = a - a * 0.06 - mw; my = 0;
-      atkCd = 0; mCd = 1.2; mWind = 0; vx = vy = dashT = dashCd = iT = stopT = mkx = hkx = retreat = stAcc = tickAcc = 0; jb.style.display = 'block'; place();
+      atkCd = 0; mCd = 1.2; mWind = 0; vx = vy = dashT = dashCd = iT = stopT = mkx = hkx = retreat = stAcc = tickAcc = 0;
+      mvx = mvy = mWalk = mMoveAmt = mLunge = mLungeT = mHop = 0; mFace = 1; jb.style.display = 'block'; place();
     }
     function end(){
       active = false; jb.style.display = 'none'; jend();
       ['left', 'right', 'bottom'].forEach(p => { arenaHero.style[p] = ''; arenaMonster.style[p] = ''; if(pet) pet.style[p] = ''; });
       arenaHero.style.opacity = ''; vx = vy = 0; arenaHero.classList.remove('walking');
       heroSprite.style.transform = ''; if(monSprite) monSprite.style.transform = '';
-      arenaMonster.classList.remove('act-windup');
+      arenaMonster.classList.remove('act-windup'); mWind = 0; mLunge = 0;
+      if(!fightOver) animator.play('idle');
       if(!fightOver && turn === 'action') turn = 'player';
     }
     function strike(heavy){
@@ -9880,6 +9883,7 @@
       monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
       arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
       flashMonsterHit(crit || heavy); Vfx.hit(crit || heavy); spawnDamage(fin, crit, false);
+      if(mLunge <= 0) animator.play('hit');
       crit ? SFX.crit() : SFX.hit();
       mkx = face * (heavy ? 280 : 150); stopT = (crit || heavy) ? 0.09 : 0.05; // knockback + hit-stop
       if(monsterHp <= 0 && !fightOver) triggerVictory();
@@ -9942,7 +9946,7 @@
         if(can2){ useSkill(2); return; }
       }
       // 3. close the distance
-      const reach = 95;
+      const reach = 118;
       if(!steering){
         if(adx > reach) auto.x = Math.sign(dx);
         if(Math.abs(dy) > 14) auto.y = dy > 0 ? -1 : 1; // iy < 0 walks up the screen
@@ -9977,24 +9981,74 @@
       arenaHero.classList.toggle('walking', Math.hypot(vx, vy) > 25);
       arenaHero.style.opacity = iT > 0 ? '0.55' : '';
       const dx = (hx + 50) - (mx + mw / 2), dy = hy - my;
-      if(mWind > 0){
+      tm += dt;
+      // --- monster locomotion: walk toward the hero, wind up, lunge in to
+      // strike, then walk back out to a natural fighting distance ---
+      const spacing = mw * 0.5 + 42;              // preferred centre-to-centre distance
+      let wantVx = 0, wantVy = 0;
+      if(mLunge > 0){
+        // lunge: fast ease-out dash that ends right at striking distance
+        mLunge -= dt;
+        const p = clamp(1 - mLunge / mLungeT, 0, 1), e = 1 - Math.pow(1 - p, 3);
+        mx = mFromX + (mToX - mFromX) * e;
+        my = mFromY + (mToY - mFromY) * e;
+        mHop = -Math.sin(p * Math.PI) * 12;
+        mvx = mvy = 0;
+        if(mLunge <= 0){
+          mHop = 0;
+          if(Math.abs(dx) < mw * 0.5 + 85 && Math.abs(dy) < 52) monsterStrike();
+          mCd = 1.5; retreat = 0.6;
+        }
+      } else if(mWind > 0){
+        // wind-up: crouch and step back a little before lunging
         mWind -= dt;
+        wantVx = -Math.sign(dx) * 42;
         if(mWind <= 0){
           arenaMonster.classList.remove('act-windup');
-          if(Math.abs(dx) < mw * 0.5 + 70 && Math.abs(dy) < 45) monsterStrike();
-          mCd = 1.3; retreat = 0.45;
+          animator.play('attack');
+          mLungeT = mLunge = 0.3;
+          mFromX = mx; mFromY = my;
+          const contact = 118;                    // land nose-to-nose, not inside the hero
+          mToX = clamp((hx + 50) - Math.sign(dx || -1) * contact - mw / 2, 0, a - mw);
+          mToY = clamp(hy, 0, 70);
         }
       } else {
-        tm += dt;
-        if(retreat > 0){ retreat -= dt; mx -= Math.sign(dx) * 70 * dt; }
-        else if(Math.abs(dx) > mw * 0.5 + 30) mx += Math.sign(dx) * 55 * dt;
-        const ty = clamp(hy + (Math.abs(dx) < 220 ? Math.sin(tm * 1.4) * 30 : 0), 0, 70);
-        my += Math.sign(ty - my) * Math.min(Math.abs(ty - my), 45 * dt);
+        if(retreat > 0){
+          retreat -= dt;
+          if(Math.abs(dx) < spacing + 25) wantVx = -Math.sign(dx) * 105;   // walk back out
+        } else if(Math.abs(dx) > spacing){
+          wantVx = Math.sign(dx) * 88;                                     // walk in
+        } else if(Math.abs(dx) < 112){
+          wantVx = -Math.sign(dx) * 70;                                    // too close: give ground
+        }
+        // drift vertically toward the hero's line, circling a little up close
+        const ty = clamp(hy + (Math.abs(dx) < 230 ? Math.sin(tm * 1.15) * 24 : 0), 0, 70);
+        wantVy = clamp((ty - my) * 2.2, -58, 58);
         mCd -= dt;
-        if(mCd <= 0 && Math.abs(dx) < mw * 0.5 + 60){ mWind = 0.5; arenaMonster.classList.add('act-windup'); }
+        if(mCd <= 0 && Math.abs(dx) < mw * 0.5 + 95 && Math.abs(dy) < 58){
+          mWind = 0.45; arenaMonster.classList.add('act-windup');
+        }
+      }
+      if(mLunge <= 0){
+        // smooth acceleration so starting/stopping reads as walking, not sliding
+        const mk = Math.min(1, 7 * dt);
+        mvx += (wantVx - mvx) * mk; mvy += (wantVy - mvy) * mk;
+        mx += mvx * dt; my = clamp(my + mvy * dt, 0, 70);
       }
       mkx *= Math.exp(-9 * dt); mx = clamp(mx + mkx * dt, 0, a - mw);
-      if(monSprite) monSprite.style.transform = 'scale(0.62) scaleX(' + (dx > 0 ? -1 : 1) + ') translateY(' + (-Math.abs(Math.sin(tm * 6)) * 3) + 'px)';
+      // facing locks during wind-up/lunge so the attack never flips mid-swing
+      if(mWind <= 0 && mLunge <= 0 && Math.abs(dx) > 24) mFace = dx > 0 ? -1 : 1;
+      // walk cycle: bob + lean scale with actual ground speed; idle just breathes
+      const groundSpeed = mLunge > 0 ? 260 : Math.hypot(mvx, mvy);
+      mMoveAmt += (clamp(groundSpeed / 90, 0, 1) - mMoveAmt) * Math.min(1, 8 * dt);
+      mWalk += dt * (2.4 + mMoveAmt * 7.5);
+      const bob = -Math.abs(Math.sin(mWalk)) * (1.5 + mMoveAmt * 4.5) + mHop;
+      const crouch = mWind > 0 ? 0.93 : 1;
+      const breathe = 1 + Math.sin(tm * 2.1) * 0.008 * (1 - mMoveAmt);
+      const lean = clamp(mvx / 90, -1, 1) * 2.2 * mFace;
+      if(monSprite) monSprite.style.transform =
+        'scale(' + (0.62 * breathe) + ') scaleX(' + mFace + ') translateY(' + bob + 'px)'
+        + ' scaleY(' + crouch + ') rotate(' + lean + 'deg)';
       atkCd = Math.max(0, atkCd - dt);
       stAcc += 12 * dt;
       if(stAcc >= 1){
