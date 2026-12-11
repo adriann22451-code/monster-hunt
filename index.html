@@ -2263,6 +2263,24 @@
   .screen .ach-track, .screen .daily-track{ border:none; border-radius:999px; background:rgba(0,0,0,0.55); }
   .screen .ach-fill{ border-radius:999px; }
   .screen .daily-claim{ border-radius:999px; }
+  /* reward screen to match the modern menus */
+  #screen-reward .reward-title{ text-shadow:0 0 18px rgba(242,169,59,0.45); }
+  #screen-reward .reward-monster.monster-art{ image-rendering:auto; filter:drop-shadow(0 10px 22px rgba(0,0,0,0.55)); }
+  #screen-reward .reward-row{ border-radius:16px; border:1.5px solid rgba(242,201,120,0.28);
+    background:linear-gradient(165deg,rgba(255,255,255,0.07),rgba(0,0,0,0.32)),var(--panel);
+    box-shadow:0 6px 16px rgba(0,0,0,0.35); }
+  #screen-reward .reward-row .rarity-bar{ border-radius:999px; }
+  #screen-reward .reward-chip{ border:1.5px solid rgba(242,201,120,0.35); background:rgba(0,0,0,0.45); }
+  #screen-reward .reward-btn{ border-radius:999px; border:1.5px solid rgba(242,201,120,0.5); }
+  #screen-reward .reward-btn.primary{ border-color:#ffe2a8; box-shadow:0 4px 14px rgba(242,169,59,0.35); }
+  #screen-reward .reward-btn.secondary{ background:rgba(20,15,28,0.75); }
+  #screen-reward .reward-btn:active{ transform:scale(0.97); }
+
+  /* hero banner: static portrait (idle frames pulse in size), smaller element text */
+  .hero-banner-sprite{ left:14px; bottom:0; width:96px; height:128px; animation:none;
+    background:url('assets/hero_idle.webp') center bottom/contain no-repeat; }
+  #screen-hero .hero-stat-value.small{ font-size:16px; line-height:1.35; margin-top:8px; }
+  .hero-banner-elem{ font-size:11px; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
