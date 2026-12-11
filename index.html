@@ -1476,8 +1476,11 @@
   .arena-pet.pt4 .arena-pet-sprite{ filter:drop-shadow(0 0 5px rgba(255,209,102,1)) drop-shadow(0 0 10px rgba(255,170,60,0.9)); }
   .arena-pet.act-strike{ animation:petDash 0.6s ease; }
   .arena-pet.act-support{ animation:petHop 0.6s ease; }
-  @keyframes petDash{ 0%{ transform:translateX(0) scale(1); } 40%{ transform:translateX(170px) scale(1.25); } 100%{ transform:translateX(0) scale(1); } }
-  @keyframes petHop{ 0%,100%{ transform:translateY(0) scale(1); } 40%{ transform:translateY(-22px) scale(1.2); } }
+  @keyframes petDash{ 0%{ transform:translate3d(var(--petx,0px),var(--pety,0px),0) scale(1); } 40%{ transform:translate3d(calc(var(--petx,0px) + 170px),var(--pety,0px),0) scale(1.25); } 100%{ transform:translate3d(var(--petx,0px),var(--pety,0px),0) scale(1); } }
+  @keyframes petHop{ 0%,100%{ transform:translate3d(var(--petx,0px),var(--pety,0px),0) scale(1); } 40%{ transform:translate3d(var(--petx,0px),calc(var(--pety,0px) - 22px),0) scale(1.2); } }
+  /* flying pets hover above the hero instead of walking at his feet */
+  .arena-pet.flying{ bottom:calc(var(--ground, 17%) + 118px); }
+  .arena-pet.flying::before{ display:none; }
   .arena-pet-fx{ position:absolute; left:50%; top:-6px; transform:translateX(-50%); font-size:24px; opacity:0; pointer-events:none; }
   .arena-pet-fx.go{ animation:petFx 0.9s ease-out; }
   @keyframes petFx{ 0%{ opacity:0; transform:translate(-50%, 6px) scale(0.6); } 25%{ opacity:1; transform:translate(-50%, -10px) scale(1.2); } 100%{ opacity:0; transform:translate(-50%, -34px) scale(1); } }
@@ -5870,14 +5873,14 @@
     sp.style.setProperty('--pet-idle', "url('assets/pet_" + key + "_idle_sheet.webp')");
     sp.style.setProperty('--pet-attack', "url('assets/pet_" + key + "_attack_sheet.webp')");
     ['idle','attack'].forEach(a => { const im = new Image(); im.src = 'assets/pet_' + key + '_' + a + '_sheet.webp'; if(im.decode) im.decode().catch(()=>{}); });
-    box.className = 'arena-pet show pt' + petTierOf(st.lvl);
+    box.className = 'arena-pet show pt' + petTierOf(st.lvl) + ((key === 'gale' || key === 'lumen') ? ' flying' : '');
   }
   function playPetAnim(key){
     const box = document.getElementById('arenaPet'), fx = document.getElementById('arenaPetFx');
     if(!box) return;
     const strike = (key === 'ember' || key === 'shade');
     const tier = Array.prototype.find.call(box.classList, c => /^pt\d$/.test(c)) || 'pt1';
-    box.className = 'arena-pet show ' + tier;
+    box.className = 'arena-pet show ' + tier + ((key === 'gale' || key === 'lumen') ? ' flying' : '');
     void box.offsetWidth;
     box.classList.add(strike ? 'act-strike' : 'act-support');
     if(fx){
@@ -10091,9 +10094,13 @@
       scr.style.setProperty('--camx', clamp((combatArena.clientWidth / 2 - midX) * 0.035, -8, 8) + 'px');
       // the companion trails the hero instead of standing on top of it
       if(pet){
-        const px = Math.max(0, Math.min(combatArena.clientWidth - 64, face > 0 ? hx - 50 : hx + 86));
+        const flying = pet.classList.contains('flying');
+        const px = Math.max(0, Math.min(combatArena.clientWidth - 76, face > 0 ? hx - 46 : hx + 82));
+        const py = -(hy - 2) - (flying ? 118 + Math.sin(performance.now() / 380) * 7 : 0);
         pet.style.left = '0px'; pet.style.bottom = baseH + 'px';
-        pet.style.transform = 'translate3d(' + px + 'px,' + (-(hy - 2)) + 'px,0)';
+        pet.style.setProperty('--petx', px + 'px');
+        pet.style.setProperty('--pety', py + 'px');
+        pet.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)';
       }
     }
     function begin(){
