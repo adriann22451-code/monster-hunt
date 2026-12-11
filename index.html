@@ -9490,12 +9490,14 @@
       scrCombat.style.setProperty('--arena-pos', currentMonster.element === 'wind' ? 'center 50%' : 'center 58%');
       var ts=document.getElementById('tileScene');
       if(ts){ if(currentMonster.element==='earth'){ ts.style.display='grid'; if(mid) mid.style.display='none';
-        if(!ts.children.length){ var rows=[
-          [12,8,9,8,12,8,9,12],[8,9,12,8,8,9,12,8],[9,8,8,12,9,8,8,9],[8,12,9,8,12,9,8,12],
-          [12,8,9,11,8,9,12,8],[8,9,8,12,9,8,11,9],[4,5,4,4,5,4,5,4],[4,4,13,4,4,13,4,4],
-          [1,0,1,2,0,1,2,1],[0,1,2,1,0,2,1,0],[1,2,0,7,1,0,2,1],[2,1,0,1,2,1,0,2],
-          [0,1,1,0,2,1,1,0],[1,0,2,1,0,1,2,1],[2,1,0,1,1,2,0,1],[1,2,1,0,1,0,2,1],[0,1,2,1,0,2,1,0]];
-          rows.flat().forEach(function(t){ var i=document.createElement('i'); i.style.backgroundPosition=(t%4)*33.333+'% '+Math.floor(t/4)*33.333+'%'; ts.appendChild(i); }); } }
+        ts.innerHTML=''; var rows=[
+          [8,9,8,8,9,8,9,8],[9,8,8,9,8,8,9,8],[8,8,9,8,8,9,8,8],
+          [12,4,5,4,4,5,4,12],[4,4,4,5,5,4,4,4],[5,4,4,4,4,4,4,5],
+          [13,3,3,3,3,3,3,13],[3,0,0,0,0,0,0,3],
+          [0,0,1,0,0,1,0,0],[0,1,0,0,0,0,1,0],[1,0,0,7,7,0,0,1],
+          [0,0,1,0,0,1,0,0],[0,1,0,0,0,0,1,0],[1,0,0,2,2,0,0,1],
+          [0,0,1,0,0,1,0,0],[2,0,0,1,1,0,0,2],[0,1,2,0,0,2,1,0]];
+          rows.flat().forEach(function(t){ var i=document.createElement('i'); i.style.backgroundPosition=(t%4)*33.333+'% '+Math.floor(t/4)*33.333+'%'; ts.appendChild(i); }); }
         else { ts.style.display='none'; if(mid) mid.style.display=''; } }
       var tf=document.getElementById('tileFloor');
       var tb=document.getElementById('tileBack');
