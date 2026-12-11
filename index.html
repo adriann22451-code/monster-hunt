@@ -2281,6 +2281,10 @@
     background:url('assets/hero_idle.webp') center bottom/contain no-repeat; }
   #screen-hero .hero-stat-value.small{ font-size:16px; line-height:1.35; margin-top:8px; }
   .hero-banner-elem{ font-size:11px; }
+
+  /* battle buttons: true circles, icon fits inside instead of dark cropped center */
+  .combat-controls .action-btn .circle{ width:64px; height:64px; margin:0 auto; background-size:cover; }
+  .combat-controls #btnUlt .circle, .combat-controls #btnHeavy .circle{ width:76px; height:76px; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -8247,6 +8251,7 @@
     }
     setMonster(monster){
       this.monster = monster;
+      this.state = null; // force play('idle') to swap the sheet, else the previous monster stays on screen
       // decode every sheet up front so switching idle/attack/hit never
       // flashes a blank or half-decoded frame mid-fight
       Object.values(monster.anims || {}).forEach(a => {
