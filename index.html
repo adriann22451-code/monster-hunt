@@ -2116,6 +2116,44 @@
   .combat-controls #btnSkill .circle, .combat-controls #btnSkill2 .circle{
     background-image:url('assets/icon_skill_generic.webp');
   }
+
+  /* ---------- turn-based presentation + skill cut-ins ---------- */
+  #screen-combat:not(.act-on) .combat-controls{ padding-left:16px; padding-right:16px; }
+  #screen-combat:not(.act-on) #btnAutoToggle{ display:none; }
+  #screen-combat:not(.act-on) .arena-pet{ left:3%; bottom:var(--ground, 28.5%); }
+  #screen-combat:not(.act-on) .arena-pet.flying{ bottom:calc(var(--ground, 28.5%) + 96px); }
+  .skill-cutin{
+    position:absolute; left:0; right:0; top:34%; z-index:30;
+    display:flex; align-items:center; gap:14px; padding:12px 20px;
+    background:linear-gradient(90deg, transparent, rgba(10,6,16,0.88) 18%, rgba(10,6,16,0.88) 82%, transparent);
+    border-top:1px solid var(--cutin-color, #f2a93b); border-bottom:1px solid var(--cutin-color, #f2a93b);
+    opacity:0; pointer-events:none; transform:translateX(-60px);
+  }
+  .skill-cutin.show{ animation:cutinIn 1.5s cubic-bezier(0.22,1,0.36,1) forwards; }
+  .skill-cutin.ult{ top:30%; padding:18px 20px; }
+  .skill-cutin .cutin-icon{
+    width:64px; height:64px; border-radius:50%; flex-shrink:0;
+    background-size:cover; background-position:center;
+    border:2px solid var(--cutin-color, #f2a93b);
+    box-shadow:0 0 22px var(--cutin-color, #f2a93b);
+  }
+  .skill-cutin.ult .cutin-icon{ width:88px; height:88px; }
+  .skill-cutin .cutin-name{
+    font-family:'Press Start 2P', monospace; font-size:17px; color:#fff;
+    text-shadow:0 0 14px var(--cutin-color, #f2a93b), 2px 2px 0 #000; letter-spacing:1px;
+  }
+  .skill-cutin.ult .cutin-name{ font-size:21px; }
+  .skill-cutin .cutin-sub{ font-size:16px; color:var(--bone-dim); margin-top:5px; letter-spacing:2px; }
+  @keyframes cutinIn{
+    0%{ opacity:0; transform:translateX(-70px) skewX(-6deg); }
+    14%{ opacity:1; transform:translateX(0) skewX(-6deg); }
+    78%{ opacity:1; transform:translateX(0) skewX(-6deg); }
+    100%{ opacity:0; transform:translateX(50px) skewX(-6deg); }
+  }
+  .ult-darken{ animation:ultDarken 1.6s ease; }
+  @keyframes ultDarken{
+    0%,100%{ filter:none; } 18%,70%{ filter:brightness(0.55) saturate(1.3); }
+  }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -2795,7 +2833,7 @@
   </div>
 
   <!-- ================= SCREEN: COMBAT ================= -->
-  <div class="screen act-on" id="screen-combat">
+  <div class="screen" id="screen-combat">
     <div class="combat-arena-bg" id="combatArenaBg"></div>
     <div class="arena3d" id="arena3d">
       <div class="a3-far"></div>
@@ -2868,6 +2906,7 @@
       <div class="arena-pet" id="arenaPet"><div class="arena-pet-sprite" id="arenaPetSprite"></div><div class="arena-pet-fx" id="arenaPetFx"></div></div>
       <div class="arena-monster" id="arenaMonster"><div class="arena-monster-sprite" id="arenaMonsterSprite"></div><span id="arenaMonsterEmoji" style="display:none;"></span></div>
       <div class="skill-flash" id="skillFlash"></div>
+      <div class="skill-cutin" id="skillCutin"><div class="cutin-icon"></div><div class="cutin-text"><div class="cutin-name"></div><div class="cutin-sub"></div></div></div>
       <div class="skill-burst-wrap" id="skillBurstWrap">
         <div class="skill-burst-rays" id="skillRays"></div>
         <div class="skill-burst-ring" id="skillRing"></div>
@@ -8727,12 +8766,21 @@
       burn = play('dfire', { x:c.x, y:c.bottom - 4, anchorBottom:true, s:s, cls:'burn',
                              loop:function(){ return monsterBurnTurnsLeft > 0 && !fightOver; } });
     }
-    return { skill:skill, hit:hit, heroHit:heroHit, syncBurn:syncBurn, play:play, monsterCenter:monsterCenter };
+    return { skill:skill, hit:hit, heroHit:heroHit, syncBurn:syncBurn, play:play, monsterCenter:monsterCenter, heroCenter:heroCenter };
   })();
 
   // the full skill-cast visual: colored screen flash, an icon burst over the
   // monster, a bigger screen shake, a colored flash on the monster sprite,
   // and a glowing wind-up pulse on the hero — all tinted to the element firing
+  function showSkillCutin(iconFile, name, sub, color, ult){
+    const el = document.getElementById('skillCutin'); if(!el) return;
+    el.style.setProperty('--cutin-color', color || '#f2a93b');
+    el.querySelector('.cutin-icon').style.backgroundImage = "url('assets/" + iconFile + "')";
+    el.querySelector('.cutin-name').textContent = name;
+    el.querySelector('.cutin-sub').textContent = sub || '';
+    el.classList.toggle('ult', !!ult);
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  }
   function playSkillCastAnimation(elementKey, icon, slot){
     const color = ELEMENT_SKILL_COLORS[elementKey] || 'rgba(255,255,255,0.9)';
     combatArena.style.setProperty('--skill-color', color);
@@ -9502,6 +9550,8 @@
     arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
     arenaHero.classList.add('attack-heavy', 'show-slash');
     if(el) playSkillCastAnimation(el, '💥', 'ult');
+    showSkillCutin('icon_ult.webp', 'ULTIMATE', 'DRAGON FINISHER', '#ffd166', true);
+    combatArena.classList.remove('ult-darken'); void combatArena.offsetWidth; combatArena.classList.add('ult-darken');
     flashMonsterHit(true);
     spawnDamage(total, anyCrit, superEffective);
     SFX.swing(); SFX.crit();
@@ -9810,6 +9860,7 @@
     arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
     arenaHero.classList.add('attack-heavy', 'show-slash');
     playSkillCastAnimation(elementKey, skill.icon, slot);
+    showSkillCutin('icon_skill_' + elementKey + '_' + slot + '.webp', skill.name, slot === 2 ? 'SKILL 2' : 'SKILL', ELEMENT_SKILL_COLORS[elementKey], false);
     spawnDamage(totalDmg, anyCrit, superEffective);
     SFX.swing(); SFX.crit();
     logMsg(skill.icon + ' ' + skill.name + '! ' + (comboPrimed ? 'COMBO! ' : '') + (superEffective ? 'Super effective! ' : '') + '-' + totalDmg + ' HP');
@@ -10010,6 +10061,13 @@
     mDmg = Math.max(2, Math.round(mDmg * modEffects(currentMonster).mDmg));
 
     animator.play('attack');
+    if(empowered){
+      const mel = currentMonster.element || 'dark';
+      showSkillCutin('icon_skill_' + mel + '_2.webp', currentMonster.name.toUpperCase() + ' SKILL', 'MONSTER SKILL', ELEMENT_SKILL_COLORS[mel], false);
+      const hc = Vfx.heroCenter();
+      const mset = (VFX_SKILLS[mel] && VFX_SKILLS[mel][2]) || [];
+      mset.forEach(function(e){ Vfx.play(e.k, { x:hc.x, y:hc.y, s:(e.s || 1) * 1.1, flip:true, force:true }); });
+    }
     combatArena.classList.remove('arena-shake', 'arena-shake-heavy'); void combatArena.offsetWidth;
     combatArena.classList.add(empowered ? 'arena-shake-heavy' : 'arena-shake');
 
@@ -10219,7 +10277,7 @@
   // in front of the hero, and the monster chases and strikes on its own. The old turn flow is parked
   // (turn = 'action'); skills, items, dodge and boss phases are still turn-based and come in later phases.
   (function(){
-    const on = true; // action RPG: real-time combat is the only mode
+    const on = false; // turn-based RPG: hero and monster take turns
     let active = false, last = 0, face = 1;
     let hx = 0, hy = 0, mx = 0, my = 0, baseH = 0, baseM = 0, atkCd = 0, mCd = 1, mWind = 0;
     let stAcc = 0, tickAcc = 0, vx = 0, vy = 0, dashT = 0, dashCd = 0, iT = 0, stopT = 0, mkx = 0, hkx = 0, retreat = 0, walkT = 0, tm = 0;
@@ -10236,7 +10294,7 @@
     const kn = jb.firstChild;
         document.querySelector('.combat-controls').appendChild(jb);
     const scr = document.getElementById('screen-combat'), pet = document.getElementById('arenaPet');
-    scr.classList.add('act-on');
+    scr.classList.remove('act-on');
 
     const heroSprite = arenaHero.querySelector('.arena-hero-sprite');
     const monSprite = document.getElementById('arenaMonsterSprite');
