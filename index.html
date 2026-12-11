@@ -1932,6 +1932,142 @@
   .ach-fill{ border-radius:6px; }
   .daily-claim{ border-radius:10px; }
   .featured.pixel-frame{ border-radius:14px; }
+
+  /* ================= MODERN BATTLE UI =================
+     Full-screen arena with floating glass HUD and thumb controls overlaid
+     on the scene (no separate panel strip at the bottom), glossy pill
+     bars, and gold-ringed glass action buttons. */
+  #screen-combat{ position:relative; }
+  .combat-arena{ position:absolute; inset:0; z-index:3; }
+  .a3-mid{ background-size:124% auto; background-position:center 40%; }
+  .combat-top{
+    position:absolute; top:0; left:0; right:0; z-index:12;
+    padding:12px 14px 0;
+  }
+  .combat-top .back-btn, .combat-top .speed-toggle-btn, .combat-top .auto-toggle-btn, .combat-timer{
+    border-radius:999px; border:1px solid rgba(242,201,120,0.45);
+    background:rgba(16,12,20,0.55); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    box-shadow:0 4px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.18);
+    color:var(--bone);
+  }
+  .battle-hud{
+    position:absolute; top:56px; left:12px; right:12px; z-index:11; margin:0; gap:10px;
+    pointer-events:none;
+  }
+  .hud-card{
+    border-radius:16px; padding:9px 11px 10px;
+    background:linear-gradient(160deg, rgba(28,22,36,0.72), rgba(12,9,18,0.62));
+    border:1px solid rgba(242,201,120,0.35);
+    box-shadow:0 10px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.14);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  }
+  .hud-name{ font-size:9px; letter-spacing:0.5px; }
+  .hud-bar{
+    height:17px; border-radius:999px; border:1px solid rgba(0,0,0,0.65);
+    background:linear-gradient(180deg, rgba(0,0,0,0.75), rgba(20,16,26,0.85));
+    box-shadow:inset 0 2px 5px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .hud-bar.sta{ height:12px; }
+  .hud-bar .player-hp-fill, .hud-bar .hp-bar-fill, .hud-bar .stamina-fill, .hud-bar .ult-fill{
+    border-radius:999px; position:relative;
+    transition:width 0.35s cubic-bezier(0.22,1,0.36,1);
+  }
+  .hud-bar .player-hp-fill{ background:linear-gradient(180deg,#8fe388,#3fae4a 55%,#247a33); box-shadow:0 0 10px rgba(90,220,110,0.55); }
+  .hud-bar .hp-bar-fill{ background:linear-gradient(180deg,#ff9a5c,#e84a2a 55%,#a81f14); box-shadow:0 0 10px rgba(255,90,50,0.55); }
+  .hud-bar .stamina-fill{ background:linear-gradient(180deg,#ffe27a,#f2b93b 55%,#c9841a); box-shadow:0 0 8px rgba(242,201,80,0.5); }
+  .hud-bar .ult-fill{ background:linear-gradient(180deg,#d8b4ff,#9a5cff 55%,#6a2fd0); box-shadow:0 0 10px rgba(170,110,255,0.6); }
+  .hud-bar .player-hp-fill::after, .hud-bar .hp-bar-fill::after,
+  .hud-bar .stamina-fill::after, .hud-bar .ult-fill::after{
+    content:''; position:absolute; inset:0; border-radius:999px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.05) 45%, transparent 60%),
+               repeating-linear-gradient(90deg, transparent 0 17px, rgba(0,0,0,0.18) 17px 18px);
+  }
+  .hud-bar-num{ right:8px; font-size:8px; }
+  .hud-bar-label{ left:8px; }
+  .combat-log{ top:196px; left:16px; right:16px; z-index:10; }
+  .turn-banner{
+    position:absolute; left:50%; transform:translateX(-50%); bottom:196px; z-index:11;
+    margin:0; padding:7px 18px; border-radius:999px;
+    background:rgba(16,12,20,0.6); border:1px solid rgba(242,201,120,0.45);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    box-shadow:0 6px 16px rgba(0,0,0,0.45);
+  }
+  /* controls float over the arena, bottom corners like modern action games */
+  .combat-controls{
+    position:absolute; left:0; right:0; bottom:0; z-index:12;
+    height:auto; padding:70px 14px 20px 138px;
+    background:linear-gradient(180deg, transparent, rgba(5,3,8,0.55) 55%, rgba(5,3,8,0.8));
+    pointer-events:none;
+  }
+  #screen-combat.act-on .combat-controls{ height:auto; padding-left:138px; }
+  .combat-controls .action-btn{ pointer-events:auto; }
+  .combat-controls .action-btn .circle{
+    border:1.5px solid rgba(242,201,120,0.65);
+    background:radial-gradient(circle at 32% 26%, rgba(255,255,255,0.35), rgba(255,255,255,0) 45%),
+               linear-gradient(165deg, rgba(52,42,66,0.82), rgba(18,13,26,0.88));
+    box-shadow:0 8px 18px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.25), inset 0 -8px 14px rgba(0,0,0,0.45);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    transition:transform 0.08s ease, box-shadow 0.15s ease;
+  }
+  .combat-controls .action-btn:active .circle{ transform:scale(0.9); }
+  .combat-controls #btnHeavy .circle{
+    background:radial-gradient(circle at 32% 26%, rgba(255,255,255,0.45), rgba(255,255,255,0) 45%),
+               linear-gradient(165deg, #ff7a45, #c22e18);
+    border-color:rgba(255,214,150,0.9);
+    box-shadow:0 10px 22px rgba(200,50,20,0.5), inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -10px 16px rgba(0,0,0,0.35);
+  }
+  .combat-controls #btnLight .circle{
+    background:radial-gradient(circle at 32% 26%, rgba(255,255,255,0.45), rgba(255,255,255,0) 45%),
+               linear-gradient(165deg, #f2c14e, #c9841a);
+    border-color:rgba(255,230,170,0.9); color:#2a1a05;
+  }
+  .combat-controls #btnDodge .circle{
+    background:radial-gradient(circle at 32% 26%, rgba(255,255,255,0.45), rgba(255,255,255,0) 45%),
+               linear-gradient(165deg, #57c8e8, #247a9e);
+    border-color:rgba(190,240,255,0.85);
+  }
+  .combat-controls .action-btn.skill .circle{
+    background:radial-gradient(circle at 32% 26%, rgba(255,255,255,0.4), rgba(255,255,255,0) 45%),
+               linear-gradient(165deg, #9a6ae0, #552a96);
+    border-color:rgba(220,190,255,0.8);
+  }
+  .combat-controls #btnItem .circle{
+    background:radial-gradient(circle at 32% 26%, rgba(255,255,255,0.4), rgba(255,255,255,0) 45%),
+               linear-gradient(165deg, #57b86a, #2b6e3a);
+    border-color:rgba(190,255,205,0.75);
+  }
+  .combat-controls #btnUlt .circle{
+    background:radial-gradient(circle at 32% 26%, rgba(255,255,255,0.5), rgba(255,255,255,0) 45%),
+               linear-gradient(165deg, #ffd166, #e08a1a);
+    border-color:#ffe9b0; color:#2a1a05;
+  }
+  .combat-controls .action-btn .tag{
+    font-size:7px; letter-spacing:0.5px; padding:2px 7px; border-radius:999px;
+    background:rgba(10,7,14,0.55); border:1px solid rgba(255,255,255,0.14);
+  }
+  #actJoy{
+    left:18px !important; bottom:30px !important; width:118px !important; height:118px !important;
+    background:radial-gradient(circle, rgba(255,255,255,0.05) 0 34%, rgba(20,15,28,0.45) 70%) !important;
+    border:1.5px solid rgba(242,201,120,0.5) !important;
+    box-shadow:0 10px 24px rgba(0,0,0,0.5), inset 0 0 0 10px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.2) !important;
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    pointer-events:auto;
+  }
+  #actKnob{
+    left:37px !important; top:37px !important; width:44px !important; height:44px !important;
+    background:radial-gradient(circle at 34% 28%, rgba(255,255,255,0.85), rgba(210,190,160,0.55) 55%, rgba(120,100,80,0.6)) !important;
+    border:1px solid rgba(255,240,210,0.8);
+    box-shadow:0 6px 14px rgba(0,0,0,0.55), inset 0 -6px 10px rgba(0,0,0,0.25);
+  }
+
+  /* menu buttons to match the modern battle UI */
+  .btn{
+    border-radius:16px; border:1px solid rgba(242,201,120,0.5);
+    background:linear-gradient(160deg, rgba(52,40,30,0.85), rgba(24,17,14,0.9));
+    box-shadow:0 8px 18px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.16);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  }
+  .btn:active{ transform:scale(0.98); }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -8009,13 +8145,13 @@
   // background. Bigger number = characters stand higher / further back on the
   // floor. Tweak an element here if its floor line doesn't match.
   const ELEMENT_ARENA_GROUND = {
-    default: '17%',
-    fire:  '17%',
-    water: '17%',
-    wind:  '17%',
-    earth: '17%',
-    dark:  '17%',
-    light: '17%'
+    default: '24%',
+    fire:  '24%',
+    water: '24%',
+    wind:  '24%',
+    earth: '24%',
+    dark:  '24%',
+    light: '24%'
   };
 
   // one entry per rank tab. "featured" is the highlighted event at the top;
