@@ -2285,6 +2285,12 @@
   /* battle buttons: true circles, icon fits inside instead of dark cropped center */
   .combat-controls .action-btn .circle{ width:64px; height:64px; margin:0 auto; background-size:cover; }
   .combat-controls #btnUlt .circle, .combat-controls #btnHeavy .circle{ width:76px; height:76px; }
+
+  /* wind arena platform sits high in its art: push scene down so fighters stand on it */
+  .a3-mid{ background-position:var(--arena-pos, center 58%); }
+  /* monster intent text: above the buttons, not behind them */
+  .intent-chip{ bottom:216px !important; z-index:9; background:rgba(10,7,16,0.72); border:1.5px solid rgba(242,201,120,0.4);
+    border-radius:999px; padding:5px 14px; backdrop-filter:blur(6px); }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -9421,6 +9427,7 @@
     if(scrCombat){
       const bg = ELEMENT_ARENA_BG[currentMonster.element];
       scrCombat.style.setProperty('--arena-img', bg ? "url('" + bg + "')" : 'none');
+      scrCombat.style.setProperty('--arena-pos', currentMonster.element === 'wind' ? 'center 80%' : 'center 58%');
       const glow = ELEM_GLOW[currentMonster.element] || ELEM_GLOW.dark;
       scrCombat.style.setProperty('--elem', glow[0]);
       scrCombat.style.setProperty('--elem-soft', glow[1]);
