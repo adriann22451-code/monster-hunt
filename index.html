@@ -2333,6 +2333,11 @@
     -webkit-mask-image:linear-gradient(180deg,transparent,#000 18%); mask-image:linear-gradient(180deg,transparent,#000 18%);
     filter:saturate(1.12) brightness(1.08); }
   .combat-log:empty{ display:none; }
+
+  /* cut-in above log; log slimmer; tile floor reaches fighter feet */
+  .combat-log{ z-index:2; top:258px; font-size:13px; }
+  .skill-cutin{ top:38%; }
+  .tile-floor{ height:82%; transform:perspective(420px) rotateX(40deg); }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -9609,7 +9614,7 @@
     const line = document.createElement('div');
     line.textContent = text;
     combatLog.appendChild(line);
-    if(combatLog.children.length > 3) combatLog.removeChild(combatLog.children[0]);
+    if(combatLog.children.length > 2) combatLog.removeChild(combatLog.children[0]);
   }
 
   function spawnDamage(amount, crit, superEffective){
