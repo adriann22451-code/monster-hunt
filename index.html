@@ -2119,7 +2119,6 @@
 
   /* ---------- turn-based presentation + skill cut-ins ---------- */
   #screen-combat:not(.act-on) .combat-controls{ padding-left:16px; padding-right:16px; }
-  #screen-combat:not(.act-on) #btnAutoToggle{ display:none; }
   #screen-combat:not(.act-on) .arena-pet{ left:3%; bottom:var(--ground, 28.5%); }
   #screen-combat:not(.act-on) .arena-pet.flying{ bottom:calc(var(--ground, 28.5%) + 96px); }
   .skill-cutin{
@@ -9366,6 +9365,7 @@
     petShield = 0; petLastTurn = -1;
     updateArenaPet(); refreshPetShieldFx();
     if(autoMode) setAutoMode(false); // auto is opt-in per hunt
+    if(typeof refreshAutoButton === 'function') refreshAutoButton();
     renderStatusBadges();
     renderMonsterStatusBadges();
     updateSkillButton();
@@ -10328,7 +10328,17 @@
       }
     }, sp(500));
   }
-  if(btnAutoToggle) btnAutoToggle.addEventListener('click', () => setAutoMode(!autoMode, autoMode ? 'Auto off.' : 'Auto on.'));
+  function refreshAutoButton(){
+    if(!btnAutoToggle) return;
+    const locked = heroLevel < 10;
+    btnAutoToggle.classList.toggle('locked', locked);
+    btnAutoToggle.textContent = locked ? '🔒 AUTO' : (autoMode ? 'AUTO ON' : 'AUTO');
+    btnAutoToggle.title = locked ? 'AUTO unlocks at hero level 10' : '';
+  }
+  if(btnAutoToggle) btnAutoToggle.addEventListener('click', () => {
+    if(heroLevel < 10){ logMsg('AUTO unlocks at hero level 10. (You are level ' + heroLevel + ')'); return; }
+    setAutoMode(!autoMode, autoMode ? 'Auto off.' : 'Auto on.');
+  });
 
   // ---------- 2x speed toggle: shortens combat delays for low-tier grinding ----------
   const btnSpeedToggle = document.getElementById('btnSpeedToggle');
