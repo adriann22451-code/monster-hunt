@@ -2154,6 +2154,22 @@
   @keyframes ultDarken{
     0%,100%{ filter:none; } 18%,70%{ filter:brightness(0.55) saturate(1.3); }
   }
+
+  /* brighter painted icons */
+  .combat-controls .action-btn .circle{ filter:brightness(1.45) saturate(1.25); }
+  .action-btn.on-cooldown .circle{ opacity:0.55; }
+  /* flying monsters hover and dive when attacking */
+  .arena-monster.flying-monster{ animation:monsterHover 2.6s ease-in-out infinite; }
+  @keyframes monsterHover{
+    0%,100%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - 34px), 0); }
+    50%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - 52px), 0); }
+  }
+  .arena-monster.flying-monster.monster-dive{ animation:monsterDive 0.85s cubic-bezier(0.22,1,0.36,1); }
+  @keyframes monsterDive{
+    0%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - 44px), 0); }
+    45%{ transform:translate3d(calc(var(--px,0px) - 78px), calc(var(--py,0px) - 6px), 0); }
+    100%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - 40px), 0); }
+  }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -8180,7 +8196,7 @@
     grubling:0.78, mudwisp:0.82, sparkmite:0.76, aquafin:0.9, emberfang:1.0,
     lumenmoth:0.96, ripfin:1.0, thornmaw:1.06, gravemole:1.1, duskhowl:1.06,
     stormwing:1.06, galehorn:1.12, brinefang:1.12, rockhide:1.16, deepmaw:1.16,
-    seraph:1.12, voidfang:1.18, flareclaw:1.24, skyrender:1.28, titanback:1.38
+    seraph:1.34, voidfang:1.18, flareclaw:1.24, skyrender:1.28, titanback:1.38
   };
   function monsterScale(){ return MONSTER_SCALE[currentMonsterKey] || 1; }
   let currentMonster = MONSTERS.grubling;
@@ -8194,6 +8210,7 @@
     document.getElementById('monsterHudAtk').textContent = currentMonster.atk ? (currentMonster.atk.min + '-' + currentMonster.atk.max) : '—';
     document.getElementById('monsterHudDef').textContent = (typeof currentMonster.def === 'number') ? currentMonster.def : '—';
     document.getElementById('arenaMonster').style.setProperty('--mscale', monsterScale());
+    document.getElementById('arenaMonster').classList.toggle('flying-monster', ['seraph','lumenmoth','stormwing','skyrender','sparkmite'].indexOf(currentMonsterKey) !== -1);
     animator.setMonster(currentMonster);
   }
 
@@ -10061,6 +10078,7 @@
     mDmg = Math.max(2, Math.round(mDmg * modEffects(currentMonster).mDmg));
 
     animator.play('attack');
+    arenaMonster.classList.remove('monster-dive'); void arenaMonster.offsetWidth; arenaMonster.classList.add('monster-dive');
     if(empowered){
       const mel = currentMonster.element || 'dark';
       showSkillCutin('icon_skill_' + mel + '_2.webp', currentMonster.name.toUpperCase() + ' SKILL', 'MONSTER SKILL', ELEMENT_SKILL_COLORS[mel], false);
