@@ -2338,6 +2338,12 @@
   .combat-log{ z-index:2; top:258px; font-size:13px; }
   .skill-cutin{ top:38%; }
   .tile-floor{ height:82%; transform:perspective(420px) rotateX(40deg); }
+
+  /* ---------- full tileset arena (earth) ---------- */
+  .tile-back{ position:absolute; inset:0 0 38% 0; display:grid; grid-template-columns:repeat(5,1fr); grid-template-rows:repeat(5,1fr);
+    filter:brightness(0.72) saturate(1.05);
+    -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent); mask-image:linear-gradient(180deg,#000 62%,transparent); }
+  .tile-back i{ background-image:url('assets/tileset_earth.webp'); background-size:400% 400%; display:block; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -3022,6 +3028,7 @@
     <div class="arena3d" id="arena3d">
       <div class="a3-far"></div>
       <div class="a3-mid"></div>
+      <div class="tile-back" id="tileBack" style="display:none"></div>
       <div class="tile-floor" id="tileFloor" style="display:none"></div>
       <div class="a3-glow"></div>
       <div class="a3-particles" id="a3Particles"></div>
@@ -9477,6 +9484,12 @@
       scrCombat.style.setProperty('--arena-img', bg ? "url('" + bg + "')" : 'none');
       scrCombat.style.setProperty('--arena-pos', currentMonster.element === 'wind' ? 'center 50%' : 'center 58%');
       var tf=document.getElementById('tileFloor');
+      var tb=document.getElementById('tileBack');
+      var mid=document.querySelector('.a3-mid');
+      if(tb){ if(currentMonster.element==='earth'){ tb.style.display='grid'; if(mid) mid.style.display='none';
+        if(!tb.children.length){ var back=[8,12,11,8,4, 12,8,7,11,8, 8,9,12,8,11, 4,8,12,9,8, 7,12,8,11,4];
+          back.forEach(function(t){ var i=document.createElement('i'); i.style.backgroundPosition=(t%4)*33.333+'% '+Math.floor(t/4)*33.333+'%'; tb.appendChild(i); }); } }
+        else { tb.style.display='none'; if(mid) mid.style.display=''; } }
       if(tf){ if(currentMonster.element==='earth'){ tf.style.display='grid'; if(!tf.children.length){ var layout=[1,2,0,13,2,1,6, 2,0,15,5,15,2,1, 0,13,2,2,0,6,2, 6,2,1,0,13,2,6];
         layout.forEach(function(t){ var i=document.createElement('i'); i.style.backgroundPosition=(t%4)*33.333+'% '+Math.floor(t/4)*33.333+'%'; tf.appendChild(i); }); } }
         else tf.style.display='none'; }
