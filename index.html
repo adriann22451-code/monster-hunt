@@ -585,6 +585,99 @@
     content:''; position:absolute; inset:0; pointer-events:none;
     background: linear-gradient(180deg, rgba(10,7,5,0.55) 0%, rgba(10,7,5,0) 26%, rgba(10,7,5,0) 62%, rgba(10,7,5,0.6) 100%);
   }
+  /* ---------- 3D-feel battle arena: parallax layers over the painted bg,
+     a perspective floor ring, fog, light rays, particles and foreground
+     silhouettes. --camx is driven by the fighters' midpoint in JS. ---------- */
+  #screen-combat{ --elem:#b57bff; --elem-soft:rgba(181,123,255,0.35); --camx:0px; --arena-img:none; perspective:720px; }
+  .combat-arena-bg{ display:none; }
+  .arena3d{ position:absolute; inset:-4%; z-index:0; pointer-events:none; overflow:hidden; }
+  .arena3d > div{ position:absolute; pointer-events:none; }
+  .a3-far{
+    inset:-7%; background-image:var(--arena-img); background-size:cover; background-position:center 26%;
+    filter:blur(2.5px) brightness(0.6) saturate(0.85);
+    transform:translateX(calc(var(--camx) * 0.25)) scale(1.14);
+    animation:a3Drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes a3Drift{ from{ background-position:center 24%; } to{ background-position:center 30%; } }
+  .a3-mid{
+    inset:-3%; background-image:var(--arena-img); background-size:cover; background-position:center 64%;
+    filter:brightness(0.94) saturate(1.06) contrast(1.03);
+    -webkit-mask-image:linear-gradient(180deg, transparent 30%, #000 56%);
+            mask-image:linear-gradient(180deg, transparent 30%, #000 56%);
+    transform:translateX(calc(var(--camx) * 0.55)) scale(1.07);
+  }
+  .a3-rays{
+    top:-12%; left:16%; width:68%; height:74%;
+    background:linear-gradient(180deg, var(--elem-soft), transparent 78%);
+    clip-path:polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+    opacity:0.16; mix-blend-mode:screen; filter:blur(6px);
+    transform-origin:top center; animation:a3Sway 9s ease-in-out infinite alternate;
+  }
+  @keyframes a3Sway{ from{ transform:rotate(-2.4deg); } to{ transform:rotate(2.4deg); } }
+  .a3-fog{
+    left:-20%; right:-20%; bottom:14%; height:36%;
+    background:
+      radial-gradient(ellipse 55% 60% at 30% 60%, var(--elem-soft), transparent 70%),
+      radial-gradient(ellipse 60% 55% at 72% 45%, rgba(255,255,255,0.10), transparent 70%);
+    filter:blur(14px); opacity:0.55; mix-blend-mode:screen;
+    animation:a3Fog 11s ease-in-out infinite alternate;
+  }
+  @keyframes a3Fog{ from{ transform:translateX(-3.5%); } to{ transform:translateX(3.5%); } }
+  .a3-floor{
+    left:-28%; right:-28%; bottom:-14%; height:48%;
+    transform:rotateX(64deg); transform-origin:bottom center;
+    border-radius:50%;
+    background:
+      radial-gradient(ellipse at center, transparent 0 30%, var(--elem-soft) 31%, transparent 34%),
+      repeating-radial-gradient(circle at center, rgba(255,255,255,0.07) 0 2px, transparent 2px 56px),
+      repeating-conic-gradient(from 0deg at center, rgba(255,255,255,0.055) 0 2deg, transparent 2deg 18deg),
+      radial-gradient(ellipse at center, rgba(0,0,0,0) 0 42%, rgba(0,0,0,0.5) 78%, rgba(0,0,0,0.85) 100%);
+    -webkit-mask-image:radial-gradient(ellipse at center, #000 0 62%, transparent 78%);
+            mask-image:radial-gradient(ellipse at center, #000 0 62%, transparent 78%);
+    opacity:0.95;
+  }
+  .a3-ring{
+    left:50%; top:50%; width:46%; aspect-ratio:1; margin:-23% 0 0 -23%;
+    border:3px dashed var(--elem); border-radius:50%; opacity:0.5;
+    filter:drop-shadow(0 0 6px var(--elem));
+    animation:a3Spin 24s linear infinite;
+  }
+  @keyframes a3Spin{ to{ transform:rotate(360deg); } }
+  .a3-glow{
+    left:12%; right:12%; bottom:13%; height:40%;
+    background:radial-gradient(ellipse at center, var(--elem-soft), transparent 68%);
+    mix-blend-mode:screen; filter:blur(8px);
+    animation:a3Pulse 3.2s ease-in-out infinite alternate;
+  }
+  @keyframes a3Pulse{ from{ opacity:0.45; transform:scale(0.96); } to{ opacity:0.85; transform:scale(1.05); } }
+  .a3-particles{ inset:0; overflow:hidden; }
+  .a3-particles i{
+    position:absolute; bottom:-3%; border-radius:50%;
+    background:var(--elem); box-shadow:0 0 8px 2px var(--elem-soft);
+    opacity:0; animation:a3Rise linear infinite;
+  }
+  @keyframes a3Rise{
+    0%{ transform:translate(0,0) scale(1); opacity:0; }
+    12%{ opacity:0.9; }
+    55%{ transform:translate(14px,-46vh) scale(0.85); opacity:0.7; }
+    100%{ transform:translate(-10px,-92vh) scale(0.5); opacity:0; }
+  }
+  .a3-vignette{
+    inset:0;
+    background:
+      linear-gradient(180deg, rgba(8,5,4,0.62) 0%, transparent 24%, transparent 60%, rgba(8,5,4,0.66) 100%),
+      radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.58) 100%);
+  }
+  .a3-fore{
+    position:absolute; inset:-4%; z-index:4; pointer-events:none;
+    background:
+      radial-gradient(ellipse 46% 30% at -4% 104%, rgba(5,3,8,0.92), transparent 70%),
+      radial-gradient(ellipse 50% 34% at 104% 106%, rgba(5,3,8,0.92), transparent 70%),
+      radial-gradient(ellipse 30% 18% at 50% 112%, rgba(5,3,8,0.75), transparent 70%);
+    filter:blur(7px); opacity:0.9;
+    transform:translateX(calc(var(--camx) * -0.9));
+  }
+
   .combat-bg-hills{
     display:none; /* the painted arenas have their own horizon */
     position:absolute; bottom:150px; left:0; right:0; height:120px;
@@ -2142,7 +2235,7 @@
     var fillEl = document.getElementById('loadingBarFill');
     var percentEl = document.getElementById('loadingPercent');
     var tipEl = document.getElementById('loadingTip');
-    var MUSIC_IDS = ['bgMusic', 'battleMusic'];
+    var MUSIC_IDS = ['bgMusic']; // battle score is generated live (WebAudio), no file to preload
     var musicEls = MUSIC_IDS.map(function(id){ return document.getElementById(id); }).filter(Boolean);
 
     // Each music file counts as one more "asset" so the bar only reaches
@@ -2559,6 +2652,16 @@
   <!-- ================= SCREEN: COMBAT ================= -->
   <div class="screen act-on" id="screen-combat">
     <div class="combat-arena-bg" id="combatArenaBg"></div>
+    <div class="arena3d" id="arena3d">
+      <div class="a3-far"></div>
+      <div class="a3-mid"></div>
+      <div class="a3-rays"></div>
+      <div class="a3-fog"></div>
+      <div class="a3-floor"><div class="a3-ring"></div></div>
+      <div class="a3-glow"></div>
+      <div class="a3-particles" id="a3Particles"></div>
+      <div class="a3-vignette"></div>
+    </div>
     <div class="combat-bg-hills"></div>
 
     <div class="combat-top">
@@ -2631,6 +2734,7 @@
       </div>
     </div>
 
+    <div class="a3-fore"></div>
     <div class="dodge-flash" id="dodgeFlash"></div>
 
     <div class="turn-banner" id="turnBanner">YOUR TURN</div>
@@ -2911,14 +3015,9 @@
     <source src="https://opengameart.org/sites/default/files/012_Sirens_in_Darkness_0.mp3" type="audio/mpeg">
   </audio>
 
-  <!-- ---------- BATTLE MUSIC ----------
-       "Battle Theme A" by The Cynic Project (same composer/soundtrack as
-       the ambient track above), CC0 but attribution requested. Epic
-       strings + horns. Swaps in automatically for screen-combat.
-       Source: https://opengameart.org/content/battle-theme-a -->
-  <audio id="battleMusic" loop preload="none">
-    <source src="https://opengameart.org/sites/default/files/battleThemeA.mp3" type="audio/mpeg">
-  </audio>
+  <!-- Battle music is a live WebAudio score (see BattleScore in the script):
+       taiko drums, string ostinato, brass and choir that intensify as the
+       monster's HP drops. No audio file needed. -->
 
   <!-- ---------- SETTINGS SHEET ---------- -->
   <div class="tut-overlay" id="chartsOverlay">
@@ -2965,7 +3064,7 @@
         <span class="settings-label">Music</span>
         <div class="toggle-switch" id="settingsMusicToggle"><div class="knob"></div></div>
       </div>
-      <div style="font-size:11px; color:var(--bone-dim); padding:0 0 8px; text-align:right;">Music: "Sirens in Darkness" &amp; "Battle Theme A" by The Cynic Project (cynicmusic.com)</div>
+      <div style="font-size:11px; color:var(--bone-dim); padding:0 0 8px; text-align:right;">Music: "Sirens in Darkness" by The Cynic Project (cynicmusic.com); battle score generated in-game</div>
       <div class="settings-row" style="display:block;">
         <span class="settings-label">Menu Background</span>
         <div class="bg-picker" id="bgPicker"></div>
@@ -3145,16 +3244,143 @@
   // shared function so every entry point (the loading screen's tap-to-enter,
   // the footer toggle, the settings toggle) all funnel through the same
   // logic instead of relying on a single early document-level listener.
+
+  // ---------- adaptive battle score (WebAudio, generated live) ----------
+  // 140 BPM D-minor war drums + string ostinato + brass stabs + choir pads.
+  // Intensity follows the fight: it thickens as the monster's HP falls and
+  // goes full tilt when the monster enrages. No audio file, loops forever
+  // without an obvious seam, and stops cleanly when the hunt ends.
+  const BattleScore = (function(){
+    let ctx = null, master = null, timer = null, step = 0, nextT = 0, playing = false;
+    const BPM = 140, STEP = 60 / BPM / 4; // 16th note
+    // chord roots (Hz) Dm - Bb - F - A, with minor/major colour per chord
+    const CHORDS = [
+      { root: 73.42, notes: [293.66, 349.23, 440.00] },   // Dm
+      { root: 58.27, notes: [233.08, 293.66, 349.23] },   // Bb
+      { root: 87.31, notes: [349.23, 440.00, 523.25] },   // F
+      { root: 55.00, notes: [220.00, 277.18, 329.63] }    // A
+    ];
+    const OST = [0, 0, 2, 0, 1, 0, 2, 1, 0, 0, 2, 0, 1, 2, 1, 2]; // chord-tone pattern
+    function ensure(){
+      if(ctx) return true;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return false;
+      ctx = new AC();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 6;
+      master = ctx.createGain(); master.gain.value = 0;
+      // cheap echo for space
+      const delay = ctx.createDelay(1); delay.delayTime.value = STEP * 3;
+      const fb = ctx.createGain(); fb.gain.value = 0.32;
+      const wet = ctx.createGain(); wet.gain.value = 0.18;
+      master.connect(comp); comp.connect(ctx.destination);
+      master.connect(delay); delay.connect(fb); fb.connect(delay);
+      delay.connect(wet); wet.connect(comp);
+      return true;
+    }
+    function noiseBuf(){
+      if(noiseBuf.buf) return noiseBuf.buf;
+      const b = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+      const d = b.getChannelData(0);
+      for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return noiseBuf.buf = b;
+    }
+    function drum(t, vel, deep){
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(deep ? 130 : 165, t);
+      o.frequency.exponentialRampToValueAtTime(42, t + 0.22);
+      g.gain.setValueAtTime(vel, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.32);
+      const n = ctx.createBufferSource(); n.buffer = noiseBuf();
+      const nf = ctx.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 900;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(vel * 0.5, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      n.connect(nf); nf.connect(ng); ng.connect(master); n.start(t); n.stop(t + 0.1);
+    }
+    function shaker(t, vel){
+      const n = ctx.createBufferSource(); n.buffer = noiseBuf();
+      const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6500;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(vel, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + 0.06);
+    }
+    function tone(freq, t, dur, vel, type, cutoff, attack){
+      const o = ctx.createOscillator(), o2 = ctx.createOscillator();
+      const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff;
+      const g = ctx.createGain();
+      o.type = type; o.frequency.value = freq;
+      o2.type = type; o2.frequency.value = freq; o2.detune.value = 7;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vel, t + (attack || 0.01));
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(master);
+      o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+    }
+    function intensity(){
+      const fill = document.getElementById('monsterHpFill');
+      const pct = fill ? parseFloat(fill.style.width) : 100;
+      const enraged = !!document.querySelector('.arena-monster.enraged');
+      if(enraged || pct <= 30) return 2;
+      if(pct <= 60) return 1;
+      return 0;
+    }
+    function scheduleStep(s16, t){
+      const bar = Math.floor(s16 / 16) % 4, st = s16 % 16;
+      const ch = CHORDS[bar], inten = intensity();
+      // taiko pattern: heartbeat at low intensity, war drums when it heats up
+      if(st === 0) drum(t, 0.95, true);
+      if(st === 8) drum(t, 0.8, true);
+      if(inten >= 1 && (st === 6 || st === 14)) drum(t, 0.55, false);
+      if(inten >= 2 && (st === 3 || st === 11)) drum(t, 0.6, false);
+      if(st % 2 === 0) shaker(t, inten >= 1 ? 0.10 : 0.06);
+      if(inten >= 2 && st % 2 === 1) shaker(t, 0.05);
+      // low string ostinato, always driving
+      const note = ch.notes[OST[st]] / 2;
+      tone(note, t, STEP * 0.95, 0.16, 'sawtooth', 1500);
+      if(inten >= 2) tone(note * 2, t, STEP * 0.9, 0.07, 'sawtooth', 2600);
+      // bass root on the beat
+      if(st === 0 || st === 8) tone(ch.root, t, STEP * 7, 0.30, 'triangle', 500);
+      // choir pad each bar
+      if(st === 0) ch.notes.forEach(n => tone(n, t, STEP * 16, inten >= 1 ? 0.055 : 0.04, 'triangle', 1200, 0.4));
+      // brass stab answering the drums
+      if(inten >= 1 && (st === 4 || st === 12)) ch.notes.forEach(n => tone(n, t, STEP * 3, 0.075, 'sawtooth', 950, 0.03));
+      // war bell on the turnaround
+      if(bar === 3 && st === 12) tone(1174.66, t, 0.7, 0.06, 'sine', 4000);
+    }
+    function tick(){
+      while(nextT < ctx.currentTime + 0.14){
+        scheduleStep(step, nextT);
+        step++; nextT += STEP;
+      }
+    }
+    return {
+      start(){
+        if(playing || !ensure()) return;
+        if(ctx.state === 'suspended') ctx.resume();
+        playing = true; step = 0; nextT = ctx.currentTime + 0.06;
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setTargetAtTime(0.5, ctx.currentTime, 0.35);
+        timer = setInterval(tick, 40); tick();
+      },
+      stop(){
+        if(!playing) return;
+        playing = false;
+        if(timer) clearInterval(timer); timer = null;
+        if(master && ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.18);
+      }
+    };
+  })();
+
   let musicOn = localStorage.getItem('pixelhunt_music') !== 'off';
   const bgMusic = document.getElementById('bgMusic');
-  const battleMusic = document.getElementById('battleMusic');
   const musicToggleBtn = document.getElementById('musicToggleBtn');
   const settingsMusicToggle = document.getElementById('settingsMusicToggle');
   bgMusic.volume = 0.32;
-  battleMusic.volume = 0.38;
-  let inCombatMusic = false; // which of the two tracks should currently be playing
-  function activeTrack(){ return inCombatMusic ? battleMusic : bgMusic; }
-  function inactiveTrack(){ return inCombatMusic ? bgMusic : battleMusic; }
+  let inCombatMusic = false; // battle = generated score, elsewhere = ambient track
   function renderMusicState(){
     musicToggleBtn.textContent = '🎵';
     musicToggleBtn.style.opacity = musicOn ? '1' : '0.4';
@@ -3162,20 +3388,20 @@
   }
   function playSafe(el){
     const p = el.play();
-    if(p && p.catch) p.catch(function(err){ console.warn((el === battleMusic ? 'battleMusic' : 'bgMusic') + ' play() blocked:', err && err.name); });
+    if(p && p.catch) p.catch(function(err){ console.warn('bgMusic play() blocked:', err && err.name); });
   }
   // Call this from directly inside a real click handler (not a timer, not
   // an async callback) so the browser still counts it as user-initiated.
   window.startBgMusic = function(){
     if(!musicOn) return;
-    playSafe(activeTrack());
+    if(inCombatMusic) BattleScore.start(); else playSafe(bgMusic);
   };
   function setMusic(on){
     musicOn = on;
     localStorage.setItem('pixelhunt_music', musicOn ? 'on' : 'off');
     renderMusicState();
-    if(musicOn){ playSafe(activeTrack()); }
-    else{ bgMusic.pause(); battleMusic.pause(); }
+    if(musicOn){ if(inCombatMusic) BattleScore.start(); else playSafe(bgMusic); }
+    else{ bgMusic.pause(); BattleScore.stop(); }
   }
   musicToggleBtn.addEventListener('click', ()=> setMusic(!musicOn));
   settingsMusicToggle.addEventListener('click', ()=> setMusic(!musicOn));
@@ -3200,8 +3426,13 @@
   window.setCombatMusic = function(active){
     if(active === inCombatMusic) return; // already in the right state
     inCombatMusic = active;
-    inactiveTrack().pause();
-    if(musicOn) playSafe(activeTrack());
+    if(active){
+      bgMusic.pause();
+      if(musicOn) BattleScore.start();
+    } else {
+      BattleScore.stop();
+      if(musicOn) playSafe(bgMusic);
+    }
   };
 
 
@@ -8814,6 +9045,31 @@
       const bg = ELEMENT_ARENA_BG[currentMonster.element];
       arenaBgEl.style.backgroundImage = bg ? "url('" + bg + "')" : '';
     }
+    // 3D arena: element-tinted light/fog/particles over the painted backdrop
+    const ELEM_GLOW = {
+      fire:['#ff7a2a','rgba(255,122,42,0.38)'], water:['#38c8ff','rgba(56,200,255,0.34)'],
+      earth:['#c9d65a','rgba(201,214,90,0.30)'], wind:['#7dffd4','rgba(125,255,212,0.30)'],
+      dark:['#b57bff','rgba(181,123,255,0.38)'], light:['#ffd166','rgba(255,209,102,0.36)']
+    };
+    const scrCombat = document.getElementById('screen-combat');
+    if(scrCombat){
+      const bg = ELEMENT_ARENA_BG[currentMonster.element];
+      scrCombat.style.setProperty('--arena-img', bg ? "url('" + bg + "')" : 'none');
+      const glow = ELEM_GLOW[currentMonster.element] || ELEM_GLOW.dark;
+      scrCombat.style.setProperty('--elem', glow[0]);
+      scrCombat.style.setProperty('--elem-soft', glow[1]);
+      const pWrap = document.getElementById('a3Particles');
+      if(pWrap){
+        let ph = '';
+        for(let i = 0; i < 26; i++){
+          const sz = (2 + Math.random() * 3.5).toFixed(1);
+          ph += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + sz + 'px;height:' + sz
+              + 'px;animation-duration:' + (5 + Math.random() * 7).toFixed(1) + 's;animation-delay:-'
+              + (Math.random() * 9).toFixed(1) + 's"></i>';
+        }
+        pWrap.innerHTML = ph;
+      }
+    }
     combatArena.style.setProperty('--ground', ELEMENT_ARENA_GROUND[currentMonster.element] || ELEMENT_ARENA_GROUND.default);
 
     // hero card in the top HUD
@@ -9840,7 +10096,11 @@
       arenaHero.style.left = hx + 'px'; arenaHero.style.bottom = (baseH + hy) + 'px';
       arenaMonster.style.right = 'auto'; arenaMonster.style.left = mx + 'px'; arenaMonster.style.bottom = (baseM + my) + 'px';
       const mw = arenaMonster.offsetWidth;
-      heroSprite.style.transform = face < 0 ? 'scaleX(-1)' : '';
+      // depth: fighters higher on screen are further away, so draw them smaller;
+      // the arena layers parallax against the fighters' midpoint (camera)
+      heroSprite.style.transform = 'scale(' + (1 - hy / 70 * 0.13) + ') scaleX(' + face + ')';
+      const midX = ((hx + 50) + (mx + mw / 2)) / 2;
+      scr.style.setProperty('--camx', clamp((combatArena.clientWidth / 2 - midX) * 0.07, -16, 16) + 'px');
       // the companion trails the hero instead of standing on top of it
       if(pet){
         const px = Math.max(0, Math.min(combatArena.clientWidth - 64, face > 0 ? hx - 50 : hx + 86));
@@ -10047,7 +10307,7 @@
       const breathe = 1 + Math.sin(tm * 2.1) * 0.008 * (1 - mMoveAmt);
       const lean = clamp(mvx / 90, -1, 1) * 2.2 * mFace;
       if(monSprite) monSprite.style.transform =
-        'scale(' + (0.62 * breathe) + ') scaleX(' + mFace + ') translateY(' + bob + 'px)'
+        'scale(' + (0.62 * breathe * (1 - my / 70 * 0.13)) + ') scaleX(' + mFace + ') translateY(' + bob + 'px)'
         + ' scaleY(' + crouch + ') rotate(' + lean + 'deg)';
       atkCd = Math.max(0, atkCd - dt);
       stAcc += 12 * dt;
