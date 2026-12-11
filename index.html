@@ -9427,7 +9427,7 @@
     if(scrCombat){
       const bg = ELEMENT_ARENA_BG[currentMonster.element];
       scrCombat.style.setProperty('--arena-img', bg ? "url('" + bg + "')" : 'none');
-      scrCombat.style.setProperty('--arena-pos', currentMonster.element === 'wind' ? 'center 80%' : 'center 58%');
+      scrCombat.style.setProperty('--arena-pos', currentMonster.element === 'wind' ? 'center 50%' : 'center 58%');
       const glow = ELEM_GLOW[currentMonster.element] || ELEM_GLOW.dark;
       scrCombat.style.setProperty('--elem', glow[0]);
       scrCombat.style.setProperty('--elem-soft', glow[1]);
