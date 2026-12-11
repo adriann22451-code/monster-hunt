@@ -2101,6 +2101,21 @@
     75%{ background-position:-100px -50px; } 87.5%{ background-position:-150px -50px; }
     100%{ background-position:0 0; }
   }
+
+  /* painted skill/action icons inside the glass buttons */
+  .combat-controls .action-btn .circle{
+    background-size:cover; background-position:center; background-repeat:no-repeat;
+    color:transparent; font-size:0; overflow:hidden;
+  }
+  .combat-controls #btnUlt .circle{ background-image:url('assets/icon_ult.webp'); }
+  .combat-controls #btnLight .circle{ background-image:url('assets/icon_light.webp'); }
+  .combat-controls #btnHeavy .circle{ background-image:url('assets/icon_heavy.webp'); }
+  .combat-controls #btnDodge .circle{ background-image:url('assets/icon_dodge.webp'); }
+  .combat-controls #btnItem .circle{ background-image:url('assets/icon_item.webp'); }
+  .combat-controls #btnFlee .circle{ background-image:url('assets/icon_flee.webp'); }
+  .combat-controls #btnSkill .circle, .combat-controls #btnSkill2 .circle{
+    background-image:url('assets/icon_skill_generic.webp');
+  }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -2340,7 +2355,7 @@
       "assets/talisman_dark.webp","assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
       "assets/talisman_wind.webp","assets/village3d_default.webp","assets/village3d_dark.webp","assets/village3d_dragon.webp",
       "assets/village3d_earth.webp","assets/village3d_fire.webp","assets/village3d_light.webp","assets/village3d_water.webp",
-      "assets/village3d_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
+      "assets/village3d_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/icon_ult.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp","assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp","assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp","assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp","assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
       "assets/weapon_dark_legendary.webp","assets/weapon_dark_rare.webp","assets/weapon_dark_uncommon.webp","assets/weapon_earth_common.webp",
       "assets/weapon_earth_epic.webp","assets/weapon_earth_legendary.webp","assets/weapon_earth_rare.webp","assets/weapon_earth_uncommon.webp",
       "assets/weapon_fire_common.webp","assets/weapon_fire_epic.webp","assets/weapon_fire_legendary.webp","assets/weapon_fire_rare.webp",
@@ -9635,12 +9650,12 @@
     const el = heroStats.weaponElement;
     const skill = el && ELEMENT_SKILLS[el];
     if(!skill){
-      circle.textContent = '✨';
+      circle.style.backgroundImage = "url('assets/icon_skill_generic.webp')";
       tag.textContent = 'SKILL';
       if(cd) cd.textContent = '';
       btn.classList.add('on-cooldown'); // no elemental weapon equipped — nothing to use yet
     } else {
-      circle.textContent = skill.icon;
+      circle.style.backgroundImage = "url('assets/icon_skill_" + el + "_1.webp')";
       tag.textContent = skill.name.split(' ')[0];
       btn.classList.toggle('on-cooldown', skillCooldownLeft > 0);
       if(cd) cd.textContent = skillCooldownLeft > 0 ? skillCooldownLeft : '';
@@ -9656,15 +9671,15 @@
     btn2.classList.remove('combo-ready', 'skill-locked');
     if(cd2) cd2.textContent = '';
     if(!skill2){
-      circle2.textContent = '✨';
+      circle2.style.backgroundImage = "url('assets/icon_skill_generic.webp')";
       tag2.textContent = 'SKILL 2';
       btn2.classList.add('on-cooldown');
     } else if(!skill2Unlocked()){
-      circle2.textContent = '🔒';
+      circle2.style.backgroundImage = "url('assets/icon_locked.webp')";
       tag2.textContent = 'LV' + SKILL2_UNLOCK_LEVEL;
       btn2.classList.add('on-cooldown', 'skill-locked');
     } else {
-      circle2.textContent = skill2.icon;
+      circle2.style.backgroundImage = "url('assets/icon_skill_" + el + "_2.webp')";
       tag2.textContent = skill2.name.split(' ')[0];
       btn2.classList.toggle('on-cooldown', skill2CooldownLeft > 0);
       if(cd2) cd2.textContent = skill2CooldownLeft > 0 ? skill2CooldownLeft : '';
