@@ -2882,7 +2882,7 @@
     transition:transform .35s cubic-bezier(.22,1,.36,1), opacity .3s; }
   .menu-row2 .btn .icon,#screen-menu .row2 .btn .icon{ width:48px; height:48px; }
   .menu-row2 .btn .label,#screen-menu .row2 .btn .label{ font-size:6.5px; letter-spacing:0; white-space:nowrap; }
-  #screen-menu .btn[data-goto="screen-craft"]{ top:238px; }
+  #screen-menu .btn[data-goto="screen-pet"]{ top:238px; }
   #dailyBtn{ top:318px; }
   #screen-menu .btn[data-goto="screen-bestiary"]{ top:398px; }
   #screen-menu .btn[data-goto="screen-inventory"]{ top:478px; }
@@ -3518,6 +3518,49 @@
     box-shadow:0 0 12px -2px rgba(255,209,102,0.8); }
   #screen-shop .shop-card{ box-shadow:0 8px 18px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12); }
   #screen-hero .hero-stat-card,#screen-hero .resist-row{ box-shadow:0 8px 16px rgba(0,0,0,0.38),inset 0 1px 0 rgba(255,255,255,0.12); }
+
+  /* ---------- PET screen + mystery egg incubation ---------- */
+  #screen-pet{ background:radial-gradient(120% 55% at 50% -8%, #33204a 0%, #171021 48%, #0a0710 100%); }
+  .pet-scroll{ flex:1; overflow-y:auto; padding:6px 14px 90px; min-height:0; }
+  .pet-hero{ position:relative; border-radius:20px; padding:16px; text-align:center; overflow:hidden;
+    background:linear-gradient(165deg, rgba(242,201,120,.22), rgba(20,14,30,.92) 55%); border:1.5px solid rgba(242,201,120,.5);
+    box-shadow:0 12px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14); }
+  .pet-hero-img{ width:148px; height:148px; margin:2px auto 4px; background-size:contain; background-repeat:no-repeat; background-position:center;
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)); animation:petBob 2.6s ease-in-out infinite; }
+  @keyframes petBob{ 0%,100%{ transform:translateY(0)} 50%{ transform:translateY(-7px)} }
+  .pet-hero-name{ font-family:'Press Start 2P',monospace; font-size:15px; color:#ffe9bb; }
+  .pet-tier-badge{ display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:bold; color:#1a1006; vertical-align:2px; margin-left:6px; }
+  .tier-D{ background:linear-gradient(180deg,#b8e6a0,#6fae4e); } .tier-C{ background:linear-gradient(180deg,#a8dcff,#4a9fd8); }
+  .tier-B{ background:linear-gradient(180deg,#d9b8ff,#9a5fd0); color:#fff; } .tier-A{ background:linear-gradient(180deg,#ffe9a0,#e8a41c); }
+  .pet-hero-sub{ color:var(--bone-dim); font-size:15px; margin-top:5px; line-height:1.3; }
+  .pet-sec{ font-family:'Press Start 2P',monospace; font-size:10px; color:#f2c978; letter-spacing:1px; margin:18px 2px 9px; }
+  .egg-card{ border-radius:18px; padding:14px; text-align:center; background:linear-gradient(165deg, rgba(255,255,255,.07), rgba(0,0,0,.3)), var(--panel);
+    border:1.5px solid rgba(242,201,120,.45); box-shadow:0 10px 22px rgba(0,0,0,.4); margin-bottom:10px; }
+  .egg-img{ width:128px; height:128px; margin:0 auto; background-size:contain; background-repeat:no-repeat; background-position:center;
+    filter:drop-shadow(0 8px 12px rgba(0,0,0,.55)); }
+  .egg-img.wiggle{ animation:eggWiggle 1.6s ease-in-out infinite; }
+  .egg-img.crack1{ animation:eggWiggle 1.1s ease-in-out infinite; filter:drop-shadow(0 8px 12px rgba(0,0,0,.55)) brightness(1.08); }
+  .egg-img.crack2{ animation:eggWiggle .65s ease-in-out infinite; filter:drop-shadow(0 0 16px rgba(255,209,102,.75)) brightness(1.16); }
+  .egg-img.ready{ animation:eggWiggle .4s ease-in-out infinite; filter:drop-shadow(0 0 24px rgba(255,209,102,.95)) brightness(1.25); }
+  @keyframes eggWiggle{ 0%,100%{ transform:rotate(-3deg)} 50%{ transform:rotate(3deg) translateY(-3px)} }
+  .egg-odds{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:9px 0; }
+  .egg-odds span{ font-size:13px; padding:3px 9px; border-radius:999px; background:rgba(0,0,0,.4); border:1px solid rgba(242,201,120,.35); color:var(--bone); }
+  .pet-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .pet-card{ border-radius:16px; padding:11px 9px; text-align:center; background:linear-gradient(165deg, rgba(255,255,255,.06), rgba(0,0,0,.3)), var(--panel);
+    border:1.5px solid rgba(242,201,120,.28); box-shadow:0 8px 16px rgba(0,0,0,.35); }
+  .pet-card.active{ border-color:#ffd166; box-shadow:0 0 16px rgba(255,209,102,.35); }
+  .pet-card.locked .pet-card-img{ filter:grayscale(.75) brightness(.65); }
+  .pet-card-img{ width:92px; height:92px; margin:0 auto 3px; background-size:contain; background-repeat:no-repeat; background-position:center; }
+  .pet-card-name{ font-family:'Press Start 2P',monospace; font-size:9px; color:#ffe9bb; line-height:1.5; }
+  .pet-card-sub{ color:var(--bone-dim); font-size:13.5px; line-height:1.28; margin-top:3px; min-height:34px; }
+  .hatch-overlay{ position:absolute; inset:0; z-index:80; display:none; align-items:center; justify-content:center; flex-direction:column;
+    background:radial-gradient(circle at 50% 42%, rgba(255,209,102,.32), rgba(5,3,8,.94) 62%); text-align:center; padding:24px; }
+  .hatch-overlay.show{ display:flex; }
+  .hatch-img{ width:210px; height:210px; background-size:contain; background-repeat:no-repeat; background-position:center;
+    filter:drop-shadow(0 0 30px rgba(255,209,102,.8)); animation:hatchPop .7s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes hatchPop{ 0%{ transform:scale(.2) rotate(-8deg); opacity:0 } 100%{ transform:scale(1) rotate(0); opacity:1 } }
+  .hatch-title{ font-family:'Press Start 2P',monospace; font-size:14px; color:#ffd166; margin:10px 0 6px; line-height:1.7; }
+  .hatch-sub{ color:var(--bone); font-size:17px; line-height:1.35; max-width:300px; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -3719,6 +3762,13 @@
 <link rel="preload" as="image" href="assets/pet_stone_icon.webp">
 <link rel="preload" as="image" href="assets/pet_shade_icon.webp">
 <link rel="preload" as="image" href="assets/pet_lumen_icon.webp">
+<link rel="preload" as="image" href="assets/menu_pet.webp">
+<link rel="preload" as="image" href="assets/egg_fire.webp">
+<link rel="preload" as="image" href="assets/egg_water.webp">
+<link rel="preload" as="image" href="assets/egg_wind.webp">
+<link rel="preload" as="image" href="assets/egg_earth.webp">
+<link rel="preload" as="image" href="assets/egg_dark.webp">
+<link rel="preload" as="image" href="assets/egg_light.webp">
 <link rel="preload" as="image" href="assets/top_gold.webp">
 <link rel="preload" as="image" href="assets/top_crystal.webp">
 <link rel="preload" as="image" href="assets/top_ticket.webp">
@@ -3771,7 +3821,7 @@
       "assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp","assets/fx_worm_dark.webp","assets/fx_wheel.webp",
       "assets/fx_explode2_light.webp","assets/fx_hit.webp","assets/fx_dfire.webp",
       "assets/hero_walk_sheet.webp","assets/gem_premium.webp","assets/gold_coin.webp","assets/grubling.webp","assets/grubling_idle.webp","assets/grubling_attack.webp","assets/grubling_hit.webp","assets/grubling_defeat.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_idle_sheet.webp","assets/hero_attack_sheet.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/hero_real_idle_sheet.webp","assets/hero_real_walk_sheet.webp","assets/hero_real_attack_sheet.webp","assets/hero_real_hit_sheet.webp","assets/hero_real_defeat_sheet.webp","assets/hero_real_victory_sheet.webp","assets/hero2_hunter_portrait.webp","assets/hero2_hunter_face.webp","assets/hero2_hunter_idle_sheet.webp","assets/hero2_hunter_walk_sheet.webp","assets/hero2_hunter_attack_sheet.webp","assets/hero2_hunter_hit_sheet.webp","assets/hero2_hunter_defeat_sheet.webp","assets/hero2_hunter_victory_sheet.webp","assets/hero2_huntress_portrait.webp","assets/hero2_huntress_face.webp","assets/hero2_huntress_idle_sheet.webp","assets/hero2_huntress_walk_sheet.webp","assets/hero2_huntress_attack_sheet.webp","assets/hero2_huntress_hit_sheet.webp","assets/hero2_huntress_defeat_sheet.webp","assets/hero2_huntress_victory_sheet.webp","assets/hero2_barbarian_portrait.webp","assets/hero2_barbarian_face.webp","assets/hero2_barbarian_idle_sheet.webp","assets/hero2_barbarian_walk_sheet.webp","assets/hero2_barbarian_attack_sheet.webp","assets/hero2_barbarian_hit_sheet.webp","assets/hero2_barbarian_defeat_sheet.webp","assets/hero2_barbarian_victory_sheet.webp","assets/emberfang_real_idle_sheet.webp","assets/emberfang_real_attack_sheet.webp","assets/emberfang_real_hit_sheet.webp","assets/emberfang_real_defeat_sheet.webp","assets/grubling_real_idle_sheet.webp","assets/grubling_real_attack_sheet.webp","assets/grubling_real_hit_sheet.webp","assets/grubling_real_defeat_sheet.webp","assets/mudwisp_real_idle_sheet.webp","assets/mudwisp_real_attack_sheet.webp","assets/mudwisp_real_hit_sheet.webp","assets/mudwisp_real_defeat_sheet.webp","assets/lumenmoth_real_idle_sheet.webp","assets/lumenmoth_real_attack_sheet.webp","assets/lumenmoth_real_hit_sheet.webp","assets/lumenmoth_real_defeat_sheet.webp","assets/thornmaw_real_idle_sheet.webp","assets/thornmaw_real_attack_sheet.webp","assets/thornmaw_real_hit_sheet.webp","assets/thornmaw_real_defeat_sheet.webp","assets/seraph_real_idle_sheet.webp","assets/seraph_real_attack_sheet.webp","assets/seraph_real_hit_sheet.webp","assets/seraph_real_defeat_sheet.webp","assets/voidfang_real_idle_sheet.webp","assets/voidfang_real_attack_sheet.webp","assets/voidfang_real_hit_sheet.webp","assets/voidfang_real_defeat_sheet.webp","assets/sparkmite_real_idle_sheet.webp","assets/sparkmite_real_attack_sheet.webp","assets/sparkmite_real_hit_sheet.webp","assets/sparkmite_real_defeat_sheet.webp","assets/gravemole_real_idle_sheet.webp","assets/gravemole_real_attack_sheet.webp","assets/gravemole_real_hit_sheet.webp","assets/gravemole_real_defeat_sheet.webp","assets/ripfin_real_idle_sheet.webp","assets/ripfin_real_attack_sheet.webp","assets/ripfin_real_hit_sheet.webp","assets/ripfin_real_defeat_sheet.webp","assets/duskhowl_real_idle_sheet.webp","assets/duskhowl_real_attack_sheet.webp","assets/duskhowl_real_hit_sheet.webp","assets/duskhowl_real_defeat_sheet.webp","assets/flareclaw_real_idle_sheet.webp","assets/flareclaw_real_attack_sheet.webp","assets/flareclaw_real_hit_sheet.webp","assets/flareclaw_real_defeat_sheet.webp","assets/rockhide_real_idle_sheet.webp","assets/rockhide_real_attack_sheet.webp","assets/rockhide_real_hit_sheet.webp","assets/rockhide_real_defeat_sheet.webp","assets/stormwing_real_idle_sheet.webp","assets/stormwing_real_attack_sheet.webp","assets/stormwing_real_hit_sheet.webp","assets/stormwing_real_defeat_sheet.webp","assets/brinefang_real_idle_sheet.webp","assets/brinefang_real_attack_sheet.webp","assets/brinefang_real_hit_sheet.webp","assets/brinefang_real_defeat_sheet.webp","assets/skyrender_real_idle_sheet.webp","assets/skyrender_real_attack_sheet.webp","assets/skyrender_real_hit_sheet.webp","assets/skyrender_real_defeat_sheet.webp","assets/aquafin_real_idle_sheet.webp","assets/aquafin_real_attack_sheet.webp","assets/aquafin_real_hit_sheet.webp","assets/aquafin_real_defeat_sheet.webp","assets/galehorn_real_idle_sheet.webp","assets/galehorn_real_attack_sheet.webp","assets/galehorn_real_hit_sheet.webp","assets/galehorn_real_defeat_sheet.webp","assets/deepmaw_real_idle_sheet.webp","assets/deepmaw_real_attack_sheet.webp","assets/deepmaw_real_hit_sheet.webp","assets/deepmaw_real_defeat_sheet.webp","assets/titanback_real_idle_sheet.webp","assets/titanback_real_attack_sheet.webp","assets/titanback_real_hit_sheet.webp","assets/titanback_real_defeat_sheet.webp","assets/icon_armor.webp",
-      "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/cinderpup.webp","assets/cinderpup_real_idle_sheet.webp","assets/cinderpup_real_attack_sheet.webp","assets/cinderpup_real_hit_sheet.webp","assets/cinderpup_real_defeat_sheet.webp","assets/puddlehop.webp","assets/puddlehop_real_idle_sheet.webp","assets/puddlehop_real_attack_sheet.webp","assets/puddlehop_real_hit_sheet.webp","assets/puddlehop_real_defeat_sheet.webp","assets/glimkit.webp","assets/glimkit_real_idle_sheet.webp","assets/glimkit_real_attack_sheet.webp","assets/glimkit_real_hit_sheet.webp","assets/glimkit_real_defeat_sheet.webp","assets/gloomrat.webp","assets/gloomrat_real_idle_sheet.webp","assets/gloomrat_real_attack_sheet.webp","assets/gloomrat_real_hit_sheet.webp","assets/gloomrat_real_defeat_sheet.webp","assets/reedserpent.webp","assets/reedserpent_real_idle_sheet.webp","assets/reedserpent_real_attack_sheet.webp","assets/reedserpent_real_hit_sheet.webp","assets/reedserpent_real_defeat_sheet.webp","assets/briarboar.webp","assets/briarboar_real_idle_sheet.webp","assets/briarboar_real_attack_sheet.webp","assets/briarboar_real_hit_sheet.webp","assets/briarboar_real_defeat_sheet.webp","assets/material_junk_cracked_fang.webp","assets/material_junk_torn_hide.webp","assets/material_junk_dull_scale.webp","assets/material_junk_broken_claw.webp","assets/menu_codex.webp","assets/menu_inventory.webp","assets/menu_shop.webp","assets/menu_gear.webp","assets/menu_daily.webp","assets/shopkeeper.webp","assets/shop_bg.webp","assets/nav_camp.webp","assets/nav_hunt.webp","assets/nav_items.webp","assets/nav_craft.webp","assets/nav_hero.webp","assets/material_aquafin_membrane.webp",
+      "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/cinderpup.webp","assets/cinderpup_real_idle_sheet.webp","assets/cinderpup_real_attack_sheet.webp","assets/cinderpup_real_hit_sheet.webp","assets/cinderpup_real_defeat_sheet.webp","assets/puddlehop.webp","assets/puddlehop_real_idle_sheet.webp","assets/puddlehop_real_attack_sheet.webp","assets/puddlehop_real_hit_sheet.webp","assets/puddlehop_real_defeat_sheet.webp","assets/glimkit.webp","assets/glimkit_real_idle_sheet.webp","assets/glimkit_real_attack_sheet.webp","assets/glimkit_real_hit_sheet.webp","assets/glimkit_real_defeat_sheet.webp","assets/gloomrat.webp","assets/gloomrat_real_idle_sheet.webp","assets/gloomrat_real_attack_sheet.webp","assets/gloomrat_real_hit_sheet.webp","assets/gloomrat_real_defeat_sheet.webp","assets/reedserpent.webp","assets/reedserpent_real_idle_sheet.webp","assets/reedserpent_real_attack_sheet.webp","assets/reedserpent_real_hit_sheet.webp","assets/reedserpent_real_defeat_sheet.webp","assets/briarboar.webp","assets/briarboar_real_idle_sheet.webp","assets/briarboar_real_attack_sheet.webp","assets/briarboar_real_hit_sheet.webp","assets/briarboar_real_defeat_sheet.webp","assets/material_junk_cracked_fang.webp","assets/material_junk_torn_hide.webp","assets/material_junk_dull_scale.webp","assets/material_junk_broken_claw.webp","assets/menu_codex.webp","assets/menu_inventory.webp","assets/menu_shop.webp","assets/menu_pet.webp","assets/egg_fire.webp","assets/egg_water.webp","assets/egg_wind.webp","assets/egg_earth.webp","assets/egg_dark.webp","assets/egg_light.webp","assets/menu_daily.webp","assets/shopkeeper.webp","assets/shop_bg.webp","assets/nav_camp.webp","assets/nav_hunt.webp","assets/nav_items.webp","assets/nav_craft.webp","assets/nav_hero.webp","assets/material_aquafin_membrane.webp",
       "assets/material_aquafin_scale.webp","assets/material_beast_hide.webp","assets/material_claw.webp","assets/material_ember_core.webp",
       "assets/material_grubling_shell.webp","assets/material_monster_bone.webp","assets/material_rockhide_core.webp",
       "assets/material_rockhide_plating.webp","assets/material_scale.webp","assets/material_singularity_shard.webp",
@@ -3972,11 +4022,11 @@
       </div>
 
       <div class="menu-row2">
-        <div class="btn" data-goto="screen-craft">
-          <span class="icon icon-img" style="background-image:url('assets/menu_gear.webp')"></span>
+        <div class="btn" data-goto="screen-pet">
+          <span class="icon icon-img" style="background-image:url('assets/menu_pet.webp')"></span>
           <div>
-            <div class="label">GEAR</div>
-            <div class="sub">Craft &amp; upgrade</div>
+            <div class="label">PET</div>
+            <div class="sub">Eggs &amp; companions</div>
           </div>
         </div>
         <div class="btn daily-btn" id="dailyBtn">
@@ -4575,9 +4625,6 @@
       <div class="list-label ht ht-skills"><span>SKILLS</span></div>
       <div class="skills-panel ht ht-skills" id="heroSkillsPanel"></div>
 
-      <div class="list-label ht ht-pet"><span>COMPANION</span></div>
-      <div class="set-panel ht ht-pet" id="heroPetPanel"></div>
-
       <div class="list-label ht ht-stats"><span>ELEMENTAL RESISTANCE</span></div>
       <div class="resist-list ht ht-stats" id="heroResistList"></div>
 
@@ -4587,6 +4634,26 @@
       <div class="hist-list ht ht-stats" id="heroHistList"></div>
 
       <div style="height:76px; flex-shrink:0;"></div>
+    </div>
+  </div>
+
+
+  <!-- ================= SCREEN: PET ================= -->
+  <div class="screen" id="screen-pet">
+    <div class="header">
+      <div class="back-btn" data-goto="screen-menu">◀</div>
+      <div>
+        <div class="header-title">PET</div>
+        <div class="header-sub">Hatch a mystery egg, raise a companion</div>
+      </div>
+      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/top_gold.webp')"></span><span id="petGoldAmount">0</span></div>
+    </div>
+    <div class="pet-scroll" id="petScreenBody"></div>
+    <div class="hatch-overlay" id="hatchOverlay">
+      <div class="hatch-img" id="hatchImg"></div>
+      <div class="hatch-title" id="hatchTitle"></div>
+      <div class="hatch-sub" id="hatchSub"></div>
+      <div class="save-btns" style="margin-top:18px; width:220px;"><div class="save-btn go" id="hatchCloseBtn">WELCOME!</div></div>
     </div>
   </div>
 
@@ -4625,6 +4692,7 @@
       <div class="tab" data-shop-category="accessory">ACCESSORY</div>
       <div class="tab" data-shop-category="scroll">SCROLLS</div>
       <div class="tab" data-shop-category="material">MATERIALS</div>
+      <div class="tab" data-shop-category="pet">PET EGG</div>
     </div>
 
     <div class="shop-list" id="shopList"></div>
@@ -4941,6 +5009,7 @@
     if(id === 'screen-menu' && typeof updateMenuProfile === 'function') updateMenuProfile();
     if(id === 'screen-inventory') renderInventory(currentCategory);
     if(id === 'screen-craft') renderCraftList();
+    if(id === 'screen-pet' && typeof renderPetPanel === 'function') renderPetPanel();
     if(id === 'screen-quest' && typeof renderModBanner === 'function') renderModBanner();
     if(id === 'screen-quest' && typeof renderQuestBoard === 'function') renderQuestBoard(currentTier); // refresh unlocks after kills/level-ups
     if(typeof updateCraftBadge === 'function') updateCraftBadge();
@@ -5897,7 +5966,7 @@
   let huntStats = { wins:0, losses:0, flees:0, bestStreak:0, biggestHit:0, totalGold:0 }; // lifetime numbers
   let eventState = { week:'', kills:0 };                 // weekly event boss: kills this week
   let eventFight = false, eventStartPending = false;   // is the current fight the event boss?
-  let petState = { owned:{}, active:null }; // adopted pets { key: {lvl, xp} } and the one fighting with you
+  let petState = { owned:{}, active:null, eggs:[], pity:0 }; // adopted pets { key: {lvl, xp} } and the one fighting with you
   let petShield = 0, petLastTurn = -1;      // Pebbleshell's shield, and the last enemy turn a pet acted on
   let runeStock = {};      // 'might:1' -> how many of that rune you hold (tier 1-3)
   let socketPick = null;   // which socket of the open item sheet is being filled
@@ -6921,7 +6990,7 @@
       }
       eventState = { week:'', kills:0 };
       if(data.event && typeof data.event.week === 'string') eventState = { week: data.event.week, kills: Math.max(0, parseInt(data.event.kills, 10) || 0) };
-      petState = { owned:{}, active:null };
+      petState = { owned:{}, active:null, eggs:[], pity:0 };
       if(data.pets && typeof data.pets === 'object'){
         Object.keys(data.pets.owned || {}).forEach(k => {
           const o = data.pets.owned[k];
@@ -6929,6 +6998,8 @@
           petState.owned[k] = { lvl: Math.min(10, Math.max(1, parseInt(o.lvl, 10) || 1)), xp: Math.max(0, parseInt(o.xp, 10) || 0) };
         });
         if(data.pets.active && petState.owned[data.pets.active]) petState.active = data.pets.active;
+        petState.pity = Math.min(9, Math.max(0, parseInt(data.pets.pity, 10) || 0));
+        if(Array.isArray(data.pets.eggs)) petState.eggs = data.pets.eggs.slice(0,3).map(e => ({ prog: Math.min(3, Math.max(0, parseInt(e && e.prog, 10) || 0)) }));
       }
       gearPresets = [null, null, null];
       if(Array.isArray(data.presets)){
@@ -7735,21 +7806,26 @@
   // Plain functions (no top-level consts) so they are safe to call while loading.
   function petDefs(){
     return {
-      ember: { name:'Emberfox',  icon:'🦊', img:'assets/pet_ember_icon.webp', flip:true, element:'fire',  mat:'material_emberfang_fang',    blurb:'Strikes the enemy', desc:'A fox kit born in campfire ash. Its tail never stops smoldering, and it loves chasing sparks.' },
-      tide:  { name:'Mistotter', icon:'🦦', img:'assets/pet_tide_icon.webp', element:'water', mat:'material_aquafin_scale',     blurb:'Heals you', desc:'A gentle river otter that carries a bubble of healing spring water wherever it goes.' },
-      gale:  { name:'Galehawk',  icon:'🦅', img:'assets/pet_gale_icon.webp', element:'wind',  mat:'material_stormwing_feather', blurb:'Restores your stamina', desc:'A swift hawk that rides storm winds and fans its hunter back to full strength.' },
-      stone: { name:'Pebbleshell', icon:'🐢', img:'assets/pet_stone_icon.webp', element:'earth', mat:'material_rockhide_plating',  blurb:'Shields you from damage', desc:'A baby stone turtle with a mossy crystal shell. It would rather take the hit than let you.' },
-      shade: { name:'Shadowcat', icon:'🐈', img:'assets/pet_shade_icon.webp', element:'dark',  mat:'material_shadow_pelt',       blurb:'Bites and drains HP', desc:'A shadow cat that slips between darkness and bites where it hurts most.' },
-      lumen: { name:'Lumiowl',   icon:'🦉', img:'assets/pet_lumen_icon.webp', flip:true, element:'light', mat:'material_lumen_dust',        blurb:'Charges your ULT and cures poison', desc:'A radiant owl whose golden light charges your ultimate and burns away poison.' }
+      ember: { name:'Emberfox',  icon:'🦊', img:'assets/pet_ember_icon.webp', flip:true, element:'fire', tier:'D',  mat:'material_emberfang_fang',    blurb:'Strikes the enemy', desc:'A fox kit born in campfire ash. Its tail never stops smoldering, and it loves chasing sparks.' },
+      tide:  { name:'Mistotter', icon:'🦦', img:'assets/pet_tide_icon.webp', element:'water', tier:'C', mat:'material_aquafin_scale',     blurb:'Heals you', desc:'A gentle river otter that carries a bubble of healing spring water wherever it goes.' },
+      gale:  { name:'Galehawk',  icon:'🦅', img:'assets/pet_gale_icon.webp', element:'wind', tier:'D',  mat:'material_stormwing_feather', blurb:'Restores your stamina', desc:'A swift hawk that rides storm winds and fans its hunter back to full strength.' },
+      stone: { name:'Pebbleshell', icon:'🐢', img:'assets/pet_stone_icon.webp', element:'earth', tier:'C', mat:'material_rockhide_plating',  blurb:'Shields you from damage', desc:'A baby stone turtle with a mossy crystal shell. It would rather take the hit than let you.' },
+      shade: { name:'Shadowcat', icon:'🐈', img:'assets/pet_shade_icon.webp', element:'dark', tier:'B',  mat:'material_shadow_pelt',       blurb:'Bites and drains HP', desc:'A shadow cat that slips between darkness and bites where it hurts most.' },
+      lumen: { name:'Lumiowl',   icon:'🦉', img:'assets/pet_lumen_icon.webp', flip:true, element:'light', tier:'A', mat:'material_lumen_dust',        blurb:'Charges your ULT and cures poison', desc:'A radiant owl whose golden light charges your ultimate and burns away poison.' }
     };
   }
   function petTierOf(lvl){ return lvl >= 10 ? 4 : (lvl >= 7 ? 3 : (lvl >= 4 ? 2 : 1)); }
   function petTierName(lvl){ return ['Cub', 'Adept', 'Elite', 'Legend'][petTierOf(lvl) - 1]; }
-  function petAdoptCost(){ return { gold:800, qty:8 }; }
+  // Pet tier follows ability value: plain damage/stamina = D, heal/shield = C,
+  // damage+heal drain = B, ULT charge + poison cure = A.
+  function petTierInfo(tier){ return { D:{mult:1, odds:40}, C:{mult:1.15, odds:35}, B:{mult:1.3, odds:17}, A:{mult:1.5, odds:8} }[tier] || {mult:1, odds:0}; }
+  function petEggCost(){ return { gold:400, crystal:3, hunts:3, max:3 }; }
+  function petAdoptCost(key){ return petEggCost(); }
+  function petTierBadge(d){ return '<span class="pet-tier-badge tier-' + d.tier + '">TIER ' + d.tier + '</span>'; }
   function petXpNeed(lvl){ return 5 * lvl; }
-  function petMult(lvl){ return 1 + 0.12 * (lvl - 1); }
+  function petMult(lvl, key){ const t = key && petDefs()[key] ? petTierInfo(petDefs()[key].tier).mult : 1; return t * (1 + 0.12 * (lvl - 1)); }
   function petAbilityText(key, lvl){
-    const m = petMult(lvl);
+    const m = petMult(lvl, key);
     return {
       ember: 'Every 3 turns: strikes for ' + Math.round(35 * m) + '-' + Math.round(50 * m) + '% of your attack',
       tide:  'Every 3 turns: heals you for ' + Math.round(8 * m) + '% max HP',
@@ -7770,6 +7846,12 @@
     return ups;
   }
   function awardPetXp(){
+    // every hunt win warms incubating mystery eggs
+    if(petState.eggs && petState.eggs.length){
+      let ready = false;
+      petState.eggs.forEach(e => { if(e.prog < petEggCost().hunts){ e.prog++; if(e.prog >= petEggCost().hunts) ready = true; } });
+      if(ready) setTimeout(() => showAchToast({ icon:'🥚', name:'Your mystery egg is ready to hatch!', toastTitle:'EGG READY', toastSub:'Open the PET menu to hatch it' }), 2600);
+    }
     const key = petState.active;
     if(!key || !petState.owned[key]) return;
     const ups = addPetXp(key, 1);
@@ -7816,7 +7898,7 @@
     if(!st || fightOver) return false;
     if(monsterTurnCount <= 0 || monsterTurnCount % 3 !== 0 || petLastTurn === monsterTurnCount) return false;
     petLastTurn = monsterTurnCount;
-    const d = petDefs()[key], m = petMult(st.lvl);
+    const d = petDefs()[key], m = petMult(st.lvl, key);
     playPetAnim(key);
     const refreshMonster = () => {
       monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
@@ -7868,17 +7950,26 @@
     return false;
   }
 
-  // ---- hero screen: PET tab ----
+  // ---- PET screen: companion, mystery-egg incubator, collection ----
   function petMatInfo(key){
     const d = petDefs()[key];
     const mi = ITEMS.material.find(i => i.key === d.mat);
     return { name: mi ? mi.name : d.mat, have: mi ? (mi.qty || 0) : 0, item: mi };
   }
+  function eggOddsHtml(){
+    const o = petHatchOdds();
+    return '<div class="egg-odds"><span>TIER D ' + o.D + '%</span><span>TIER C ' + o.C + '%</span><span>TIER B ' + o.B + '%</span><span>TIER A ' + o.A + '%</span></div>'
+      + '<div class="pet-hero-sub">🍀 Pity ' + (petState.pity || 0) + '/9' + ((petState.pity || 0) >= 9 ? ' — next egg GUARANTEES Tier B or A!' : ((petState.pity || 0) >= 5 ? ' — Tier B/A chances boosted!' : ' — chances grow after 5 eggs without Tier B+')) + '</div>';
+  }
   function renderPetPanel(){
-    const el = document.getElementById('heroPetPanel');
+    const el = document.getElementById('petScreenBody');
     if(!el) return;
+    const goldEl = document.getElementById('petGoldAmount');
+    if(goldEl) goldEl.textContent = playerGold;
     const defs = petDefs();
     const act = petState.active && petState.owned[petState.active] ? petState.active : null;
+    const eggs = petState.eggs || (petState.eggs = []);
+    const ec = petEggCost();
     let html = '';
     if(act){
       const d = defs[act], st = petState.owned[act];
@@ -7886,51 +7977,116 @@
       const pct = maxed ? 100 : Math.round(st.xp / petXpNeed(st.lvl) * 100);
       const meals = foodDishes().filter(x => (foodStock[x.key] || 0) > 0);
       const xpFor = { common:4, uncommon:6, rare:8, epic:12 };
-      html += '<div class="set-card active"><div class="pet-head"><div class="pet-ic pt' + petTierOf(st.lvl) + '" style="background-image:url(\'' + d.img + '\')"></div>'
-        + '<div class="pet-name">' + d.name + '<small>LEVEL ' + st.lvl + ' · ' + petTierName(st.lvl).toUpperCase() + (maxed ? ' · MAX' : '') + ' · ACTIVE</small></div></div>'
-        + '<div class="ach-track" style="margin-top:8px"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
-        + '<div class="set-tier">' + (maxed ? 'Max level reached.' : st.xp + ' / ' + petXpNeed(st.lvl) + ' XP · +1 XP for every hunt you win') + '</div>'
-        + '<div class="set-tier on">' + petAbilityText(act, st.lvl) + '</div>'
-        + (!maxed && meals.length ? '<div class="set-tier">Feed a meal for bonus XP:</div><div class="pet-feed">' + meals.map(x => '<div data-pet-feed="' + x.key + '">' + x.icon + ' ' + x.name + ' ×' + foodStock[x.key] + ' (+' + (xpFor[x.rarity] || 4) + ')</div>').join('') + '</div>' : '')
+      html += '<div class="pet-hero"><div class="pet-hero-img" style="background-image:url(\'' + d.img + '\')"></div>'
+        + '<div class="pet-hero-name">' + d.name.toUpperCase() + petTierBadge(d) + '</div>'
+        + '<div class="pet-hero-sub">LEVEL ' + st.lvl + ' · ' + petTierName(st.lvl).toUpperCase() + (maxed ? ' · MAX' : '') + ' · ACTIVE COMPANION<br>' + petAbilityText(act, st.lvl) + '</div>'
+        + '<div class="ach-track" style="margin-top:10px"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
+        + '<div class="pet-hero-sub">' + (maxed ? 'Max level reached.' : st.xp + ' / ' + petXpNeed(st.lvl) + ' XP · +1 XP for every hunt you win') + '</div>'
+        + (!maxed && meals.length ? '<div class="pet-hero-sub">Feed a meal for bonus XP:</div><div class="pet-feed">' + meals.map(x => '<div data-pet-feed="' + x.key + '">' + x.icon + ' ' + x.name + ' ×' + foodStock[x.key] + ' (+' + (xpFor[x.rarity] || 4) + ')</div>').join('') + '</div>' : '')
         + '</div>';
     } else {
-      html += '<div class="set-empty">No companion yet. Adopt one below. It fights alongside you and acts every 3rd enemy turn.</div>';
+      html += '<div class="pet-hero"><div class="pet-hero-img" style="background-image:url(\'assets/egg_light.webp\')"></div>'
+        + '<div class="pet-hero-name">NO COMPANION YET</div>'
+        + '<div class="pet-hero-sub">Hatch a mystery egg below — who comes out is a surprise!<br>Your pet fights beside you and acts every 3rd enemy turn.</div></div>';
     }
-    Object.keys(defs).forEach(k => {
-      if(k === act) return;
-      const d = defs[k], owned = petState.owned[k];
-      if(owned){
-        html += '<div class="set-card"><div class="pet-head"><div class="pet-ic pt' + petTierOf(owned.lvl) + '" style="background-image:url(\'' + d.img + '\')"></div><div class="pet-name">' + d.name + '<small>LEVEL ' + owned.lvl + ' · ' + petTierName(owned.lvl).toUpperCase() + '</small></div></div>'
-          + '<div class="set-tier">' + petAbilityText(k, owned.lvl) + '</div>'
-          + '<div class="save-btns"><div class="save-btn go" data-pet-active="' + k + '">SET ACTIVE</div></div></div>';
-      } else {
-        const c = petAdoptCost(), mi = petMatInfo(k);
-        const ok = mi.have >= c.qty && playerGold >= c.gold;
-        html += '<div class="set-card"><div class="pet-head"><div class="pet-ic" style="opacity:0.55; background-image:url(\'' + d.img + '\')"></div><div class="pet-name">' + d.name + '<small>' + d.element.toUpperCase() + ' · ' + d.blurb.toUpperCase() + '</small></div></div>'
-          + '<div class="set-tier">' + petAbilityText(k, 1) + '</div>'
-          + '<div class="set-tier">Adopt: ' + mi.name + ' ' + mi.have + '/' + c.qty + ' · ' + c.gold + ' gold</div>'
-          + '<div class="save-btns"><div class="save-btn' + (ok ? ' go' : '') + '" style="' + (ok ? '' : 'opacity:0.45') + '" data-pet-adopt="' + k + '">ADOPT</div></div></div>';
-      }
+    // incubator
+    html += '<div class="pet-sec">🥚 INCUBATOR (' + eggs.length + '/' + ec.max + ')</div>';
+    if(!eggs.length){
+      html += '<div class="egg-card"><div class="egg-img wiggle" style="background-image:url(\'assets/egg_light.webp\')"></div>'
+        + '<div class="pet-hero-sub">No egg incubating. Mystery eggs drop rarely from monsters (higher tier = better chance), or buy one from Mira in the Shop.</div>'
+        + eggOddsHtml()
+        + '<div class="save-btns"><div class="save-btn go" data-pet-goto-shop="1">BUY EGG IN SHOP</div></div></div>';
+    }
+    eggs.forEach((e, i) => {
+      const ready = e.prog >= ec.hunts;
+      const stage = ready ? 'ready' : (e.prog >= 2 ? 'crack2' : (e.prog >= 1 ? 'crack1' : 'wiggle'));
+      const pct = Math.round(e.prog / ec.hunts * 100);
+      html += '<div class="egg-card"><div class="egg-img ' + stage + '" style="background-image:url(\'assets/egg_light.webp\')"></div>'
+        + '<div class="pet-hero-sub">' + (ready ? '✨ It is cracking open — ready to hatch!' : 'Warming… win ' + (ec.hunts - e.prog) + ' more hunt' + (ec.hunts - e.prog > 1 ? 's' : '') + ' to hatch (' + e.prog + '/' + ec.hunts + ')') + '</div>'
+        + '<div class="ach-track" style="margin-top:8px"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
+        + eggOddsHtml()
+        + (ready ? '<div class="save-btns"><div class="save-btn go" data-egg-hatch="' + i + '">🥚 HATCH!</div></div>' : '')
+        + '</div>';
     });
+    if(eggs.length && eggs.length < ec.max){
+      html += '<div class="save-btns"><div class="save-btn" data-pet-goto-shop="1">BUY ANOTHER EGG IN SHOP</div></div>';
+    }
+    // collection
+    html += '<div class="pet-sec">🐾 COMPANIONS</div><div class="pet-grid">';
+    Object.keys(defs).forEach(k => {
+      const d = defs[k], owned = petState.owned[k];
+      html += '<div class="pet-card' + (k === act ? ' active' : (owned ? '' : ' locked')) + '">'
+        + '<div class="pet-card-img" style="background-image:url(\'' + d.img + '\')"></div>'
+        + '<div class="pet-card-name">' + d.name.toUpperCase() + '</div>'
+        + '<div>' + petTierBadge(d) + '</div>'
+        + '<div class="pet-card-sub">' + (owned ? ('LEVEL ' + owned.lvl + ' · ' + petTierName(owned.lvl) + '<br>' + petAbilityText(k, owned.lvl)) : (d.blurb + '<br>Hatch chance ' + Math.round(petHatchOdds()[d.tier] / Object.keys(defs).filter(x => defs[x].tier === d.tier).length) + '%')) + '</div>'
+        + (owned && k !== act ? '<div class="save-btns"><div class="save-btn go" data-pet-active="' + k + '">SET ACTIVE</div></div>' : '')
+        + (k === act ? '<div class="pet-card-sub" style="color:#ffd166">★ ACTIVE</div>' : '')
+        + '</div>';
+    });
+    html += '</div>';
     el.innerHTML = html;
-    el.querySelectorAll('[data-pet-adopt]').forEach(b => b.addEventListener('click', () => adoptPet(b.dataset.petAdopt)));
-    el.querySelectorAll('[data-pet-active]').forEach(b => b.addEventListener('click', () => { petState.active = b.dataset.petActive; saveGame(); renderPetPanel(); }));
+    el.querySelectorAll('[data-pet-active]').forEach(b => b.addEventListener('click', () => { petState.active = b.dataset.petActive; saveGame(); renderPetPanel(); updateArenaPet(); }));
     el.querySelectorAll('[data-pet-feed]').forEach(b => b.addEventListener('click', () => feedPet(b.dataset.petFeed)));
+    el.querySelectorAll('[data-egg-hatch]').forEach(b => b.addEventListener('click', () => hatchEgg(parseInt(b.dataset.eggHatch, 10))));
+    el.querySelectorAll('[data-pet-goto-shop]').forEach(b => b.addEventListener('click', () => { goTo('screen-shop'); renderShop('pet'); shopkeeperGreet(); }));
   }
-  function adoptPet(key){
-    const d = petDefs()[key];
-    if(!d || petState.owned[key]) return;
-    const c = petAdoptCost(), mi = petMatInfo(key);
-    if(mi.have < c.qty || playerGold < c.gold){ showSellToast('CANNOT ADOPT YET', 'You need ' + c.qty + '× ' + mi.name + ' and ' + c.gold + ' gold.', null); return; }
-    mi.item.qty = Math.max(0, (mi.item.qty || 0) - c.qty);
-    playerGold -= c.gold;
-    petState.owned[key] = { lvl:1, xp:0 };
-    if(!petState.active) petState.active = key;
+  function buyMysteryEgg(currency){
+    const ec = petEggCost();
+    if(petState.eggs.length >= ec.max){ showSellToast('INCUBATOR FULL', 'Hatch an egg first (max ' + ec.max + ').', 'assets/egg_light.webp'); return false; }
+    if(currency === 'crystal'){
+      if(playerCrystal < ec.crystal){ shopkeeperSay(SHOP_LINES.poorCrystal[0]); return false; }
+      playerCrystal -= ec.crystal;
+    } else {
+      if(playerGold < ec.gold){ shopkeeperSay(SHOP_LINES.poor[shopPoorIdx++ % SHOP_LINES.poor.length]); return false; }
+      playerGold -= ec.gold;
+    }
+    petState.eggs.push({ prog:0 });
     SFX.buy();
-    updateGoldChip();
-    saveGame();
-    renderPetPanel();
-    showSellToast('NEW COMPANION', d.name + ' joined you!', d.img);
+    shopkeeperSay('A mystery egg! Warm it by winning hunts, then hatch it in the PET menu.');
+    updateGoldChip(); updateCrystalChip();
+    saveGame(); renderShop(); renderPetPanel();
+    showSellToast('MYSTERY EGG', 'Added to your incubator. Win ' + ec.hunts + ' hunts to hatch it!', 'assets/egg_light.webp');
+    return true;
+  }
+  function petHatchOdds(){
+    // light pity: after 5 eggs without Tier B+, B/A chances grow; the 10th egg guarantees B+
+    const pity = petState.pity || 0;
+    if(pity >= 9) return { D:0, C:0, B:75, A:25 };
+    if(pity >= 5) return { D:27, C:30, B:27, A:16 };
+    return { D:40, C:35, B:17, A:8 };
+  }
+  function rollHatchPet(){
+    const defs = petDefs();
+    const o = petHatchOdds();
+    const roll = Math.random() * 100;
+    const tier = roll < o.D ? 'D' : (roll < o.D + o.C ? 'C' : (roll < o.D + o.C + o.B ? 'B' : 'A'));
+    petState.pity = (tier === 'B' || tier === 'A') ? 0 : Math.min(9, (petState.pity || 0) + 1);
+    const pool = Object.keys(defs).filter(k => defs[k].tier === tier);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function hatchEgg(idx){
+    const egg = petState.eggs[idx];
+    if(!egg || egg.prog < petEggCost().hunts) return;
+    petState.eggs.splice(idx, 1);
+    const key = rollHatchPet(), d = petDefs()[key];
+    let title, sub;
+    if(petState.owned[key]){
+      const ups = addPetXp(key, 12);
+      title = 'IT\'S ' + d.name.toUpperCase() + ' AGAIN!';
+      sub = 'Tier ' + d.tier + ' · You already have this companion, so it shares its warmth: +12 XP' + (ups ? ' — LEVEL UP to ' + petState.owned[key].lvl + '!' : ' (now ' + petState.owned[key].xp + '/' + petXpNeed(petState.owned[key].lvl) + ' XP).');
+    } else {
+      petState.owned[key] = { lvl:1, xp:0 };
+      if(!petState.active) petState.active = key;
+      title = d.name.toUpperCase() + ' HATCHED!';
+      sub = 'Tier ' + d.tier + ' · ' + d.desc + ' ' + petAbilityText(key, 1) + '.';
+    }
+    SFX.victory();
+    saveGame(); renderPetPanel(); updateArenaPet();
+    document.getElementById('hatchImg').style.backgroundImage = "url('" + d.img + "')";
+    document.getElementById('hatchTitle').textContent = title;
+    document.getElementById('hatchSub').textContent = sub;
+    document.getElementById('hatchOverlay').classList.add('show');
   }
   function feedPet(dishKey){
     const key = petState.active, st = key && petState.owned[key];
@@ -8004,11 +8160,12 @@
     const el = document.getElementById('heroTabs');
     if(!el) return;
     const pending = talentPending() > 0;
-    const tabs = [['stats','📊 STATS',''], ['gear','🛡 GEAR',''], ['talents','⭐ TALENTS' + (pending ? ' •' : ''), pending ? ' alert' : ''], ['skills','✨ SKILLS',''], ['pet','🐾 PET','']];
+    const tabs = [['stats','📊 STATS',''], ['gear','🛡 GEAR',''], ['talents','⭐ TALENTS' + (pending ? ' •' : ''), pending ? ' alert' : ''], ['skills','✨ SKILLS','']];
     el.innerHTML = tabs.map(t => '<div class="qb-tab' + (heroTab === t[0] ? ' on' : '') + t[2] + '" data-htab-go="' + t[0] + '">' + t[1] + '</div>').join('');
     const sc = document.querySelector('#screen-hero .hero-stats-scroll');
     if(sc) sc.dataset.htab = heroTab;
   }
+  document.getElementById('hatchCloseBtn').addEventListener('click', () => document.getElementById('hatchOverlay').classList.remove('show'));
   document.getElementById('heroTabs').addEventListener('click', e => {
     const t = e.target.closest('[data-htab-go]');
     if(!t) return;
@@ -8431,7 +8588,7 @@
     const defs = petDefs();
     return Object.keys(defs).map(function(key){
       const d = defs[key], owned = petState.owned[key];
-      return { key:key, name:d.name, img:d.img, element:d.element, blurb:d.blurb,
+        return { key:key, name:d.name, img:d.img, element:d.element, tier:d.tier, blurb:d.blurb,
         desc:d.desc || d.blurb, owned:!!owned, lvl:owned ? owned.lvl : 0,
         active: petState.active === key, discovered:!!owned };
     });
@@ -8571,13 +8728,13 @@
       if(codexCategory === 'pet'){
         html += '<div class="codex-card beast-card' + (m.owned ? '' : ' pet-locked') + '" data-index="' + i + '" data-elem="' + (m.element || '') + '">'
           + '<div class="codex-portrait"><div class="codex-portrait-art" style="background-image:url(\'' + m.img + '\')"></div>'
-          + '<span class="codex-tier" style="background:#f2c978">' + (m.owned ? 'LV ' + m.lvl : 'PET') + '</span>'
+          + '<span class="codex-tier" style="background:#f2c978">' + m.tier + (m.owned ? ' · LV ' + m.lvl : '') + '</span>'
           + (m.active ? '<span class="codex-kills">★ ACTIVE</span>' : '')
           + '</div>'
           + '<div class="codex-body">'
           + '<div class="codex-name">' + m.name + '</div>'
           + '<span class="codex-elem">' + (ELEMENT_LABELS[m.element] || m.element) + '</span>'
-          + '<div class="codex-status">' + (m.active ? '★ Your companion' : (m.owned ? '✓ Adopted · Lv ' + m.lvl : '🐾 Not adopted yet')) + '</div>'
+          + '<div class="codex-status">' + (m.active ? '★ Your companion' : (m.owned ? '✓ Adopted · Lv ' + m.lvl : '🥚 Hatch from mystery egg')) + '</div>'
           + '</div></div>';
         continue;
       }
@@ -8733,10 +8890,10 @@
       const elemLabel = ELEMENT_LABELS[entry.element] || entry.element;
       const elemIcon = elemLabel.split(' ')[0];
       document.getElementById('codexSheetType').textContent = elemLabel + ' Companion';
-      codexSheetRarityText.textContent = entry.active ? '★ ACTIVE COMPANION' : (entry.owned ? '✓ ADOPTED · LV ' + entry.lvl : '🐾 NOT ADOPTED YET');
+      codexSheetRarityText.textContent = 'TIER ' + entry.tier + ' · ' + (entry.active ? '★ ACTIVE COMPANION' : (entry.owned ? '✓ HATCHED · LV ' + entry.lvl : '🥚 HATCH FROM A MYSTERY EGG'));
       codexSheetIconEl.className = 'sheet-icon';
       statsEl.innerHTML = '<div class="tcg-card" data-elem="' + entry.element + '">'
-        + '<div class="tcg-head"><span class="tcg-stage">PET</span>'
+        + '<div class="tcg-head"><span class="tcg-stage">TIER ' + entry.tier + ' PET</span>'
         + '<div class="tcg-name">' + entry.name + '</div>'
         + '<div class="tcg-hp"><small>LV</small> ' + (entry.owned ? entry.lvl : '—') + '</div>'
         + '<span class="tcg-elem-orb">' + elemIcon + '</span></div>'
@@ -8747,8 +8904,8 @@
         + '<div class="tcg-atk"><span class="tcg-energy"><i>' + elemIcon + '</i></span>'
         + '<div class="tcg-atk-body"><div class="tcg-atk-name">Companion Ability</div>'
         + '<div class="tcg-atk-desc">' + petAbilityText(entry.key, lvl) + '</div></div></div>'
-        + '<div class="tcg-weak"><div><b>ADOPT COST</b>' + c.qty + '× ' + mi.name + ' · ' + c.gold + ' gold</div>'
-        + '<div><b>YOU HAVE</b>' + mi.have + '× ' + mi.name + '</div></div>'
+        + '<div class="tcg-weak"><div><b>MYSTERY EGG</b>' + c.gold + ' gold / ' + c.crystal + ' crystal in Shop, or rare monster drop</div>'
+        + '<div><b>HATCH CHANCE</b>' + Math.round(petHatchOdds()[entry.tier] / Object.keys(petDefs()).filter(x => petDefs()[x].tier === entry.tier).length) + '% per egg</div></div>'
         + '<div class="tcg-flavor">' + entry.desc + '</div>'
         + '<div class="tcg-foot"><span>PET ' + (Object.keys(petDefs()).indexOf(entry.key) + 1) + ' / 6</span>'
         + '<span class="tcg-stars">' + (entry.owned ? '★★★★★★'.slice(0, petTierOf(entry.lvl) + 2) : '☆☆☆☆☆☆') + '</span>'
@@ -12181,6 +12338,14 @@
     if(huntDifficulty !== 'normal' && !towerRun && !eventFight) weeklyProgress('hardWins'); // Hard/Nightmare win
     lastRankResult = awardRankXp(loot);
     awardPetXp();
+    // rare mystery-egg drop; chance rises with monster tier
+    (function(){
+      const chance = { E:0.02, D:0.03, C:0.05, B:0.08, A:0.12, S:0.18 }[currentMonster.tier] || 0.03;
+      if(petState.eggs.length < petEggCost().max && Math.random() < chance){
+        petState.eggs.push({ prog:0 });
+        setTimeout(() => showAchToast({ icon:'🥚', name:'A mystery egg dropped!', toastTitle:'RARE DROP', toastSub:'Incubate it in the PET menu — win hunts to warm it' }), 3200);
+      }
+    })();
     logHunt('win', loot);
     if(eventFight) awardEventBoss();
     if(towerRun) towerFloorCleared();   // daily quests finished by this kill are listed on the reward screen instead of toasting
@@ -14229,6 +14394,18 @@
         );
 
     let html = '';
+    if(currentShopCategory === 'pet'){
+      const ec = petEggCost();
+      const full = petState.eggs.length >= ec.max;
+      html += '<div class="shop-card rar-legendary" data-key="mystery_egg">'
+        + '<div class="shop-icon" style="background-image:url(\'assets/egg_light.webp\')"></div>'
+        + '<div class="shop-mid"><div class="shop-name">Mystery Egg</div>'
+        + '<div class="shop-sub">Hatches into a random companion (Tier D 40% · C 35% · B 17% · A 8%). Win ' + ec.hunts + ' hunts to hatch. Incubator: ' + petState.eggs.length + '/' + ec.max + '</div></div>'
+        + (full ? '<div class="shop-buy-btn owned">FULL</div>'
+          : '<div class="shop-buy-btn' + (playerGold >= ec.gold ? '' : ' disabled') + '" data-egg-buy="gold">BUY<br>' + ec.gold + ' gold</div>'
+          + '<div class="shop-buy-btn' + (playerCrystal >= ec.crystal ? '' : ' disabled') + '" data-egg-buy="crystal">BUY<br>' + ec.crystal + ' crystal</div>')
+        + '</div>';
+    }
     items.forEach(it => {
       // weapon/armor stay buyable after the first purchase (spare copies for
       // enchanting); accessories are still a one-time unlock
@@ -14255,6 +14432,9 @@
 
     list.querySelectorAll('[data-shop-key]').forEach(btn=>{
       btn.addEventListener('click', ()=> buyShopItem(btn.dataset.shopKey));
+    });
+    list.querySelectorAll('[data-egg-buy]').forEach(btn=>{
+      btn.addEventListener('click', ()=> buyMysteryEgg(btn.dataset.eggBuy));
     });
   }
 
