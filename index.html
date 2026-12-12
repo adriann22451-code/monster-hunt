@@ -1840,7 +1840,6 @@
   }
   .cg-card:active{ transform:scale(0.95); }
   /* perf: 236 craft cards — browser skips layout/paint of off-screen ones */
-  .cg-card{ content-visibility:auto; contain-intrinsic-size:auto 136px; }
   .craft-more{ grid-column:1/-1; text-align:center; padding:14px; border-radius:12px; cursor:pointer;
     border:1.5px solid rgba(242,201,120,0.55); color:#ffe9bb; font-family:'Press Start 2P',monospace; font-size:9px;
     background:linear-gradient(180deg,rgba(242,201,120,0.22),rgba(242,201,120,0.08)); touch-action:manipulation; }
@@ -3589,6 +3588,36 @@
     background:radial-gradient(60% 90% at 50% 0%,rgba(255,209,102,0.16),transparent 70%); }
   #screen-inventory .loadout .hex-frame{ filter:drop-shadow(0 6px 10px rgba(0,0,0,0.55)) drop-shadow(0 0 8px rgba(242,201,120,0.25)); }
   #screen-inventory .loadout .slot-label{ color:#f2c978; letter-spacing:1px; }
+  /* hero card center + circular equip slots (modern RPG loadout) */
+  .loadout{ display:block; position:relative; height:322px; padding:0; overflow:hidden;
+    background:radial-gradient(70% 60% at 50% 38%,rgba(242,169,59,0.20),transparent 70%),linear-gradient(165deg,rgba(255,255,255,0.07),rgba(0,0,0,0.45)),#1d130b; }
+  .loadout .hero-card{ position:absolute; left:50%; top:12px; transform:translateX(-50%); width:152px; height:252px;
+    border-radius:18px; border:1.5px solid rgba(242,201,120,0.65); overflow:hidden;
+    background:radial-gradient(90% 55% at 50% 18%,rgba(255,209,102,0.28),transparent 65%),linear-gradient(180deg,#3a2a4a,#171021 78%);
+    box-shadow:0 14px 28px rgba(0,0,0,0.55),0 0 24px -6px rgba(242,169,59,0.65),inset 0 1px 0 rgba(255,255,255,0.25); }
+  .loadout .hero-card .hero-portrait{ position:absolute; inset:6px 6px 44px; background:var(--hero-portrait) center bottom/contain no-repeat;
+    filter:drop-shadow(0 8px 10px rgba(0,0,0,0.6)); }
+  .loadout .hero-card .hero-plate{ position:absolute; left:0; right:0; bottom:0; padding:16px 6px 8px; text-align:center;
+    background:linear-gradient(180deg,transparent,rgba(5,3,10,0.92) 45%); }
+  .loadout .hero-card .hero-plate .hname{ font-size:13px; font-weight:800; letter-spacing:1.5px; color:#ffe2a8; text-shadow:0 0 10px rgba(242,169,59,0.6); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .loadout .hero-card .hero-plate .hclass{ margin-top:2px; font-size:8px; letter-spacing:1.6px; color:#f2c978; text-transform:uppercase; }
+  .loadout .hero-card .hero-lv{ position:absolute; top:8px; left:8px; padding:3px 8px; border-radius:999px; font-size:9px; font-weight:800; letter-spacing:1px;
+    color:#2a1a08; background:linear-gradient(180deg,#ffe2a8,#f2a93b); box-shadow:0 4px 10px rgba(0,0,0,0.45); }
+  .loadout .slot-cell{ position:absolute; width:88px; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .loadout .slot-cell.pos-weapon{ left:8px; top:20px; }
+  .loadout .slot-cell.pos-armor{ right:8px; top:20px; }
+  .loadout .slot-cell.pos-accessory{ left:8px; bottom:16px; }
+  .loadout .slot-cell.pos-talisman{ right:8px; bottom:16px; }
+  .loadout .hex-frame{ width:64px; height:64px; border-radius:50%; clip-path:none;
+    background:radial-gradient(80% 80% at 50% 25%,rgba(255,255,255,0.16),transparent 60%),rgba(10,7,16,0.88);
+    border:2px solid var(--rc,rgba(242,201,120,0.45));
+    box-shadow:0 8px 16px rgba(0,0,0,0.5),0 0 16px -2px var(--rc,transparent),inset 0 1px 0 rgba(255,255,255,0.22);
+    transition:transform .15s ease; }
+  .loadout .slot-cell:active .hex-frame{ transform:scale(0.93); }
+  .loadout .hex-frame .icon{ padding:9px; }
+  .loadout .slot-cell .name{ max-width:88px; font-size:9px; font-weight:700; }
+  .loadout .slot-cell .rarity-label{ max-width:88px; }
+  .loadout .slot-cell.empty .hex-frame{ border-style:dashed; opacity:0.75; }
   #screen-inventory .tabs{ padding-top:12px; }
   #screen-inventory .tab{ font-size:9px; padding:10px 15px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.12); }
   #screen-inventory .grid-wrap{ padding:10px 12px 84px; }
@@ -6600,20 +6629,33 @@
   // Lazy item icons: grid artwork (inventory/craft/shop/codex) only downloads
   // when its card scrolls near the viewport, instead of hundreds of icons
   // queueing at once and making the visible ones load slowly.
+  function loadLazyIcon(el){
+    const url = el.dataset.lazyBg || el.dataset.img;
+    if(url && !el.style.backgroundImage) el.style.backgroundImage = "url('" + url + "')";
+    if(lazyIconObserver) lazyIconObserver.unobserve(el);
+  }
   const lazyIconObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if(!entry.isIntersecting) return;
-      const el = entry.target;
-      const url = el.dataset.lazyBg || el.dataset.img;
-      if(url) el.style.backgroundImage = "url('" + url + "')";
-      lazyIconObserver.unobserve(el);
+    entries.forEach(entry => { if(entry.isIntersecting) loadLazyIcon(entry.target); });
+  }, { rootMargin: '320px 0px', threshold: 0 }) : null;
+  function sweepVisibleLazyIcons(root){
+    (root || document).querySelectorAll('[data-lazy-bg],[data-img]').forEach(el => {
+      if(el.style.backgroundImage) return;
+      const r = el.getBoundingClientRect();
+      if(r.width > 0 && r.bottom > -320 && r.top < window.innerHeight + 320) loadLazyIcon(el);
     });
-  }, { rootMargin: '260px' }) : null;
+  }
   function observeLazyIcons(root){
-    (root || document).querySelectorAll('[data-lazy-bg]').forEach(el => {
-      if(lazyIconObserver) lazyIconObserver.observe(el);
-      else el.style.backgroundImage = "url('" + el.dataset.lazyBg + "')";
+    const els = Array.from((root || document).querySelectorAll('[data-lazy-bg],[data-img]'));
+    els.forEach((el, i) => {
+      // Only the first screenful loads immediately so visible icons are not
+      // stuck behind dozens of off-screen downloads competing for bandwidth;
+      // the observer (320px ahead) + fallback sweeps fetch the rest on scroll.
+      if(i < 16 || el.classList.contains('equipped') || !lazyIconObserver) loadLazyIcon(el);
+      else lazyIconObserver.observe(el);
     });
+    // fallback sweeps in case the observer never fires for visible cards
+    setTimeout(() => sweepVisibleLazyIcons(root), 350);
+    setTimeout(() => sweepVisibleLazyIcons(root), 1200);
   }
   function copiesOwned(it){ return it.locked ? 0 : 1 + (it.extra || 0); }
   // perf: key->item index so craft/badge scans don't linear-search 195 weapons
@@ -11439,21 +11481,35 @@
     const talisman  = ITEMS.accessory.find(i => i.equipped && i.sub === 'Talisman');
     const accessory = ITEMS.accessory.find(i => i.equipped && i.sub !== 'Talisman');
 
-    function hexSlot(pos, label, it, statText){
+    function hexSlot(pos, label, it, statText, category){
       const cls = 'slot-cell pos-' + pos + (it ? ' rar-' + it.rarity : ' empty');
-      const frame = '<div class="hex-frame"><div class="icon"' + (it ? (' style="background-image:url(\'' + it.img + '\')"') : '') + '>' + (it ? '' : '—') + '</div></div>';
+      const frame = '<div class="hex-frame"><div class="icon"' + (it ? (' style="background-image:url(\'' + it.img + '\')"') : '') + '>' + (it ? '' : '+') + '</div></div>';
       const cap = it
         ? ('<div class="name">' + gearName(it) + '</div><div class="rarity-label">' + it.rarity.toUpperCase() + (statText ? ' · ' + statText : '') + '</div>' + ((pos === 'weapon' || pos === 'armor') ? affinityBadgeHtml(it) : ''))
         : '<div class="name">Empty</div>';
-      return '<div class="' + cls + '"><div class="slot-label">' + label + '</div>' + frame + cap + '</div>';
+      const data = it
+        ? (' data-key="' + it.key + '" data-category="' + category + '" data-name="' + gearName(it) + '" data-type="' + it.sub + '" data-rarity="' + it.rarity
+          + '" data-icon="' + it.icon + '" data-img="' + it.img + '" data-atk="' + it.atk + '" data-elem="' + it.elem
+          + '" data-desc="' + String(it.desc || '').replace(/"/g, '&quot;') + '"')
+        : (' data-empty-category="' + category + '"');
+      return '<div class="' + cls + '"' + data + '><div class="slot-label">' + label + '</div>' + frame + cap + '</div>';
     }
 
     panel.innerHTML =
-      '<div class="slot-cell pos-avatar"><div class="hex-frame avatar-hex">' + AVATAR_SVG + '</div></div>' +
-      hexSlot('weapon',    'Weapon',    weapon,    weapon ? ('ATK ' + weapon.atk) : '') +
-      hexSlot('armor',     'Armor',     armor,     armor ? armor.elem : '') +
-      hexSlot('talisman',  'Talisman',  talisman,  talisman ? talisman.elem : '') +
-      hexSlot('accessory', 'Accessory', accessory, accessory ? accessory.elem : '');
+      '<div class="hero-card"><div class="hero-portrait"></div><div class="hero-lv">LV ' + heroLevel + '</div>'
+      + '<div class="hero-plate"><div class="hname">' + heroDisplayName() + '</div><div class="hclass">' + heroDef().className + '</div></div></div>' +
+      hexSlot('weapon',    'Weapon',    weapon,    weapon ? ('ATK ' + weapon.atk) : '', 'weapon') +
+      hexSlot('armor',     'Armor',     armor,     armor ? armor.elem : '', 'armor') +
+      hexSlot('talisman',  'Talisman',  talisman,  talisman ? talisman.elem : '', 'accessory') +
+      hexSlot('accessory', 'Accessory', accessory, accessory ? accessory.elem : '', 'accessory');
+    // tap a circular slot: equipped opens its detail sheet, empty jumps to that tab
+    panel.querySelectorAll('.slot-cell').forEach(function(el){
+      el.addEventListener('click', function(){
+        if(el.dataset.key){ openItemSheet(el); return; }
+        const tab = document.querySelector('#inventoryTabs .tab[data-category="' + el.dataset.emptyCategory + '"]');
+        if(tab) tab.click();
+      });
+    });
   }
 
   // ---------- inventory grid: render items for the active category (WEAPONS/ARMOR/MATERIALS/POTIONS) ----------
@@ -11570,13 +11626,7 @@
 
     // apply artwork backgrounds: equipped loads now, the rest lazy-loads
     // as cards scroll near the viewport
-    grid.querySelectorAll('[data-img]').forEach(el=>{
-      if(el.classList.contains('equipped') || !lazyIconObserver){
-        el.style.backgroundImage = `url('${el.dataset.img}')`;
-      } else {
-        lazyIconObserver.observe(el);
-      }
-    });
+    observeLazyIcons(grid);
     // wire up detail sheet taps (empty slots aren't clickable)
     grid.querySelectorAll('.item:not(.item-empty)').forEach(item=>{
       item.addEventListener('click', ()=> openItemSheet(item));
