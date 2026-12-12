@@ -172,6 +172,20 @@
     animation: enterPulse 1.4s ease-in-out infinite;
   }
   @keyframes enterPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.05); } }
+  /* key-art loading screen */
+  #loadingScreen{ justify-content:flex-end; padding-bottom:64px; background:#0a0705; }
+  .loading-art{ position:absolute; inset:-4%; background:url('assets/loading_art.webp') center/cover no-repeat; animation:loadingKenBurns 18s ease-in-out infinite alternate; }
+  @keyframes loadingKenBurns{ 0%{ transform:scale(1) translateY(0); } 100%{ transform:scale(1.12) translateY(-2.5%); } }
+  .loading-shade{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(5,8,5,.25) 0%, transparent 30%, transparent 45%, rgba(5,6,4,.72) 72%, rgba(3,4,3,.94) 100%); pointer-events:none; }
+  #loadingScreen::before{ z-index:1; }
+  .loading-eyebrow{ color:#e8d9b0; text-shadow:0 2px 8px #000; }
+  .loading-logo{ font-size:34px; text-shadow:3px 3px 0 #000, 0 0 26px rgba(242,169,59,.45); }
+  .loading-tagline{ color:#f0e2c0; text-shadow:0 2px 8px #000; }
+  .loading-bar-wrap{ width:270px; margin-top:34px; }
+  .loading-bar-track{ height:12px; border-radius:99px; border:1px solid rgba(242,169,59,.65); background:rgba(0,0,0,.65); box-shadow:0 0 14px rgba(242,169,59,.35), inset 0 0 8px #000; }
+  .loading-bar-fill{ border-radius:99px; background:linear-gradient(90deg,#b45309,var(--amber),#ffe9a8); box-shadow:0 0 16px rgba(242,169,59,.85); }
+  .loading-tip{ color:#f5ead0; text-shadow:0 2px 6px #000; font-size:13px; }
+  .loading-enter-btn{ border-radius:99px; padding:15px 30px; box-shadow:0 3px 0 #000, 0 0 26px rgba(242,169,59,.75); }
 
   .pixel-frame{
     clip-path: polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));
@@ -2798,7 +2812,8 @@
 
   <!-- ================= LOADING SCREEN ================= -->
   <div id="loadingScreen">
-    <div class="loading-torch">🔥</div>
+    <div class="loading-art"></div>
+    <div class="loading-shade"></div>
     <div class="loading-eyebrow">Huntsman's Log</div>
     <div class="loading-logo">MONSTER<span class="accent">HUNT</span></div>
     <div class="loading-tagline">Hunt. Craft. Survive.</div>
@@ -2815,6 +2830,7 @@
   <script>
   window.addEventListener('DOMContentLoaded', function(){
     var ASSETS = [
+      "assets/loading_art.webp",
       "assets/accessory_hunters_ring.webp","assets/accessory_lucky_charm.webp","assets/accessory_void_amulet.webp",
       "assets/accessory_fire_common.webp","assets/accessory_fire_uncommon.webp","assets/accessory_fire_rare.webp",
       "assets/accessory_fire_epic.webp","assets/accessory_fire_legendary.webp",
@@ -2865,14 +2881,14 @@
       "assets/weapon_wind_uncommon.webp"
     ];
     var TIPS = [
-      "Sharpening your blade...",
-      "Tracking monster footprints...",
-      "Stoking the campfire...",
-      "Counting gold coins...",
-      "Brewing health potions...",
-      "Reading the Huntsman's Log...",
-      "Sorting gear by rarity...",
-      "Scouting the misty mountains..."
+      "💡 Dodge the telegraphed attack, strike while it is tired!",
+      "💡 Match your weapon element to the monster's weakness.",
+      "💡 Affinity weapons hit 10% harder in the right hands.",
+      "💡 Eat a meal before the hunt for bonus stats.",
+      "💡 Save your Ultimate for when the monster enrages.",
+      "💡 Craft gear from monster parts to grow stronger.",
+      "💡 A tired monster takes 1.5x damage — punish it!",
+      "💡 Sharpening your blade for the hunt..."
     ];
 
     var screenEl = document.getElementById('loadingScreen');
