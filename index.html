@@ -764,18 +764,28 @@
      Declared before attack/hit/defeat/victory so those still win. */
   .arena-hero.walking .arena-hero-sprite{
     background-image:var(--hero-walk-sheet);
-    background-size:600px 300px;
-    animation: heroWalkSheet 0.8s steps(1,end) infinite;
+    background-size:600px 600px;
+    animation: heroWalkSheet 0.72s steps(1,end) infinite;
   }
+  /* 16-frame walk (4x4): original poses + in-between blends, torso-aligned
+     so the body no longer sways/jumps between frames (Carter 2026-12-12) */
   @keyframes heroWalkSheet{
     0.0000%{ background-position: 0px 0px; }
-    12.5000%{ background-position: -150px 0px; }
-    25.0000%{ background-position: -300px 0px; }
-    37.5000%{ background-position: -450px 0px; }
-    50.0000%{ background-position: 0px -150px; }
-    62.5000%{ background-position: -150px -150px; }
-    75.0000%{ background-position: -300px -150px; }
-    87.5000%{ background-position: -450px -150px; }
+    6.2500%{ background-position: -150px 0px; }
+    12.5000%{ background-position: -300px 0px; }
+    18.7500%{ background-position: -450px 0px; }
+    25.0000%{ background-position: 0px -150px; }
+    31.2500%{ background-position: -150px -150px; }
+    37.5000%{ background-position: -300px -150px; }
+    43.7500%{ background-position: -450px -150px; }
+    50.0000%{ background-position: 0px -300px; }
+    56.2500%{ background-position: -150px -300px; }
+    62.5000%{ background-position: -300px -300px; }
+    68.7500%{ background-position: -450px -300px; }
+    75.0000%{ background-position: 0px -450px; }
+    81.2500%{ background-position: -150px -450px; }
+    87.5000%{ background-position: -300px -450px; }
+    93.7500%{ background-position: -450px -450px; }
   }
   /* attack = 12-frame realistic sheet (4x3), played once over the lunge */
   .arena-hero.attack-light .arena-hero-sprite,
@@ -864,10 +874,10 @@
   html[data-hero="barbarian"] .arena-hero.attack-light .arena-hero-sprite{ animation-duration:calc(0.60s * var(--spd, 1)); }
   html[data-hero="barbarian"] .arena-hero.attack-heavy .arena-hero-sprite{ animation-duration:calc(0.78s * var(--spd, 1)); }
   html[data-hero="barbarian"] .arena-hero.hero-hit .arena-hero-sprite{ animation-duration:calc(0.68s * var(--spd, 1)), calc(0.68s * var(--spd, 1)); }
-  html[data-hero="barbarian"] .arena-hero.walking .arena-hero-sprite{ animation-duration:0.95s; }
+  html[data-hero="barbarian"] .arena-hero.walking .arena-hero-sprite{ animation-duration:0.9s; }
   /* Huntress: twin daggers, quicker sheets + idle so she reads light/fast */
   html[data-hero="huntress"] .arena-hero-sprite{ animation-duration:1.35s; }
-  html[data-hero="huntress"] .arena-hero.walking .arena-hero-sprite{ animation-duration:0.68s; }
+  html[data-hero="huntress"] .arena-hero.walking .arena-hero-sprite{ animation-duration:0.62s; }
   html[data-hero="huntress"] .arena-hero.attack-light .arena-hero-sprite{ animation-duration:calc(0.42s * var(--spd, 1)); }
   html[data-hero="huntress"] .arena-hero.attack-heavy .arena-hero-sprite{ animation-duration:calc(0.58s * var(--spd, 1)); }
   html[data-hero="huntress"] .arena-hero.hero-hit .arena-hero-sprite{ animation-duration:calc(0.48s * var(--spd, 1)), calc(0.48s * var(--spd, 1)); }
@@ -3741,9 +3751,39 @@
   #searchOverlay{ position:absolute; inset:0; z-index:80; display:none; overflow:hidden;
     background:#060a08; cursor:pointer; }
   #searchOverlay.open{ display:block; }
-  #searchBg{ position:absolute; inset:-4%; background-size:cover; background-position:center;
-    filter:brightness(0.72) saturate(1.05); animation:searchPan 3.2s ease-out forwards; }
-  @keyframes searchPan{ from{ transform:scale(1.12) translateX(2.5%); } to{ transform:scale(1.04) translateX(-1.5%); } }
+  /* walk cycle, ground scroll and bob share --walk-dur so feet, ground and
+     body stay in sync (no foot-sliding); values differ per hero weight */
+  #searchOverlay{ --walk-dur:0.72s; --ground-scroll:65px; --bob:3px; }
+  html[data-hero="huntress"] #searchOverlay{ --walk-dur:0.62s; --ground-scroll:76px; --bob:3.5px; }
+  html[data-hero="barbarian"] #searchOverlay{ --walk-dur:0.9s; --ground-scroll:90px; --bob:2px; }
+  #searchBg{ position:absolute; inset:-6% -16%; background-size:cover; background-position:center;
+    filter:brightness(0.72) saturate(1.05); animation:searchPan 2.05s linear forwards; }
+  @keyframes searchPan{ from{ transform:scale(1.08) translateX(36px); } to{ transform:scale(1.08) translateX(-48px); } }
+  /* ground texture scrolling left at stride speed = hero really walks */
+  #searchGround{ position:absolute; left:0; right:0; bottom:0; height:27%; z-index:2; pointer-events:none;
+    background:
+      radial-gradient(46px 13px at 50% 50%, rgba(255,240,200,0.13), transparent 70%),
+      radial-gradient(30px 9px at 50% 50%, rgba(0,0,0,0.35), transparent 70%),
+      linear-gradient(180deg, transparent, rgba(0,0,0,0.55) 78%);
+    background-size:92px 44px, 64px 34px, 100% 100%;
+    background-position:0 82%, 30px 96%, 0 0;
+    animation:searchGroundScroll var(--walk-dur) linear infinite; }
+  @keyframes searchGroundScroll{
+    to{ background-position:calc(var(--ground-scroll) * -1) 82%,
+        calc(30px - var(--ground-scroll)) 96%, 0 0; } }
+  /* near foreground grass rushing past (faster parallax layer) */
+  #searchFore{ position:absolute; left:0; right:0; bottom:-14px; height:17%; z-index:6; pointer-events:none;
+    opacity:0.6; filter:blur(1.5px) brightness(0.4);
+    background:radial-gradient(60px 42px at 50% 100%, #16281a 62%, transparent 72%);
+    background-size:118px 100%; background-position:0 100%;
+    animation:searchForeScroll var(--walk-dur) linear infinite; }
+  @keyframes searchForeScroll{
+    to{ background-position:calc(var(--ground-scroll) * -1.55) 100%; } }
+  #searchOverlay.found #searchGround, #searchOverlay.found #searchFore,
+  #searchOverlay.found .search-bush, #searchOverlay.found #searchTracks,
+  #searchOverlay.found .search-dust, #searchOverlay.found #searchHeroShadow{
+    animation-play-state:paused; }
+  #searchOverlay.found .search-dust{ opacity:0; }
   #searchOverlay::after{ content:''; position:absolute; inset:0; pointer-events:none;
     background:linear-gradient(180deg,rgba(0,0,0,0.55),transparent 30%,transparent 58%,rgba(0,0,0,0.72)),
                radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,0.55)); }
@@ -3752,24 +3792,50 @@
     animation:searchFly 2.6s ease-in-out infinite alternate; }
   @keyframes searchFly{ from{ transform:translate(0,0); opacity:0.25; }
     50%{ opacity:1; } to{ transform:translate(26px,-34px); opacity:0.35; } }
-  .search-bush{ position:absolute; bottom:16%; z-index:4; font-size:64px; line-height:1;
+  .search-bush{ position:absolute; bottom:15%; z-index:4; font-size:64px; line-height:1;
     filter:brightness(0.55) drop-shadow(0 10px 14px rgba(0,0,0,0.7));
-    animation:searchRustle 0.5s ease-in-out infinite alternate; }
-  .search-bush.b1{ left:-14px; } .search-bush.b2{ right:-10px; animation-delay:0.22s; }
-  @keyframes searchRustle{ from{ transform:rotate(-2.5deg) translateY(0); }
-    to{ transform:rotate(2.5deg) translateY(-3px); } }
+    animation:searchBushPass 2.05s linear forwards; }
+  .search-bush.b1{ left:16%; } .search-bush.b2{ right:-16%; animation-delay:0.35s; }
+  @keyframes searchBushPass{ from{ transform:translateX(60px) rotate(-2deg); }
+    to{ transform:translateX(-300px) rotate(2deg); } }
   .search-track{ position:absolute; z-index:3; font-size:20px; opacity:0;
     filter:drop-shadow(0 3px 4px rgba(0,0,0,0.8)); animation:searchTrack 0.45s ease-out forwards; }
   @keyframes searchTrack{ from{ opacity:0; transform:scale(1.5) rotate(-14deg); }
     to{ opacity:0.85; transform:scale(1) rotate(-14deg); } }
   #searchHero{ position:absolute; left:8%; bottom:19%; width:150px; height:150px; z-index:5;
-    animation:searchWalkAcross 2.1s ease-in-out forwards;
+    animation:searchWalkAcross 2.05s linear forwards;
     filter:drop-shadow(0 14px 14px rgba(0,0,0,0.65)); }
-  @keyframes searchWalkAcross{ from{ transform:translateX(-70px); }
-    to{ transform:translateX(52px); } }
+  @keyframes searchWalkAcross{ from{ transform:translateX(-78px); }
+    to{ transform:translateX(50px); } }
   #searchHeroSprite{ width:150px; height:150px; background-image:var(--hero-walk-sheet);
-    background-size:600px 300px; background-repeat:no-repeat;
-    animation:heroWalkSheet 0.8s steps(1,end) infinite; }
+    background-size:600px 600px; background-repeat:no-repeat;
+    transform-origin:50% 97%;
+    animation:heroWalkSheet var(--walk-dur) steps(1,end) infinite,
+              searchBob calc(var(--walk-dur) / 2) ease-in-out infinite; }
+  /* two bobs per walk cycle: body rises on the passing step, settles on contact */
+  @keyframes searchBob{ 0%,100%{ transform:translateY(0) rotate(-0.6deg); }
+    50%{ transform:translateY(calc(var(--bob) * -1)) rotate(0.8deg); } }
+  #searchHeroShadow{ position:absolute; left:27px; bottom:1px; width:96px; height:15px;
+    border-radius:50%; background:radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,0.55), transparent 70%);
+    animation:searchShadow calc(var(--walk-dur) / 2) ease-in-out infinite; }
+  @keyframes searchShadow{ 0%,100%{ transform:scaleX(1); opacity:0.9; }
+    50%{ transform:scaleX(0.86); opacity:0.65; } }
+  /* dust puffs kicked back at each footfall (0% and 50% of the cycle) */
+  .search-dust{ position:absolute; bottom:3px; width:30px; height:15px; border-radius:50%;
+    background:radial-gradient(50% 50% at 50% 50%, rgba(216,190,150,0.5), transparent 70%);
+    opacity:0; pointer-events:none;
+    animation:searchDust var(--walk-dur) linear infinite; }
+  .search-dust.d1{ left:34px; } .search-dust.d2{ left:78px; }
+  @keyframes searchDust{
+    0%{ opacity:0.55; transform:translate(4px,0) scale(0.55); }
+    20%{ opacity:0; transform:translate(-30px,-9px) scale(1.6); }
+    50%{ opacity:0.55; transform:translate(4px,0) scale(0.55); }
+    70%{ opacity:0; transform:translate(-30px,-9px) scale(1.6); }
+    100%{ opacity:0; transform:translate(-30px,-9px) scale(1.6); } }
+  #searchTracks{ position:absolute; inset:0; z-index:3; pointer-events:none;
+    animation:searchTracksScroll 2.05s linear forwards; }
+  @keyframes searchTracksScroll{ from{ transform:translateX(30px); }
+    to{ transform:translateX(-88px); } }
   #searchOverlay.found #searchHero{ animation-play-state:paused; }
   #searchOverlay.found #searchHeroSprite{ background-image:var(--hero-idle-sheet);
     animation:heroIdleSheet 1.6s steps(1,end) infinite; }
@@ -6181,12 +6247,14 @@
   <!-- ---------- RANDOM HUNT: SEARCHING CINEMATIC ---------- -->
   <div id="searchOverlay" role="button" aria-label="Searching for a monster, tap to skip">
     <div id="searchBg"></div>
+    <div id="searchGround"></div>
     <div id="searchFireflies"></div>
     <div class="search-bush b1">🌿</div>
     <div class="search-bush b2">🌿</div>
     <div id="searchTracks"></div>
     <div id="searchEyes"><i></i><i></i></div>
-    <div id="searchHero"><div id="searchHeroSprite"></div></div>
+    <div id="searchHero"><div id="searchHeroShadow"></div><span class="search-dust d1"></span><span class="search-dust d2"></span><div id="searchHeroSprite"></div></div>
+    <div id="searchFore"></div>
     <div id="searchMonster"></div>
     <div id="searchText">Searching for monster<span class="dots"></span></div>
     <div id="searchBanner">
@@ -13322,9 +13390,10 @@
     }
     document.getElementById('searchFireflies').innerHTML = flies;
     let tracks = '';
+    const stepBeat = ({hunter:0.36, huntress:0.31, barbarian:0.45}[heroId] || 0.36);
     for(let i = 0; i < 5; i++){
-      tracks += '<span class="search-track" style="left:' + (16 + i * 11) + '%;bottom:'
-        + (17.5 - i * 0.7) + '%;animation-delay:' + (0.35 + i * 0.38).toFixed(2) + 's">👣</span>';
+      tracks += '<span class="search-track" style="left:' + (36 - i * 7) + '%;bottom:'
+        + (18.4 - i * 0.55) + '%;animation-delay:' + (0.3 + i * stepBeat).toFixed(2) + 's">👣</span>';
     }
     document.getElementById('searchTracks').innerHTML = tracks;
     overlay.classList.add('open');
