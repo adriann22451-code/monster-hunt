@@ -454,8 +454,8 @@
   .item .qty-badge{ position:absolute; bottom:22px; right:3px; font-family:'Press Start 2P', monospace; font-size:7px; color:var(--bone); background:rgba(0,0,0,0.75); border:1px solid var(--line); padding:2px 3px; }
   .item .equip-badge{ position:absolute; top:3px; right:3px; font-family:'Press Start 2P', monospace; font-size:6px; color:#1a1006; background:var(--amber); padding:2px 3px; }
   .affinity-badge{ display:inline-block; margin-top:3px; padding:2px 7px; border-radius:999px; font-size:9px; font-weight:700; letter-spacing:0.4px; color:#1a1006; background:linear-gradient(180deg,#ffe2a8,#f2a93b); box-shadow:0 0 10px -2px rgba(242,169,59,0.9); white-space:nowrap; }
-  .item .affinity-badge{ position:absolute; top:5px; left:3px; margin:0; padding:2px 3px; font-size:6px; font-family:'Press Start 2P', monospace; max-width:calc(100% - 24px); white-space:normal; line-height:1.5; z-index:3; }
-  .cg-card .affinity-badge{ font-size:8px; padding:2px 5px; }
+  .item .affinity-badge{ position:absolute; top:4px; left:4px; margin:0; padding:1px 4px; font-size:6px; font-family:'Press Start 2P', monospace; white-space:nowrap; line-height:1.4; z-index:3; }
+  .cg-card .affinity-badge{ font-size:7px; padding:1px 4px; }
   .loadout .affinity-badge{ font-size:7px; padding:1px 5px; }
   .hs-affinity{ margin-top:6px; font-size:11px; line-height:1.35; color:#ffd166; }
   .item .new-badge{ position:absolute; top:3px; left:3px; font-family:'Press Start 2P', monospace; font-size:6px; color:#1a1006; background:var(--amber); padding:2px 3px; }
@@ -5763,8 +5763,8 @@
     const types = heroDef().affinity || [];
     return types.indexOf(it.sub) !== -1;
   }
-  function affinityBadgeHtml(it){
-    return isAffinityWeapon(it) ? '<span class="affinity-badge">\u2605 AFFINITY +10% ATK</span>' : '';
+  function affinityBadgeHtml(it, short){
+    return isAffinityWeapon(it) ? '<span class="affinity-badge">' + (short ? '\u2605 +10%' : '\u2605 AFFINITY +10% ATK') + '</span>' : '';
   }
   function applyHeroVisuals(){
     const key = HEROES[heroId] ? heroId : 'hunter';
@@ -8303,7 +8303,7 @@
         + '" data-icon="' + it.icon + '" data-img="' + it.img + '" data-atk="' + it.atk + '" data-elem="' + it.elem
         + '" data-desc="' + it.desc.replace(/"/g, '&quot;') + '">'
         + duraHtml
-        + (category === 'weapon' ? affinityBadgeHtml(it) : '')
+        + (category === 'weapon' ? affinityBadgeHtml(it, true) : '')
         + (it.isNew ? '<span class="new-badge">NEW</span>' : '')
         + (it.equipped ? '<span class="equip-badge">E</span>' : '')
         + (it.favorite ? '<span class="fav-badge">⭐</span>' : '')
@@ -12104,7 +12104,7 @@
         + badge
         + '<div class="cg-icon" style="background-image:url(\'' + it.img + '\')"></div>'
         + '<div class="cg-name">' + it.name + '</div>'
-        + (info.recipe.category === 'weapon' ? affinityBadgeHtml(it) : '')
+        + (info.recipe.category === 'weapon' ? affinityBadgeHtml(it, true) : '')
         + (info.alreadyCrafted ? '' : '<div class="cg-prog"><i style="width:' + Math.round(info.progress * 100) + '%"></i></div>')
         + '</div>';
     });
@@ -12173,7 +12173,7 @@
     sheet.innerHTML = '<div class="cs-grab"></div>'
       + '<div class="cs-head"><div class="cs-icon" style="background-image:url(\'' + it.img + '\')"></div>'
       + '<div><div class="cs-name">' + it.name + '</div>'
-      + '<div class="cs-pill">' + it.rarity + ' \u00b7 ' + it.sub + (info.owned && info.repeatable ? ' \u00b7 x' + copiesOwned(it) : '') + '</div>' + (recipe.category === 'weapon' ? affinityBadgeHtml(it) : '') + '</div></div>'
+      + '<div class="cs-pill">' + it.rarity + ' \u00b7 ' + it.sub + (info.owned && info.repeatable ? ' \u00b7 x' + copiesOwned(it) : '') + '</div>' + (recipe.category === 'weapon' ? affinityBadgeHtml(it, true) : '') + '</div></div>'
       + (it.desc ? '<div class="cs-desc">' + it.desc + '</div>' : '')
       + (statsHtml ? '<div class="cs-sec">STATS</div><div class="cs-stats">' + statsHtml + '</div>' + vsHtml : '')
       + '<div class="cs-sec">MATERIALS</div>' + matsHtml + btn;
@@ -12654,7 +12654,7 @@
 
       html += '<div class="shop-card rar-' + it.rarity + '" data-key="' + it.key + '">'
         + '<div class="shop-icon" style="background-image:url(\'' + it.img + '\')"></div>'
-        + '<div class="shop-mid"><div class="shop-name">' + it.name + '</div><div class="shop-sub">' + subText + '</div>' + (currentShopCategory === 'weapon' ? affinityBadgeHtml(it) : '') + (qtyText ? '<div class="shop-qty">' + qtyText + '</div>' : '') + '</div>'
+        + '<div class="shop-mid"><div class="shop-name">' + it.name + '</div><div class="shop-sub">' + subText + '</div>' + (currentShopCategory === 'weapon' ? affinityBadgeHtml(it, true) : '') + (qtyText ? '<div class="shop-qty">' + qtyText + '</div>' : '') + '</div>'
         + btnHtml
         + '</div>';
     });
