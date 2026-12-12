@@ -5052,13 +5052,9 @@
     var fillEl = document.getElementById('loadingBarFill');
     var percentEl = document.getElementById('loadingPercent');
     var tipEl = document.getElementById('loadingTip');
-    var MUSIC_IDS = ['bgMusic']; // battle score is generated live (WebAudio), no file to preload
-    var musicEls = MUSIC_IDS.map(function(id){ return document.getElementById(id); }).filter(Boolean);
-
-    // Each music file counts as one more "asset" so the bar only reaches
-    // 100% once both tracks are actually ready to play instantly — no
-    // buffering hitch on first entry, and none when a hunt starts either.
-    var total = ASSETS.length + musicEls.length;
+    // Music + SFX are generated live with WebAudio — nothing to preload,
+    // and loading never waits on an external audio host.
+    var total = ASSETS.length;
     if(total === 0) total = 1;
     var loaded = 0;
     var readyForEntry = false;
@@ -5089,24 +5085,6 @@
       img.onload = onAssetDone;
       img.onerror = onAssetDone; // a missing/broken asset should never trap the player here
       img.src = src;
-    });
-
-    // Preload the music itself, not just images — this is what makes both
-    // the ambient theme and the battle theme play instantly the moment
-    // they're needed, instead of stalling on first use.
-    musicEls.forEach(function(el){
-      var settled = false;
-      function onSettled(){
-        if(settled) return;
-        settled = true;
-        onAssetDone();
-      }
-      el.addEventListener('canplaythrough', onSettled, { once:true });
-      el.addEventListener('error', onSettled, { once:true }); // offline/blocked host shouldn't trap loading either
-      el.preload = 'auto';
-      el.load();
-      // external host may be slow — don't hold the whole game hostage for it
-      setTimeout(onSettled, 2500);
     });
 
     function allReady(){
@@ -6030,19 +6008,9 @@
     </div>
   </div>
 
-  <!-- ---------- BACKGROUND MUSIC ----------
-       "Sirens in Darkness" by The Cynic Project (cynicmusic.com /
-       pixelsphere.org), CC0 but attribution requested — see credit line
-       in the Settings sheet below. Ethereal, pensive ambient pads + piano.
-       Plays everywhere except inside a hunt.
-       Source: https://opengameart.org/content/sirens-in-darkness -->
-  <audio id="bgMusic" loop preload="none">
-    <source src="https://opengameart.org/sites/default/files/012_Sirens_in_Darkness_0.mp3" type="audio/mpeg">
-  </audio>
-
-  <!-- Battle music is a live WebAudio score (see BattleScore in the script):
-       taiko drums, string ostinato, brass and choir that intensify as the
-       monster's HP drops. No audio file needed. -->
+  <!-- Music is an original adaptive orchestral score generated live with
+       WebAudio (menu / battle / boss / victory / defeat) — no audio file,
+       no external host, instant start. See GameAudio in the script. -->
 
   <!-- ---------- SETTINGS SHEET ---------- -->
   <div class="tut-overlay" id="chartsOverlay">
@@ -6097,7 +6065,7 @@
         <span class="settings-label">🎵 Music</span>
         <div class="toggle-switch" id="settingsMusicToggle"><div class="knob"></div></div>
       </div>
-      <div style="font-size:11px; color:var(--bone-dim); padding:0 0 8px; text-align:right;">Music: "Sirens in Darkness" by The Cynic Project (cynicmusic.com); battle score generated in-game</div>
+      <div style="font-size:11px; color:var(--bone-dim); padding:0 0 8px; text-align:right;">Music: original adaptive orchestral score generated in-game</div>
       <div class="settings-row" style="display:block;">
         <span class="settings-label">Menu Background</span>
         <div class="bg-picker" id="bgPicker"></div>
@@ -6288,7 +6256,7 @@
     // (the loot screen right after a win) still counts as "not combat" so
     // the ambient track is back by the time the player sees their spoils
     const nowInCombat = id === 'screen-combat';
-    if(nowInCombat !== wasInCombat && typeof window.setCombatMusic === 'function'){
+    if(typeof window.setCombatMusic === 'function'){
       window.setCombatMusic(nowInCombat);
     }
   }
@@ -6317,87 +6285,238 @@
   settingsSoundToggle.addEventListener('click', ()=> setSound(!soundOn));
   renderSoundState();
 
-  // ---------- background & battle music (persisted) ----------
-  // Browsers block audio.play() until a genuine user gesture. We expose one
-  // shared function so every entry point (the loading screen's tap-to-enter,
-  // the footer toggle, the settings toggle) all funnel through the same
-  // logic instead of relying on a single early document-level listener.
+  // ---------- original adaptive orchestral audio (WebAudio) ----------
+  // One shared engine for music + SFX: generated impulse reverb, gentle
+  // compression and separate music/SFX buses keep everything in the same
+  // fantasy hall instead of harsh 8-bit square waves. No audio files, so
+  // menu music starts instantly and never waits on an external host.
+  let musicOn = localStorage.getItem('pixelhunt_music') !== 'off';
+  let inCombatMusic = false;
+  const GameAudio = (function(){
+    let ctx = null, master = null, musicBus = null, sfxBus = null;
+    let reverb = null, musicTimer = null, musicStep = 0, nextStepT = 0;
+    let musicPlaying = false, musicMode = 'menu', pendingMode = null;
+    let noiseBuffer = null;
 
-  // ---------- adaptive battle score (WebAudio, generated live) ----------
-  // 140 BPM D-minor war drums + string ostinato + brass stabs + choir pads.
-  // Intensity follows the fight: it thickens as the monster's HP falls and
-  // goes full tilt when the monster enrages. No audio file, loops forever
-  // without an obvious seam, and stops cleanly when the hunt ends.
-  const BattleScore = (function(){
-    let ctx = null, master = null, timer = null, step = 0, nextT = 0, playing = false;
-    const BPM = 140, STEP = 60 / BPM / 4; // 16th note
-    // chord roots (Hz) Dm - Bb - F - A, with minor/major colour per chord
-    const CHORDS = [
-      { root: 73.42, notes: [293.66, 349.23, 440.00] },   // Dm
-      { root: 58.27, notes: [233.08, 293.66, 349.23] },   // Bb
-      { root: 87.31, notes: [349.23, 440.00, 523.25] },   // F
-      { root: 55.00, notes: [220.00, 277.18, 329.63] }    // A
-    ];
-    const OST = [0, 0, 2, 0, 1, 0, 2, 1, 0, 0, 2, 0, 1, 2, 1, 2]; // chord-tone pattern
+    function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
     function ensure(){
       if(ctx) return true;
       const AC = window.AudioContext || window.webkitAudioContext;
       if(!AC) return false;
       ctx = new AC();
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -18; comp.ratio.value = 6;
-      master = ctx.createGain(); master.gain.value = 0;
-      // cheap echo for space
-      const delay = ctx.createDelay(1); delay.delayTime.value = STEP * 3;
-      const fb = ctx.createGain(); fb.gain.value = 0.32;
-      const wet = ctx.createGain(); wet.gain.value = 0.18;
+      comp.threshold.value = -16; comp.knee.value = 18;
+      comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.24;
+      master = ctx.createGain(); master.gain.value = 0.92;
       master.connect(comp); comp.connect(ctx.destination);
-      master.connect(delay); delay.connect(fb); fb.connect(delay);
-      delay.connect(wet); wet.connect(comp);
+
+      musicBus = ctx.createGain(); musicBus.gain.value = 0;
+      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.88;
+      musicBus.connect(master); sfxBus.connect(master);
+
+      // Small stone-hall reverb generated from decaying stereo noise.
+      reverb = ctx.createConvolver();
+      const len = Math.floor(ctx.sampleRate * 2.7);
+      const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
+      for(let ch = 0; ch < 2; ch++){
+        const d = impulse.getChannelData(ch);
+        for(let i = 0; i < len; i++){
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+        }
+      }
+      reverb.buffer = impulse;
+      const reverbGain = ctx.createGain(); reverbGain.gain.value = 0.34;
+      reverb.connect(reverbGain); reverbGain.connect(master);
       return true;
     }
-    function noiseBuf(){
-      if(noiseBuf.buf) return noiseBuf.buf;
-      const b = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
-      const d = b.getChannelData(0);
-      for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      return noiseBuf.buf = b;
+    function resume(){
+      if(!ensure()) return false;
+      if(ctx.state === 'suspended') ctx.resume();
+      return true;
     }
-    function drum(t, vel, deep){
+    function destination(bus, pan, wet){
+      let out = bus === 'music' ? musicBus : sfxBus;
+      if(pan && ctx.createStereoPanner){
+        const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.7, Math.min(0.7, pan));
+        p.connect(out); out = p;
+      }
+      if(wet > 0){
+        const send = ctx.createGain(); send.gain.value = wet;
+        out.connect(send); send.connect(reverb);
+      }
+      return out;
+    }
+    function envelope(gain, t, dur, vel, attack){
+      const a = Math.min(attack == null ? 0.012 : attack, Math.max(0.004, dur * 0.45));
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vel), t + a);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a + 0.03, dur));
+    }
+    function osc(freq, t, dur, vel, opts){
+      opts = opts || {};
       const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(deep ? 130 : 165, t);
-      o.frequency.exponentialRampToValueAtTime(42, t + 0.22);
-      g.gain.setValueAtTime(vel, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
-      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.32);
-      const n = ctx.createBufferSource(); n.buffer = noiseBuf();
-      const nf = ctx.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 900;
-      const ng = ctx.createGain();
-      ng.gain.setValueAtTime(vel * 0.5, t);
-      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-      n.connect(nf); nf.connect(ng); ng.connect(master); n.start(t); n.stop(t + 0.1);
+      o.type = opts.type || 'sine';
+      o.frequency.setValueAtTime(Math.max(20, freq), t);
+      if(opts.endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(20, opts.endFreq), t + dur);
+      if(opts.detune) o.detune.value = opts.detune;
+      let node = o;
+      if(opts.cutoff){
+        const f = ctx.createBiquadFilter();
+        f.type = opts.filterType || 'lowpass'; f.Q.value = opts.q == null ? 0.7 : opts.q;
+        f.frequency.setValueAtTime(opts.cutoff, t);
+        if(opts.cutoffEnd) f.frequency.exponentialRampToValueAtTime(Math.max(40, opts.cutoffEnd), t + dur);
+        o.connect(f); node = f;
+      }
+      if(opts.vibrato){
+        const lfo = ctx.createOscillator(), lg = ctx.createGain();
+        lfo.type = 'sine'; lfo.frequency.value = opts.vibratoRate || 5.2;
+        lg.gain.setValueAtTime(0, t);
+        lg.gain.linearRampToValueAtTime(opts.vibrato, t + Math.min(0.35, dur * 0.5));
+        lfo.connect(lg); lg.connect(o.detune);
+        lfo.start(t); lfo.stop(t + dur + 0.05);
+      }
+      envelope(g, t, dur, vel, opts.attack);
+      node.connect(g); g.connect(destination(opts.bus, opts.pan, opts.wet == null ? 0.16 : opts.wet));
+      o.start(t); o.stop(t + dur + 0.08);
+      return o;
     }
-    function shaker(t, vel){
-      const n = ctx.createBufferSource(); n.buffer = noiseBuf();
-      const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6500;
+    function noise(t, dur, vel, opts){
+      opts = opts || {};
+      if(!noiseBuffer){
+        noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 1.2, ctx.sampleRate);
+        const d = noiseBuffer.getChannelData(0);
+        let last = 0;
+        for(let i = 0; i < d.length; i++){
+          const white = Math.random() * 2 - 1;
+          last = last * 0.72 + white * 0.28; // soften the hiss
+          d[i] = last * 1.7;
+        }
+      }
+      const src = ctx.createBufferSource(); src.buffer = noiseBuffer; src.loop = true;
+      src.playbackRate.value = opts.rate || 1;
+      const f = ctx.createBiquadFilter();
+      f.type = opts.filterType || 'lowpass'; f.Q.value = opts.q == null ? 0.7 : opts.q;
+      f.frequency.setValueAtTime(opts.from || 1200, t);
+      f.frequency.exponentialRampToValueAtTime(Math.max(35, opts.to || opts.from || 1200), t + dur);
       const g = ctx.createGain();
-      g.gain.setValueAtTime(vel, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-      n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + 0.06);
+      envelope(g, t, dur, vel, opts.attack == null ? Math.min(0.025, dur * 0.25) : opts.attack);
+      src.connect(f); f.connect(g);
+      g.connect(destination(opts.bus, opts.pan, opts.wet == null ? 0.12 : opts.wet));
+      src.start(t, Math.random() * 0.7); src.stop(t + dur + 0.05);
     }
-    function tone(freq, t, dur, vel, type, cutoff, attack){
-      const o = ctx.createOscillator(), o2 = ctx.createOscillator();
-      const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff;
-      const g = ctx.createGain();
-      o.type = type; o.frequency.value = freq;
-      o2.type = type; o2.frequency.value = freq; o2.detune.value = 7;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(vel, t + (attack || 0.01));
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(f); o2.connect(f); f.connect(g); g.connect(master);
-      o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+
+    // ---- instruments (all synthesized, voiced like an orchestra) ----
+    function pluck(freq, t, dur, vel, bus, pan){
+      osc(freq, t, dur, vel, { type:'triangle', cutoff:3400, attack:0.004, bus:bus, pan:pan, wet:0.28 });
+      osc(freq * 2, t, dur * 0.55, vel * 0.34, { type:'sine', attack:0.003, bus:bus, pan:pan, wet:0.22 });
+      osc(freq * 3.01, t, dur * 0.3, vel * 0.12, { type:'sine', attack:0.002, bus:bus, pan:pan, wet:0.18 });
     }
+    function bell(freq, t, dur, vel, bus, pan){
+      [[1,1],[2.02,0.42],[2.94,0.22],[4.18,0.1]].forEach(function(p){
+        osc(freq * p[0], t, dur * (p[0] === 1 ? 1 : 0.62), vel * p[1],
+          { type:'sine', attack:0.003, bus:bus, pan:pan, wet:0.42 });
+      });
+    }
+    function strings(freq, t, dur, vel, bus, pan, voices){
+      (voices === 2 ? [-6, 6] : [-7, 0, 7]).forEach(function(det){
+        osc(freq, t, dur, vel * 0.42, {
+          type:'sawtooth', detune:det, cutoff:Math.min(3200, freq * 5 + 750),
+          attack:Math.min(0.28, dur * 0.32), vibrato:5, bus:bus, pan:pan, wet:0.34
+        });
+      });
+    }
+    function brass(freq, t, dur, vel, bus, pan){
+      osc(freq, t, dur, vel, {
+        type:'sawtooth', cutoff:620, cutoffEnd:Math.min(2600, freq * 4 + 700),
+        attack:Math.min(0.09, dur * 0.25), vibrato:4, bus:bus, pan:pan, wet:0.3
+      });
+      osc(freq / 2, t, dur, vel * 0.34, {
+        type:'triangle', cutoff:700, attack:Math.min(0.07, dur * 0.2), bus:bus, pan:pan, wet:0.2
+      });
+    }
+    function choir(freq, t, dur, vel, bus, pan){
+      osc(freq, t, dur, vel, {
+        type:'triangle', cutoff:1500, attack:Math.min(0.45, dur * 0.4),
+        vibrato:7, vibratoRate:4.6, bus:bus, pan:pan, wet:0.5
+      });
+      osc(freq * 2, t, dur, vel * 0.28, {
+        type:'sine', attack:Math.min(0.5, dur * 0.42), vibrato:6, bus:bus, pan:pan, wet:0.5
+      });
+    }
+    function flute(freq, t, dur, vel, bus, pan){
+      osc(freq, t, dur, vel, {
+        type:'sine', attack:Math.min(0.12, dur * 0.3), vibrato:9, vibratoRate:5.4,
+        bus:bus, pan:pan, wet:0.38
+      });
+      osc(freq * 2, t, dur, vel * 0.16, { type:'triangle', attack:0.08, bus:bus, pan:pan, wet:0.3 });
+      noise(t, Math.min(dur, 0.5), vel * 0.16,
+        { filterType:'bandpass', from:freq * 2, to:freq * 2.4, q:2.2, attack:0.08, bus:bus, pan:pan, wet:0.2 });
+    }
+    function bass(freq, t, dur, vel, bus){
+      osc(freq, t, dur, vel, { type:'sine', attack:0.015, bus:bus, wet:0.08 });
+      osc(freq, t, dur, vel * 0.5, { type:'sawtooth', cutoff:430, attack:0.02, bus:bus, wet:0.1 });
+    }
+    function drum(t, vel, deep, bus){
+      osc(deep ? 118 : 148, t, 0.34, vel, {
+        type:'sine', endFreq:deep ? 40 : 52, attack:0.004, bus:bus, wet:0.14
+      });
+      noise(t, 0.11, vel * 0.42, { filterType:'lowpass', from:950, to:220, attack:0.003, bus:bus, wet:0.08 });
+    }
+    function shaker(t, vel, bus){
+      noise(t, 0.055, vel, { filterType:'highpass', from:6200, to:7600, attack:0.006, bus:bus, wet:0.05 });
+    }
+    function cymbal(t, vel, bus){
+      noise(t, 1.15, vel, { filterType:'highpass', from:5200, to:8600, attack:0.004, bus:bus, wet:0.36 });
+      bell(3136, t, 0.8, vel * 0.35, bus, 0.18);
+    }
+
+    // ---- compositions: one heroic D-centred theme, four moods ----
+    const MODES = {
+      menu: {
+        bpm:84, vol:0.34,
+        chords:[
+          { bass:38, notes:[50,54,57,62] }, { bass:35, notes:[47,50,54,59] },
+          { bass:43, notes:[55,59,62,67] }, { bass:33, notes:[45,49,52,57] }
+        ],
+        melody:{0:[74,6],8:[73,4],12:[71,4],16:[69,6],24:[71,4],28:[73,4],
+                32:[74,6],40:[71,4],44:[69,4],48:[69,6],56:[73,4],60:[76,4]}
+      },
+      battle: {
+        bpm:132, vol:0.42,
+        chords:[
+          { bass:38, notes:[50,53,57,62] }, { bass:34, notes:[46,50,53,58] },
+          { bass:41, notes:[53,57,60,65] }, { bass:33, notes:[45,49,52,57] }
+        ],
+        melody:{0:[74,5],6:[77,4],12:[76,4],16:[70,5],22:[74,4],28:[72,4],
+                32:[77,5],38:[81,4],44:[79,4],48:[69,5],54:[73,4],60:[76,4]}
+      },
+      boss: {
+        bpm:148, vol:0.46,
+        chords:[
+          { bass:38, notes:[50,53,57,62] }, { bass:39, notes:[51,55,58,63] },
+          { bass:34, notes:[46,50,53,58] }, { bass:33, notes:[45,49,52,57] }
+        ],
+        melody:{0:[74,4],4:[75,3],8:[74,4],12:[73,4],16:[75,5],22:[74,4],28:[70,4],
+                32:[70,4],36:[74,4],40:[77,4],44:[75,4],48:[69,4],52:[73,4],56:[76,4],60:[81,4]}
+      },
+      victory: {
+        bpm:96, vol:0.38,
+        chords:[
+          { bass:38, notes:[50,54,57,62] }, { bass:43, notes:[55,59,62,67] },
+          { bass:38, notes:[50,54,57,62] }, { bass:33, notes:[45,49,52,57] }
+        ],
+        melody:{0:[74,4],4:[78,4],8:[81,4],12:[86,8],24:[83,4],28:[81,4],
+                32:[81,4],36:[79,4],40:[78,4],44:[76,4],48:[78,4],52:[76,4],56:[74,8]}
+      },
+      defeat: {
+        bpm:66, vol:0.3,
+        chords:[
+          { bass:38, notes:[50,53,57,62] }, { bass:34, notes:[46,50,53,58] },
+          { bass:36, notes:[48,51,55,60] }, { bass:33, notes:[45,49,52,57] }
+        ],
+        melody:{0:[62,12],16:[60,12],32:[58,12],48:[57,14]}
+      }
+    };
     function intensity(){
       const fill = document.getElementById('monsterHpFill');
       const pct = fill ? parseFloat(fill.style.width) : 100;
@@ -6406,110 +6525,215 @@
       if(pct <= 60) return 1;
       return 0;
     }
-    function scheduleStep(s16, t){
-      const bar = Math.floor(s16 / 16) % 4, st = s16 % 16;
-      const ch = CHORDS[bar], inten = intensity();
-      // taiko pattern: heartbeat at low intensity, war drums when it heats up
-      if(st === 0) drum(t, 0.95, true);
-      if(st === 8) drum(t, 0.8, true);
-      if(inten >= 1 && (st === 6 || st === 14)) drum(t, 0.55, false);
-      if(inten >= 2 && (st === 3 || st === 11)) drum(t, 0.6, false);
-      if(st % 2 === 0) shaker(t, inten >= 1 ? 0.10 : 0.06);
-      if(inten >= 2 && st % 2 === 1) shaker(t, 0.05);
-      // low string ostinato, always driving
-      const note = ch.notes[OST[st]] / 2;
-      tone(note, t, STEP * 0.95, 0.16, 'sawtooth', 1500);
-      if(inten >= 2) tone(note * 2, t, STEP * 0.9, 0.07, 'sawtooth', 2600);
-      // bass root on the beat
-      if(st === 0 || st === 8) tone(ch.root, t, STEP * 7, 0.30, 'triangle', 500);
-      // choir pad each bar
-      if(st === 0) ch.notes.forEach(n => tone(n, t, STEP * 16, inten >= 1 ? 0.055 : 0.04, 'triangle', 1200, 0.4));
-      // brass stab answering the drums
-      if(inten >= 1 && (st === 4 || st === 12)) ch.notes.forEach(n => tone(n, t, STEP * 3, 0.075, 'sawtooth', 950, 0.03));
-      // war bell on the turnaround
-      if(bar === 3 && st === 12) tone(1174.66, t, 0.7, 0.06, 'sine', 4000);
+    function desiredMode(){
+      try{
+        const victory = document.getElementById('victoryOverlay');
+        const defeat = document.getElementById('defeatOverlay');
+        const reward = document.getElementById('screen-reward');
+        if(victory && victory.classList.contains('show')) return 'victory';
+        if(defeat && defeat.classList.contains('show')) return 'defeat';
+        if(!inCombatMusic) return reward && reward.classList.contains('active') ? 'victory' : 'menu';
+        const tier = (typeof currentMonster !== 'undefined' && currentMonster) ? currentMonster.tier : '';
+        const towerFloor = (typeof towerRun !== 'undefined' && towerRun) ? towerRun.floor : 0;
+        const eventBoss = typeof eventFight !== 'undefined' && eventFight;
+        if(eventBoss || tier === 'A' || tier === 'S' || towerFloor >= 10) return 'boss';
+        return 'battle';
+      }catch(e){ return inCombatMusic ? 'battle' : 'menu'; }
     }
-    function tick(){
-      while(nextT < ctx.currentTime + 0.14){
-        scheduleStep(step, nextT);
-        step++; nextT += STEP;
+    function scheduleStep(step, t){
+      const cfg = MODES[musicMode], stepDur = 60 / cfg.bpm / 4;
+      const bar = Math.floor(step / 16) % 4, st = step % 16;
+      const chord = cfg.chords[bar], inten = musicMode === 'boss' ? Math.max(1, intensity()) : intensity();
+      const mel = cfg.melody[step % 64];
+
+      if(st === 0){
+        chord.notes.forEach(function(n, i){
+          const pan = [-0.32,-0.12,0.12,0.32][i];
+          if(musicMode === 'menu' || musicMode === 'victory' || musicMode === 'defeat')
+            strings(midiHz(n), t, stepDur * 16.5, musicMode === 'defeat' ? 0.038 : 0.03, 'music', pan);
+          if(musicMode !== 'menu')
+            choir(midiHz(n + 12), t, stepDur * 16.5, musicMode === 'boss' ? 0.034 : 0.024, 'music', pan);
+        });
+        if(musicMode === 'victory' && bar === 0) cymbal(t, 0.035, 'music');
+        if(musicMode === 'boss' && (bar === 0 || bar === 2)) bell(midiHz(86), t, 1.5, 0.035, 'music', 0.2);
+      }
+      if(st === 0 || st === 8) bass(midiHz(chord.bass), t, stepDur * 7.2,
+        musicMode === 'menu' ? 0.11 : 0.16, 'music');
+
+      if(musicMode === 'menu' || musicMode === 'victory'){
+        if(st % 2 === 0){
+          const arp = [0,1,2,3,2,1,2,3][st / 2];
+          pluck(midiHz(chord.notes[arp] + 12), t, stepDur * 3.4, 0.052, 'music', arp % 2 ? 0.18 : -0.18);
+        }
+        if(musicMode === 'menu'){
+          if(st === 0 || st === 8) drum(t, 0.16, true, 'music');
+          if(st === 4 || st === 12) shaker(t, 0.018, 'music');
+          if(mel) flute(midiHz(mel[0]), t, stepDur * mel[1] * 1.08, 0.075, 'music', 0.08);
+        } else {
+          if(st % 4 === 0) drum(t, st === 0 ? 0.34 : 0.22, st === 0, 'music');
+          if(st === 4 || st === 12) shaker(t, 0.026, 'music');
+          if(mel) brass(midiHz(mel[0]), t, stepDur * mel[1] * 1.05, 0.07, 'music', 0);
+        }
+      } else if(musicMode === 'defeat'){
+        if(st === 0) drum(t, 0.22, true, 'music');
+        if(st === 0 || st === 10) pluck(midiHz(chord.notes[st === 0 ? 1 : 2] + 12), t, stepDur * 5, 0.04, 'music', -0.12);
+        if(mel) strings(midiHz(mel[0]), t, stepDur * mel[1] * 1.08, 0.075, 'music', 0);
+      } else {
+        // Driving low-string ostinato; boss/enrage fills every 16th.
+        const dense = musicMode === 'boss' || inten >= 2;
+        if(dense || st % 2 === 0){
+          const pattern = [0,0,2,0,1,0,2,1,0,0,2,0,1,2,1,2];
+          strings(midiHz(chord.notes[pattern[st]] - 12), t, stepDur * 0.96,
+            dense ? 0.052 : 0.07, 'music', st % 4 === 0 ? -0.14 : 0.1, 2);
+        }
+        if(st === 0) drum(t, musicMode === 'boss' ? 0.62 : 0.52, true, 'music');
+        if(st === 8) drum(t, 0.44, true, 'music');
+        if(inten >= 1 && (st === 6 || st === 14)) drum(t, 0.3, false, 'music');
+        if(musicMode === 'boss' && (st === 3 || st === 11)) drum(t, 0.34, false, 'music');
+        if(st % 2 === 0) shaker(t, inten >= 1 ? 0.032 : 0.022, 'music');
+        if(inten >= 2 && st % 2 === 1) shaker(t, 0.018, 'music');
+        if(inten >= 1 && (st === 4 || st === 12)){
+          chord.notes.slice(0, 3).forEach(function(n, i){
+            brass(midiHz(n), t, stepDur * 2.8, 0.034, 'music', [-0.2,0,0.2][i]);
+          });
+        }
+        if(musicMode === 'boss' && [0,3,6,8,11,14].indexOf(st) > -1)
+          brass(midiHz(chord.bass + 12), t, stepDur * 1.7, 0.055, 'music', -0.08);
+        if(mel) brass(midiHz(mel[0]), t, stepDur * mel[1] * 1.04,
+          musicMode === 'boss' ? 0.068 : 0.055, 'music', 0.06);
       }
     }
+    function tick(){
+      if(!musicPlaying) return;
+      const want = desiredMode(); // victory/defeat overlays appear mid-combat
+      if(want !== musicMode) pendingMode = want;
+      while(nextStepT < ctx.currentTime + 0.18){
+        if(pendingMode && pendingMode !== musicMode && musicStep % 4 === 0){
+          musicMode = pendingMode; pendingMode = null; musicStep = 0;
+          musicBus.gain.setTargetAtTime(MODES[musicMode].vol, ctx.currentTime, 0.28);
+        }
+        scheduleStep(musicStep, nextStepT);
+        nextStepT += 60 / MODES[musicMode].bpm / 4;
+        musicStep++;
+      }
+    }
+    function startMusic(){
+      if(!musicOn || !resume()) return;
+      pendingMode = desiredMode();
+      if(musicPlaying) return;
+      musicMode = pendingMode; pendingMode = null;
+      musicPlaying = true; musicStep = 0; nextStepT = ctx.currentTime + 0.07;
+      musicBus.gain.cancelScheduledValues(ctx.currentTime);
+      musicBus.gain.setValueAtTime(0.0001, ctx.currentTime);
+      musicBus.gain.exponentialRampToValueAtTime(MODES[musicMode].vol, ctx.currentTime + 0.9);
+      musicTimer = setInterval(tick, 45); tick();
+    }
+    function stopMusic(){
+      musicPlaying = false; pendingMode = null;
+      if(musicTimer) clearInterval(musicTimer);
+      musicTimer = null;
+      if(ctx && musicBus) musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.16);
+    }
+    document.addEventListener('visibilitychange', function(){
+      if(!ctx) return;
+      if(document.hidden){ if(ctx.state === 'running') ctx.suspend(); }
+      else if(musicPlaying || soundOn){ ctx.resume(); }
+    });
+
     return {
-      start(){
-        if(playing || !ensure()) return;
-        if(ctx.state === 'suspended') ctx.resume();
-        playing = true; step = 0; nextT = ctx.currentTime + 0.06;
-        master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setTargetAtTime(0.5, ctx.currentTime, 0.35);
-        timer = setInterval(tick, 40); tick();
+      ensure:resume,
+      ctx:function(){ return resume() ? ctx : null; },
+      now:function(){ return ctx ? ctx.currentTime : 0; },
+      state:function(){ return { mode:musicMode, pending:pendingMode, playing:musicPlaying,
+        ctxState:ctx ? ctx.state : 'none', step:musicStep }; },
+      startMusic:startMusic,
+      stopMusic:stopMusic,
+      refreshMusic:function(){ if(musicOn) startMusic(); else stopMusic(); },
+      // SFX primitives, routed through the warm hall.
+      tone:function(freq, dur, type, t, peak){
+        if(!resume()) return;
+        if(type === 'square'){
+          osc(freq, t, dur, peak, { type:'triangle', cutoff:2200, attack:0.005, wet:0.2 });
+          osc(freq * 3, t, dur * 0.55, peak * 0.16, { type:'sine', attack:0.004, wet:0.16 });
+        } else if(type === 'sawtooth'){
+          osc(freq, t, dur, peak, { type:'sawtooth', cutoff:1500, attack:0.008, wet:0.22 });
+        } else {
+          osc(freq, t, dur, peak, { type:type || 'triangle', cutoff:3600, attack:0.006, wet:0.24 });
+        }
       },
-      stop(){
-        if(!playing) return;
-        playing = false;
-        if(timer) clearInterval(timer); timer = null;
-        if(master && ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.18);
+      noise:function(dur, filterType, from, to, t, peak){
+        if(!resume()) return;
+        noise(t, dur, peak, { filterType:filterType, from:from, to:to,
+          q:filterType === 'bandpass' ? 0.9 : 0.6, wet:0.16 });
+      },
+      sweep:function(from, to, dur, type, t, peak){
+        if(!resume()) return;
+        osc(from, t, dur, peak, { type:type === 'square' ? 'triangle' : (type || 'sine'),
+          endFreq:to, cutoff:type === 'sawtooth' ? 1700 : 3800, attack:0.018, wet:0.24 });
+      },
+      pluck:function(freq,t,dur,vel){ if(resume()) pluck(freq,t,dur,vel,'sfx',0); },
+      bell:function(freq,t,dur,vel){ if(resume()) bell(freq,t,dur,vel,'sfx',0); },
+      brass:function(freq,t,dur,vel){ if(resume()) brass(freq,t,dur,vel,'sfx',0); },
+      strings:function(freq,t,dur,vel){ if(resume()) strings(freq,t,dur,vel,'sfx',0); },
+      choir:function(freq,t,dur,vel){ if(resume()) choir(freq,t,dur,vel,'sfx',0); },
+      drum:function(t,vel,deep){ if(resume()) drum(t,vel,deep,'sfx'); },
+      cymbal:function(t,vel){ if(resume()) cymbal(t,vel,'sfx'); },
+      coin:function(t){
+        if(!resume()) return;
+        [2093,2637,3136].forEach(function(f,i){ bell(f, t + i * 0.045, 0.34, 0.055, 'sfx', i % 2 ? 0.16 : -0.12); });
+        noise(t, 0.09, 0.035, { filterType:'bandpass', from:3600, to:5200, q:1.4, attack:0.004, wet:0.1 });
+      },
+      anvil:function(t, step){
+        if(!resume()) return;
+        const base = 1046 * Math.pow(1.059, Math.min(6, step || 0));
+        [1,1.51,2.09,2.94].forEach(function(p,i){
+          osc(base * p, t, 0.5 - i * 0.07, 0.11 / (i + 1), { type:'sine', attack:0.002, wet:0.34 });
+        });
+        noise(t, 0.07, 0.11, { filterType:'bandpass', from:2800, to:900, q:1.1, attack:0.002, wet:0.14 });
+        drum(t, 0.16, false, 'sfx');
+      },
+      roar:function(t){
+        if(!resume()) return;
+        [58,87,116].forEach(function(f,i){
+          osc(f, t + i * 0.035, 0.78, 0.13 - i * 0.025, {
+            type:'sawtooth', endFreq:f * 0.72, cutoff:520, cutoffEnd:260,
+            attack:0.07, vibrato:18, vibratoRate:11, wet:0.3
+          });
+        });
+        noise(t + 0.03, 0.72, 0.09, { filterType:'bandpass', from:430, to:180, q:1.3, attack:0.09, wet:0.26 });
+        drum(t + 0.08, 0.2, true, 'sfx');
       }
     };
   })();
+  window.GameAudio = GameAudio;
 
-  let musicOn = localStorage.getItem('pixelhunt_music') !== 'off';
-  const bgMusic = document.getElementById('bgMusic');
   const musicToggleBtn = document.getElementById('musicToggleBtn');
   const settingsMusicToggle = document.getElementById('settingsMusicToggle');
-  bgMusic.volume = 0.32;
-  let inCombatMusic = false; // battle = generated score, elsewhere = ambient track
   function renderMusicState(){
     if(musicToggleBtn){ musicToggleBtn.textContent = '🎵'; musicToggleBtn.style.opacity = musicOn ? '1' : '0.4'; }
     settingsMusicToggle.classList.toggle('on', musicOn);
   }
-  function playSafe(el){
-    const p = el.play();
-    if(p && p.catch) p.catch(function(err){ console.warn('bgMusic play() blocked:', err && err.name); });
-  }
-  // Call this from directly inside a real click handler (not a timer, not
-  // an async callback) so the browser still counts it as user-initiated.
-  window.startBgMusic = function(){
-    if(!musicOn) return;
-    if(inCombatMusic) BattleScore.start(); else playSafe(bgMusic);
-  };
+  // Call from a real click/tap handler so the browser unlocks WebAudio.
+  window.startBgMusic = function(){ GameAudio.refreshMusic(); };
   function setMusic(on){
     musicOn = on;
     localStorage.setItem('pixelhunt_music', musicOn ? 'on' : 'off');
     renderMusicState();
-    if(musicOn){ if(inCombatMusic) BattleScore.start(); else playSafe(bgMusic); }
-    else{ bgMusic.pause(); BattleScore.stop(); }
+    GameAudio.refreshMusic();
   }
   if(musicToggleBtn) musicToggleBtn.addEventListener('click', ()=> setMusic(!musicOn));
   settingsMusicToggle.addEventListener('click', ()=> setMusic(!musicOn));
   renderMusicState();
-  // Fallback safety net only — the loading screen's "TAP TO ENTER" button is
-  // the primary, reliable trigger (see its own handler). This just covers
-  // the rare case where that screen is skipped entirely. 'click' only —
-  // deliberately NOT 'touchstart', because on strict mobile browsers a
-  // touchstart-triggered play() can silently fail, and if anything nearby
-  // reacts to that same touchstart by hiding/disabling its target element,
-  // it can suppress the synthetic 'click' that would otherwise have worked.
   document.addEventListener('click', function once(){
     window.startBgMusic();
     document.removeEventListener('click', once);
   }, { once:true });
 
-  // Swaps the playing track when entering/leaving a hunt. Exposed on window
-  // so goTo() (declared earlier in this file) can call it — function
-  // declarations are hoisted, and by the time a player actually navigates,
-  // this whole script has long since finished running, so the call order
-  // in the file doesn't matter.
+  // goTo() calls this on every navigation: menu, battle, boss and reward
+  // screens each get their own arrangement, crossfading on the next beat.
   window.setCombatMusic = function(active){
-    if(active === inCombatMusic) return; // already in the right state
-    inCombatMusic = active;
-    if(active){
-      bgMusic.pause();
-      if(musicOn) BattleScore.start();
-    } else {
-      BattleScore.stop();
-      if(musicOn) playSafe(bgMusic);
-    }
+    inCombatMusic = !!active;
+    GameAudio.refreshMusic();
   };
 
 
@@ -6556,148 +6780,184 @@
   });
   renderBgState();
 
-  // ---------- lightweight synthesized SFX engine ----------
-  // No audio files exist for this game yet, so every sound here is a tiny
-  // 8-bit-style blip generated on the fly with the Web Audio API. Browsers
-  // only allow audio after a user gesture, so the AudioContext is created
-  // lazily on first use rather than on page load.
-  let audioCtx = null;
-  function getAudioCtx(){
-    if(!audioCtx){
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if(AC) audioCtx = new AC();
-    }
-    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
-  }
+  // ---------- natural synthesized SFX ----------
+  // Layered physical sounds (whoosh + impact + resonance) through the same
+  // hall reverb as the score. Helpers keep the old call signatures.
+  function getAudioCtx(){ return GameAudio.ctx(); }
   function playTone(freq, duration, type, startTime, peak){
-    const ctx = getAudioCtx();
-    if(!ctx) return;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type || 'square';
-    osc.frequency.setValueAtTime(freq, startTime);
-    gain.gain.setValueAtTime(0, startTime);
-    gain.gain.linearRampToValueAtTime(peak != null ? peak : 0.15, startTime + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(startTime);
-    osc.stop(startTime + duration + 0.02);
+    GameAudio.tone(freq, duration, type, startTime, peak != null ? peak : 0.1);
   }
-  // filtered noise burst (whoosh / splash / rumble / boom) for layered skill SFX
   function playNoise(duration, filterType, freqFrom, freqTo, startTime, peak){
-    const ctx = getAudioCtx(); if(!ctx) return;
-    const len = Math.max(1, Math.floor(ctx.sampleRate * duration));
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for(let i=0;i<len;i++) data[i] = Math.random()*2 - 1;
-    const src = ctx.createBufferSource(); src.buffer = buf;
-    const filt = ctx.createBiquadFilter(); filt.type = filterType || 'lowpass';
-    filt.frequency.setValueAtTime(freqFrom, startTime);
-    filt.frequency.exponentialRampToValueAtTime(Math.max(30, freqTo), startTime + duration);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, startTime);
-    gain.gain.linearRampToValueAtTime(peak != null ? peak : 0.2, startTime + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-    src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
-    src.start(startTime); src.stop(startTime + duration + 0.02);
+    GameAudio.noise(duration, filterType, freqFrom, freqTo, startTime, peak != null ? peak : 0.14);
   }
-  // pitch-sweeping tone (charge risers, drops, whistles)
   function playSweep(freqFrom, freqTo, duration, type, startTime, peak){
-    const ctx = getAudioCtx(); if(!ctx) return;
-    const osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.type = type || 'sine';
-    osc.frequency.setValueAtTime(freqFrom, startTime);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(25, freqTo), startTime + duration);
-    gain.gain.setValueAtTime(0, startTime);
-    gain.gain.linearRampToValueAtTime(peak != null ? peak : 0.14, startTime + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-    osc.connect(gain); gain.connect(ctx.destination);
-    osc.start(startTime); osc.stop(startTime + duration + 0.02);
+    GameAudio.sweep(freqFrom, freqTo, duration, type, startTime, peak != null ? peak : 0.1);
   }
   const SFX = {
     _play(fn){ if(!soundOn) return; const ctx = getAudioCtx(); if(!ctx) return; try{ fn(ctx.currentTime); }catch(e){} },
-    // layered elemental skill sound: charge riser -> element signature -> impact boom.
-    // power: 1 = skill 1, 2 = skill 2 / monster empowered, 'ult' = ultimate (biggest).
+    // Layered elemental skill: gathering charge -> element signature -> impact.
+    // power: 1 = skill 1, 2 = skill 2 / empowered, 'ult' = ultimate.
     skill(element, power){
       this._play(t => {
         const big = power === 'ult', mid = power === 2 || big;
-        const v = big ? 1.35 : (mid ? 1.15 : 0.95);
-        // charge riser + slash whoosh
-        playSweep(240, big ? 1500 : 980, big ? 0.34 : 0.2, 'sawtooth', t, 0.045 * v);
-        playNoise(0.22, 'bandpass', 500, 3400, t + 0.05, 0.10 * v);
-        const hit = t + (big ? 0.30 : 0.17); // impact lands with the visual burst
-        // deep impact boom under everything
-        playSweep(big ? 150 : 120, 38, big ? 0.65 : 0.42, 'sine', hit, 0.30 * v);
-        playNoise(big ? 0.6 : 0.38, 'lowpass', 900, 90, hit, 0.22 * v);
+        const v = big ? 1.25 : (mid ? 1.08 : 0.92);
+        playSweep(220, big ? 1180 : 820, big ? 0.36 : 0.22, 'triangle', t, 0.045 * v);
+        playNoise(0.24, 'bandpass', 480, 3000, t + 0.04, 0.075 * v);
+        if(big) [196,247,294].forEach((f,i)=> GameAudio.choir(f, t + i*0.05, 0.9, 0.045));
+        const hit = t + (big ? 0.32 : 0.18);
+        GameAudio.drum(hit, (big ? 0.5 : 0.36) * v, true);
+        playNoise(big ? 0.62 : 0.4, 'lowpass', 850, 90, hit, 0.16 * v);
         switch(element){
           case 'fire':
-            playNoise(0.55, 'lowpass', 2400, 300, hit, 0.20 * v);              // fireball roar
-            for(let i=0;i<6;i++) playNoise(0.05, 'highpass', 2600, 4200, hit + 0.05 + i*0.055, 0.05 * v); // crackles
-            playSweep(700, 160, 0.4, 'sawtooth', hit, 0.06 * v);
+            playNoise(0.58, 'lowpass', 2200, 280, hit, 0.17 * v);
+            for(let i=0;i<7;i++) playNoise(0.045, 'highpass', 2400, 4100, hit + 0.04 + i*0.055, 0.035 * v);
+            playSweep(620, 150, 0.42, 'sawtooth', hit, 0.045 * v);
             break;
           case 'water':
-            playNoise(0.5, 'bandpass', 3200, 700, hit, 0.20 * v);               // splash crash
-            playSweep(880, 220, 0.42, 'sine', hit, 0.10 * v);                   // deep water drop
-            playNoise(0.3, 'highpass', 4000, 6000, hit + 0.12, 0.05 * v);       // spray
+            playNoise(0.52, 'bandpass', 3000, 650, hit, 0.17 * v);
+            playSweep(760, 210, 0.44, 'sine', hit, 0.085 * v);
+            for(let i=0;i<5;i++) GameAudio.pluck(1180 + i*170, hit + 0.1 + i*0.055, 0.28, 0.032 * v);
             break;
           case 'wind':
-            playNoise(0.55, 'bandpass', 600, 4200, t + 0.08, 0.16 * v);         // rising gale
-            playSweep(1400, 2600, 0.3, 'sine', hit, 0.05 * v);                  // blade whistle
-            playNoise(0.3, 'highpass', 3000, 5500, hit + 0.06, 0.08 * v);
+            playNoise(0.58, 'bandpass', 520, 3900, t + 0.06, 0.14 * v);
+            playSweep(1250, 2300, 0.3, 'sine', hit, 0.04 * v);
+            playNoise(0.32, 'highpass', 2800, 5200, hit + 0.05, 0.06 * v);
             break;
           case 'earth':
-            playSweep(95, 34, 0.7, 'sine', hit, 0.34 * v);                      // ground slam sub
-            playNoise(0.6, 'lowpass', 420, 60, hit, 0.26 * v);                  // rumble
-            [0, 0.13, 0.27].forEach((d,i)=> playTone(72 - i*10, 0.16, 'square', hit + d, 0.16 * v)); // rock thuds
+            GameAudio.drum(hit + 0.02, 0.55 * v, true);
+            playNoise(0.65, 'lowpass', 400, 55, hit, 0.2 * v);
+            [0,0.13,0.27].forEach((d,i)=> GameAudio.drum(hit + d, (0.3 - i*0.06) * v, i === 0));
             break;
           case 'dark':
-            playSweep(620, 82, 0.6, 'sawtooth', hit, 0.10 * v);                 // void tear down
-            playSweep(634, 88, 0.6, 'sawtooth', hit, 0.08 * v);                 // detuned twin
-            playNoise(0.5, 'bandpass', 1800, 240, hit, 0.12 * v);
-            playTone(55, 0.7, 'sine', hit + 0.08, 0.22 * v);                    // hollow sub
+            playSweep(560, 78, 0.62, 'sawtooth', hit, 0.075 * v);
+            playSweep(574, 84, 0.62, 'sawtooth', hit, 0.06 * v);
+            [98,147,185].forEach((f,i)=> GameAudio.choir(f, hit + i*0.04, 0.85, 0.05 * v));
+            playNoise(0.5, 'bandpass', 1600, 220, hit, 0.09 * v);
             break;
           case 'light':
-            [1319, 1568, 2093, 2637].forEach((f,i)=> playTone(f, 0.5, 'sine', hit + i*0.06, 0.10 * v)); // bell shimmer
-            playNoise(0.45, 'highpass', 5200, 8200, hit, 0.05 * v);
-            playSweep(520, 1560, 0.4, 'triangle', t + 0.04, 0.07 * v);
+            [1319,1568,2093,2637].forEach((f,i)=> GameAudio.bell(f, hit + i*0.06, 0.65, 0.07 * v));
+            playNoise(0.45, 'highpass', 5000, 8000, hit, 0.035 * v);
+            [392,494,587].forEach((f,i)=> GameAudio.choir(f, hit + i*0.04, 0.8, 0.04 * v));
             break;
           default:
-            playNoise(0.4, 'bandpass', 900, 2600, hit, 0.14 * v);
+            playNoise(0.4, 'bandpass', 850, 2400, hit, 0.11 * v);
         }
-        if(mid){ // second detonation wave for skill 2 / empowered
-          playNoise(0.4, 'lowpass', 1400, 140, hit + 0.22, 0.15 * v);
-          playSweep(180, 45, 0.45, 'sine', hit + 0.22, 0.20 * v);
+        if(mid){
+          GameAudio.drum(hit + 0.24, 0.34 * v, true);
+          playNoise(0.42, 'lowpass', 1250, 130, hit + 0.24, 0.11 * v);
         }
-        if(big){ // ultimate: choir swell + triple boom + sparkle rain
-          [392, 494, 587, 784].forEach((f,i)=> playTone(f, 1.1, 'triangle', t + 0.1 + i*0.05, 0.07));
-          [0.3, 0.55, 0.85].forEach(d => { playSweep(160, 36, 0.6, 'sine', t + d, 0.30); playNoise(0.5, 'lowpass', 1100, 80, t + d, 0.20); });
-          for(let i=0;i<8;i++) playTone(1568 + Math.random()*1600, 0.3, 'sine', t + 0.5 + i*0.09, 0.045);
+        if(big){
+          [392,494,587,784].forEach((f,i)=> GameAudio.choir(f, t + 0.12 + i*0.05, 1.25, 0.055));
+          [0.58,0.88].forEach(d => {
+            GameAudio.drum(t + d, 0.48, true);
+            playNoise(0.5, 'lowpass', 1000, 75, t + d, 0.15);
+          });
+          GameAudio.cymbal(t + 0.34, 0.045);
+          for(let i=0;i<7;i++) GameAudio.bell(1568 + i*220, t + 0.55 + i*0.09, 0.45, 0.035);
         }
       });
     },
-    click(){ this._play(t => playTone(520, 0.05, 'square', t, 0.09)); },
-    toggleOn(){ this._play(t => { playTone(440, 0.06, 'square', t, 0.12); playTone(660, 0.08, 'square', t+0.06, 0.12); }); },
-    buy(){ this._play(t => { playTone(660, 0.06, 'square', t, 0.12); playTone(880, 0.1, 'square', t+0.06, 0.12); }); },
-    error(){ this._play(t => playTone(160, 0.1, 'square', t, 0.12)); },
-    swing(){ this._play(t => playTone(180, 0.08, 'sawtooth', t, 0.1)); },
-    throwSpin(){ this._play(t => { playNoise(0.34, 'bandpass', 700, 3200, t, 0.09); playSweep(520, 1180, 0.26, 'sine', t + 0.03, 0.035); }); },
-    spitCharge(){ this._play(t => { playSweep(180, 640, 0.2, 'sawtooth', t, 0.05); playNoise(0.3, 'bandpass', 500, 2400, t + 0.16, 0.08); }); },
-    forgeClang(step){ this._play(t => { const base = 1180 + (step||0) * 90; playTone(base, 0.22, 'triangle', t, 0.16); playTone(base * 1.51, 0.14, 'sine', t, 0.1); playTone(196, 0.1, 'square', t, 0.14); }); },
-    craftReveal(tier){ this._play(t => { const notes = [523,659,784,1047,1319,1568].slice(0, 3 + Math.min(3, tier||0)); notes.forEach((f,i)=> playTone(f, 0.34, 'triangle', t + i*0.09, 0.15)); playTone(1047, 0.7, 'sine', t + notes.length*0.09, 0.1); }); },
-    enchantCharge(step){ this._play(t => { const base = 392 * Math.pow(1.122, step||0); playTone(base, 0.3, 'sine', t, 0.11); playTone(base*2, 0.24, 'triangle', t+0.03, 0.07); playTone(base*3.01, 0.16, 'sine', t+0.07, 0.045); }); },
-    enchantReveal(level, tier){ this._play(t => { const lift = Math.min(5, level||1); const notes = [523,659,784,1047,1319,1568,2093].slice(0, 3 + lift); notes.forEach((f,i)=> playTone(f, 0.42, 'triangle', t + i*0.085, 0.15)); playTone(1047, 0.9, 'sine', t + notes.length*0.085, 0.11); playTone(2093, 0.7, 'sine', t + notes.length*0.085 + 0.05, 0.07); if((tier||0) >= 3) [392,587,784].forEach((f,i)=> playTone(f, 1.0, 'triangle', t + 0.08 + i*0.05, 0.06)); }); },
-    hit(){ this._play(t => playTone(140, 0.09, 'square', t, 0.18)); },
-    crit(){ this._play(t => { playTone(180, 0.05, 'square', t, 0.2); playTone(90, 0.12, 'square', t+0.05, 0.2); }); },
-    hurt(){ this._play(t => playTone(220, 0.12, 'sawtooth', t, 0.16)); },
-    victory(){ this._play(t => [523,659,784,1047].forEach((f,i)=> playTone(f, 0.14, 'square', t+i*0.09, 0.14))); },
-    defeat(){ this._play(t => [392,330,262].forEach((f,i)=> playTone(f, 0.2, 'triangle', t+i*0.13, 0.14))); },
-    encounter(rare){ this._play(t => { playTone(988, 0.09, 'square', t, 0.16); playTone(988, 0.09, 'square', t+0.14, 0.16); playSweep(300, 1400, 0.42, 'sawtooth', t+0.22, 0.05); playNoise(0.4, 'bandpass', 600, 3600, t+0.24, 0.10); playSweep(150, 40, 0.55, 'sine', t+0.66, 0.28); playNoise(0.45, 'lowpass', 1000, 90, t+0.66, 0.20); [659,784,988,1319].forEach((f,i)=> playTone(f, 0.22, 'triangle', t+0.78+i*0.09, 0.13)); if(rare) [1568,2093,2637].forEach((f,i)=> playTone(f, 0.4, 'sine', t+1.15+i*0.1, 0.10)); }); },
-    roar(){ this._play(t => { playTone(110, 0.22, 'sawtooth', t, 0.2); playTone(82, 0.3, 'sawtooth', t+0.1, 0.2); playTone(55, 0.4, 'square', t+0.25, 0.16); }); },
-    achieve(){ this._play(t => { playTone(784, 0.09, 'square', t, 0.12); playTone(1175, 0.16, 'square', t+0.09, 0.12); }); },
-    levelUp(){ this._play(t => [659,784,988,1319,1568].forEach((f,i)=> playTone(f, 0.12, 'square', t+i*0.07, 0.14))); }
+    click(){ this._play(t => {
+      playNoise(0.035, 'bandpass', 1500, 900, t, 0.045);
+      GameAudio.pluck(660, t, 0.16, 0.055);
+    }); },
+    toggleOn(){ this._play(t => {
+      GameAudio.pluck(587, t, 0.3, 0.07);
+      GameAudio.pluck(880, t + 0.07, 0.42, 0.07);
+      GameAudio.bell(1760, t + 0.07, 0.4, 0.035);
+    }); },
+    buy(){ this._play(t => { GameAudio.coin(t); GameAudio.pluck(784, t + 0.05, 0.32, 0.045); }); },
+    error(){ this._play(t => {
+      GameAudio.drum(t, 0.22, true);
+      GameAudio.strings(147, t, 0.28, 0.07);
+      GameAudio.strings(156, t, 0.28, 0.055);
+    }); },
+    swing(){ this._play(t => {
+      playNoise(0.2, 'bandpass', 520, 3400, t, 0.11);
+      playSweep(760, 1500, 0.16, 'sine', t + 0.02, 0.025);
+    }); },
+    throwSpin(){ this._play(t => {
+      for(let i=0;i<3;i++) playNoise(0.16, 'bandpass', 650 + i*500, 3000 - i*350, t + i*0.1, 0.075);
+      playSweep(520, 1120, 0.3, 'sine', t + 0.03, 0.03);
+    }); },
+    spitCharge(){ this._play(t => {
+      playNoise(0.24, 'bandpass', 420, 1500, t, 0.07);
+      playSweep(150, 520, 0.22, 'sawtooth', t + 0.03, 0.04);
+      playNoise(0.3, 'bandpass', 700, 2600, t + 0.2, 0.09);
+    }); },
+    forgeClang(step){ this._play(t => GameAudio.anvil(t, step || 0)); },
+    craftReveal(tier){ this._play(t => {
+      const notes = [587,740,880,1175,1479,1760].slice(0, 3 + Math.min(3, tier || 0));
+      notes.forEach((f,i)=> GameAudio.pluck(f, t + i*0.085, 0.55, 0.075));
+      const end = t + notes.length * 0.085;
+      GameAudio.bell(1175, end, 0.95, 0.07);
+      [294,370,440].forEach((f,i)=> GameAudio.choir(f, end + i*0.04, 0.9, 0.04));
+      if((tier || 0) >= 3) GameAudio.cymbal(end, 0.035);
+    }); },
+    enchantCharge(step){ this._play(t => {
+      const base = 440 * Math.pow(1.122, step || 0);
+      GameAudio.bell(base * 2, t, 0.5, 0.055);
+      GameAudio.pluck(base, t + 0.03, 0.42, 0.06);
+      playNoise(0.28, 'highpass', 4200, 7200, t, 0.022);
+    }); },
+    enchantReveal(level, tier){ this._play(t => {
+      const notes = [587,740,880,1175,1479,1760,2349].slice(0, 3 + Math.min(4, level || 1));
+      notes.forEach((f,i)=> GameAudio.pluck(f, t + i*0.08, 0.6, 0.075));
+      const end = t + notes.length * 0.08;
+      GameAudio.bell(1760, end, 1.1, 0.075);
+      [294,440,587].forEach((f,i)=> GameAudio.choir(f, end + i*0.045, 1.05, 0.045));
+      if((tier || 0) >= 3 || (level || 0) >= 5) GameAudio.cymbal(end, 0.04);
+    }); },
+    hit(){ this._play(t => {
+      playNoise(0.13, 'bandpass', 1900, 520, t, 0.13);
+      GameAudio.drum(t + 0.015, 0.34, true);
+      playSweep(190, 72, 0.16, 'triangle', t, 0.09);
+    }); },
+    crit(){ this._play(t => {
+      playNoise(0.18, 'bandpass', 900, 4200, t, 0.13);
+      GameAudio.drum(t + 0.045, 0.52, true);
+      GameAudio.bell(2637, t + 0.05, 0.5, 0.055);
+      playSweep(320, 58, 0.3, 'triangle', t + 0.04, 0.12);
+    }); },
+    hurt(){ this._play(t => {
+      GameAudio.drum(t, 0.38, true);
+      GameAudio.strings(165, t, 0.34, 0.085);
+      GameAudio.strings(175, t + 0.02, 0.3, 0.06);
+      playNoise(0.16, 'lowpass', 800, 180, t, 0.09);
+    }); },
+    victory(){ this._play(t => {
+      [587,740,880,1175].forEach((f,i)=> GameAudio.brass(f, t + i*0.11, 0.5, 0.075));
+      [294,370,440,587].forEach((f,i)=> GameAudio.choir(f, t + 0.34 + i*0.04, 0.9, 0.045));
+      GameAudio.drum(t, 0.3, true);
+      GameAudio.cymbal(t + 0.36, 0.04);
+    }); },
+    defeat(){ this._play(t => {
+      [294,262,220].forEach((f,i)=> GameAudio.strings(f, t + i*0.24, 0.75, 0.085));
+      GameAudio.drum(t, 0.34, true);
+      GameAudio.drum(t + 0.55, 0.24, true);
+    }); },
+    encounter(rare){ this._play(t => {
+      GameAudio.brass(587, t, 0.22, 0.07);
+      GameAudio.brass(587, t + 0.17, 0.22, 0.07);
+      playNoise(0.5, 'bandpass', 480, 3200, t + 0.24, 0.09);
+      GameAudio.strings(294, t + 0.24, 0.55, 0.06);
+      GameAudio.drum(t + 0.72, 0.5, true);
+      [440,554,659,880].forEach((f,i)=> GameAudio.brass(f, t + 0.8 + i*0.07, 0.55, 0.055));
+      if(rare) [1568,2093,2637].forEach((f,i)=> GameAudio.bell(f, t + 1.12 + i*0.1, 0.65, 0.055));
+    }); },
+    roar(){ this._play(t => GameAudio.roar(t)); },
+    achieve(){ this._play(t => {
+      GameAudio.bell(1175, t, 0.65, 0.065);
+      GameAudio.pluck(880, t + 0.07, 0.45, 0.06);
+      GameAudio.pluck(1319, t + 0.14, 0.55, 0.06);
+    }); },
+    levelUp(){ this._play(t => {
+      [587,740,880,1175,1479].forEach((f,i)=> GameAudio.pluck(f, t + i*0.085, 0.6, 0.075));
+      [294,440,587].forEach((f,i)=> GameAudio.choir(f, t + 0.36 + i*0.04, 0.95, 0.045));
+      GameAudio.bell(2349, t + 0.44, 0.8, 0.05);
+    }); }
   };
+
 
   // Generic click blip for ordinary UI buttons — navigation, tabs, chips,
   // icon buttons. Uses delegation so it doesn't need touching every
