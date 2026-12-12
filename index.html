@@ -2445,6 +2445,16 @@
     box-shadow:0 6px 14px rgba(0,0,0,0.4), 0 0 10px -2px var(--rc,transparent); transition:transform 0.12s ease; }
   #screen-inventory .item:active{ transform:scale(0.94); }
   #screen-inventory .item .name-bar{ font-size:10px; padding-bottom:5px; }
+  /* item artwork: the modern #screen-inventory .item background shorthand
+     above outranks .item.item-art and resets size/position/repeat, which
+     left icons at natural size in the top-left corner (invisible/cropped).
+     Re-assert contain sizing at higher specificity so every tab's icons
+     (weapon/armor/accessory/material/potion/food/rune) fit whole. */
+  #screen-inventory .item.item-art{ box-sizing:border-box; padding:10px 8px 30px;
+    background-size:contain; background-origin:content-box;
+    background-position:center; background-repeat:no-repeat; }
+  /* equipped hexagons: a touch more inset so diagonal art is not clipped */
+  #screen-inventory .loadout .hex-frame .icon{ padding:10px; }
   /* cards everywhere */
   .screen .quest-card, .screen .beast-card, .screen .daily-card, .screen .ach-card, .screen .mail-card,
   .screen .shop-item, .screen .craft-item, .screen .skill-card, .screen .set-card{
