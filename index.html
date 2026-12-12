@@ -3472,11 +3472,6 @@
 
     <div class="footer">
       <span class="version">v0.1.0</span>
-      <div class="sound-toggle">
-        <div class="icon-btn" id="musicToggleBtn">🎵</div>
-        <div class="icon-btn" id="soundToggleBtn">🔊</div>
-        <div class="icon-btn" id="menuToggleBtn">☰</div>
-      </div>
     </div>
   </div>
 
@@ -4216,11 +4211,11 @@
       <div class="sheet-handle"></div>
       <div class="sheet-name" style="margin-bottom:6px;">SETTINGS</div>
       <div class="settings-row">
-        <span class="settings-label">Sound Effects</span>
+        <span class="settings-label">🔊 Sound Effects</span>
         <div class="toggle-switch" id="settingsSoundToggle"><div class="knob"></div></div>
       </div>
       <div class="settings-row">
-        <span class="settings-label">Music</span>
+        <span class="settings-label">🎵 Music</span>
         <div class="toggle-switch" id="settingsMusicToggle"><div class="knob"></div></div>
       </div>
       <div style="font-size:11px; color:var(--bone-dim); padding:0 0 8px; text-align:right;">Music: "Sirens in Darkness" by The Cynic Project (cynicmusic.com); battle score generated in-game</div>
@@ -4383,7 +4378,7 @@
   const soundToggleBtn = document.getElementById('soundToggleBtn');
   const settingsSoundToggle = document.getElementById('settingsSoundToggle');
   function renderSoundState(){
-    soundToggleBtn.textContent = soundOn ? '🔊' : '🔇';
+    if(soundToggleBtn) soundToggleBtn.textContent = soundOn ? '🔊' : '🔇';
     settingsSoundToggle.classList.toggle('on', soundOn);
   }
   function setSound(on){
@@ -4395,7 +4390,7 @@
     // silent by definition once soundOn is already false
     if(soundOn) SFX.toggleOn(); 
   }
-  soundToggleBtn.addEventListener('click', ()=> setSound(!soundOn));
+  if(soundToggleBtn) soundToggleBtn.addEventListener('click', ()=> setSound(!soundOn));
   settingsSoundToggle.addEventListener('click', ()=> setSound(!soundOn));
   renderSoundState();
 
@@ -4542,8 +4537,7 @@
   bgMusic.volume = 0.32;
   let inCombatMusic = false; // battle = generated score, elsewhere = ambient track
   function renderMusicState(){
-    musicToggleBtn.textContent = '🎵';
-    musicToggleBtn.style.opacity = musicOn ? '1' : '0.4';
+    if(musicToggleBtn){ musicToggleBtn.textContent = '🎵'; musicToggleBtn.style.opacity = musicOn ? '1' : '0.4'; }
     settingsMusicToggle.classList.toggle('on', musicOn);
   }
   function playSafe(el){
@@ -4563,7 +4557,7 @@
     if(musicOn){ if(inCombatMusic) BattleScore.start(); else playSafe(bgMusic); }
     else{ bgMusic.pause(); BattleScore.stop(); }
   }
-  musicToggleBtn.addEventListener('click', ()=> setMusic(!musicOn));
+  if(musicToggleBtn) musicToggleBtn.addEventListener('click', ()=> setMusic(!musicOn));
   settingsMusicToggle.addEventListener('click', ()=> setMusic(!musicOn));
   renderMusicState();
   // Fallback safety net only — the loading screen's "TAP TO ENTER" button is
@@ -4698,7 +4692,6 @@
   // ---------- settings sheet ----------
   const settingsOverlay = document.getElementById('settingsOverlay');
   document.getElementById('settingsBtn').addEventListener('click', ()=> settingsOverlay.classList.add('open'));
-  document.getElementById('menuToggleBtn').addEventListener('click', ()=> settingsOverlay.classList.add('open'));
   document.getElementById('settingsClose').addEventListener('click', ()=> settingsOverlay.classList.remove('open'));
   settingsOverlay.addEventListener('click', (e)=>{ if(e.target === settingsOverlay) settingsOverlay.classList.remove('open'); });
 
