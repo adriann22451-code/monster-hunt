@@ -722,7 +722,7 @@
     width:150px; height:150px; margin:0 0 0 -25px;
     will-change:transform;
     backface-visibility:hidden;
-    background-image:url('assets/hero_real_idle_sheet.webp');
+    background-image:var(--hero-idle-sheet);
     background-size:600px 300px; background-repeat:no-repeat;
     animation: heroIdleSheet 1.6s steps(1,end) infinite;
   }
@@ -739,7 +739,7 @@
   /* walk = 8-frame realistic sheet (4x2), looped while moving in action mode.
      Declared before attack/hit/defeat/victory so those still win. */
   .arena-hero.walking .arena-hero-sprite{
-    background-image:url('assets/hero_real_walk_sheet.webp');
+    background-image:var(--hero-walk-sheet);
     background-size:600px 300px;
     animation: heroWalkSheet 0.8s steps(1,end) infinite;
   }
@@ -756,7 +756,7 @@
   /* attack = 12-frame realistic sheet (4x3), played once over the lunge */
   .arena-hero.attack-light .arena-hero-sprite,
   .arena-hero.attack-heavy .arena-hero-sprite{
-    background-image:url('assets/hero_real_attack_sheet.webp');
+    background-image:var(--hero-attack-sheet);
     background-size:600px 450px; background-position:0 0;
     animation: heroAttackSheet calc(0.45s * var(--spd, 1)) steps(1,end) forwards;
   }
@@ -778,7 +778,7 @@
   }
   /* hit = 8-frame realistic sheet (4x2): recoil, stagger, recover */
   .arena-hero.hero-hit .arena-hero-sprite{
-    background-image:url('assets/hero_real_hit_sheet.webp');
+    background-image:var(--hero-hit-sheet);
     background-size:600px 300px; background-position:0 0;
     animation: heroHitSheet calc(0.55s * var(--spd, 1)) steps(1,end) forwards, flashWhite calc(0.55s * var(--spd, 1)) ease;
   }
@@ -795,7 +795,7 @@
   }
   /* defeat = 12-frame realistic sheet (4x3), ends lying on the ground */
   .arena-hero.hero-defeated .arena-hero-sprite{
-    background-image:url('assets/hero_real_defeat_sheet.webp');
+    background-image:var(--hero-defeat-sheet);
     background-size:600px 450px; background-position:0 0;
     animation: heroDefeatSheet 1.2s steps(1,end) forwards;
   }
@@ -816,7 +816,7 @@
   }
   /* victory = 12-frame realistic sheet (4x3): raises the dagger, holds, lowers */
   .arena-hero.hero-victory .arena-hero-sprite{
-    background-image:url('assets/hero_real_victory_sheet.webp');
+    background-image:var(--hero-victory-sheet);
     background-size:600px 450px; background-position:0 0;
     animation: heroVictorySheet 1.6s steps(1,end) forwards;
   }
@@ -2209,7 +2209,7 @@
     background:linear-gradient(90deg,rgba(10,6,16,0.25),rgba(10,6,16,0.72) 62%), url('assets/village3d_default.webp') center 30%/cover;
     border:1.5px solid rgba(242,201,120,0.5); box-shadow:0 10px 24px rgba(0,0,0,0.5); }
   .hero-banner-sprite{ position:absolute; left:6px; bottom:-6px; width:128px; height:128px;
-    background:url('assets/hero_real_idle_sheet.webp') 0 0/512px 256px no-repeat;
+    background:var(--hero-portrait) center bottom/contain no-repeat;
     filter:drop-shadow(0 6px 8px rgba(0,0,0,0.7)); animation:heroBannerIdle 1.6s steps(1,end) infinite; }
   @keyframes heroBannerIdle{
     0%{background-position:0 0} 12.5%{background-position:-128px 0} 25%{background-position:-256px 0} 37.5%{background-position:-384px 0}
@@ -2284,7 +2284,7 @@
 
   /* hero banner: static portrait (idle frames pulse in size), smaller element text */
   .hero-banner-sprite{ left:14px; bottom:0; width:96px; height:128px; animation:none;
-    background:url('assets/hero_idle.webp') center bottom/contain no-repeat; }
+    background:var(--hero-portrait) center bottom/contain no-repeat; }
   #screen-hero .hero-stat-value.small{ font-size:16px; line-height:1.35; margin-top:8px; }
   .hero-banner-elem{ font-size:11px; }
 
@@ -2368,6 +2368,41 @@
   .tile-scene i:nth-child(171),.tile-scene i:nth-child(180){ transform:scale(1.55); transform-origin:50% 100%; z-index:2; position:relative;
     filter:brightness(0.92) drop-shadow(0 10px 8px rgba(0,0,0,0.5)); }
   .tile-scene i{ background-image:var(--tile-img,url('assets/tileset_pixel_earth.webp')); background-size:400% 400%; display:block; image-rendering:pixelated; }
+
+  /* ---------- hero select (3 heroes) ---------- */
+  :root{
+    --hero-idle-sheet:url('assets/hero2_hunter_idle_sheet.webp');
+    --hero-walk-sheet:url('assets/hero2_hunter_walk_sheet.webp');
+    --hero-attack-sheet:url('assets/hero2_hunter_attack_sheet.webp');
+    --hero-hit-sheet:url('assets/hero2_hunter_hit_sheet.webp');
+    --hero-defeat-sheet:url('assets/hero2_hunter_defeat_sheet.webp');
+    --hero-victory-sheet:url('assets/hero2_hunter_victory_sheet.webp');
+    --hero-portrait:url('assets/hero2_hunter_portrait.webp');
+  }
+  #screen-hero-select{ background:radial-gradient(120% 60% at 50% -10%, #2a1d3d 0%, #171021 45%, #0a0710 100%); padding:26px 16px 20px; box-sizing:border-box; overflow-y:auto; }
+  .hs-title{ font-family:'Press Start 2P',monospace; font-size:17px; color:#ffe9bb; text-align:center; letter-spacing:1px; text-shadow:2px 2px 0 #000, 0 0 18px rgba(242,169,59,0.45); }
+  .hs-sub{ text-align:center; color:var(--bone-dim); font-size:14px; margin:10px 6px 18px; line-height:1.45; }
+  .hs-cards{ display:flex; gap:10px; }
+  .hs-card{ flex:1; border-radius:18px; border:1.5px solid rgba(242,201,120,0.28); cursor:pointer; text-align:center; padding:10px 6px 12px;
+    background:linear-gradient(165deg,rgba(255,255,255,0.07),rgba(0,0,0,0.35)),var(--panel); transition:transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease; }
+  .hs-card:active{ transform:scale(0.97); }
+  .hs-card.selected{ border-color:#ffd166; box-shadow:0 0 0 1.5px #ffd166, 0 10px 26px rgba(0,0,0,0.55), 0 0 22px -4px rgba(242,169,59,0.65);
+    background:linear-gradient(165deg,rgba(255,209,102,0.16),rgba(0,0,0,0.35)),var(--panel); }
+  .hs-portrait{ height:190px; background-position:center bottom; background-size:contain; background-repeat:no-repeat; filter:drop-shadow(0 8px 10px rgba(0,0,0,0.65)); }
+  .hs-class{ font-family:'Press Start 2P',monospace; font-size:11px; color:#ffe9bb; margin-top:8px; letter-spacing:1px; }
+  .hs-desc{ color:var(--bone-dim); font-size:12px; line-height:1.4; margin-top:7px; min-height:50px; }
+  .hs-bonus{ margin-top:8px; display:inline-block; padding:3px 9px; border-radius:999px; font-size:11.5px; color:#ffe2a8;
+    border:1px solid rgba(242,201,120,0.55); background:rgba(0,0,0,0.45); }
+  .hs-name-label{ margin:22px 2px 8px; font-family:'Press Start 2P',monospace; font-size:10px; color:#ffe9bb; letter-spacing:1px; }
+  #heroNameInput{ width:100%; box-sizing:border-box; padding:14px 16px; border-radius:14px; font-size:17px; color:#ffe9bb; outline:none;
+    border:1.5px solid rgba(242,201,120,0.45); background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); }
+  #heroNameInput:focus{ border-color:#ffd166; box-shadow:0 0 16px -4px rgba(242,169,59,0.7); }
+  #heroNameInput::placeholder{ color:rgba(255,233,187,0.35); }
+  .hs-error{ color:#ff9a8a; font-size:13px; min-height:18px; margin:7px 2px 0; }
+  #heroSelectConfirm{ margin-top:14px; text-align:center; padding:16px 0; border-radius:999px; cursor:pointer;
+    font-family:'Press Start 2P',monospace; font-size:13px; letter-spacing:1px; color:#1a1006;
+    background:linear-gradient(180deg,#f2c978,#c9781f); border:1.5px solid #ffe2a8; box-shadow:0 8px 22px rgba(242,169,59,0.35); transition:transform 0.12s ease; }
+  #heroSelectConfirm:active{ transform:scale(0.97); }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -2590,7 +2625,7 @@
       "assets/fx_pfire.webp","assets/fx_explode.webp","assets/fx_charged.webp","assets/fx_vortex.webp","assets/fx_hit_wind.webp","assets/fx_wheel_wind.webp",
       "assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp","assets/fx_worm_dark.webp","assets/fx_wheel.webp",
       "assets/fx_explode2_light.webp","assets/fx_hit.webp","assets/fx_dfire.webp",
-      "assets/hero_walk_sheet.webp","assets/gem_premium.webp","assets/gold_coin.webp","assets/grubling.webp","assets/grubling_idle.webp","assets/grubling_attack.webp","assets/grubling_hit.webp","assets/grubling_defeat.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_idle_sheet.webp","assets/hero_attack_sheet.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/hero_real_idle_sheet.webp","assets/hero_real_walk_sheet.webp","assets/hero_real_attack_sheet.webp","assets/hero_real_hit_sheet.webp","assets/hero_real_defeat_sheet.webp","assets/hero_real_victory_sheet.webp","assets/emberfang_real_idle_sheet.webp","assets/emberfang_real_attack_sheet.webp","assets/emberfang_real_hit_sheet.webp","assets/emberfang_real_defeat_sheet.webp","assets/grubling_real_idle_sheet.webp","assets/grubling_real_attack_sheet.webp","assets/grubling_real_hit_sheet.webp","assets/grubling_real_defeat_sheet.webp","assets/mudwisp_real_idle_sheet.webp","assets/mudwisp_real_attack_sheet.webp","assets/mudwisp_real_hit_sheet.webp","assets/mudwisp_real_defeat_sheet.webp","assets/lumenmoth_real_idle_sheet.webp","assets/lumenmoth_real_attack_sheet.webp","assets/lumenmoth_real_hit_sheet.webp","assets/lumenmoth_real_defeat_sheet.webp","assets/thornmaw_real_idle_sheet.webp","assets/thornmaw_real_attack_sheet.webp","assets/thornmaw_real_hit_sheet.webp","assets/thornmaw_real_defeat_sheet.webp","assets/seraph_real_idle_sheet.webp","assets/seraph_real_attack_sheet.webp","assets/seraph_real_hit_sheet.webp","assets/seraph_real_defeat_sheet.webp","assets/voidfang_real_idle_sheet.webp","assets/voidfang_real_attack_sheet.webp","assets/voidfang_real_hit_sheet.webp","assets/voidfang_real_defeat_sheet.webp","assets/sparkmite_real_idle_sheet.webp","assets/sparkmite_real_attack_sheet.webp","assets/sparkmite_real_hit_sheet.webp","assets/sparkmite_real_defeat_sheet.webp","assets/gravemole_real_idle_sheet.webp","assets/gravemole_real_attack_sheet.webp","assets/gravemole_real_hit_sheet.webp","assets/gravemole_real_defeat_sheet.webp","assets/ripfin_real_idle_sheet.webp","assets/ripfin_real_attack_sheet.webp","assets/ripfin_real_hit_sheet.webp","assets/ripfin_real_defeat_sheet.webp","assets/duskhowl_real_idle_sheet.webp","assets/duskhowl_real_attack_sheet.webp","assets/duskhowl_real_hit_sheet.webp","assets/duskhowl_real_defeat_sheet.webp","assets/flareclaw_real_idle_sheet.webp","assets/flareclaw_real_attack_sheet.webp","assets/flareclaw_real_hit_sheet.webp","assets/flareclaw_real_defeat_sheet.webp","assets/rockhide_real_idle_sheet.webp","assets/rockhide_real_attack_sheet.webp","assets/rockhide_real_hit_sheet.webp","assets/rockhide_real_defeat_sheet.webp","assets/stormwing_real_idle_sheet.webp","assets/stormwing_real_attack_sheet.webp","assets/stormwing_real_hit_sheet.webp","assets/stormwing_real_defeat_sheet.webp","assets/brinefang_real_idle_sheet.webp","assets/brinefang_real_attack_sheet.webp","assets/brinefang_real_hit_sheet.webp","assets/brinefang_real_defeat_sheet.webp","assets/skyrender_real_idle_sheet.webp","assets/skyrender_real_attack_sheet.webp","assets/skyrender_real_hit_sheet.webp","assets/skyrender_real_defeat_sheet.webp","assets/aquafin_real_idle_sheet.webp","assets/aquafin_real_attack_sheet.webp","assets/aquafin_real_hit_sheet.webp","assets/aquafin_real_defeat_sheet.webp","assets/galehorn_real_idle_sheet.webp","assets/galehorn_real_attack_sheet.webp","assets/galehorn_real_hit_sheet.webp","assets/galehorn_real_defeat_sheet.webp","assets/deepmaw_real_idle_sheet.webp","assets/deepmaw_real_attack_sheet.webp","assets/deepmaw_real_hit_sheet.webp","assets/deepmaw_real_defeat_sheet.webp","assets/titanback_real_idle_sheet.webp","assets/titanback_real_attack_sheet.webp","assets/titanback_real_hit_sheet.webp","assets/titanback_real_defeat_sheet.webp","assets/icon_armor.webp",
+      "assets/hero_walk_sheet.webp","assets/gem_premium.webp","assets/gold_coin.webp","assets/grubling.webp","assets/grubling_idle.webp","assets/grubling_attack.webp","assets/grubling_hit.webp","assets/grubling_defeat.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_idle_sheet.webp","assets/hero_attack_sheet.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/hero_real_idle_sheet.webp","assets/hero_real_walk_sheet.webp","assets/hero_real_attack_sheet.webp","assets/hero_real_hit_sheet.webp","assets/hero_real_defeat_sheet.webp","assets/hero_real_victory_sheet.webp","assets/hero2_hunter_portrait.webp","assets/hero2_hunter_idle_sheet.webp","assets/hero2_hunter_walk_sheet.webp","assets/hero2_hunter_attack_sheet.webp","assets/hero2_hunter_hit_sheet.webp","assets/hero2_hunter_defeat_sheet.webp","assets/hero2_hunter_victory_sheet.webp","assets/hero2_huntress_portrait.webp","assets/hero2_huntress_idle_sheet.webp","assets/hero2_huntress_walk_sheet.webp","assets/hero2_huntress_attack_sheet.webp","assets/hero2_huntress_hit_sheet.webp","assets/hero2_huntress_defeat_sheet.webp","assets/hero2_huntress_victory_sheet.webp","assets/hero2_barbarian_portrait.webp","assets/hero2_barbarian_idle_sheet.webp","assets/hero2_barbarian_walk_sheet.webp","assets/hero2_barbarian_attack_sheet.webp","assets/hero2_barbarian_hit_sheet.webp","assets/hero2_barbarian_defeat_sheet.webp","assets/hero2_barbarian_victory_sheet.webp","assets/emberfang_real_idle_sheet.webp","assets/emberfang_real_attack_sheet.webp","assets/emberfang_real_hit_sheet.webp","assets/emberfang_real_defeat_sheet.webp","assets/grubling_real_idle_sheet.webp","assets/grubling_real_attack_sheet.webp","assets/grubling_real_hit_sheet.webp","assets/grubling_real_defeat_sheet.webp","assets/mudwisp_real_idle_sheet.webp","assets/mudwisp_real_attack_sheet.webp","assets/mudwisp_real_hit_sheet.webp","assets/mudwisp_real_defeat_sheet.webp","assets/lumenmoth_real_idle_sheet.webp","assets/lumenmoth_real_attack_sheet.webp","assets/lumenmoth_real_hit_sheet.webp","assets/lumenmoth_real_defeat_sheet.webp","assets/thornmaw_real_idle_sheet.webp","assets/thornmaw_real_attack_sheet.webp","assets/thornmaw_real_hit_sheet.webp","assets/thornmaw_real_defeat_sheet.webp","assets/seraph_real_idle_sheet.webp","assets/seraph_real_attack_sheet.webp","assets/seraph_real_hit_sheet.webp","assets/seraph_real_defeat_sheet.webp","assets/voidfang_real_idle_sheet.webp","assets/voidfang_real_attack_sheet.webp","assets/voidfang_real_hit_sheet.webp","assets/voidfang_real_defeat_sheet.webp","assets/sparkmite_real_idle_sheet.webp","assets/sparkmite_real_attack_sheet.webp","assets/sparkmite_real_hit_sheet.webp","assets/sparkmite_real_defeat_sheet.webp","assets/gravemole_real_idle_sheet.webp","assets/gravemole_real_attack_sheet.webp","assets/gravemole_real_hit_sheet.webp","assets/gravemole_real_defeat_sheet.webp","assets/ripfin_real_idle_sheet.webp","assets/ripfin_real_attack_sheet.webp","assets/ripfin_real_hit_sheet.webp","assets/ripfin_real_defeat_sheet.webp","assets/duskhowl_real_idle_sheet.webp","assets/duskhowl_real_attack_sheet.webp","assets/duskhowl_real_hit_sheet.webp","assets/duskhowl_real_defeat_sheet.webp","assets/flareclaw_real_idle_sheet.webp","assets/flareclaw_real_attack_sheet.webp","assets/flareclaw_real_hit_sheet.webp","assets/flareclaw_real_defeat_sheet.webp","assets/rockhide_real_idle_sheet.webp","assets/rockhide_real_attack_sheet.webp","assets/rockhide_real_hit_sheet.webp","assets/rockhide_real_defeat_sheet.webp","assets/stormwing_real_idle_sheet.webp","assets/stormwing_real_attack_sheet.webp","assets/stormwing_real_hit_sheet.webp","assets/stormwing_real_defeat_sheet.webp","assets/brinefang_real_idle_sheet.webp","assets/brinefang_real_attack_sheet.webp","assets/brinefang_real_hit_sheet.webp","assets/brinefang_real_defeat_sheet.webp","assets/skyrender_real_idle_sheet.webp","assets/skyrender_real_attack_sheet.webp","assets/skyrender_real_hit_sheet.webp","assets/skyrender_real_defeat_sheet.webp","assets/aquafin_real_idle_sheet.webp","assets/aquafin_real_attack_sheet.webp","assets/aquafin_real_hit_sheet.webp","assets/aquafin_real_defeat_sheet.webp","assets/galehorn_real_idle_sheet.webp","assets/galehorn_real_attack_sheet.webp","assets/galehorn_real_hit_sheet.webp","assets/galehorn_real_defeat_sheet.webp","assets/deepmaw_real_idle_sheet.webp","assets/deepmaw_real_attack_sheet.webp","assets/deepmaw_real_hit_sheet.webp","assets/deepmaw_real_defeat_sheet.webp","assets/titanback_real_idle_sheet.webp","assets/titanback_real_attack_sheet.webp","assets/titanback_real_hit_sheet.webp","assets/titanback_real_defeat_sheet.webp","assets/icon_armor.webp",
       "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/material_aquafin_membrane.webp",
       "assets/material_aquafin_scale.webp","assets/material_beast_hide.webp","assets/material_claw.webp","assets/material_ember_core.webp",
       "assets/material_grubling_shell.webp","assets/material_monster_bone.webp","assets/material_rockhide_core.webp",
@@ -2720,6 +2755,7 @@
         // so nothing here can interfere with the click itself.
         if(typeof window.startBgMusic === 'function') window.startBgMusic();
         screenEl.classList.add('is-hidden');
+        if(typeof window.maybeShowHeroSelect === 'function') window.maybeShowHeroSelect();
         setTimeout(function(){ if(screenEl) screenEl.remove(); }, 650);
       }
       // Deliberately 'click' only (not 'touchstart'): click is the one
@@ -3072,7 +3108,7 @@
     <div class="battle-hud">
       <div class="hud-card hud-hero">
         <div class="hud-head">
-          <span class="hud-name">HUNTER</span>
+          <span class="hud-name" id="playerHudName">HUNTER</span>
           <span class="hud-lv" id="playerHudLv">LV 1</span>
         </div>
         <div class="hud-bar hp">
@@ -3219,6 +3255,17 @@
     </div>
   </div>
 
+  <!-- ================= SCREEN: HERO SELECT ================= -->
+  <div class="screen" id="screen-hero-select">
+    <div class="hs-title">CHOOSE YOUR HERO</div>
+    <div class="hs-sub">Three hunters answer the call. Pick one, give them a name, and begin the hunt.</div>
+    <div class="hs-cards" id="heroSelectCards"></div>
+    <div class="hs-name-label">CHARACTER NAME</div>
+    <input id="heroNameInput" type="text" maxlength="14" placeholder="Enter a name..." autocomplete="off">
+    <div class="hs-error" id="heroSelectError"></div>
+    <div id="heroSelectConfirm">BEGIN THE HUNT</div>
+  </div>
+
   <!-- ================= SCREEN: HERO STATS ================= -->
   <div class="screen" id="screen-hero">
     <div class="header">
@@ -3238,7 +3285,7 @@
       <div class="hero-banner ht ht-stats">
         <div class="hero-banner-sprite"></div>
         <div class="hero-banner-info">
-          <div class="hero-banner-name">HUNTER</div>
+          <div class="hero-banner-name" id="heroBannerName">HUNTER</div>
           <div class="hero-banner-power"><span>POWER</span><b id="heroPower">0</b></div>
           <div class="hero-banner-elem" id="heroBannerElem">—</div>
         </div>
@@ -3598,7 +3645,7 @@
 
 <script>
   // ---------- navigation ----------
-  const FULLSCREEN_IDS = ['screen-combat', 'screen-reward']; // these hide the bottom nav (immersive, own controls)
+  const FULLSCREEN_IDS = ['screen-combat', 'screen-reward', 'screen-hero-select']; // these hide the bottom nav (immersive, own controls)
   function goTo(id){
     const wasInCombat = document.getElementById('screen-combat').classList.contains('active');
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -5391,9 +5438,69 @@
     renderInbox();
   });
 
+
+  // ================= HEROES (choose 1 of 3 + character name) =================
+  const HEROES = {
+    hunter:   { className:'HUNTER',   desc:'A young tracker with a great dagger. Balanced in every fight.', bonusText:'+5% ATK', bonus:{ atkPct:5 } },
+    huntress: { className:'HUNTRESS', desc:'A swift twin-dagger huntress. Strikes fast, crits often.', bonusText:'+8% Crit chance', bonus:{ crit:8 } },
+    barbarian:{ className:'BARBARIAN', desc:'A huge fur-clad barbarian with a war axe. Hits like a landslide.', bonusText:'+12% Max HP · +5% ATK', bonus:{ hpPct:12, atkPct:5 } }
+  };
+  let heroId = null;    // 'hunter' | 'huntress' | 'barbarian' once chosen
+  let heroName = null;  // player-given character name
+  let heroPick = 'hunter';
+  function heroDef(){ return HEROES[heroId] || HEROES.hunter; }
+  function heroDisplayName(){ return heroName || heroDef().className; }
+  function applyHeroVisuals(){
+    const key = HEROES[heroId] ? heroId : 'hunter';
+    const root = document.documentElement.style;
+    ['idle','walk','attack','hit','defeat','victory'].forEach(a => {
+      root.setProperty('--hero-' + a + '-sheet', "url('assets/hero2_" + key + '_' + a + "_sheet.webp')");
+    });
+    root.setProperty('--hero-portrait', "url('assets/hero2_" + key + "_portrait.webp')");
+    const hud = document.getElementById('playerHudName');
+    if(hud) hud.textContent = heroDisplayName().toUpperCase();
+    const banner = document.getElementById('heroBannerName');
+    if(banner) banner.textContent = heroDisplayName().toUpperCase();
+  }
+  function renderHeroSelect(){
+    const wrap = document.getElementById('heroSelectCards');
+    if(!wrap) return;
+    wrap.innerHTML = Object.keys(HEROES).map(k => {
+      const h = HEROES[k];
+      return '<div class="hs-card' + (k === heroPick ? ' selected' : '') + '" data-hero="' + k + '">'
+        + '<div class="hs-portrait" style="background-image:url(\'assets/hero2_' + k + '_portrait.webp\')"></div>'
+        + '<div class="hs-class">' + h.className + '</div>'
+        + '<div class="hs-desc">' + h.desc + '</div>'
+        + '<div class="hs-bonus">' + h.bonusText + '</div></div>';
+    }).join('');
+    wrap.querySelectorAll('.hs-card').forEach(card => {
+      card.addEventListener('click', () => { heroPick = card.dataset.hero; renderHeroSelect(); });
+    });
+  }
+  // After TAP TO ENTER: players without a chosen hero (new saves and old
+  // saves from before this feature) pick one + name once. Progress is kept.
+  window.maybeShowHeroSelect = function(){
+    if(heroId && heroName) return;
+    renderHeroSelect();
+    goTo('screen-hero-select');
+  };
+  document.getElementById('heroSelectConfirm').addEventListener('click', () => {
+    const input = document.getElementById('heroNameInput');
+    const err = document.getElementById('heroSelectError');
+    const name = (input.value || '').trim().slice(0, 14);
+    if(!name){ err.textContent = 'Give your hero a name first.'; input.focus(); return; }
+    err.textContent = '';
+    heroId = heroPick;
+    heroName = name;
+    applyHeroVisuals();
+    saveGame();
+    if(typeof renderHeroStats === 'function') renderHeroStats();
+    goTo('screen-menu');
+  });
+
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, hist: huntLog, hstats: huntStats, hmode: huntModeWins, helem: huntElemWins, event: eventState, pets: petState, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, hist: huntLog, hstats: huntStats, hmode: huntModeWins, helem: huntElemWins, event: eventState, pets: petState, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, heroId: heroId, heroName: heroName, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -5426,6 +5533,9 @@
       const data = JSON.parse(raw);
       // an existing save without the flag belongs to a returning player: don't show them the tutorial
       tutorialDone = (data.tut === undefined) ? true : !!data.tut;
+      heroId = (data.heroId && HEROES[data.heroId]) ? data.heroId : null;
+      heroName = (typeof data.heroName === 'string' && data.heroName.trim()) ? data.heroName.trim().slice(0, 14) : null;
+      if(heroId) heroPick = heroId;
 
       if(data.items){
         Object.keys(data.items).forEach(cat => {
@@ -5562,6 +5672,7 @@
   }
 
   loadGame();
+  applyHeroVisuals();
   refreshDailyTickets(); // tops tickets back up if a new day started since the last save
   if(TEST_TICKETS) playerTickets = Math.max(playerTickets, TEST_TICKETS);
   updateTicketChip();
@@ -6755,6 +6866,13 @@
     if(tal.hpPct) stats.maxHp = Math.round(stats.maxHp * (1 + tal.hpPct / 100));
     if(tal.atkPct) stats.atk = Math.round(stats.atk * (1 + tal.atkPct / 100));
 
+    // ---- chosen hero class bonus ----
+    const heroBonus = heroDef().bonus || {};
+    if(heroBonus.atkPct) stats.atk = Math.round(stats.atk * (1 + heroBonus.atkPct / 100));
+    if(heroBonus.hpPct) stats.maxHp = Math.round(stats.maxHp * (1 + heroBonus.hpPct / 100));
+    if(heroBonus.defPct) stats.def = Math.round(stats.def * (1 + heroBonus.defPct / 100));
+    if(heroBonus.crit) stats.bonusCrit = (stats.bonusCrit || 0) + heroBonus.crit;
+
     // base-vs-gear breakdown, shown on the Hero screen so it's clear how much
     // of each total comes from the hunter's own base stats vs equipped gear
     stats.gearAtk = stats.atk - HERO_BASE.atk - lvBonus.atk;
@@ -6833,6 +6951,7 @@
     set('heroAtk', s.atk);
     set('heroDef', s.def);
     set('heroLuck', s.luck);
+    set('heroBannerName', heroDisplayName().toUpperCase());
     set('heroPower', Math.round(s.maxHp + s.atk*12 + s.def*10 + s.luck*6 + s.maxStamina*0.5));
 
     // e.g. "Base 10 + " + gear bonus in amber-highlighted <b>, or just the
@@ -9790,6 +9909,10 @@
   }
 
   function logMsg(text){
+    if(heroName && text.indexOf('You ') === 0){
+      const verbs = { recover:'recovers', drain:'drains', feel:'feels', rend:'rends', brace:'braces', drink:'drinks' };
+      text = heroName + ' ' + text.slice(4).replace(/^(recover|drain|feel|rend|brace|drink)\b/, v => verbs[v]);
+    }
     const line = document.createElement('div');
     line.textContent = text;
     combatLog.appendChild(line);
@@ -11999,7 +12122,7 @@
   if(!tutorialDone){
     const tutWait = setInterval(() => {
       const ls = document.getElementById('loadingScreen');
-      if(!ls || ls.classList.contains('is-hidden')){ clearInterval(tutWait); setTimeout(openTutorial, 500); }
+      if((!ls || ls.classList.contains('is-hidden')) && heroId){ clearInterval(tutWait); setTimeout(openTutorial, 500); }
     }, 400);
   }
 
