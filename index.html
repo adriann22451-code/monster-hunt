@@ -3520,6 +3520,91 @@
   #screen-shop .shop-card{ box-shadow:0 8px 18px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12); }
   #screen-hero .hero-stat-card,#screen-hero .resist-row{ box-shadow:0 8px 16px rgba(0,0,0,0.38),inset 0 1px 0 rgba(255,255,255,0.12); }
 
+
+  /* ---------- WORLD MAP: elemental hunting regions (Carter 2026-12-12) ---------- */
+  .world-map-entry{ position:relative; z-index:6; margin:10px 28px 2px; padding:10px 14px;
+    display:flex; align-items:center; gap:11px; cursor:pointer; border-radius:6px; color:#ffe9bd;
+    background:linear-gradient(180deg,#7a4e26,#4c2f15); border:1.5px solid rgba(242,201,120,0.65);
+    box-shadow:0 6px 14px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,230,180,0.4);
+    touch-action:manipulation; }
+  .world-map-entry:active{ transform:scale(0.985); }
+  .world-map-entry img{ width:38px; height:38px; object-fit:contain; flex:0 0 auto;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,0.6)); }
+  .world-map-entry .wme-title{ font-family:'Press Start 2P',monospace; font-size:10px;
+    letter-spacing:0.5px; text-shadow:0 2px 0 rgba(0,0,0,0.7); }
+  .world-map-entry .wme-sub{ font-size:13px; color:#e6c491; margin-top:3px; }
+  .world-map-entry .wme-arrow{ margin-left:auto; color:#ffd166; font-size:18px; }
+  #screen-map{ background:radial-gradient(120% 55% at 50% -8%, #24404a 0%, #171021 52%, #0a0710 100%); }
+  #screen-map .header{ padding:14px 14px 0; }
+  #screen-map .header .chip{ margin-left:auto; }
+  .map-stage{ position:relative; flex:1 1 auto; min-height:0; margin:10px 14px 0;
+    border-radius:22px; overflow:hidden; border:2px solid rgba(242,201,120,0.65);
+    background:url('assets/world_map.webp') center/100% 100% no-repeat #17323c;
+    box-shadow:0 16px 34px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(0,0,0,0.45),
+      inset 0 0 54px rgba(0,0,0,0.38); }
+  .map-stage::after{ content:''; position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,0.18),transparent 18%,transparent 82%,rgba(0,0,0,0.28)),
+      radial-gradient(115% 90% at 50% 45%,transparent 62%,rgba(0,0,0,0.34)); }
+  .map-village{ position:absolute; left:50%; top:46%; z-index:2; transform:translate(-50%,-50%);
+    pointer-events:none; text-align:center; }
+  .map-village .mv-dot{ width:13px; height:13px; margin:0 auto; border-radius:50%;
+    background:#ffd166; border:2px solid #fff3d6;
+    box-shadow:0 0 0 5px rgba(255,209,102,0.25),0 0 18px rgba(255,170,40,0.9); }
+  .map-village .mv-name{ margin-top:4px; padding:2px 7px; border-radius:999px;
+    font-family:'Press Start 2P',monospace; font-size:6.5px; color:#ffe9bd;
+    background:rgba(10,6,2,0.72); border:1px solid rgba(242,201,120,0.55); white-space:nowrap; }
+  .region-pin{ position:absolute; z-index:3; width:124px; padding:0; border:none; background:none;
+    transform:translate(-50%,-50%); cursor:pointer; text-align:center; color:#fff3d6;
+    font-family:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .region-pin:active{ transform:translate(-50%,-50%) scale(0.94); }
+  .region-pin .pin-core{ position:relative; width:44px; height:44px; margin:0 auto;
+    display:flex; align-items:center; justify-content:center; font-size:22px;
+    border-radius:50% 50% 50% 8px; transform:rotate(-45deg);
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,0.55),transparent 42%),
+      linear-gradient(160deg,var(--rc),rgba(8,5,12,0.88));
+    border:2px solid #fff3d6;
+    box-shadow:0 8px 16px rgba(0,0,0,0.62),0 0 20px var(--rc),inset 0 1px 0 rgba(255,255,255,0.5); }
+  .region-pin .pin-core > span{ transform:rotate(45deg); filter:drop-shadow(0 2px 3px rgba(0,0,0,0.65)); }
+  .region-pin .pin-core::before{ content:''; position:absolute; inset:-9px; border-radius:50%;
+    border:2px solid var(--rc); opacity:0.65; animation:regionPulse 1.9s ease-out infinite; }
+  @keyframes regionPulse{ 0%{ transform:scale(0.72); opacity:0.75; }
+    70%{ transform:scale(1.12); opacity:0; } 100%{ transform:scale(1.12); opacity:0; } }
+  .region-pin .pin-label{ display:inline-block; max-width:124px; margin-top:7px; padding:4px 8px 5px;
+    border-radius:999px; background:rgba(10,6,2,0.82); border:1.5px solid var(--rc);
+    box-shadow:0 5px 12px rgba(0,0,0,0.55),0 0 12px -3px var(--rc); }
+  .region-pin .pin-name{ display:block; font-family:'Press Start 2P',monospace; font-size:7px;
+    line-height:1.55; letter-spacing:0.2px; white-space:nowrap; text-shadow:0 1px 2px #000; }
+  .region-pin .pin-meta{ display:block; font-size:11.5px; line-height:1.25; color:#ffe2a8;
+    white-space:nowrap; }
+  .region-pin.locked{ filter:grayscale(0.92) brightness(0.62); }
+  .region-pin.locked .pin-core::before{ animation:none; opacity:0.25; }
+  .region-pin.locked .pin-meta{ color:#ffb38a; }
+  .region-pin.selected .pin-label{ background:rgba(58,32,4,0.94);
+    box-shadow:0 5px 12px rgba(0,0,0,0.55),0 0 18px var(--rc); }
+  .map-detail{ flex:0 0 auto; margin:10px 14px 80px; padding:12px 14px; border-radius:18px;
+    display:flex; align-items:center; gap:12px; color:#fff3d6;
+    background:linear-gradient(165deg,rgba(255,255,255,0.09),rgba(0,0,0,0.42)),rgba(20,15,28,0.92);
+    border:1.5px solid rgba(242,201,120,0.5);
+    box-shadow:0 12px 26px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.13); }
+  .map-detail-icon{ width:50px; height:50px; flex:0 0 auto; display:flex; align-items:center;
+    justify-content:center; font-size:27px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,0.35),transparent 45%),
+      linear-gradient(160deg,var(--rc,#f2c978),rgba(8,5,12,0.9));
+    border:2px solid rgba(255,243,214,0.85); box-shadow:0 0 18px -3px var(--rc,#f2c978); }
+  .map-detail-body{ flex:1; min-width:0; }
+  .map-detail-name{ font-family:'Press Start 2P',monospace; font-size:10px; line-height:1.6;
+    color:#ffe9bd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .map-detail-sub{ font-size:13.5px; line-height:1.35; color:#e8dcc0; margin-top:3px; }
+  .map-detail-sub .lock-reason{ color:#ffb38a; }
+  .map-hunt-btn{ flex:0 0 auto; padding:13px 15px; border-radius:999px; cursor:pointer;
+    font-family:'Press Start 2P',monospace; font-size:9px; line-height:1.6; text-align:center;
+    color:#1a1006; background:linear-gradient(180deg,#ffd166,#c9781f);
+    border:2px solid #ffe2a8; box-shadow:0 7px 18px rgba(242,169,59,0.42);
+    touch-action:manipulation; }
+  .map-hunt-btn:active{ transform:scale(0.96); }
+  .map-hunt-btn.locked{ color:#ffe2a8; background:rgba(0,0,0,0.5);
+    border-color:rgba(242,201,120,0.4); box-shadow:none; }
+
   /* ---------- PET screen + mystery egg incubation ---------- */
   #screen-pet{ background:radial-gradient(120% 55% at 50% -8%, #33204a 0%, #171021 48%, #0a0710 100%); }
   #screen-gacha{ background:radial-gradient(120% 55% at 50% -8%, #3a2456 0%, #171021 48%, #0a0710 100%); }
@@ -3821,6 +3906,7 @@
 <link rel="preload" as="image" href="assets/egg_legendary.webp">
 <link rel="preload" as="image" href="assets/gacha_banner_pet.webp">
 <link rel="preload" as="image" href="assets/gacha_banner_weapon.webp">
+<link rel="preload" as="image" href="assets/world_map.webp">
 <link rel="preload" as="image" href="assets/weapon_gacha_dragonfang.webp">
 <link rel="preload" as="image" href="assets/weapon_gacha_tidebow.webp">
 <link rel="preload" as="image" href="assets/weapon_gacha_stormtwin.webp">
@@ -3855,7 +3941,7 @@
   <script>
   window.addEventListener('DOMContentLoaded', function(){
     var ASSETS = [
-      "assets/loading_art.webp",
+      "assets/loading_art.webp","assets/world_map.webp",
       "assets/accessory_hunters_ring.webp","assets/accessory_lucky_charm.webp","assets/accessory_void_amulet.webp",
       "assets/accessory_fire_common.webp","assets/accessory_fire_uncommon.webp","assets/accessory_fire_rare.webp",
       "assets/accessory_fire_epic.webp","assets/accessory_fire_legendary.webp",
@@ -4148,6 +4234,15 @@
       <div class="chip"><span class="icon icon-img" style="background-image:url('assets/top_ticket.webp')"></span><span class="ticket-amount" id="questTicketAmount">10</span></div>
     </div>
 
+    <div class="world-map-entry" data-goto="screen-map" role="button" aria-label="Open world map">
+      <img src="assets/ach_compass.webp" alt="">
+      <div>
+        <div class="wme-title">WORLD MAP</div>
+        <div class="wme-sub">Hunt by elemental region</div>
+      </div>
+      <span class="wme-arrow">▶</span>
+    </div>
+
     <div class="tabs">
       <div class="tab" data-tier="E">TIER E</div>
       <div class="tab" data-tier="D">TIER D</div>
@@ -4220,6 +4315,23 @@
     </div>
 
     <div style="height:64px; flex-shrink:0;"></div>
+  </div>
+
+  <!-- ================= SCREEN: WORLD MAP ================= -->
+  <div class="screen" id="screen-map">
+    <div class="header">
+      <div class="back-btn" data-goto="screen-quest">◀</div>
+      <div>
+        <div class="header-title">WORLD MAP</div>
+        <div class="header-sub">Choose a hunting region</div>
+      </div>
+      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/top_ticket.webp')"></span><span class="ticket-amount" id="mapTicketAmount">10</span></div>
+    </div>
+    <div class="map-stage" id="worldMapStage">
+      <div class="map-village"><div class="mv-dot"></div><div class="mv-name">EMBERFALL</div></div>
+      <div id="worldMapPins"></div>
+    </div>
+    <div class="map-detail" id="worldMapDetail"></div>
   </div>
 
   <!-- ================= SCREEN: INVENTORY ================= -->
@@ -5080,7 +5192,7 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     document.querySelectorAll('.nav-item').forEach(n => {
-      n.classList.toggle('active', n.dataset.goto === id);
+      n.classList.toggle('active', n.dataset.goto === id || (id === 'screen-map' && n.dataset.goto === 'screen-quest'));
     });
     const bottomNavEl = document.getElementById('bottomNav');
     if(bottomNavEl) bottomNavEl.style.display = FULLSCREEN_IDS.indexOf(id) === -1 ? '' : 'none';
@@ -5093,6 +5205,7 @@
     if(id === 'screen-gacha' && typeof renderGacha === 'function') renderGacha();
     if(id === 'screen-quest' && typeof renderModBanner === 'function') renderModBanner();
     if(id === 'screen-quest' && typeof renderQuestBoard === 'function') renderQuestBoard(currentTier); // refresh unlocks after kills/level-ups
+    if(id === 'screen-map' && typeof renderWorldMap === 'function') renderWorldMap(); // refresh region unlocks after kills/level-ups
     if(typeof updateCraftBadge === 'function') updateCraftBadge();
     // swap the soundtrack the instant a hunt starts or ends — screen-reward
     // (the loot screen right after a win) still counts as "not combat" so
@@ -10885,9 +10998,30 @@
     if(heroLevel <= 23) return 4;       // A
     return 5;                           // S
   }
-  function pickRandomHuntMonster(){
+  function pickRandomHuntMonster(element){
     const center = randomHuntCenterTier();
     const rare = Math.random() < 0.10;
+    if(element){
+      // Region hunt: same level-centred weighting, but only monsters of the
+      // region's element. Not every element has every tier, so each monster
+      // is weighted by how close its tier sits to the level centre (the rare
+      // bounty roll shifts that centre two tiers up, as in a random hunt).
+      const target = rare ? Math.min(TIER_ORDER.length - 1, center + 2) : center;
+      const pool = Object.keys(MONSTERS).filter(k => MONSTERS[k].element === element);
+      let total = 0;
+      const weighted = pool.map(k => {
+        const dist = Math.abs(TIER_ORDER.indexOf(MONSTERS[k].tier) - target);
+        const w = [6, 3, 1.2, 0.45, 0.16, 0.06][Math.min(dist, 5)];
+        total += w;
+        return { key: k, w: w };
+      });
+      let roll = Math.random() * total;
+      for(let i = 0; i < weighted.length; i++){
+        roll -= weighted[i].w;
+        if(roll <= 0) return { key: weighted[i].key, rare: rare };
+      }
+      return { key: pool[pool.length - 1] || 'grubling', rare: rare };
+    }
     let tierIdx;
     if(rare){
       tierIdx = Math.min(TIER_ORDER.length - 1, center + 2);
@@ -10920,7 +11054,7 @@
     loadMonster(pending.key);
     resetCombat();
   }
-  function startRandomHunt(){
+  function startHuntSearch(picked, pendingTarget, searchLabel){
     if(searchPending) return;
     // same gates as a quest hunt: broken gear first, then the ticket
     if(hasBrokenEquippedGear()){
@@ -10929,7 +11063,7 @@
     }
     refreshDailyTickets();
     if(playerTickets <= 0){
-      pendingHuntTarget = document.getElementById('startHuntingBtn');
+      pendingHuntTarget = pendingTarget || document.getElementById('startHuntingBtn');
       document.getElementById('ticketBuyPrice').textContent = TICKET_CRYSTAL_PRICE;
       document.getElementById('ticketBuyBtn').classList.toggle('disabled', playerCrystal < TICKET_CRYSTAL_PRICE);
       ticketSheetOverlay.classList.add('open');
@@ -10940,7 +11074,6 @@
     wearEquippedGear();
     saveGame();
 
-    const picked = pickRandomHuntMonster();
     const m = MONSTERS[picked.key];
     searchPending = picked;
     const overlay = document.getElementById('searchOverlay');
@@ -10956,9 +11089,10 @@
     const elem = ELEM_INFO[m.element];
     document.getElementById('searchBannerMeta').innerHTML =
       'Tier <b>' + m.tier + '</b>' + (elem ? ' · ' + elem.emoji + ' ' + elem.label : '')
+      + (picked.region ? ' · ' + picked.region.name : '')
       + (picked.rare ? ' · <b>+50% GOLD · +50% XP</b>' : '');
     document.getElementById('searchText').innerHTML =
-      'Searching for monster<span class="dots"></span>';
+      (searchLabel || 'Searching for monster') + '<span class="dots"></span>';
     // fireflies + a trail of tracks appearing as the hero walks
     let flies = '';
     for(let i = 0; i < 14; i++){
@@ -10984,6 +11118,106 @@
       setTimeout(finishSearch, 2950)
     ];
   }
+
+  function startRandomHunt(){
+    startHuntSearch(pickRandomHuntMonster(), document.getElementById('startHuntingBtn'));
+  }
+
+  // ---------- WORLD MAP: elemental hunting regions (Carter 2026-12-12) ----------
+  // Six regions around Emberfall, one per element. A region opens like a
+  // Quest Board tier: reach its gate level AND defeat a monster of the tier
+  // below. Anything already beaten stays open forever — defeating any
+  // monster of the region's element, or any monster at/above its gate tier
+  // (e.g. via a rare random hunt), opens that region for good, so old saves
+  // are never locked out of ground they have already hunted.
+  const HUNT_REGIONS = [
+    { key:'earth', name:'VERDANT WILDS',   element:'earth', gate:'E', icon:'🌲', color:'#7ee081', x:25, y:62 },
+    { key:'water', name:'AZURE LAKES',     element:'water', gate:'D', icon:'💧', color:'#4fc3ff', x:63, y:82 },
+    { key:'fire',  name:'EMBER WASTES',    element:'fire',  gate:'C', icon:'🔥', color:'#ff7a2a', x:82, y:46 },
+    { key:'wind',  name:'SKYREACH PEAKS',  element:'wind',  gate:'B', icon:'💨', color:'#7ef0e0', x:78, y:18 },
+    { key:'dark',  name:'GLOOMWOOD',       element:'dark',  gate:'A', icon:'🌑', color:'#b57bff', x:20, y:33 },
+    { key:'light', name:'RADIANT GARDENS', element:'light', gate:'S', icon:'✨', color:'#ffd166', x:38, y:13 }
+  ];
+  let selectedRegionKey = 'earth';
+  function huntRegion(key){ return HUNT_REGIONS.find(r => r.key === key) || HUNT_REGIONS[0]; }
+  function regionMonsterKeys(region){
+    return Object.keys(MONSTERS).filter(k => MONSTERS[k].element === region.element);
+  }
+  function regionTierRange(region){
+    const tiers = regionMonsterKeys(region).map(k => TIER_ORDER.indexOf(MONSTERS[k].tier));
+    if(!tiers.length) return '';
+    const lo = TIER_ORDER[Math.min.apply(null, tiers)];
+    const hi = TIER_ORDER[Math.max.apply(null, tiers)];
+    return lo === hi ? ('Tier ' + lo) : ('Tier ' + lo + '–' + hi);
+  }
+  function regionUnlocked(region){
+    if(region.gate === 'E') return true;
+    if(regionMonsterKeys(region).some(k => monsterKillCount(k) > 0)) return true;
+    if(defeatedTierAtLeast(region.gate)) return true;
+    const prev = TIER_ORDER[TIER_ORDER.indexOf(region.gate) - 1];
+    return heroLevel >= (TIER_UNLOCK_LEVEL[region.gate] || 1) && defeatedTierAtLeast(prev);
+  }
+  function regionLockReason(region){
+    if(regionUnlocked(region)) return '';
+    const prev = TIER_ORDER[TIER_ORDER.indexOf(region.gate) - 1];
+    const parts = [];
+    if(heroLevel < TIER_UNLOCK_LEVEL[region.gate]) parts.push('Reach LV ' + TIER_UNLOCK_LEVEL[region.gate]);
+    if(prev && !defeatedTierAtLeast(prev)) parts.push('defeat a Tier ' + prev + ' monster');
+    return '🔒 ' + (parts.length ? parts.join(' · ') : 'Locked');
+  }
+  function renderWorldMap(){
+    const pinsEl = document.getElementById('worldMapPins');
+    const detailEl = document.getElementById('worldMapDetail');
+    if(!pinsEl || !detailEl) return;
+    updateTicketChip();
+    pinsEl.innerHTML = HUNT_REGIONS.map(region => {
+      const unlocked = regionUnlocked(region);
+      const elem = ELEM_INFO[region.element];
+      const meta = unlocked
+        ? (elem.emoji + ' ' + elem.label + ' · ' + regionTierRange(region))
+        : ('🔒 LV ' + TIER_UNLOCK_LEVEL[region.gate] + ' · ' + elem.label);
+      return '<button type="button" class="region-pin' + (unlocked ? '' : ' locked')
+        + (region.key === selectedRegionKey ? ' selected' : '') + '" data-region="' + region.key + '"'
+        + ' style="left:' + region.x + '%;top:' + region.y + '%;--rc:' + region.color + '"'
+        + ' aria-label="' + region.name + (unlocked ? ', hunt here' : ', locked') + '">'
+        + '<span class="pin-core"><span>' + (unlocked ? region.icon : '🔒') + '</span></span>'
+        + '<span class="pin-label"><span class="pin-name">' + region.name + '</span>'
+        + '<span class="pin-meta">' + meta + '</span></span></button>';
+    }).join('');
+    pinsEl.querySelectorAll('.region-pin').forEach(pin => {
+      pin.addEventListener('click', () => startRegionHunt(pin.dataset.region, pin));
+    });
+    const region = huntRegion(selectedRegionKey);
+    const unlocked = regionUnlocked(region);
+    const elem = ELEM_INFO[region.element];
+    const keys = regionMonsterKeys(region);
+    const discovered = keys.filter(k => monsterKillCount(k) > 0).length;
+    detailEl.style.setProperty('--rc', region.color);
+    detailEl.innerHTML =
+      '<div class="map-detail-icon">' + (unlocked ? region.icon : '🔒') + '</div>'
+      + '<div class="map-detail-body">'
+      + '<div class="map-detail-name">' + region.name + '</div>'
+      + '<div class="map-detail-sub">' + elem.emoji + ' ' + elem.label + ' · ' + regionTierRange(region)
+      + ' · ' + keys.length + ' monsters · ' + discovered + ' discovered<br>'
+      + (unlocked
+          ? 'Tap the glowing pin to hunt here · 1 ticket'
+          : '<span class="lock-reason">' + regionLockReason(region) + '</span>')
+      + '</div></div>'
+      + '<div class="map-hunt-btn' + (unlocked ? '' : ' locked') + '" id="mapHuntBtn">'
+      + (unlocked ? 'HUNT<br>HERE' : '🔒<br>LOCKED') + '</div>';
+    const huntBtn = document.getElementById('mapHuntBtn');
+    if(huntBtn) huntBtn.addEventListener('click', () => startRegionHunt(region.key, huntBtn));
+  }
+  function startRegionHunt(regionKey, sourceEl){
+    const region = huntRegion(regionKey);
+    selectedRegionKey = region.key;
+    if(!regionUnlocked(region)){ renderWorldMap(); return; }
+    const picked = pickRandomHuntMonster(region.element);
+    picked.region = region;
+    startHuntSearch(picked, sourceEl || document.querySelector('.region-pin[data-region="' + region.key + '"]'),
+      'Searching in ' + titleCase(region.name));
+  }
+
   document.getElementById('startHuntingBtn').addEventListener('click', startRandomHunt);
   document.getElementById('searchOverlay').addEventListener('click', finishSearch);
 
