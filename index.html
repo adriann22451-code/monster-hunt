@@ -2295,7 +2295,7 @@
   /* wind arena platform sits high in its art: push scene down so fighters stand on it */
   .a3-mid{ background-position:var(--arena-pos, center 58%); }
   /* monster intent text: above the buttons, not behind them */
-  .intent-chip{ bottom:216px !important; z-index:9; background:rgba(10,7,16,0.72); border:1.5px solid rgba(242,201,120,0.4);
+  .intent-chip{ top:238px !important; bottom:auto !important; z-index:9; background:rgba(10,7,16,0.72); border:1.5px solid rgba(242,201,120,0.4);
     border-radius:999px; padding:5px 14px; backdrop-filter:blur(6px); }
 
   /* ---------- hunt board: decluttered ---------- */
@@ -8538,7 +8538,7 @@
     document.getElementById('arenaMonster').style.setProperty('--mscale', monsterScale());
     document.getElementById('arenaMonster').classList.toggle('flying-monster', ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat'].indexOf(currentMonsterKey) !== -1);
     document.getElementById('arenaMonster').style.setProperty('--hover', currentMonsterKey === 'zephyrbat' ? '104px' : (['seraph','lumenmoth','stormwing','skyrender','sparkmite'].indexOf(currentMonsterKey) !== -1 ? '34px' : '0px')); // zephyrbat frame is wide/horizontal, body sits low
-    document.getElementById('arenaMonster').style.setProperty('--lift', currentMonsterKey === 'dawnstag' ? '52px' : '0px'); // dawnstag legs hide behind the intent chip
+    document.getElementById('arenaMonster').style.setProperty('--lift', '0px'); // dawnstag legs hide behind the intent chip
     animator.setMonster(currentMonster);
   }
 
