@@ -5545,7 +5545,7 @@
       <div class="filter-chip" data-filter="light">Light</div>
     </div>
     <div class="codex-progress" id="codexProgress">
-      <div class="codex-progress-top"><span class="codex-progress-title">MONSTERS DISCOVERED</span><span class="codex-progress-count" id="codexProgressCount">0 / 37</span></div>
+      <div class="codex-progress-top"><span class="codex-progress-title">MONSTERS DISCOVERED</span><span class="codex-progress-count" id="codexProgressCount">0 / 50</span></div>
       <div class="codex-progress-track"><div class="codex-progress-fill" id="codexProgressFill" style="width:0%"></div></div>
     </div>
     <div class="filter-row" id="codexTierFilters" style="display:none;">
@@ -13491,6 +13491,120 @@
         hit: { url: 'assets/nightreaper_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
         defeat: { url: 'assets/nightreaper_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
       }
+    },
+    dawnscarab: {
+      name: 'DAWNSCARAB', part: '☀️ Sun disc intact', emojiFallback: '🪲', icon: 'assets/dawnscarab.webp',
+      tier: 'E',
+      desc: "A golden scarab carrying a small living sun on its ivory shell. At dawn it rolls light across the fields, one slow circle at a time.",
+      hp: 460, atk: { min:6, max:12 }, def: 6, element: 'light',
+      resist: { light:20 },
+      goldMin: 42, goldMax: 68,
+      loot: [
+        { key:'material_lumen_dust', chance:0.7, min:1, max:2 },
+        { key:'material_radiant_shard', chance:0.12, min:1, max:1 },
+        { key:'material_monster_bone', chance:0.6, min:1, max:1 }
+      ],
+      anims: {
+        idle: { url: 'assets/dawnscarab_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/dawnscarab_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/dawnscarab_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/dawnscarab_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    noctowlet: {
+      name: 'NOCTOWLET', part: '🌑 Star feather intact', emojiFallback: '🦉', icon: 'assets/noctowlet.webp',
+      tier: 'E',
+      desc: "A young night owl with star-speckled violet feathers and eyes like two small moons. It hunts moths and lost travelers alike.",
+      hp: 430, atk: { min:7, max:13 }, def: 5, element: 'dark',
+      resist: { dark:20 },
+      goldMin: 42, goldMax: 68,
+      loot: [
+        { key:'material_shadow_pelt', chance:0.6, min:1, max:1 },
+        { key:'material_cursed_soul_gem', chance:0.08, min:1, max:1 },
+        { key:'material_monster_bone', chance:0.6, min:1, max:1 }
+      ],
+      anims: {
+        idle: { url: 'assets/noctowlet_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/noctowlet_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/noctowlet_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/noctowlet_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    tidestallion: {
+      name: 'TIDESTALLION', part: '🌊 Wave mane intact', emojiFallback: '🐴', icon: 'assets/tidestallion.webp',
+      tier: 'C',
+      desc: "A hippocamp stallion with a mane of living waves, galloping just above the water. Its neigh sounds like surf breaking on stone.",
+      hp: 1120, atk: { min:14, max:22 }, def: 11, element: 'water',
+      resist: { water:35 },
+      goldMin: 125, goldMax: 175,
+      loot: [
+        { key:'material_aquafin_scale', chance:0.7, min:1, max:2 },
+        { key:'material_tidal_core', chance:0.2, min:1, max:1 },
+        { key:'material_abyssal_pearl', chance:0.12, min:1, max:1 }
+      ],
+      anims: {
+        idle: { url: 'assets/tidestallion_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/tidestallion_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/tidestallion_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/tidestallion_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    cinderbear: {
+      name: 'CINDERBEAR', part: '🔥 Lava claw intact', emojiFallback: '🐻', icon: 'assets/cinderbear.webp',
+      tier: 'B',
+      desc: "A charcoal bear split by glowing lava cracks. It sleeps in warm ash and wakes up already angry.",
+      hp: 1480, atk: { min:16, max:25 }, def: 16, element: 'fire',
+      resist: { fire:40 },
+      goldMin: 150, goldMax: 210,
+      loot: [
+        { key:'material_ember_core', chance:0.6, min:1, max:2 },
+        { key:'material_magma_fang', chance:0.25, min:1, max:1 },
+        { key:'material_beast_hide', chance:0.7, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/cinderbear_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/cinderbear_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/cinderbear_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/cinderbear_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    crystalmammoth: {
+      name: 'CRYSTALMAMMOTH', part: '💎 Amber tusk intact', emojiFallback: '🦣', icon: 'assets/crystalmammoth.webp',
+      tier: 'A',
+      desc: "A mountain mammoth with amber crystal tusks and a ridge of crystal along its spine. The ground files a complaint with every step.",
+      hp: 1900, atk: { min:18, max:27 }, def: 23, element: 'earth',
+      resist: { earth:45 },
+      goldMin: 180, goldMax: 240,
+      loot: [
+        { key:'material_quake_geode', chance:0.6, min:1, max:2 },
+        { key:'material_rockhide_plating', chance:0.7, min:1, max:2 },
+        { key:'material_worldroot_seed', chance:0.15, min:1, max:1 }
+      ],
+      anims: {
+        idle: { url: 'assets/crystalmammoth_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/crystalmammoth_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/crystalmammoth_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/crystalmammoth_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    zephyrgryph: {
+      name: 'ZEPHYRGRYPH', part: '🪶 Storm plume intact', emojiFallback: '🦅', icon: 'assets/zephyrgryph.webp',
+      tier: 'A',
+      desc: "A storm gryphon with a white eagle head and lightning threading its wings. It rides the high winds and dives without warning.",
+      hp: 1780, atk: { min:19, max:28 }, def: 19, element: 'wind',
+      resist: { wind:45 },
+      goldMin: 180, goldMax: 240,
+      loot: [
+        { key:'material_storm_down_feather', chance:1, min:2, max:3 },
+        { key:'material_eye_of_the_storm', chance:0.25, min:1, max:1 },
+        { key:'material_cyclone_heart', chance:0.2, min:1, max:1 }
+      ],
+      anims: {
+        idle: { url: 'assets/zephyrgryph_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/zephyrgryph_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/zephyrgryph_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/zephyrgryph_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
     }
   };
 
@@ -13657,7 +13771,8 @@
     ashviper:1.05, coralhulk:1.2, zephyrbat:0.95, graveknight:1.15, dawnstag:0.98,
     cinderpup:0.8, puddlehop:0.82, glimkit:0.78, gloomrat:0.92, reedserpent:0.95, briarboar:1.0,
     ignivaroth:1.42, thalassyr:1.36, zephyraos:1.34, terramorg:1.46, umbraath:1.36, solmirael:1.34,
-    pyrosaur:1.24, tempestroc:1.22, geobrute:1.18, aurorawisp:1.08, cyclonix:1.05, magmahound:1.05, nightreaper:1.08
+    pyrosaur:1.24, tempestroc:1.22, geobrute:1.18, aurorawisp:1.08, cyclonix:1.05, magmahound:1.05, nightreaper:1.08,
+    dawnscarab:0.82, noctowlet:0.85, tidestallion:1.08, cinderbear:1.14, crystalmammoth:1.3, zephyrgryph:1.2
   };
   function monsterScale(){ return MONSTER_SCALE[currentMonsterKey] || 1; }
   let currentMonster = MONSTERS.grubling;
@@ -13671,7 +13786,7 @@
     document.getElementById('monsterHudAtk').textContent = currentMonster.atk ? (currentMonster.atk.min + '-' + currentMonster.atk.max) : '—';
     document.getElementById('monsterHudDef').textContent = (typeof currentMonster.def === 'number') ? currentMonster.def : '—';
     document.getElementById('arenaMonster').style.setProperty('--mscale', monsterScale());
-    document.getElementById('arenaMonster').classList.toggle('flying-monster', ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat','thalassyr','zephyraos','umbraath','solmirael','tempestroc','aurorawisp','cyclonix','nightreaper'].indexOf(currentMonsterKey) !== -1);
+    document.getElementById('arenaMonster').classList.toggle('flying-monster', ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat','thalassyr','zephyraos','umbraath','solmirael','tempestroc','aurorawisp','cyclonix','nightreaper','noctowlet','tidestallion','zephyrgryph'].indexOf(currentMonsterKey) !== -1);
     document.getElementById('arenaMonster').style.setProperty('--hover', currentMonsterKey === 'zephyrbat' ? '104px' : (['seraph','lumenmoth','stormwing','skyrender','sparkmite','thalassyr','zephyraos','umbraath','solmirael','tempestroc','aurorawisp','cyclonix','nightreaper'].indexOf(currentMonsterKey) !== -1 ? '34px' : '0px')); // zephyrbat frame is wide/horizontal, body sits low
     document.getElementById('arenaMonster').style.setProperty('--lift', '0px'); // dawnstag legs hide behind the intent chip
     animator.setMonster(currentMonster);
