@@ -10060,6 +10060,7 @@
       }
     }
 
+    let armorDef = 0; // DEF from the armor piece alone, for the +10% affinity bonus below
     [armor, talisman, accessory].forEach(it => {
       if(!it || !it.elem) return;
       parseStatList(it.elem).forEach(function(parsed){
@@ -11489,9 +11490,12 @@
     });
   });
 
-  renderLoadout();
-  renderInventory('weapon');
-  renderHeroStats();
+  // Guarded: a throw in any boot render must never abort the rest of this
+  // script (MONSTERS, playerGold, RECIPES are all declared further down —
+  // an abort there leaves Craft/Quest/Hero dead with default placeholders).
+  try{ renderLoadout(); }catch(e){ console.warn('pixelhunt: renderLoadout failed', e); }
+  try{ renderInventory('weapon'); }catch(e){ console.warn('pixelhunt: renderInventory failed', e); }
+  try{ renderHeroStats(); }catch(e){ console.warn('pixelhunt: renderHeroStats failed', e); }
 
   // (hero render happens in goTo — a second click handler here double-rendered)
 
@@ -12274,8 +12278,8 @@
   document.querySelectorAll('[data-goto="screen-combat"]').forEach(el=>{
     el.addEventListener('click', ()=>{ randomHuntBountyKey = null; loadMonster(el.dataset.monster || 'grubling'); });
   });
-  loadMonster('grubling'); // default before the user clicks any quest
-  renderBestiary();
+  try{ loadMonster('grubling'); }catch(e){ console.warn('pixelhunt: loadMonster failed', e); } // default before the user clicks any quest
+  try{ renderBestiary(); }catch(e){ console.warn('pixelhunt: renderBestiary failed', e); }
 
   // ================= QUEST BOARD (rank tabs + menu event) =================
   // Drives both the Quest Board screen (featured event + quest list per rank)
@@ -12903,7 +12907,7 @@
     tab.addEventListener('click', ()=> renderQuestBoard(tab.dataset.tier || 'B'));
   });
 
-  renderQuestBoard(currentTier); // apply saved/default tier on load
+  try{ renderQuestBoard(currentTier); }catch(e){ console.warn('pixelhunt: renderQuestBoard failed', e); } // apply saved/default tier on load
 
   const monsterHpFill = document.getElementById('monsterHpFill');
   const staminaFill = document.getElementById('staminaFill');
