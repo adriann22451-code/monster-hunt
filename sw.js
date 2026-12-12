@@ -6,9 +6,9 @@
      online session the game also starts offline
    - background music is streamed from another site and is never cached
    Bump VERSION when you want to throw the old caches away. */
-const VERSION = 'v117';
+const VERSION = 'v118';
 const CORE_CACHE = 'mh-core-' + VERSION;
-const RUNTIME_CACHE = 'mh-runtime-' + VERSION;
+const RUNTIME_CACHE = 'mh-runtime'; // stable across versions: bumping VERSION must not throw away every cached arena/sheet and force a full re-download
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'
