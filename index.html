@@ -304,6 +304,7 @@
   .tagline{ margin-top:8px; font-size:19px; color:var(--bone-dim); letter-spacing:1px; }
 
   #screen-menu{ --menu-bg:url('assets/village3d_default.webp'); position:relative; overflow:hidden; background:#120c08; }
+  #screen-menu.bg-camp{ --menu-bg:url('assets/village3d_default.webp'); }
   #screen-menu.bg-dragon{ --menu-bg:url('assets/village3d_dragon.webp'); }
   #screen-menu.bg-fire{ --menu-bg:url('assets/village3d_fire.webp'); }
   #screen-menu.bg-water{ --menu-bg:url('assets/village3d_water.webp'); }
@@ -2901,6 +2902,87 @@
      START HUNTING/footer settle low, no empty band above the navbar */
   #screen-menu .scene{ flex:1 1 auto; min-height:150px; }
   #screen-menu .footer{ margin-top:0; }
+
+  /* ---------- HOME V5: tidy top bar + theme wallpaper + uniform dock ----------
+     Carter: top icons sat unevenly, and the wallpaper theme picker changed
+     nothing on CAMP. Root cause of the latter: HOME V2/V4 hard-coded
+     loading_art.webp into #screen-menu::before, so the bg-<theme> classes
+     (which only set --menu-bg) had no visible effect. Now the chosen
+     village3d_<theme> wallpaper is the full CAMP backdrop (::before) and
+     the monster key art floats over it as a feathered vignette (::after,
+     radial mask centred on the horned head, plus a faint hunter glow
+     bottom-left), so swapping theme re-skins the whole camp while the
+     monster still looms over it. */
+  #screen-menu::before{
+    background-image:
+      linear-gradient(180deg, rgba(5,3,8,0.55) 0%, rgba(5,3,8,0.02) 24%, rgba(5,3,8,0.05) 55%, rgba(5,3,8,0.52) 84%, rgba(5,3,8,0.72) 100%),
+      var(--menu-bg);
+    background-size:cover; background-position:center 42%;
+  }
+  #screen-menu::after{
+    content:''; position:absolute; inset:-4%; z-index:0; pointer-events:none;
+    background:url('assets/loading_art.webp') center 30%/cover no-repeat;
+    opacity:0.94;
+    -webkit-mask-image:
+      radial-gradient(ellipse 82% 40% at 70% 29%, #000 46%, rgba(0,0,0,0.55) 68%, transparent 86%),
+      radial-gradient(ellipse 52% 30% at 20% 72%, rgba(0,0,0,0.5) 30%, transparent 78%);
+    mask-image:
+      radial-gradient(ellipse 82% 40% at 70% 29%, #000 46%, rgba(0,0,0,0.55) 68%, transparent 86%),
+      radial-gradient(ellipse 52% 30% at 20% 72%, rgba(0,0,0,0.5) 30%, transparent 78%);
+    animation:homeKenBurns 22s ease-in-out infinite alternate;
+    will-change:transform;
+  }
+  #screen-menu.bg-swap::before{ animation:homeKenBurns 22s ease-in-out infinite alternate, bgSwapFade 0.65s ease; }
+  @keyframes bgSwapFade{ from{ opacity:0.2; filter:saturate(1.6) brightness(1.25); } to{ opacity:1; filter:none; } }
+
+  /* top bar: profile card left, trophy/mail/settings right, one row,
+     everything the same 44px height and centre-aligned */
+  #screen-menu .topbar{ order:1; display:flex; align-items:center; justify-content:space-between;
+    gap:8px; padding:12px 12px 0; box-sizing:border-box; }
+  #screen-menu .hunter-card{ height:44px; box-sizing:border-box; max-width:196px; flex:0 1 auto;
+    padding:3px 12px 3px 3px; gap:8px; border-radius:999px;
+    background:rgba(8,5,10,0.55); border:1.5px solid rgba(242,201,120,0.45);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  #screen-menu .hunter-avatar{ width:36px; height:36px; border-radius:50%; }
+  #screen-menu .hunter-xp{ width:84px; margin-top:4px; }
+  #screen-menu .topbar-actions{ display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+  #screen-menu .settings-btn{ width:44px; height:44px; box-sizing:border-box; border-radius:50%;
+    font-size:17px; background:rgba(8,5,10,0.55);
+    border:1.5px solid rgba(242,201,120,0.45);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    box-shadow:0 6px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12); }
+
+  /* currency: one slim row of small pills, right-aligned under the action
+     buttons with even gaps, kept high so it clears the monster's horns */
+  #screen-menu .currency-row{ order:2; display:flex; justify-content:flex-end; align-items:center;
+    gap:6px; padding:7px 12px 0; box-sizing:border-box; }
+  #screen-menu .currency-row .chip{ flex:0 0 auto; height:26px; box-sizing:border-box;
+    padding:2px 10px; gap:5px; font-size:12.5px; line-height:1; border-radius:999px;
+    background:rgba(8,5,10,0.55); border:1.5px solid rgba(242,201,120,0.35);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  #screen-menu .currency-row .chip .icon-img{ width:13px; height:13px; }
+  #screen-menu .currency-row .chip .icon{ font-size:11px; }
+  #screen-menu .currency-toast{ top:104px; }
+
+  /* side dock: all five icons in identical round glass housings
+     (GEAR/DAILY used to look like rounded squares next to the round
+     CODEX/INVENTORY/SHOP); labels one line, daily sub-line hidden */
+  #screen-menu .menu-row2 .btn, #screen-menu .row2 .btn{ width:62px; gap:5px; }
+  #screen-menu .menu-row2 .btn .icon, #screen-menu .row2 .btn .icon{
+    width:48px; height:48px; box-sizing:border-box; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background-color:rgba(14,9,16,0.66);
+    background-image:linear-gradient(160deg, rgba(255,255,255,0.14), rgba(0,0,0,0.45));
+    border:1.5px solid rgba(242,201,120,0.5);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    box-shadow:0 10px 20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.16); }
+  #screen-menu .menu-row2 .btn .icon-img, #screen-menu .row2 .btn .icon-img{
+    background-size:78%; background-position:center; background-repeat:no-repeat;
+    image-rendering:auto; filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
+  #screen-menu .menu-row2 .btn .label, #screen-menu .row2 .btn .label{
+    font-size:6.5px; letter-spacing:0; white-space:nowrap; text-align:center; }
+  #screen-menu .menu-row2 .daily-btn .sub{ display:none; }
+  #screen-menu .menu-row2 .daily-dot{ top:1px; right:7px; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -3126,7 +3208,7 @@
       "assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp","assets/fx_worm_dark.webp","assets/fx_wheel.webp",
       "assets/fx_explode2_light.webp","assets/fx_hit.webp","assets/fx_dfire.webp",
       "assets/hero_walk_sheet.webp","assets/gem_premium.webp","assets/gold_coin.webp","assets/grubling.webp","assets/grubling_idle.webp","assets/grubling_attack.webp","assets/grubling_hit.webp","assets/grubling_defeat.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_idle_sheet.webp","assets/hero_attack_sheet.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/hero_real_idle_sheet.webp","assets/hero_real_walk_sheet.webp","assets/hero_real_attack_sheet.webp","assets/hero_real_hit_sheet.webp","assets/hero_real_defeat_sheet.webp","assets/hero_real_victory_sheet.webp","assets/hero2_hunter_portrait.webp","assets/hero2_hunter_idle_sheet.webp","assets/hero2_hunter_walk_sheet.webp","assets/hero2_hunter_attack_sheet.webp","assets/hero2_hunter_hit_sheet.webp","assets/hero2_hunter_defeat_sheet.webp","assets/hero2_hunter_victory_sheet.webp","assets/hero2_huntress_portrait.webp","assets/hero2_huntress_idle_sheet.webp","assets/hero2_huntress_walk_sheet.webp","assets/hero2_huntress_attack_sheet.webp","assets/hero2_huntress_hit_sheet.webp","assets/hero2_huntress_defeat_sheet.webp","assets/hero2_huntress_victory_sheet.webp","assets/hero2_barbarian_portrait.webp","assets/hero2_barbarian_idle_sheet.webp","assets/hero2_barbarian_walk_sheet.webp","assets/hero2_barbarian_attack_sheet.webp","assets/hero2_barbarian_hit_sheet.webp","assets/hero2_barbarian_defeat_sheet.webp","assets/hero2_barbarian_victory_sheet.webp","assets/emberfang_real_idle_sheet.webp","assets/emberfang_real_attack_sheet.webp","assets/emberfang_real_hit_sheet.webp","assets/emberfang_real_defeat_sheet.webp","assets/grubling_real_idle_sheet.webp","assets/grubling_real_attack_sheet.webp","assets/grubling_real_hit_sheet.webp","assets/grubling_real_defeat_sheet.webp","assets/mudwisp_real_idle_sheet.webp","assets/mudwisp_real_attack_sheet.webp","assets/mudwisp_real_hit_sheet.webp","assets/mudwisp_real_defeat_sheet.webp","assets/lumenmoth_real_idle_sheet.webp","assets/lumenmoth_real_attack_sheet.webp","assets/lumenmoth_real_hit_sheet.webp","assets/lumenmoth_real_defeat_sheet.webp","assets/thornmaw_real_idle_sheet.webp","assets/thornmaw_real_attack_sheet.webp","assets/thornmaw_real_hit_sheet.webp","assets/thornmaw_real_defeat_sheet.webp","assets/seraph_real_idle_sheet.webp","assets/seraph_real_attack_sheet.webp","assets/seraph_real_hit_sheet.webp","assets/seraph_real_defeat_sheet.webp","assets/voidfang_real_idle_sheet.webp","assets/voidfang_real_attack_sheet.webp","assets/voidfang_real_hit_sheet.webp","assets/voidfang_real_defeat_sheet.webp","assets/sparkmite_real_idle_sheet.webp","assets/sparkmite_real_attack_sheet.webp","assets/sparkmite_real_hit_sheet.webp","assets/sparkmite_real_defeat_sheet.webp","assets/gravemole_real_idle_sheet.webp","assets/gravemole_real_attack_sheet.webp","assets/gravemole_real_hit_sheet.webp","assets/gravemole_real_defeat_sheet.webp","assets/ripfin_real_idle_sheet.webp","assets/ripfin_real_attack_sheet.webp","assets/ripfin_real_hit_sheet.webp","assets/ripfin_real_defeat_sheet.webp","assets/duskhowl_real_idle_sheet.webp","assets/duskhowl_real_attack_sheet.webp","assets/duskhowl_real_hit_sheet.webp","assets/duskhowl_real_defeat_sheet.webp","assets/flareclaw_real_idle_sheet.webp","assets/flareclaw_real_attack_sheet.webp","assets/flareclaw_real_hit_sheet.webp","assets/flareclaw_real_defeat_sheet.webp","assets/rockhide_real_idle_sheet.webp","assets/rockhide_real_attack_sheet.webp","assets/rockhide_real_hit_sheet.webp","assets/rockhide_real_defeat_sheet.webp","assets/stormwing_real_idle_sheet.webp","assets/stormwing_real_attack_sheet.webp","assets/stormwing_real_hit_sheet.webp","assets/stormwing_real_defeat_sheet.webp","assets/brinefang_real_idle_sheet.webp","assets/brinefang_real_attack_sheet.webp","assets/brinefang_real_hit_sheet.webp","assets/brinefang_real_defeat_sheet.webp","assets/skyrender_real_idle_sheet.webp","assets/skyrender_real_attack_sheet.webp","assets/skyrender_real_hit_sheet.webp","assets/skyrender_real_defeat_sheet.webp","assets/aquafin_real_idle_sheet.webp","assets/aquafin_real_attack_sheet.webp","assets/aquafin_real_hit_sheet.webp","assets/aquafin_real_defeat_sheet.webp","assets/galehorn_real_idle_sheet.webp","assets/galehorn_real_attack_sheet.webp","assets/galehorn_real_hit_sheet.webp","assets/galehorn_real_defeat_sheet.webp","assets/deepmaw_real_idle_sheet.webp","assets/deepmaw_real_attack_sheet.webp","assets/deepmaw_real_hit_sheet.webp","assets/deepmaw_real_defeat_sheet.webp","assets/titanback_real_idle_sheet.webp","assets/titanback_real_attack_sheet.webp","assets/titanback_real_hit_sheet.webp","assets/titanback_real_defeat_sheet.webp","assets/icon_armor.webp",
-      "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/menu_codex.webp","assets/menu_inventory.webp","assets/menu_shop.webp","assets/shopkeeper.webp","assets/shop_bg.webp","assets/nav_camp.webp","assets/nav_hunt.webp","assets/nav_items.webp","assets/nav_craft.webp","assets/nav_hero.webp","assets/material_aquafin_membrane.webp",
+      "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/menu_codex.webp","assets/menu_inventory.webp","assets/menu_shop.webp","assets/menu_gear.webp","assets/menu_daily.webp","assets/shopkeeper.webp","assets/shop_bg.webp","assets/nav_camp.webp","assets/nav_hunt.webp","assets/nav_items.webp","assets/nav_craft.webp","assets/nav_hero.webp","assets/material_aquafin_membrane.webp",
       "assets/material_aquafin_scale.webp","assets/material_beast_hide.webp","assets/material_claw.webp","assets/material_ember_core.webp",
       "assets/material_grubling_shell.webp","assets/material_monster_bone.webp","assets/material_rockhide_core.webp",
       "assets/material_rockhide_plating.webp","assets/material_scale.webp","assets/material_singularity_shard.webp",
@@ -3342,14 +3424,14 @@
 
       <div class="menu-row2">
         <div class="btn" data-goto="screen-craft">
-          <span class="icon icon-img" style="background-image:url('assets/icon_armor.webp')"></span>
+          <span class="icon icon-img" style="background-image:url('assets/menu_gear.webp')"></span>
           <div>
             <div class="label">GEAR</div>
             <div class="sub">Craft &amp; upgrade</div>
           </div>
         </div>
         <div class="btn daily-btn" id="dailyBtn">
-          <span class="icon">🌅</span>
+          <span class="icon icon-img" style="background-image:url('assets/menu_daily.webp')"></span>
           <div>
             <div class="label">DAILY</div>
             <div class="sub" id="dailyBtnSub">New quests every day</div>
@@ -4546,6 +4628,11 @@
     menuBg = bg;
     localStorage.setItem('pixelhunt_bg', bg);
     renderBgState();
+    // brief fade pulse on the CAMP backdrop so the new theme is obvious
+    screenMenuEl.classList.remove('bg-swap');
+    void screenMenuEl.offsetWidth; // restart the animation
+    screenMenuEl.classList.add('bg-swap');
+    setTimeout(()=> screenMenuEl.classList.remove('bg-swap'), 700);
   }
   bgPicker.querySelectorAll('.bg-swatch').forEach(function(sw){
     sw.addEventListener('click', ()=> setMenuBg(sw.dataset.bg));
