@@ -2177,9 +2177,10 @@
   .ult-cinematic.show{ display:block; }
   .ult-cinematic img{
     position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
-    animation:ultCineZoom 0.85s ease-out forwards;
+    opacity:0; transition:opacity 0.18s ease;
+    animation:ultCineZoom 0.46s ease-out forwards;
   }
-  @keyframes ultCineZoom{ from{ transform:scale(1.14); filter:brightness(1.5);} to{ transform:scale(1.02); filter:brightness(1);} }
+  @keyframes ultCineZoom{ from{ transform:scale(1.09) translateX(-1.5%); filter:brightness(1.3);} to{ transform:scale(1.02) translateX(0); filter:brightness(1);} }
   .ult-cinematic::before,.ult-cinematic::after{
     content:''; position:absolute; left:0; right:0; height:11%; background:#000; z-index:2;
   }
@@ -2587,7 +2588,7 @@
       "assets/talisman_dark.webp","assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
       "assets/talisman_wind.webp","assets/village3d_default.webp","assets/village3d_dark.webp","assets/village3d_dragon.webp",
       "assets/village3d_earth.webp","assets/village3d_fire.webp","assets/village3d_light.webp","assets/village3d_water.webp",
-      "assets/village3d_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/icon_ult.webp","assets/ult_frame1.webp","assets/ult_frame2.webp","assets/ult_frame3.webp","assets/ult_frame4.webp","assets/ult_fire_frame1.webp","assets/ult_fire_frame2.webp","assets/ult_fire_frame3.webp","assets/ult_fire_frame4.webp","assets/ult_water_frame1.webp","assets/ult_water_frame2.webp","assets/ult_water_frame3.webp","assets/ult_water_frame4.webp","assets/ult_wind_frame1.webp","assets/ult_wind_frame2.webp","assets/ult_wind_frame3.webp","assets/ult_wind_frame4.webp","assets/ult_earth_frame1.webp","assets/ult_earth_frame2.webp","assets/ult_earth_frame3.webp","assets/ult_earth_frame4.webp","assets/ult_dark_frame1.webp","assets/ult_dark_frame2.webp","assets/ult_dark_frame3.webp","assets/ult_dark_frame4.webp","assets/ult_light_frame1.webp","assets/ult_light_frame2.webp","assets/ult_light_frame3.webp","assets/ult_light_frame4.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp","assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp","assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp","assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp","assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
+      "assets/village3d_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/icon_ult.webp","assets/ult_frame1.webp","assets/ult_frame2.webp","assets/ult_frame3.webp","assets/ult_frame4.webp","assets/ult_fire_frame1.webp","assets/ult_fire_frame2.webp","assets/ult_fire_frame3.webp","assets/ult_fire_frame4.webp","assets/ult_water_frame1.webp","assets/ult_water_frame2.webp","assets/ult_water_frame3.webp","assets/ult_water_frame4.webp","assets/ult_wind_frame1.webp","assets/ult_wind_frame2.webp","assets/ult_wind_frame3.webp","assets/ult_wind_frame4.webp","assets/ult_earth_frame1.webp","assets/ult_earth_frame2.webp","assets/ult_earth_frame3.webp","assets/ult_earth_frame4.webp","assets/ult_dark_frame1.webp","assets/ult_dark_frame2.webp","assets/ult_dark_frame3.webp","assets/ult_dark_frame4.webp","assets/ult_light_frame1.webp","assets/ult_light_frame2.webp","assets/ult_light_frame3.webp","assets/ult_light_frame4.webp","assets/ult_frame5.webp","assets/ult_frame6.webp","assets/ult_frame7.webp","assets/ult_frame8.webp","assets/ult_fire_frame5.webp","assets/ult_fire_frame6.webp","assets/ult_fire_frame7.webp","assets/ult_fire_frame8.webp","assets/ult_water_frame5.webp","assets/ult_water_frame6.webp","assets/ult_water_frame7.webp","assets/ult_water_frame8.webp","assets/ult_wind_frame5.webp","assets/ult_wind_frame6.webp","assets/ult_wind_frame7.webp","assets/ult_wind_frame8.webp","assets/ult_earth_frame5.webp","assets/ult_earth_frame6.webp","assets/ult_earth_frame7.webp","assets/ult_earth_frame8.webp","assets/ult_dark_frame5.webp","assets/ult_dark_frame6.webp","assets/ult_dark_frame7.webp","assets/ult_dark_frame8.webp","assets/ult_light_frame5.webp","assets/ult_light_frame6.webp","assets/ult_light_frame7.webp","assets/ult_light_frame8.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp","assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp","assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp","assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp","assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
       "assets/weapon_dark_legendary.webp","assets/weapon_dark_rare.webp","assets/weapon_dark_uncommon.webp","assets/weapon_earth_common.webp",
       "assets/weapon_earth_epic.webp","assets/weapon_earth_legendary.webp","assets/weapon_earth_rare.webp","assets/weapon_earth_uncommon.webp",
       "assets/weapon_fire_common.webp","assets/weapon_fire_epic.webp","assets/weapon_fire_legendary.webp","assets/weapon_fire_rare.webp",
@@ -3103,7 +3104,7 @@
       <div class="arena-pet" id="arenaPet"><div class="arena-pet-sprite" id="arenaPetSprite"></div><div class="arena-pet-fx" id="arenaPetFx"></div></div>
       <div class="arena-monster" id="arenaMonster"><div class="arena-monster-sprite" id="arenaMonsterSprite"></div><span id="arenaMonsterEmoji" style="display:none;"></span></div>
       <div class="skill-flash" id="skillFlash"></div>
-      <div class="ult-cinematic" id="ultCinematic"><img alt=""><div class="ult-cine-title">ULTIMATE</div><div class="ult-cine-skip">TAP TO SKIP</div></div>
+      <div class="ult-cinematic" id="ultCinematic"><img alt=""><img alt=""><div class="ult-cine-title">ULTIMATE</div><div class="ult-cine-skip">TAP TO SKIP</div></div>
       <div class="skill-cutin" id="skillCutin"><div class="cutin-icon"></div><div class="cutin-text"><div class="cutin-name"></div><div class="cutin-sub"></div></div></div>
       <div class="skill-burst-wrap" id="skillBurstWrap">
         <div class="skill-burst-rays" id="skillRays"></div>
@@ -9894,8 +9895,9 @@
   function playUltCinematic(done){
     const el = document.getElementById('ultCinematic');
     if(!el){ done(); return; }
-    const img = el.querySelector('img');
-    let frame = 0, finished = false;
+    const imgs = el.querySelectorAll('img');
+    let frame = 0, finished = false, front = 0;
+    imgs.forEach(im => { im.style.opacity = '0'; });
     el.classList.add('show');
     function finish(){
       if(finished) return; finished = true;
@@ -9903,14 +9905,18 @@
     }
     function next(){
       frame += 1;
-      if(frame > 4){ finish(); return; }
+      if(frame > 8){ finish(); return; }
       const uel = heroStats.weaponElement;
-      img.src = uel ? 'assets/ult_' + uel + '_frame' + frame + '.webp' : 'assets/ult_frame' + frame + '.webp';
-      img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+      const back = imgs[1 - front];
+      back.src = uel ? 'assets/ult_' + uel + '_frame' + frame + '.webp' : 'assets/ult_frame' + frame + '.webp';
+      back.style.animation = 'none'; void back.offsetWidth; back.style.animation = '';
+      back.style.opacity = '1';
+      imgs[front].style.opacity = '0';
+      front = 1 - front;
     }
     el.onclick = finish;
     next();
-    const timer = setInterval(next, 780);
+    const timer = setInterval(next, 420);
   }
   function useUltimate(){
     if(fightOver || (turn !== 'player' && turn !== 'action')) return; // 'action' = real-time mode
