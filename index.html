@@ -2882,11 +2882,12 @@
     transition:transform .35s cubic-bezier(.22,1,.36,1), opacity .3s; }
   .menu-row2 .btn .icon,#screen-menu .row2 .btn .icon{ width:48px; height:48px; }
   .menu-row2 .btn .label,#screen-menu .row2 .btn .label{ font-size:6.5px; letter-spacing:0; white-space:nowrap; }
-  #screen-menu .btn[data-goto="screen-pet"]{ top:238px; }
-  #dailyBtn{ top:318px; }
-  #screen-menu .btn[data-goto="screen-bestiary"]{ top:398px; }
-  #screen-menu .btn[data-goto="screen-inventory"]{ top:478px; }
-  #screen-menu .btn[data-goto="screen-shop"]{ top:558px; }
+  #screen-menu .btn[data-goto="screen-pet"]{ top:168px; }
+  #dailyBtn{ top:248px; }
+  #screen-menu .btn[data-goto="screen-bestiary"]{ top:328px; }
+  #screen-menu .btn[data-goto="screen-inventory"]{ top:408px; }
+  #screen-menu .btn[data-goto="screen-shop"]{ top:488px; }
+  #screen-menu .btn[data-goto="screen-gacha"]{ top:568px; }
   .dock-toggle{ position:absolute; right:0; top:386px; z-index:6; width:20px; height:64px;
     display:flex; align-items:center; justify-content:center; cursor:pointer;
     background:rgba(14,9,16,0.72); border:1.5px solid rgba(242,201,120,0.55); border-right:none;
@@ -3521,6 +3522,45 @@
 
   /* ---------- PET screen + mystery egg incubation ---------- */
   #screen-pet{ background:radial-gradient(120% 55% at 50% -8%, #33204a 0%, #171021 48%, #0a0710 100%); }
+  #screen-gacha{ background:radial-gradient(120% 55% at 50% -8%, #3a2456 0%, #171021 48%, #0a0710 100%); }
+  .gacha-scroll{ flex:1; overflow-y:auto; padding:6px 14px 90px; min-height:0; }
+  .gacha-tabs{ display:flex; gap:8px; margin:4px 0 12px; }
+  .gacha-tab{ flex:1; text-align:center; padding:11px; border-radius:999px; border:1.5px solid rgba(242,201,120,.4); color:var(--bone-dim); font-family:'Press Start 2P',monospace; font-size:10px; cursor:pointer; background:rgba(0,0,0,.35); }
+  .gacha-tab.active{ background:linear-gradient(180deg,#ffe9a0,#e8a41c); color:#3a1c00; box-shadow:0 0 16px rgba(255,183,3,.45); }
+  .gacha-banner{ position:relative; border-radius:20px; overflow:hidden; border:2px solid rgba(255,209,102,.65); box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 28px rgba(255,183,3,.25); }
+  .gacha-banner img{ width:100%; height:330px; object-fit:cover; display:block; animation:gachaBannerZoom 14s ease-in-out infinite alternate; }
+  @keyframes gachaBannerZoom{ from{ transform:scale(1)} to{ transform:scale(1.09)} }
+  .gacha-banner-title{ position:absolute; left:0; right:0; bottom:0; padding:34px 14px 12px; text-align:center; background:linear-gradient(180deg,transparent,rgba(5,3,8,.92)); }
+  .gacha-banner-title .t{ font-family:'Press Start 2P',monospace; font-size:17px; color:#ffe9bb; text-shadow:0 0 14px rgba(255,183,3,.8),0 3px 0 #000; line-height:1.5; }
+  .gacha-banner-title .s{ color:#ffd166; font-size:14px; margin-top:4px; }
+  .gacha-odds{ text-align:center; color:var(--bone-dim); font-size:14px; line-height:1.45; margin:12px 4px 4px; }
+  .gacha-btns{ display:flex; gap:10px; margin:12px 0 6px; }
+  .gacha-btn{ flex:1; text-align:center; padding:15px 6px; border-radius:16px; cursor:pointer; font-family:'Press Start 2P',monospace; font-size:11px; line-height:1.7; color:#3a1c00; background:linear-gradient(180deg,#ffe9a0,#e8a41c); border:2px solid #fff3b0; box-shadow:0 8px 22px rgba(255,183,3,.35); }
+  .gacha-btn.ten{ background:linear-gradient(180deg,#e9d5ff,#9a5fd0); color:#fff; border-color:#e9d5ff; box-shadow:0 8px 22px rgba(154,95,208,.45); }
+  .gacha-btn.disabled{ opacity:.38; pointer-events:none; }
+  .gacha-overlay{ position:absolute; inset:0; z-index:90; display:none; align-items:center; justify-content:center; flex-direction:column; background:radial-gradient(circle at 50% 42%, rgba(120,80,220,.35), rgba(5,3,8,.96) 65%); text-align:center; padding:22px; overflow:hidden; }
+  .gacha-overlay.show{ display:flex; }
+  .gacha-portal{ position:absolute; width:340px; height:340px; border-radius:50%; top:16%; left:50%; margin-left:-170px; pointer-events:none;
+    background:conic-gradient(from 0deg, transparent, rgba(255,255,255,.55), transparent 30%, rgba(160,110,255,.6), transparent 55%, rgba(255,209,102,.6), transparent 80%);
+    filter:blur(6px); animation:gachaSpin 1.1s linear infinite; }
+  @keyframes gachaSpin{ to{ transform:rotate(360deg)} }
+  .gacha-flash{ position:absolute; inset:0; pointer-events:none; opacity:0; }
+  .gacha-overlay.rar-common .gacha-flash{ background:radial-gradient(circle,#cfe8ff,transparent 65%); animation:gachaFlash .8s ease-out; }
+  .gacha-overlay.rar-rare .gacha-flash{ background:radial-gradient(circle,#b57bff,transparent 65%); animation:gachaFlash .9s ease-out; }
+  .gacha-overlay.rar-legendary .gacha-flash{ background:radial-gradient(circle,#ffd166,#ff9e00 45%,transparent 75%); animation:gachaFlash 1.2s ease-out; }
+  @keyframes gachaFlash{ 0%{opacity:0} 25%{opacity:.95} 100%{opacity:0} }
+  .gacha-results{ position:relative; display:grid; grid-template-columns:repeat(5,1fr); gap:9px; width:100%; max-width:360px; }
+  .gacha-results.one{ grid-template-columns:1fr; max-width:230px; }
+  .gacha-card{ border-radius:16px; padding:10px 4px 8px; background:linear-gradient(165deg,rgba(255,255,255,.1),rgba(0,0,0,.45)); border:2px solid rgba(207,232,255,.6); opacity:0; animation:gachaReveal .55s cubic-bezier(.2,1.6,.4,1) forwards; }
+  .gacha-card.rar-rare{ border-color:#b57bff; box-shadow:0 0 18px rgba(181,123,255,.65); }
+  .gacha-card.rar-legendary{ border-color:#ffd166; box-shadow:0 0 26px rgba(255,183,3,.9); }
+  @keyframes gachaReveal{ from{ opacity:0; transform:scale(.4) translateY(26px)} to{ opacity:1; transform:scale(1) translateY(0)} }
+  .gacha-card-img{ width:100%; aspect-ratio:1; background-size:contain; background-repeat:no-repeat; background-position:center; }
+  .gacha-results.one .gacha-card-img{ aspect-ratio:auto; height:190px; }
+  .gacha-card-name{ font-family:'Press Start 2P',monospace; font-size:7.5px; color:#ffe9bb; line-height:1.6; margin-top:5px; }
+  .gacha-results.one .gacha-card-name{ font-size:13px; }
+  .gacha-card-sub{ color:var(--bone-dim); font-size:12px; margin-top:2px; }
+  .gacha-skip{ position:relative; margin-top:18px; color:#ffd166; font-size:14px; }
   .pet-scroll{ flex:1; overflow-y:auto; padding:6px 14px 90px; min-height:0; }
   .pet-hero{ position:relative; border-radius:20px; padding:16px; text-align:center; overflow:hidden;
     background:linear-gradient(165deg, rgba(242,201,120,.22), rgba(20,14,30,.92) 55%); border:1.5px solid rgba(242,201,120,.5);
@@ -3532,6 +3572,7 @@
   .pet-tier-badge{ display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:bold; color:#1a1006; vertical-align:2px; margin-left:6px; }
   .tier-D{ background:linear-gradient(180deg,#b8e6a0,#6fae4e); } .tier-C{ background:linear-gradient(180deg,#a8dcff,#4a9fd8); }
   .tier-B{ background:linear-gradient(180deg,#d9b8ff,#9a5fd0); color:#fff; } .tier-A{ background:linear-gradient(180deg,#ffe9a0,#e8a41c); }
+  .tier-S{ background:linear-gradient(180deg,#fff3b0,#ffb703 55%,#fb8500); color:#3a1c00; box-shadow:0 0 10px rgba(255,183,3,.8); }
   .pet-hero-sub{ color:var(--bone-dim); font-size:15px; margin-top:5px; line-height:1.3; }
   .pet-sec{ font-family:'Press Start 2P',monospace; font-size:10px; color:#f2c978; letter-spacing:1px; margin:18px 2px 9px; }
   .egg-card{ border-radius:18px; padding:14px; text-align:center; background:linear-gradient(165deg, rgba(255,255,255,.07), rgba(0,0,0,.3)), var(--panel);
@@ -3762,6 +3803,12 @@
 <link rel="preload" as="image" href="assets/pet_stone_icon.webp">
 <link rel="preload" as="image" href="assets/pet_shade_icon.webp">
 <link rel="preload" as="image" href="assets/pet_lumen_icon.webp">
+<link rel="preload" as="image" href="assets/pet_magma_icon.webp">
+<link rel="preload" as="image" href="assets/pet_frost_icon.webp">
+<link rel="preload" as="image" href="assets/pet_volt_icon.webp">
+<link rel="preload" as="image" href="assets/pet_moon_icon.webp">
+<link rel="preload" as="image" href="assets/pet_crystal_icon.webp">
+<link rel="preload" as="image" href="assets/pet_drake_icon.webp">
 <link rel="preload" as="image" href="assets/menu_pet.webp">
 <link rel="preload" as="image" href="assets/egg_fire.webp">
 <link rel="preload" as="image" href="assets/egg_water.webp">
@@ -3769,6 +3816,17 @@
 <link rel="preload" as="image" href="assets/egg_earth.webp">
 <link rel="preload" as="image" href="assets/egg_dark.webp">
 <link rel="preload" as="image" href="assets/egg_light.webp">
+<link rel="preload" as="image" href="assets/egg_common.webp">
+<link rel="preload" as="image" href="assets/egg_rare.webp">
+<link rel="preload" as="image" href="assets/egg_legendary.webp">
+<link rel="preload" as="image" href="assets/gacha_banner_pet.webp">
+<link rel="preload" as="image" href="assets/gacha_banner_weapon.webp">
+<link rel="preload" as="image" href="assets/weapon_gacha_dragonfang.webp">
+<link rel="preload" as="image" href="assets/weapon_gacha_tidebow.webp">
+<link rel="preload" as="image" href="assets/weapon_gacha_stormtwin.webp">
+<link rel="preload" as="image" href="assets/weapon_gacha_voidreaper.webp">
+<link rel="preload" as="image" href="assets/weapon_gacha_sunblade.webp">
+<link rel="preload" as="image" href="assets/weapon_gacha_terraaxe.webp">
 <link rel="preload" as="image" href="assets/top_gold.webp">
 <link rel="preload" as="image" href="assets/top_crystal.webp">
 <link rel="preload" as="image" href="assets/top_ticket.webp">
@@ -3837,7 +3895,7 @@
       "assets/talisman_dark.webp","assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
       "assets/talisman_wind.webp","assets/wall_camp.webp","assets/wall_dark.webp","assets/wall_dragon.webp",
       "assets/wall_earth.webp","assets/wall_fire.webp","assets/wall_light.webp","assets/wall_water.webp",
-      "assets/wall_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/icon_ult.webp","assets/ult_frame1.webp","assets/ult_frame2.webp","assets/ult_frame3.webp","assets/ult_frame4.webp","assets/ult_fire_frame1.webp","assets/ult_fire_frame2.webp","assets/ult_fire_frame3.webp","assets/ult_fire_frame4.webp","assets/ult_water_frame1.webp","assets/ult_water_frame2.webp","assets/ult_water_frame3.webp","assets/ult_water_frame4.webp","assets/ult_wind_frame1.webp","assets/ult_wind_frame2.webp","assets/ult_wind_frame3.webp","assets/ult_wind_frame4.webp","assets/ult_earth_frame1.webp","assets/ult_earth_frame2.webp","assets/ult_earth_frame3.webp","assets/ult_earth_frame4.webp","assets/ult_dark_frame1.webp","assets/ult_dark_frame2.webp","assets/ult_dark_frame3.webp","assets/ult_dark_frame4.webp","assets/ult_light_frame1.webp","assets/ult_light_frame2.webp","assets/ult_light_frame3.webp","assets/ult_light_frame4.webp","assets/ult_frame5.webp","assets/ult_frame6.webp","assets/ult_frame7.webp","assets/ult_frame8.webp","assets/ult_fire_frame5.webp","assets/ult_fire_frame6.webp","assets/ult_fire_frame7.webp","assets/ult_fire_frame8.webp","assets/ult_water_frame5.webp","assets/ult_water_frame6.webp","assets/ult_water_frame7.webp","assets/ult_water_frame8.webp","assets/ult_wind_frame5.webp","assets/ult_wind_frame6.webp","assets/ult_wind_frame7.webp","assets/ult_wind_frame8.webp","assets/ult_earth_frame5.webp","assets/ult_earth_frame6.webp","assets/ult_earth_frame7.webp","assets/ult_earth_frame8.webp","assets/ult_dark_frame5.webp","assets/ult_dark_frame6.webp","assets/ult_dark_frame7.webp","assets/ult_dark_frame8.webp","assets/ult_light_frame5.webp","assets/ult_light_frame6.webp","assets/ult_light_frame7.webp","assets/ult_light_frame8.webp","assets/ult_hero_hunter.webp","assets/ult_hero_huntress.webp","assets/ult_hero_barbarian.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp","assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp","assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp","assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp","assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
+      "assets/wall_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/pet_magma_idle_sheet.webp","assets/pet_magma_attack_sheet.webp","assets/pet_frost_idle_sheet.webp","assets/pet_frost_attack_sheet.webp","assets/pet_volt_idle_sheet.webp","assets/pet_volt_attack_sheet.webp","assets/pet_moon_idle_sheet.webp","assets/pet_moon_attack_sheet.webp","assets/pet_crystal_idle_sheet.webp","assets/pet_crystal_attack_sheet.webp","assets/pet_drake_idle_sheet.webp","assets/pet_drake_attack_sheet.webp","assets/icon_ult.webp","assets/ult_frame1.webp","assets/ult_frame2.webp","assets/ult_frame3.webp","assets/ult_frame4.webp","assets/ult_fire_frame1.webp","assets/ult_fire_frame2.webp","assets/ult_fire_frame3.webp","assets/ult_fire_frame4.webp","assets/ult_water_frame1.webp","assets/ult_water_frame2.webp","assets/ult_water_frame3.webp","assets/ult_water_frame4.webp","assets/ult_wind_frame1.webp","assets/ult_wind_frame2.webp","assets/ult_wind_frame3.webp","assets/ult_wind_frame4.webp","assets/ult_earth_frame1.webp","assets/ult_earth_frame2.webp","assets/ult_earth_frame3.webp","assets/ult_earth_frame4.webp","assets/ult_dark_frame1.webp","assets/ult_dark_frame2.webp","assets/ult_dark_frame3.webp","assets/ult_dark_frame4.webp","assets/ult_light_frame1.webp","assets/ult_light_frame2.webp","assets/ult_light_frame3.webp","assets/ult_light_frame4.webp","assets/ult_frame5.webp","assets/ult_frame6.webp","assets/ult_frame7.webp","assets/ult_frame8.webp","assets/ult_fire_frame5.webp","assets/ult_fire_frame6.webp","assets/ult_fire_frame7.webp","assets/ult_fire_frame8.webp","assets/ult_water_frame5.webp","assets/ult_water_frame6.webp","assets/ult_water_frame7.webp","assets/ult_water_frame8.webp","assets/ult_wind_frame5.webp","assets/ult_wind_frame6.webp","assets/ult_wind_frame7.webp","assets/ult_wind_frame8.webp","assets/ult_earth_frame5.webp","assets/ult_earth_frame6.webp","assets/ult_earth_frame7.webp","assets/ult_earth_frame8.webp","assets/ult_dark_frame5.webp","assets/ult_dark_frame6.webp","assets/ult_dark_frame7.webp","assets/ult_dark_frame8.webp","assets/ult_light_frame5.webp","assets/ult_light_frame6.webp","assets/ult_light_frame7.webp","assets/ult_light_frame8.webp","assets/ult_hero_hunter.webp","assets/ult_hero_huntress.webp","assets/ult_hero_barbarian.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp","assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp","assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp","assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp","assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
       "assets/weapon_dark_legendary.webp","assets/weapon_dark_rare.webp","assets/weapon_dark_uncommon.webp","assets/weapon_earth_common.webp",
       "assets/weapon_earth_epic.webp","assets/weapon_earth_legendary.webp","assets/weapon_earth_rare.webp","assets/weapon_earth_uncommon.webp",
       "assets/weapon_fire_common.webp","assets/weapon_fire_epic.webp","assets/weapon_fire_legendary.webp","assets/weapon_fire_rare.webp",
@@ -4051,6 +4109,10 @@
         <div class="btn" data-goto="screen-shop">
           <span class="icon icon-img" style="background-image:url('assets/menu_shop.webp')"></span>
           <div class="label">SHOP</div>
+        </div>
+        <div class="btn" data-goto="screen-gacha">
+          <span class="icon icon-img" style="background-image:url('assets/egg_legendary.webp')"></span>
+          <div class="label">GACHA</div>
         </div>
       </div>
     </div>
@@ -4657,6 +4719,24 @@
     </div>
   </div>
 
+  <!-- ================= SCREEN: GACHA ================= -->
+  <div class="screen" id="screen-gacha">
+    <div class="header">
+      <div class="back-btn" data-goto="screen-menu">◀</div>
+      <div>
+        <div class="header-title">GACHA</div>
+        <div class="header-sub">Summon companions &amp; unique weapons</div>
+      </div>
+      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/top_crystal.webp')"></span><span id="gachaCrystalAmount">0</span></div>
+    </div>
+    <div class="gacha-scroll" id="gachaBody"></div>
+    <div class="gacha-overlay" id="gachaOverlay">
+      <div class="gacha-portal"></div><div class="gacha-flash"></div>
+      <div class="gacha-results" id="gachaResults"></div>
+      <div class="gacha-skip">Tap to continue</div>
+    </div>
+  </div>
+
   <!-- ================= SCREEN: SHOP ================= -->
   <div class="screen" id="screen-shop">
     <div class="header">
@@ -5010,6 +5090,7 @@
     if(id === 'screen-inventory') renderInventory(currentCategory);
     if(id === 'screen-craft') renderCraftList();
     if(id === 'screen-pet' && typeof renderPetPanel === 'function') renderPetPanel();
+    if(id === 'screen-gacha' && typeof renderGacha === 'function') renderGacha();
     if(id === 'screen-quest' && typeof renderModBanner === 'function') renderModBanner();
     if(id === 'screen-quest' && typeof renderQuestBoard === 'function') renderQuestBoard(currentTier); // refresh unlocks after kills/level-ups
     if(typeof updateCraftBadge === 'function') updateCraftBadge();
@@ -5384,6 +5465,12 @@
       { key:'weapon_light_rare', name:'Solis Twinfangs', sub:'Dual Blade', icon:'🗡', img:'assets/weapon_light_rare.webp', rarity:'rare', atk:46, elem:'Light +12', desc:'Twin blades that ring like glass and never cast a shadow of their own. Craft it from hunted materials.', locked:true },
       { key:'weapon_light_epic', name:'Solis Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_light_epic.webp', rarity:'epic', atk:60, elem:'Light +17', desc:'A bow that draws its own arrow from pure radiance when the string is pulled taut. Craft it from hunted materials.', locked:true },
       { key:'weapon_light_legendary', name:'Solvarion, the Dawnbreaker Greatsword', sub:'Greatsword', icon:'⚔', img:'assets/weapon_light_legendary.webp', rarity:'legendary', atk:78, elem:'Light +24', desc:'Legends call it the first sword ever raised against the dark — it has never stopped shining. Craft it from hunted materials.', locked:true },
+      { key:'weapon_gacha_dragonfang', name:'Dragonfang Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_gacha_dragonfang.webp', rarity:'epic', atk:66, elem:'Fire +19', desc:'A dagger carved from a golden dragon fang. Gacha-exclusive — it cannot be crafted or bought.', locked:true },
+      { key:'weapon_gacha_tidebow', name:'Tidecaller Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_gacha_tidebow.webp', rarity:'epic', atk:66, elem:'Water +19', desc:'Its arrows ride a living wave. Gacha-exclusive — it cannot be crafted or bought.', locked:true },
+      { key:'weapon_gacha_stormtwin', name:'Stormtwin Blades', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_gacha_stormtwin.webp', rarity:'epic', atk:66, elem:'Wind +19', desc:'Twin blades that crackle with storm lightning. Gacha-exclusive — it cannot be crafted or bought.', locked:true },
+      { key:'weapon_gacha_terraaxe', name:'Terraguard Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_gacha_terraaxe.webp', rarity:'epic', atk:68, elem:'Earth +20', desc:'A greatsword of living crystal stone. Gacha-exclusive — it cannot be crafted or bought.', locked:true },
+      { key:'weapon_gacha_voidreaper', name:'Voidreaper', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_gacha_voidreaper.webp', rarity:'legendary', atk:86, elem:'Dark +27', desc:'A hollow greatsword that reaps light itself. Gacha-exclusive legendary.', locked:true },
+      { key:'weapon_gacha_sunblade', name:'Sunblade & Aegis', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_gacha_sunblade.webp', rarity:'legendary', atk:84, elem:'Light +27', desc:'Sword and shield of the first sunrise. Gacha-exclusive legendary.', locked:true },
       { key:'weapon_mystery', name:'???',                sub:'Locked',          icon:'🔒', img:'assets/weapon_mystery.webp',rarity:'legendary', atk:'?', elem:'?',          desc:'Requires material from Voidfang to unlock this recipe.', locked:true }
     ],
     armor: [
@@ -5967,6 +6054,7 @@
   let eventState = { week:'', kills:0 };                 // weekly event boss: kills this week
   let eventFight = false, eventStartPending = false;   // is the current fight the event boss?
   let petState = { owned:{}, active:null, eggs:[], pity:0 }; // adopted pets { key: {lvl, xp} } and the one fighting with you
+  let gachaState = { petPity:0, weaponPity:0 }; let gachaTab = 'pet';
   let petShield = 0, petLastTurn = -1;      // Pebbleshell's shield, and the last enemy turn a pet acted on
   let runeStock = {};      // 'might:1' -> how many of that rune you hold (tier 1-3)
   let socketPick = null;   // which socket of the open item sheet is being filled
@@ -6893,7 +6981,7 @@
 
   function saveGame(){
     try {
-      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, hist: huntLog, hstats: huntStats, hmode: huntModeWins, helem: huntElemWins, event: eventState, pets: petState, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, heroId: heroId, heroName: heroName, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
+      const data = { gold: playerGold, crystal: playerCrystal, tickets: playerTickets, ticketDay: lastTicketDay, tier: currentTier, invCapacity: inventoryCapacity, invExpansions: inventoryExpansionsBought, heroLevel: heroLevel, heroXp: heroXp, ach: { stats: achStats, unlocked: achUnlocked }, daily: dailyState, food: { stock: foodStock, active: activeMeal }, hist: huntLog, hstats: huntStats, hmode: huntModeWins, helem: huntElemWins, event: eventState, pets: petState, gacha: gachaState, runes: runeStock, talents: talents, presets: gearPresets, expedition: expedition, tower: towerBest, tut: tutorialDone, heroId: heroId, heroName: heroName, weekly: weeklyState, rank: hunterRp, diff: huntDifficulty, streak: huntStreak, pity: pityMisses, items: {}, mail: {} };
       Object.keys(ITEMS).forEach(cat => {
         data.items[cat] = ITEMS[cat].map(i => ({
           key: i.key,
@@ -6991,6 +7079,7 @@
       eventState = { week:'', kills:0 };
       if(data.event && typeof data.event.week === 'string') eventState = { week: data.event.week, kills: Math.max(0, parseInt(data.event.kills, 10) || 0) };
       petState = { owned:{}, active:null, eggs:[], pity:0 };
+      gachaState = { petPity: Math.min(9, Math.max(0, parseInt(data.gacha && data.gacha.petPity, 10) || 0)), weaponPity: Math.min(19, Math.max(0, parseInt(data.gacha && data.gacha.weaponPity, 10) || 0)) };
       if(data.pets && typeof data.pets === 'object'){
         Object.keys(data.pets.owned || {}).forEach(k => {
           const o = data.pets.owned[k];
@@ -6999,7 +7088,7 @@
         });
         if(data.pets.active && petState.owned[data.pets.active]) petState.active = data.pets.active;
         petState.pity = Math.min(9, Math.max(0, parseInt(data.pets.pity, 10) || 0));
-        if(Array.isArray(data.pets.eggs)) petState.eggs = data.pets.eggs.slice(0,3).map(e => ({ prog: Math.min(3, Math.max(0, parseInt(e && e.prog, 10) || 0)) }));
+        if(Array.isArray(data.pets.eggs)) petState.eggs = data.pets.eggs.slice(0,3).map(e => ({ prog: Math.min(3, Math.max(0, parseInt(e && e.prog, 10) || 0)), tier: (e && (e.tier === 'rare' || e.tier === 'legendary')) ? e.tier : 'common' }));
       }
       gearPresets = [null, null, null];
       if(Array.isArray(data.presets)){
@@ -7811,15 +7900,31 @@
       gale:  { name:'Galehawk',  icon:'🦅', img:'assets/pet_gale_icon.webp', element:'wind', tier:'D',  mat:'material_stormwing_feather', blurb:'Restores your stamina', desc:'A swift hawk that rides storm winds and fans its hunter back to full strength.' },
       stone: { name:'Pebbleshell', icon:'🐢', img:'assets/pet_stone_icon.webp', element:'earth', tier:'C', mat:'material_rockhide_plating',  blurb:'Shields you from damage', desc:'A baby stone turtle with a mossy crystal shell. It would rather take the hit than let you.' },
       shade: { name:'Shadowcat', icon:'🐈', img:'assets/pet_shade_icon.webp', element:'dark', tier:'B',  mat:'material_shadow_pelt',       blurb:'Bites and drains HP', desc:'A shadow cat that slips between darkness and bites where it hurts most.' },
-      lumen: { name:'Lumiowl',   icon:'🦉', img:'assets/pet_lumen_icon.webp', flip:true, element:'light', tier:'A', mat:'material_lumen_dust',        blurb:'Charges your ULT and cures poison', desc:'A radiant owl whose golden light charges your ultimate and burns away poison.' }
+      lumen: { name:'Lumiowl',   icon:'🦉', img:'assets/pet_lumen_icon.webp', flip:true, element:'light', tier:'A', mat:'material_lumen_dust',        blurb:'Charges your ULT and cures poison', desc:'A radiant owl whose golden light charges your ultimate and burns away poison.' },
+      magma: { name:'Magmander', icon:'🦎', img:'assets/pet_magma_icon.webp', element:'fire', tier:'D', mat:'material_ember_core', blurb:'Spits lava that keeps burning', desc:'A baby lava salamander that naps in campfire coals and sneezes little jets of molten rock.' },
+      frost: { name:'Frostbunny', icon:'🐰', img:'assets/pet_frost_icon.webp', element:'water', tier:'C', mat:'material_aquafin_scale', blurb:'Heals you and restores stamina', desc:'A snow bunny with crystal-ice ears. Its cold cuddles numb pain and wake tired legs.' },
+      moon:  { name:'Moonbat',   icon:'🦇', img:'assets/pet_moon_icon.webp', element:'dark', tier:'C', mat:'material_shadow_pelt', blurb:'Bites and charges your ULT', desc:'A tiny moon bat that drinks starlight. Its bite leaves a silver spark in your weapon.' },
+      volt:  { name:'Voltjelly', icon:'🪼', img:'assets/pet_volt_icon.webp', element:'wind', tier:'B', mat:'material_stormwing_feather', blurb:'Zaps the enemy and restores stamina', desc:'A floating storm jellyfish. Every zap it lands sends a jolt of energy back to its hunter.' },
+      crystal:{ name:'Gemling',  icon:'💎', img:'assets/pet_crystal_icon.webp', element:'earth', tier:'B', mat:'material_rockhide_plating', blurb:'Shields and heals you', desc:'A baby crystal golem. It hums a warm note that knits wounds behind its gem shield.' },
+      drake: { name:'Gildrake',  icon:'🐉', img:'assets/pet_drake_icon.webp', element:'light', tier:'S', mat:'material_lumen_dust', blurb:'Golden breath, healing light and ULT charge', desc:'A baby golden dragon, rarer than a falling star. Its breath burns enemies while its light mends its hunter.' }
     };
   }
   function petTierOf(lvl){ return lvl >= 10 ? 4 : (lvl >= 7 ? 3 : (lvl >= 4 ? 2 : 1)); }
   function petTierName(lvl){ return ['Cub', 'Adept', 'Elite', 'Legend'][petTierOf(lvl) - 1]; }
   // Pet tier follows ability value: plain damage/stamina = D, heal/shield = C,
-  // damage+heal drain = B, ULT charge + poison cure = A.
-  function petTierInfo(tier){ return { D:{mult:1, odds:40}, C:{mult:1.15, odds:35}, B:{mult:1.3, odds:17}, A:{mult:1.5, odds:8} }[tier] || {mult:1, odds:0}; }
+  // damage+heal drain = B, ULT charge + poison cure = A, golden dragon triple-threat = S.
+  function petTierInfo(tier){ return { D:{mult:1, odds:38}, C:{mult:1.15, odds:32}, B:{mult:1.3, odds:19}, A:{mult:1.5, odds:8}, S:{mult:1.75, odds:3} }[tier] || {mult:1, odds:0}; }
   function petEggCost(){ return { gold:400, crystal:3, hunts:3, max:3 }; }
+  // Egg tiers are visible at a glance by shape, colour and pattern:
+  // common = plain speckled brown, rare = glowing blue-violet crystal, legendary = big glowing gold dragon egg.
+  function petEggTiers(){
+    return {
+      common:    { name:'Common Egg',    img:'assets/egg_common.webp',    gold:400,  crystal:3,  odds:{ D:38, C:32, B:19, A:8,  S:3 } },
+      rare:      { name:'Rare Egg',      img:'assets/egg_rare.webp',      gold:1200, crystal:8,  odds:{ D:15, C:30, B:35, A:16, S:4 } },
+      legendary: { name:'Legendary Egg', img:'assets/egg_legendary.webp', gold:3000, crystal:20, odds:{ D:0,  C:0,  B:0,  A:70, S:30 } }
+    };
+  }
+  function eggTierOf(e){ return (e && petEggTiers()[e.tier]) ? e.tier : 'common'; }
   function petAdoptCost(key){ return petEggCost(); }
   function petTierBadge(d){ return '<span class="pet-tier-badge tier-' + d.tier + '">TIER ' + d.tier + '</span>'; }
   function petXpNeed(lvl){ return 5 * lvl; }
@@ -7832,7 +7937,13 @@
       gale:  'Every 3 turns: restores ' + Math.round(16 * m) + ' stamina',
       stone: 'Every 3 turns: a shield worth ' + Math.round(10 * m) + '% max HP',
       shade: 'Every 3 turns: bites for ' + Math.round(30 * m) + '-' + Math.round(45 * m) + '% attack and heals you for half',
-      lumen: 'Every 3 turns: +' + Math.round(14 * m) + '% ULT gauge and cures poison'
+      lumen: 'Every 3 turns: +' + Math.round(14 * m) + '% ULT gauge and cures poison',
+      magma: 'Every 3 turns: spits lava for ' + Math.round(30 * m) + '-' + Math.round(42 * m) + '% of your attack, plus a burning splash',
+      frost: 'Every 3 turns: heals you for ' + Math.round(6 * m) + '% max HP and restores ' + Math.round(10 * m) + ' stamina',
+      moon:  'Every 3 turns: bites for ' + Math.round(25 * m) + '-' + Math.round(38 * m) + '% attack and +' + Math.round(6 * m) + '% ULT gauge',
+      volt:  'Every 3 turns: zaps for ' + Math.round(30 * m) + '-' + Math.round(45 * m) + '% attack and restores ' + Math.round(12 * m) + ' stamina',
+      crystal:'Every 3 turns: a shield worth ' + Math.round(8 * m) + '% max HP and heals ' + Math.round(5 * m) + '% max HP',
+      drake: 'Every 3 turns: golden breath for ' + Math.round(45 * m) + '-' + Math.round(65 * m) + '% attack, heals ' + Math.round(6 * m) + '% max HP and +' + Math.round(8 * m) + '% ULT gauge'
     }[key] || '';
   }
 
@@ -7870,18 +7981,18 @@
     sp.style.setProperty('--pet-idle', "url('assets/pet_" + key + "_idle_sheet.webp')");
     sp.style.setProperty('--pet-attack', "url('assets/pet_" + key + "_attack_sheet.webp')");
     ['idle','attack'].forEach(a => { const im = new Image(); im.src = 'assets/pet_' + key + '_' + a + '_sheet.webp'; if(im.decode) im.decode().catch(()=>{}); });
-    box.className = 'arena-pet show pt' + petTierOf(st.lvl) + ((key === 'gale' || key === 'lumen') ? ' flying' : '');
+    box.className = 'arena-pet show pt' + petTierOf(st.lvl) + ((key === 'gale' || key === 'lumen' || key === 'volt' || key === 'moon' || key === 'drake') ? ' flying' : '');
   }
   function playPetAnim(key){
     const box = document.getElementById('arenaPet'), fx = document.getElementById('arenaPetFx');
     if(!box) return;
-    const strike = (key === 'ember' || key === 'shade');
+    const strike = (key === 'ember' || key === 'shade' || key === 'magma' || key === 'moon' || key === 'volt' || key === 'drake');
     const tier = Array.prototype.find.call(box.classList, c => /^pt\d$/.test(c)) || 'pt1';
-    box.className = 'arena-pet show ' + tier + ((key === 'gale' || key === 'lumen') ? ' flying' : '');
+    box.className = 'arena-pet show ' + tier + ((key === 'gale' || key === 'lumen' || key === 'volt' || key === 'moon' || key === 'drake') ? ' flying' : '');
     void box.offsetWidth;
     box.classList.add(strike ? 'act-strike' : 'act-support');
     if(fx){
-      fx.textContent = { ember:'🔥', shade:'🌑', tide:'💧', gale:'💨', stone:'🛡', lumen:'✨' }[key] || '✨';
+      fx.textContent = { ember:'🔥', shade:'🌑', tide:'💧', gale:'💨', stone:'🛡', lumen:'✨', magma:'🌋', frost:'❄️', moon:'🌙', volt:'⚡', crystal:'💎', drake:'🐉' }[key] || '✨';
       fx.classList.remove('go'); void fx.offsetWidth; fx.classList.add('go');
     }
     setTimeout(() => box.classList.remove('act-strike', 'act-support'), 650);
@@ -7943,6 +8054,32 @@
       addUlt(n);
       poisonTurnsLeft = 0;
       logMsg(d.icon + ' ' + d.name + ' gives you +' + n + '% ULT charge and cures poison.');
+    } else if(key === 'magma'){
+      const dmg = strike(0.30, 0.42), splash = Math.max(1, Math.round(dmg * 0.35));
+      monsterHp = Math.max(0, monsterHp - barrierAbsorb(splash, false));
+      refreshMonster();
+      logMsg(d.icon + ' ' + d.name + ' spits lava for ' + dmg + ' and the splash burns for ' + splash + '.');
+    } else if(key === 'frost'){
+      const n = Math.max(1, Math.round(playerMaxHp * 0.06 * m)), st2 = Math.round(10 * m);
+      heal(n); gainStamina(st2);
+      logMsg(d.icon + ' ' + d.name + ' heals you for ' + n + ' HP and restores ' + st2 + ' stamina.');
+    } else if(key === 'moon'){
+      const dmg = strike(0.25, 0.38), n = Math.round(6 * m);
+      addUlt(n);
+      logMsg(d.icon + ' ' + d.name + ' bites for ' + dmg + ' and gives you +' + n + '% ULT charge.');
+    } else if(key === 'volt'){
+      const dmg = strike(0.30, 0.45), st2 = Math.round(12 * m);
+      gainStamina(st2);
+      logMsg(d.icon + ' ' + d.name + ' zaps for ' + dmg + ' and restores ' + st2 + ' stamina.');
+    } else if(key === 'crystal'){
+      petShield = Math.max(petShield, Math.round(playerMaxHp * 0.08 * m));
+      const n = Math.max(1, Math.round(playerMaxHp * 0.05 * m));
+      heal(n);
+      logMsg(d.icon + ' ' + d.name + ' raises a crystal shield (' + petShield + ') and heals you for ' + n + ' HP.');
+    } else if(key === 'drake'){
+      const dmg = strike(0.45, 0.65), n = Math.max(1, Math.round(playerMaxHp * 0.06 * m)), u = Math.round(8 * m);
+      heal(n); addUlt(u);
+      logMsg(d.icon + ' ' + d.name + ' breathes golden fire for ' + dmg + ', heals you for ' + n + ' HP and gives +' + u + '% ULT charge.');
     }
     refreshPetShieldFx();
     renderStatusBadges();
@@ -7956,10 +8093,10 @@
     const mi = ITEMS.material.find(i => i.key === d.mat);
     return { name: mi ? mi.name : d.mat, have: mi ? (mi.qty || 0) : 0, item: mi };
   }
-  function eggOddsHtml(){
-    const o = petHatchOdds();
-    return '<div class="egg-odds"><span>TIER D ' + o.D + '%</span><span>TIER C ' + o.C + '%</span><span>TIER B ' + o.B + '%</span><span>TIER A ' + o.A + '%</span></div>'
-      + '<div class="pet-hero-sub">🍀 Pity ' + (petState.pity || 0) + '/9' + ((petState.pity || 0) >= 9 ? ' — next egg GUARANTEES Tier B or A!' : ((petState.pity || 0) >= 5 ? ' — Tier B/A chances boosted!' : ' — chances grow after 5 eggs without Tier B+')) + '</div>';
+  function eggOddsHtml(eggTier){
+    const o = petHatchOdds(eggTier);
+    return '<div class="egg-odds"><span>TIER D ' + o.D + '%</span><span>TIER C ' + o.C + '%</span><span>TIER B ' + o.B + '%</span><span>TIER A ' + o.A + '%</span><span>TIER S ' + o.S + '%</span></div>'
+      + '<div class="pet-hero-sub">🍀 Pity ' + (petState.pity || 0) + '/9' + ((petState.pity || 0) >= 9 ? ' — next egg GUARANTEES Tier B, A or S!' : ((petState.pity || 0) >= 5 ? ' — Tier B/A/S chances boosted!' : ' — chances grow after 5 eggs without Tier B+')) + '</div>';
   }
   function renderPetPanel(){
     const el = document.getElementById('petScreenBody');
@@ -7992,8 +8129,8 @@
     // incubator
     html += '<div class="pet-sec">🥚 INCUBATOR (' + eggs.length + '/' + ec.max + ')</div>';
     if(!eggs.length){
-      html += '<div class="egg-card"><div class="egg-img wiggle" style="background-image:url(\'assets/egg_light.webp\')"></div>'
-        + '<div class="pet-hero-sub">No egg incubating. Mystery eggs drop rarely from monsters (higher tier = better chance), or buy one from Mira in the Shop.</div>'
+      html += '<div class="egg-card"><div class="egg-img wiggle" style="background-image:url(\'assets/egg_common.webp\')"></div>'
+        + '<div class="pet-hero-sub">No egg incubating. Common, Rare and Legendary eggs hatch with different odds — higher monster tiers drop better eggs more often. Mystery eggs drop rarely from monsters (higher tier = better chance), or buy one from Mira in the Shop.</div>'
         + eggOddsHtml()
         + '<div class="save-btns"><div class="save-btn go" data-pet-goto-shop="1">BUY EGG IN SHOP</div></div></div>';
     }
@@ -8001,10 +8138,12 @@
       const ready = e.prog >= ec.hunts;
       const stage = ready ? 'ready' : (e.prog >= 2 ? 'crack2' : (e.prog >= 1 ? 'crack1' : 'wiggle'));
       const pct = Math.round(e.prog / ec.hunts * 100);
-      html += '<div class="egg-card"><div class="egg-img ' + stage + '" style="background-image:url(\'assets/egg_light.webp\')"></div>'
+      const et = petEggTiers()[eggTierOf(e)];
+      html += '<div class="egg-card"><div class="egg-img ' + stage + '" style="background-image:url(\'' + et.img + '\')"></div>'
+        + '<div class="pet-hero-name" style="font-size:11px">' + et.name.toUpperCase() + '</div>'
         + '<div class="pet-hero-sub">' + (ready ? '✨ It is cracking open — ready to hatch!' : 'Warming… win ' + (ec.hunts - e.prog) + ' more hunt' + (ec.hunts - e.prog > 1 ? 's' : '') + ' to hatch (' + e.prog + '/' + ec.hunts + ')') + '</div>'
         + '<div class="ach-track" style="margin-top:8px"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
-        + eggOddsHtml()
+        + eggOddsHtml(eggTierOf(e))
         + (ready ? '<div class="save-btns"><div class="save-btn go" data-egg-hatch="' + i + '">🥚 HATCH!</div></div>' : '')
         + '</div>';
     });
@@ -8031,37 +8170,41 @@
     el.querySelectorAll('[data-egg-hatch]').forEach(b => b.addEventListener('click', () => hatchEgg(parseInt(b.dataset.eggHatch, 10))));
     el.querySelectorAll('[data-pet-goto-shop]').forEach(b => b.addEventListener('click', () => { goTo('screen-shop'); renderShop('pet'); shopkeeperGreet(); }));
   }
-  function buyMysteryEgg(currency){
-    const ec = petEggCost();
+  function buyMysteryEgg(currency, eggTier){
+    const ec = petEggCost(), et = petEggTiers()[eggTier] || petEggTiers().common;
+    eggTier = petEggTiers()[eggTier] ? eggTier : 'common';
     if(petState.eggs.length >= ec.max){ showSellToast('INCUBATOR FULL', 'Hatch an egg first (max ' + ec.max + ').', 'assets/egg_light.webp'); return false; }
     if(currency === 'crystal'){
-      if(playerCrystal < ec.crystal){ shopkeeperSay(SHOP_LINES.poorCrystal[0]); return false; }
-      playerCrystal -= ec.crystal;
+      if(playerCrystal < et.crystal){ shopkeeperSay(SHOP_LINES.poorCrystal[0]); return false; }
+      playerCrystal -= et.crystal;
     } else {
-      if(playerGold < ec.gold){ shopkeeperSay(SHOP_LINES.poor[shopPoorIdx++ % SHOP_LINES.poor.length]); return false; }
-      playerGold -= ec.gold;
+      if(playerGold < et.gold){ shopkeeperSay(SHOP_LINES.poor[shopPoorIdx++ % SHOP_LINES.poor.length]); return false; }
+      playerGold -= et.gold;
     }
-    petState.eggs.push({ prog:0 });
+    petState.eggs.push({ prog:0, tier:eggTier });
     SFX.buy();
-    shopkeeperSay('A mystery egg! Warm it by winning hunts, then hatch it in the PET menu.');
+    shopkeeperSay('A ' + et.name + '! Warm it by winning hunts, then hatch it in the PET menu.');
     updateGoldChip(); updateCrystalChip();
     saveGame(); renderShop(); renderPetPanel();
-    showSellToast('MYSTERY EGG', 'Added to your incubator. Win ' + ec.hunts + ' hunts to hatch it!', 'assets/egg_light.webp');
+    showSellToast(et.name.toUpperCase(), 'Added to your incubator. Win ' + ec.hunts + ' hunts to hatch it!', et.img);
     return true;
   }
-  function petHatchOdds(){
-    // light pity: after 5 eggs without Tier B+, B/A chances grow; the 10th egg guarantees B+
+  function petHatchOdds(eggTier){
+    // light pity: after 5 eggs without Tier B+, chances grow; the 10th guarantees B+.
+    // Pity boosts common eggs; rare/legendary eggs already carry their own better odds.
     const pity = petState.pity || 0;
-    if(pity >= 9) return { D:0, C:0, B:75, A:25 };
-    if(pity >= 5) return { D:27, C:30, B:27, A:16 };
-    return { D:40, C:35, B:17, A:8 };
+    if(eggTier === 'legendary') return { D:0, C:0, B:0, A:70, S:30 };
+    if(pity >= 9) return { D:0, C:0, B:70, A:22, S:8 };
+    if(eggTier === 'rare') return pity >= 5 ? { D:8, C:22, B:40, A:22, S:8 } : { D:15, C:30, B:35, A:16, S:4 };
+    if(pity >= 5) return { D:24, C:28, B:29, A:14, S:5 };
+    return { D:38, C:32, B:19, A:8, S:3 };
   }
-  function rollHatchPet(){
+  function rollHatchPet(eggTier){
     const defs = petDefs();
-    const o = petHatchOdds();
+    const o = petHatchOdds(eggTier);
     const roll = Math.random() * 100;
-    const tier = roll < o.D ? 'D' : (roll < o.D + o.C ? 'C' : (roll < o.D + o.C + o.B ? 'B' : 'A'));
-    petState.pity = (tier === 'B' || tier === 'A') ? 0 : Math.min(9, (petState.pity || 0) + 1);
+    const tier = roll < o.D ? 'D' : (roll < o.D + o.C ? 'C' : (roll < o.D + o.C + o.B ? 'B' : (roll < o.D + o.C + o.B + o.A ? 'A' : 'S')));
+    petState.pity = (tier === 'B' || tier === 'A' || tier === 'S') ? 0 : Math.min(9, (petState.pity || 0) + 1);
     const pool = Object.keys(defs).filter(k => defs[k].tier === tier);
     return pool[Math.floor(Math.random() * pool.length)];
   }
@@ -8069,7 +8212,7 @@
     const egg = petState.eggs[idx];
     if(!egg || egg.prog < petEggCost().hunts) return;
     petState.eggs.splice(idx, 1);
-    const key = rollHatchPet(), d = petDefs()[key];
+    const key = rollHatchPet(eggTierOf(egg)), d = petDefs()[key];
     let title, sub;
     if(petState.owned[key]){
       const ups = addPetXp(key, 12);
@@ -8100,6 +8243,71 @@
     saveGame();
     renderPetPanel();
     showSellToast(ups ? 'PET LEVEL UP!' : 'YUM!', petDefs()[key].name + (ups ? ' is now level ' + st.lvl : ' gained ' + xp + ' XP'), dish.img);
+  }
+
+  // ================= GACHA (crystal summon) =================
+  function gachaCost(n){ return n === 10 ? 45 : 5; }
+  function renderGacha(){
+    const el = document.getElementById('gachaBody'); if(!el) return;
+    const cEl = document.getElementById('gachaCrystalAmount'); if(cEl) cEl.textContent = playerCrystal;
+    const pet = gachaTab === 'pet';
+    const odds = pet
+      ? 'Tier D 30% · C 32% · B 25% · A 10% · S 3%<br>🍀 Pity ' + gachaState.petPity + '/9 — the 10th summon without Tier B+ guarantees Tier B, A or S. Duplicates give +12 pet XP.'
+      : 'Epic 85% · Legendary 15% — 6 gacha-exclusive weapons<br>🍀 Pity ' + gachaState.weaponPity + '/19 — the 20th summon without a Legendary guarantees one. Duplicates become spare copies for enchanting.';
+    el.innerHTML = '<div class="gacha-tabs">'
+      + '<div class="gacha-tab' + (pet ? ' active' : '') + '" data-gacha-tab="pet">🐾 PET</div>'
+      + '<div class="gacha-tab' + (!pet ? ' active' : '') + '" data-gacha-tab="weapon">⚔️ WEAPON</div></div>'
+      + '<div class="gacha-banner"><img src="assets/gacha_banner_' + gachaTab + '.webp" alt="">'
+      + '<div class="gacha-banner-title"><div class="t">' + (pet ? 'COMPANION SUMMON' : 'LEGENDARY ARMORY') + '</div>'
+      + '<div class="s">' + (pet ? 'Featuring Gildrake, the Tier S golden dragon!' : 'Featuring Voidreaper & Sunblade — gacha only!') + '</div></div></div>'
+      + '<div class="gacha-odds">' + odds + '<br>💎 You have ' + playerCrystal + ' crystal</div>'
+      + '<div class="gacha-btns">'
+      + '<div class="gacha-btn' + (playerCrystal >= gachaCost(1) ? '' : ' disabled') + '" data-gacha-pull="1">SUMMON ×1<br>' + gachaCost(1) + ' 💎</div>'
+      + '<div class="gacha-btn ten' + (playerCrystal >= gachaCost(10) ? '' : ' disabled') + '" data-gacha-pull="10">SUMMON ×10<br>' + gachaCost(10) + ' 💎</div></div>'
+      + (playerCrystal < gachaCost(1) ? '<div class="gacha-odds">Not enough crystal — crystal drops rarely from hunts and rewards.</div>' : '');
+    el.querySelectorAll('[data-gacha-tab]').forEach(b => b.addEventListener('click', () => { gachaTab = b.dataset.gachaTab; renderGacha(); }));
+    el.querySelectorAll('[data-gacha-pull]').forEach(b => b.addEventListener('click', () => gachaPull(parseInt(b.dataset.gachaPull, 10))));
+  }
+  function gachaRollPet(){
+    const o = gachaState.petPity >= 9 ? { D:0, C:0, B:70, A:22, S:8 } : { D:30, C:32, B:25, A:10, S:3 };
+    const r = Math.random() * 100;
+    const tier = r < o.D ? 'D' : (r < o.D + o.C ? 'C' : (r < o.D + o.C + o.B ? 'B' : (r < o.D + o.C + o.B + o.A ? 'A' : 'S')));
+    gachaState.petPity = (tier === 'B' || tier === 'A' || tier === 'S') ? 0 : Math.min(9, gachaState.petPity + 1);
+    const pool = Object.keys(petDefs()).filter(k => petDefs()[k].tier === tier);
+    const key = pool[Math.floor(Math.random() * pool.length)], d = petDefs()[key];
+    let sub;
+    if(petState.owned[key]){ const ups = addPetXp(key, 12); sub = 'TIER ' + tier + ' · duplicate +12 XP' + (ups ? ' · LEVEL UP!' : ''); }
+    else { petState.owned[key] = { lvl:1, xp:0 }; if(!petState.active) petState.active = key; sub = 'TIER ' + tier + ' · NEW COMPANION!'; }
+    return { img:d.img, name:d.name.toUpperCase(), sub:sub, rar:(tier === 'S' || tier === 'A') ? 'legendary' : (tier === 'B' ? 'rare' : 'common') };
+  }
+  function gachaRollWeapon(){
+    const pool = ITEMS.weapon.filter(i => i.key.indexOf('weapon_gacha_') === 0);
+    const legendary = gachaState.weaponPity >= 19 || Math.random() < 0.15;
+    const tierPool = pool.filter(i => legendary ? i.rarity === 'legendary' : i.rarity === 'epic');
+    const it = tierPool[Math.floor(Math.random() * tierPool.length)];
+    gachaState.weaponPity = legendary ? 0 : Math.min(19, gachaState.weaponPity + 1);
+    let sub;
+    if(it.locked){ it.locked = false; it.isNew = true; sub = it.rarity.toUpperCase() + ' · ATK ' + it.atk + ' · NEW!'; }
+    else { it.extra = (it.extra || 0) + 1; sub = it.rarity.toUpperCase() + ' · duplicate → spare copy for enchanting'; }
+    return { img:it.img, name:it.name.toUpperCase(), sub:sub, rar:legendary ? 'legendary' : 'rare' };
+  }
+  function gachaPull(n){
+    const cost = gachaCost(n);
+    if(playerCrystal < cost) return;
+    playerCrystal -= cost;
+    updateCrystalChip();
+    const results = [];
+    for(let i = 0; i < n; i++) results.push(gachaTab === 'pet' ? gachaRollPet() : gachaRollWeapon());
+    saveGame(); renderGacha(); updateArenaPet();
+    const best = results.some(r => r.rar === 'legendary') ? 'legendary' : (results.some(r => r.rar === 'rare') ? 'rare' : 'common');
+    const ov = document.getElementById('gachaOverlay'), box = document.getElementById('gachaResults');
+    ov.className = 'gacha-overlay show rar-' + best;
+    box.className = 'gacha-results' + (n === 1 ? ' one' : '');
+    box.innerHTML = results.map((r, i) => '<div class="gacha-card rar-' + r.rar + '" style="animation-delay:' + (0.45 + i * 0.22) + 's">'
+      + '<div class="gacha-card-img" style="background-image:url(\'' + r.img + '\')"></div>'
+      + '<div class="gacha-card-name">' + r.name + '</div><div class="gacha-card-sub">' + r.sub + '</div></div>').join('');
+    if(best === 'legendary') SFX.victory(); else SFX.buy();
+    ov.onclick = () => { ov.classList.remove('show'); ov.onclick = null; };
   }
 
   // ================= TALENTS =================
@@ -8670,7 +8878,7 @@
     if(progressEl){
       progressEl.classList.toggle('show', isMonster || isPet);
       if(isMonster || isPet){
-        const total = isPet ? 6 : Object.keys(MONSTERS).length;
+        const total = isPet ? Object.keys(petDefs()).length : Object.keys(MONSTERS).length;
         const found = entries.filter(function(e){ return e.discovered; }).length;
         const titleEl = progressEl.querySelector('.codex-progress-title');
         if(titleEl) titleEl.textContent = isPet ? 'PETS ADOPTED' : 'MONSTERS DISCOVERED';
@@ -8905,9 +9113,9 @@
         + '<div class="tcg-atk-body"><div class="tcg-atk-name">Companion Ability</div>'
         + '<div class="tcg-atk-desc">' + petAbilityText(entry.key, lvl) + '</div></div></div>'
         + '<div class="tcg-weak"><div><b>MYSTERY EGG</b>' + c.gold + ' gold / ' + c.crystal + ' crystal in Shop, or rare monster drop</div>'
-        + '<div><b>HATCH CHANCE</b>' + Math.round(petHatchOdds()[entry.tier] / Object.keys(petDefs()).filter(x => petDefs()[x].tier === entry.tier).length) + '% per egg</div></div>'
+        + '<div><b>HATCH CHANCE</b>' + Math.round(petHatchOdds()[entry.tier] / Object.keys(petDefs()).filter(x => petDefs()[x].tier === entry.tier).length) + '% per common egg</div></div>'
         + '<div class="tcg-flavor">' + entry.desc + '</div>'
-        + '<div class="tcg-foot"><span>PET ' + (Object.keys(petDefs()).indexOf(entry.key) + 1) + ' / 6</span>'
+        + '<div class="tcg-foot"><span>PET ' + (Object.keys(petDefs()).indexOf(entry.key) + 1) + ' / ' + Object.keys(petDefs()).length + '</span>'
         + '<span class="tcg-stars">' + (entry.owned ? '★★★★★★'.slice(0, petTierOf(entry.lvl) + 2) : '☆☆☆☆☆☆') + '</span>'
         + '<span>' + (entry.owned ? 'LV ' + entry.lvl : '🐾') + '</span></div>'
         + '</div>';
@@ -12342,8 +12550,13 @@
     (function(){
       const chance = { E:0.02, D:0.03, C:0.05, B:0.08, A:0.12, S:0.18 }[currentMonster.tier] || 0.03;
       if(petState.eggs.length < petEggCost().max && Math.random() < chance){
-        petState.eggs.push({ prog:0 });
-        setTimeout(() => showAchToast({ icon:'🥚', name:'A mystery egg dropped!', toastTitle:'RARE DROP', toastSub:'Incubate it in the PET menu — win hunts to warm it' }), 3200);
+        // higher monster tiers drop better eggs more often: [common, rare, legendary] %
+        const w = { E:[90,10,0], D:[85,14,1], C:[75,22,3], B:[60,33,7], A:[45,40,15], S:[30,45,25] }[currentMonster.tier] || [85,14,1];
+        const r = Math.random() * 100;
+        const eggTier = r < w[0] ? 'common' : (r < w[0] + w[1] ? 'rare' : 'legendary');
+        petState.eggs.push({ prog:0, tier:eggTier });
+        const et = petEggTiers()[eggTier];
+        setTimeout(() => showAchToast({ icon:'🥚', img:et.img, name:'A ' + et.name + ' dropped!', toastTitle:eggTier === 'legendary' ? 'LEGENDARY DROP!' : 'RARE DROP', toastSub:'Incubate it in the PET menu — win hunts to warm it' }), 3200);
       }
     })();
     logHunt('win', loot);
@@ -14397,14 +14610,17 @@
     if(currentShopCategory === 'pet'){
       const ec = petEggCost();
       const full = petState.eggs.length >= ec.max;
-      html += '<div class="shop-card rar-legendary" data-key="mystery_egg">'
-        + '<div class="shop-icon" style="background-image:url(\'assets/egg_light.webp\')"></div>'
-        + '<div class="shop-mid"><div class="shop-name">Mystery Egg</div>'
-        + '<div class="shop-sub">Hatches into a random companion (Tier D 40% · C 35% · B 17% · A 8%). Win ' + ec.hunts + ' hunts to hatch. Incubator: ' + petState.eggs.length + '/' + ec.max + '</div></div>'
-        + (full ? '<div class="shop-buy-btn owned">FULL</div>'
-          : '<div class="shop-buy-btn' + (playerGold >= ec.gold ? '' : ' disabled') + '" data-egg-buy="gold">BUY<br>' + ec.gold + ' gold</div>'
-          + '<div class="shop-buy-btn' + (playerCrystal >= ec.crystal ? '' : ' disabled') + '" data-egg-buy="crystal">BUY<br>' + ec.crystal + ' crystal</div>')
-        + '</div>';
+      Object.keys(petEggTiers()).forEach(tk => {
+        const et = petEggTiers()[tk], o = et.odds;
+        const rar = tk === 'legendary' ? 'legendary' : (tk === 'rare' ? 'epic' : 'common');
+        html += '<div class="shop-card rar-' + rar + '" data-key="egg_' + tk + '">'
+          + '<div class="shop-icon" style="background-image:url(\'' + et.img + '\')"></div>'
+          + '<div class="shop-mid"><div class="shop-name">' + et.name + '</div>'
+          + '<div class="shop-sub">Random companion — Tier D ' + o.D + '% · C ' + o.C + '% · B ' + o.B + '% · A ' + o.A + '% · S ' + o.S + '%. Win ' + ec.hunts + ' hunts to hatch. Incubator: ' + petState.eggs.length + '/' + ec.max + '</div></div>'
+          + (full ? '<div class="shop-buy-btn owned">FULL</div>'
+            : '<div class="shop-buy-btn' + (playerCrystal >= et.crystal ? '' : ' disabled') + '" data-egg-buy="crystal" data-egg-tier="' + tk + '">BUY<br>' + et.crystal + ' crystal</div>')
+          + '</div>';
+      });
     }
     items.forEach(it => {
       // weapon/armor stay buyable after the first purchase (spare copies for
@@ -14434,7 +14650,7 @@
       btn.addEventListener('click', ()=> buyShopItem(btn.dataset.shopKey));
     });
     list.querySelectorAll('[data-egg-buy]').forEach(btn=>{
-      btn.addEventListener('click', ()=> buyMysteryEgg(btn.dataset.eggBuy));
+      btn.addEventListener('click', ()=> buyMysteryEgg(btn.dataset.eggBuy, btn.dataset.eggTier));
     });
   }
 
