@@ -875,16 +875,13 @@
   html[data-hero="barbarian"] .arena-hero.attack-heavy .arena-hero-sprite{ animation-duration:calc(0.78s * var(--spd, 1)); }
   html[data-hero="barbarian"] .arena-hero.hero-hit .arena-hero-sprite{ animation-duration:calc(0.68s * var(--spd, 1)), calc(0.68s * var(--spd, 1)); }
   html[data-hero="barbarian"] .arena-hero.walking .arena-hero-sprite{ animation-duration:0.9s; }
-  /* Barbarian idle must read as a living stance (axe sway + weight shift),
-     not a still picture bobbing up/down between turns. Attack/hit/walk/
-     victory rules below replace this animation list while they play. */
+  /* Barbarian idle: the sheet itself carries the life now (8 distinct
+     poses: stance -> inhale -> grip -> guard -> hold -> exhale -> settle),
+     so NO transform sway on top — rotating one still picture read as a
+     robot being wiggled (Carter 2026-12-13). Attack/hit/walk/victory
+     rules replace this animation while they play. */
   html[data-hero="barbarian"] .arena-hero-sprite{
-    animation: heroIdleSheet 1.45s steps(1,end) infinite,
-               barbarianIdleSway 2.9s ease-in-out infinite;
-  }
-  @keyframes barbarianIdleSway{
-    0%,100%{ transform:scale(var(--sq-x,1),var(--sq-y,1)) rotate(-1.1deg) translateX(-1px); }
-    50%{ transform:scale(var(--sq-x,1),var(--sq-y,1)) rotate(1.1deg) translateX(1px); }
+    animation: heroIdleSheet 1.6s steps(1,end) infinite;
   }
   /* Huntress: twin daggers, quicker sheets + idle so she reads light/fast */
   html[data-hero="huntress"] .arena-hero-sprite{ animation-duration:1.35s; }
@@ -14738,6 +14735,11 @@
       requestAnimationFrame(frame);
       const inCombat = scrEl && scrEl.classList.contains('active') && !scrEl.classList.contains('act-on');
       const live = inCombat && !fightOver;
+      // Hitstop watchdog first, before any early return: the pause class
+      // must never outlive its timer, or every sprite animation stays
+      // paused = frozen robot (Carter 2026-12-13).
+      if(combatArena.classList.contains('hitstop') && now > hitstopUntil + 300)
+        combatArena.classList.remove('hitstop');
       // --- Relic Hunt status sync (runs even as amp fades, so nothing sticks) ---
       const charging = live && telegraphPending;
       const winding = live && arenaMonster.classList.contains('mon-windup');
