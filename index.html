@@ -2663,7 +2663,7 @@
   #screen-menu{ padding-bottom:74px; }
   #screen-menu::before{
     background-image:
-      linear-gradient(180deg, rgba(8,5,10,0.55) 0%, rgba(8,5,10,0.08) 30%, rgba(8,5,10,0.25) 58%, rgba(5,3,8,0.92) 100%),
+      linear-gradient(180deg, rgba(8,5,10,0.55) 0%, rgba(8,5,10,0.08) 30%, rgba(8,5,10,0.25) 58%, rgba(5,3,8,0.45) 100%),
       var(--menu-bg);
   }
   #screen-menu .topbar{ padding:12px 14px 0; align-items:flex-start; }
@@ -2704,7 +2704,7 @@
   #screen-menu .tagline{ margin-top:3px; font-size:14.5px; letter-spacing:2.5px; color:#e8dcc0; text-shadow:1px 1px 0 #000; }
   #screen-menu .install-pill{ margin:8px auto 0; padding:5px 11px; border-radius:999px; font-size:7.5px;
     background:rgba(10,6,14,0.6); backdrop-filter:blur(6px); }
-  #screen-menu .scene{ flex:1; min-height:26px; height:auto; margin-top:0; }
+  #screen-menu .scene{ flex:1 1 auto; min-height:20px; height:auto; margin-top:0; }
   .ember-particle{ border-radius:50%; }
   /* featured bounty card */
   .bounty-card{ position:relative; margin:0 14px; border-radius:20px; overflow:hidden; cursor:pointer;
@@ -2771,6 +2771,32 @@
   #screen-menu .row2 .btn .label{ font-size:9.5px; letter-spacing:0.5px; }
   #screen-menu .footer{ padding:9px 14px 2px; }
   #screen-menu .version{ font-size:12px; opacity:0.75; }
+
+  /* hunting party strip: fills the space above the navbar */
+  .party-strip{ flex:2 1 auto; min-height:118px; margin:11px 14px 0; position:relative; overflow:hidden;
+    border-radius:20px; border:1.5px solid rgba(242,201,120,0.4); cursor:pointer;
+    background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(0,0,0,0.18) 70%, rgba(0,0,0,0.42));
+    backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+    box-shadow:0 12px 26px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12); }
+  .party-strip:active{ transform:scale(0.99); }
+  .party-ground{ position:absolute; left:0; right:0; bottom:0; height:26px;
+    background:radial-gradient(70% 100% at 30% 100%, rgba(0,0,0,0.55), transparent 70%); }
+  .party-hero{ position:absolute; left:16px; bottom:4px; width:104px; height:calc(100% - 8px); min-height:104px;
+    background-image:var(--hero-portrait); background-size:contain; background-position:center bottom; background-repeat:no-repeat;
+    filter:drop-shadow(0 8px 8px rgba(0,0,0,0.65)); }
+  .party-pet{ position:absolute; left:104px; bottom:6px; width:62px; height:62px;
+    background-size:contain; background-position:center bottom; background-repeat:no-repeat;
+    filter:drop-shadow(0 6px 6px rgba(0,0,0,0.6)); animation:partyBob 2.4s ease-in-out infinite; }
+  .party-pet.no-pet{ display:none; }
+  @keyframes partyBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
+  .party-info{ position:absolute; right:14px; top:50%; transform:translateY(-50%); width:172px; text-align:left; }
+  .party-tag{ display:inline-block; font-family:'Press Start 2P',monospace; font-size:7.5px; letter-spacing:0.5px;
+    color:#1a1006; background:linear-gradient(180deg,#ffd166,#e08a1f); border:1px solid #ffe2a8;
+    border-radius:999px; padding:4px 8px; }
+  .party-name{ font-family:'Press Start 2P',monospace; font-size:12px; color:#fff3d6; margin-top:8px;
+    text-shadow:2px 2px 0 #000; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .party-sub{ font-size:13px; color:#e8dcc0; margin-top:5px; line-height:1.35; text-shadow:1px 1px 0 #000; }
+  .party-sub b{ color:#ffd166; font-weight:normal; }
   #screen-menu .icon-btn{ width:31px; height:31px; border-radius:10px; font-size:14px;
     background:rgba(10,6,14,0.55); border:1.5px solid rgba(242,201,120,0.35); backdrop-filter:blur(6px); cursor:pointer; }
 </style>
@@ -3243,6 +3269,18 @@
           <span class="icon icon-img" style="background-image:url('assets/menu_shop.webp')"></span>
           <div class="label">SHOP</div>
         </div>
+      </div>
+    </div>
+
+
+    <div class="party-strip" data-goto="screen-hero" role="button" aria-label="Hunting party">
+      <div class="party-ground"></div>
+      <div class="party-hero"></div>
+      <div class="party-pet no-pet" id="menuPartyPet"></div>
+      <div class="party-info">
+        <span class="party-tag">⚔ HUNTING PARTY</span>
+        <div class="party-name" id="menuPartyName">HUNTER</div>
+        <div class="party-sub" id="menuPartySub">Ready for the hunt</div>
       </div>
     </div>
 
@@ -9343,6 +9381,24 @@
     nameEl.textContent = heroDisplayName().toUpperCase();
     document.getElementById('menuHunterLevel').textContent = 'LV ' + heroLevel;
     document.getElementById('menuHunterClass').textContent = titleCase(heroDef().className);
+    const partyName = document.getElementById('menuPartyName');
+    if(partyName){
+      partyName.textContent = heroDisplayName().toUpperCase() + ' · LV ' + heroLevel;
+      const petKey = (typeof petState !== 'undefined' && petState.active && petState.owned[petState.active]) ? petState.active : null;
+      const petEl = document.getElementById('menuPartyPet');
+      if(petEl){
+        if(petKey){ petEl.classList.remove('no-pet'); petEl.style.backgroundImage = "url('assets/pet_" + petKey + ".webp')"; }
+        else { petEl.classList.add('no-pet'); petEl.style.backgroundImage = ''; }
+      }
+      let weaponTxt = 'No weapon equipped';
+      try{
+        const w = (ITEMS.weapon || []).find(i => i.equipped);
+        if(w) weaponTxt = '⚔ ' + w.name + (w.atk ? ' · ATK ' + w.atk : '');
+      }catch(e){}
+      const petTxt = petKey ? ('🐾 ' + petDefs()[petKey].name + ' Lv ' + petState.owned[petKey].lvl + '<br>') : '';
+      const subEl = document.getElementById('menuPartySub');
+      if(subEl) subEl.innerHTML = petTxt + '<b>' + weaponTxt + '</b>';
+    }
     const fill = document.getElementById('menuHunterXpFill');
     if(fill){
       const atMax = heroLevel >= MAX_HERO_LEVEL;
