@@ -3855,34 +3855,16 @@
   #searchOverlay.encounter #searchHeroSprite, #searchOverlay.found #searchHeroSprite{
     background-image:var(--hero-idle-sheet); background-size:600px 300px;
     animation:heroIdleSheet 1.6s steps(1,end) infinite; }
-  /* Pokemon-style encounter: double screen flash + black bars wipe,
-     exclamation over the hero, monster silhouette then colour reveal */
-  /* soft warm glow pulse, never a full white/black screen flash
-     (Carter 2026-12-12: kilatan hitam di layar) */
+  /* Encounter transition: one slow warm light swell only. No bars/streaks
+     sweeping left-right and no double pulse — Carter 2026-12-12 said the
+     moving boxes read as a harsh lamp flash, not smooth motion. */
   #searchFlash{ position:absolute; inset:0; z-index:9; opacity:0;
-    background:radial-gradient(circle at 62% 42%, rgba(255,225,160,0.85), rgba(255,180,80,0.25) 45%, transparent 72%);
-    pointer-events:none; }
-  #searchOverlay.encounter #searchFlash{ animation:searchFlash 0.7s ease-in-out forwards; }
-  @keyframes searchFlash{ 0%{opacity:0} 30%{opacity:0.55} 55%{opacity:0.18}
-    78%{opacity:0.42} 100%{opacity:0} }
-  #searchBars{ position:absolute; inset:0; z-index:9; pointer-events:none;
-    display:flex; flex-direction:column; }
-  /* thin gold speed streaks from the edges, not solid black bars wiping
-     the whole screen black */
-  #searchBars i{ flex:1; transform:scaleX(0); opacity:0.5;
-    background:linear-gradient(90deg, rgba(255,209,102,0.55), rgba(255,209,102,0.06)); }
-  #searchBars i:nth-child(even){
-    background:linear-gradient(270deg, rgba(255,209,102,0.55), rgba(255,209,102,0.06)); }
-  #searchBars i:nth-child(odd){ transform-origin:left; }
-  #searchBars i:nth-child(even){ transform-origin:right; }
-  #searchOverlay.encounter #searchBars i{ animation:searchBarWipe 0.85s cubic-bezier(0.7,0,0.3,1) forwards; }
-  #searchBars i:nth-child(2){ animation-delay:0.04s !important; }
-  #searchBars i:nth-child(3){ animation-delay:0.08s !important; }
-  #searchBars i:nth-child(4){ animation-delay:0.12s !important; }
-  #searchBars i:nth-child(5){ animation-delay:0.16s !important; }
-  #searchBars i:nth-child(6){ animation-delay:0.20s !important; }
-  @keyframes searchBarWipe{ 0%{transform:scaleX(0)} 42%{transform:scaleX(0.24)}
-    62%{transform:scaleX(0.24)} 100%{transform:scaleX(0)} }
+    background:radial-gradient(circle at 62% 42%, rgba(255,225,160,0.55), rgba(255,180,80,0.16) 48%, transparent 74%);
+    pointer-events:none; will-change:opacity; }
+  #searchOverlay.encounter #searchFlash{ animation:searchFlash 1.5s cubic-bezier(0.37,0,0.63,1) forwards; }
+  @keyframes searchFlash{ 0%{opacity:0} 50%{opacity:0.38} 100%{opacity:0} }
+  /* legacy bar elements stay in the DOM but never render */
+  #searchBars{ display:none; }
   #searchAlert{ position:absolute; left:19%; bottom:43%; z-index:8; font-size:44px;
     font-weight:bold; color:#ffd166; opacity:0; transform:scale(0.4) rotate(-10deg);
     text-shadow:0 3px 0 rgba(0,0,0,0.8), 0 0 22px rgba(255,170,40,0.9);
