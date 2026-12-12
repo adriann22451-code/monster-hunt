@@ -6306,8 +6306,10 @@
       if(!AC) return false;
       ctx = new AC();
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -21; comp.knee.value = 30;
-      comp.ratio.value = 3; comp.attack.value = 0.012; comp.release.value = 0.38;
+      // Gentle compression only: a stronger/faster compressor pumps after
+      // the ultimate's drum stack, so music+SFX audibly swell back up.
+      comp.threshold.value = -16; comp.knee.value = 24;
+      comp.ratio.value = 2; comp.attack.value = 0.02; comp.release.value = 0.25;
       // Warm master lowpass: phone speakers turn synthesized harmonics
       // above ~6kHz into harsh fizz, so roll that band off gently.
       const warm = ctx.createBiquadFilter();
@@ -6575,6 +6577,15 @@
       if(st === 0){
         const target = musicMode === 'boss' ? Math.max(1, intensity()) : intensity();
         intenLevel += Math.sign(target - intenLevel);
+        // Loudness compensation: higher intensity adds drums/shakers/brass
+        // layers, so pull the music voice down by the same amount. Without
+        // this an ultimate dropping HP under 30% made the score permanently
+        // louder after the ultimate than before it (Carter 2026-12-13).
+        if(musicVoice && musicVoice.baseVol){
+          const comp = [1, 0.86, 0.74][intenLevel] || 1;
+          musicVoice.input.gain.setTargetAtTime(
+            Math.max(0.0002, musicVoice.baseVol * comp), t, 0.45);
+        }
       }
       const inten = intenLevel;
       const mel = cfg.melody[step % 64];
@@ -6645,7 +6656,7 @@
       verbTone.type = 'lowpass'; verbTone.frequency.value = 2300; verbTone.Q.value = 0.4;
       input.connect(wet); wet.connect(verb); verb.connect(verbTone); verbTone.connect(master);
       input.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), ctx.currentTime + 0.35);
-      return { input:input, wet:wet, verb:verb, verbTone:verbTone };
+      return { input:input, wet:wet, verb:verb, verbTone:verbTone, baseVol:vol };
     }
     function silenceMusicVoice(voice){
       if(!voice) return;
@@ -6719,19 +6730,12 @@
         ctxState:ctx ? ctx.state : 'none', step:musicStep }; },
       startMusic:startMusic,
       stopMusic:stopMusic,
-      // Duck the whole master briefly (ultimate cinematic/finisher) so the
-      // layered SFX + music never spike louder than normal battle.
-      duck:function(sec){
-        if(!resume() || !master) return;
-        const token = ++duckToken, t = ctx.currentTime;
-        master.gain.cancelScheduledValues(t);
-        master.gain.setTargetAtTime(0.42, t, 0.08);
-        clearTimeout(duckTimer);
-        duckTimer = setTimeout(function(){
-          if(duckToken !== token || !master) return;
-          master.gain.setTargetAtTime(0.66, ctx.currentTime, 0.35);
-        }, Math.max(200, (sec || 1.4) * 1000));
-      },
+      // No master ducking anymore: ducking 0.66 -> 0.42 during the ultimate
+      // cinematic/finisher made music+SFX swell audibly louder when the
+      // master gain returned afterwards (Carter: volume naik setelah
+      // ultimate). Master gain now stays constant at all times; the
+      // ultimate SFX stack itself is voiced quieter instead.
+      duck:function(sec){ /* intentionally constant master gain */ },
       refreshMusic:function(){ if(musicOn) startMusic(); else stopMusic(); },
       // SFX primitives, routed through the warm hall.
       tone:function(freq, dur, type, t, peak){
@@ -6893,10 +6897,10 @@
       if(power === 'ult' && window.GameAudio) GameAudio.duck(1.6);
       this._play(t => {
         const big = power === 'ult', mid = power === 2 || big;
-        const v = big ? 0.88 : (mid ? 0.95 : 0.9); // ult was stacked 1.25x = berisik
+        const v = big ? 0.72 : (mid ? 0.95 : 0.9); // ult stack voiced quieter, no ducking
         playSweep(220, big ? 1180 : 820, big ? 0.36 : 0.22, 'triangle', t, 0.045 * v);
         playNoise(0.24, 'bandpass', 480, 3000, t + 0.04, 0.075 * v);
-        if(big) [196,247,294].forEach((f,i)=> GameAudio.choir(f, t + i*0.05, 0.9, 0.045));
+        if(big) [196,247,294].forEach((f,i)=> GameAudio.choir(f, t + i*0.05, 0.9, 0.036));
         const hit = t + (big ? 0.32 : 0.18);
         GameAudio.drum(hit, (big ? 0.36 : 0.32) * v, true);
         playNoise(big ? 0.62 : 0.4, 'lowpass', 850, 90, hit, 0.16 * v);
@@ -6940,13 +6944,13 @@
           playNoise(0.42, 'lowpass', 1250, 130, hit + 0.24, 0.11 * v);
         }
         if(big){
-          [392,494,587,784].forEach((f,i)=> GameAudio.choir(f, t + 0.12 + i*0.05, 1.25, 0.038));
+          [392,494,587,784].forEach((f,i)=> GameAudio.choir(f, t + 0.12 + i*0.05, 1.25, 0.03));
           [0.58,0.88].forEach(d => {
-            GameAudio.drum(t + d, 0.3, true);
-            playNoise(0.5, 'lowpass', 1000, 75, t + d, 0.09);
+            GameAudio.drum(t + d, 0.24, true);
+            playNoise(0.5, 'lowpass', 1000, 75, t + d, 0.07);
           });
-          GameAudio.cymbal(t + 0.34, 0.03);
-          for(let i=0;i<7;i++) GameAudio.bell(1568 + i*220, t + 0.55 + i*0.09, 0.45, 0.024);
+          GameAudio.cymbal(t + 0.34, 0.024);
+          for(let i=0;i<7;i++) GameAudio.bell(1568 + i*220, t + 0.55 + i*0.09, 0.45, 0.019);
         }
       });
     },
