@@ -13358,6 +13358,139 @@
         hit: { url: 'assets/solmirael_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
         defeat: { url: 'assets/solmirael_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
       }
+    },
+    pyrosaur: {
+      name: 'PYROSAUR', part: '🔥 Obsidian scale intact', emojiFallback: '🦖', icon: 'assets/pyrosaur.webp',
+      tier: 'A',
+      desc: "An obsidian fire-drake whose cracked scales run with lava. It guards the caldera roads and answers trespass with a furnace breath.",
+      hp: 1850, atk: { min:18, max:27 }, def: 22, element: 'fire',
+      resist: { fire:45 },
+      goldMin: 175, goldMax: 235,
+      loot: [
+        { key:'material_ember_core', chance:1, min:1, max:2 },
+        { key:'material_magma_fang', chance:0.3, min:1, max:1 },
+        { key:'material_monster_bone', chance:1, min:2, max:3 }
+      ],
+      anims: {
+        idle: { url: 'assets/pyrosaur_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/pyrosaur_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/pyrosaur_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/pyrosaur_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    tempestroc: {
+      name: 'TEMPESTROC', part: '🪶 Storm plume intact', emojiFallback: '🦅', icon: 'assets/tempestroc.webp',
+      tier: 'A',
+      desc: "A storm roc with lightning in its blue-grey wings and gilded talons. Its shadow is the last calm before the gale hits.",
+      hp: 1750, atk: { min:19, max:28 }, def: 19, element: 'wind',
+      resist: { wind:45 },
+      goldMin: 175, goldMax: 235,
+      loot: [
+        { key:'material_storm_down_feather', chance:1, min:2, max:3 },
+        { key:'material_eye_of_the_storm', chance:0.25, min:1, max:1 },
+        { key:'material_monster_bone', chance:1, min:2, max:3 }
+      ],
+      anims: {
+        idle: { url: 'assets/tempestroc_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/tempestroc_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/tempestroc_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/tempestroc_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    geobrute: {
+      name: 'GEOBRUTE', part: '💎 Amber crystal intact', emojiFallback: '🦏', icon: 'assets/geobrute.webp',
+      tier: 'B',
+      desc: "A stone rhino the size of a cottage, amber crystals growing along its spine. It charges first and asks nothing at all.",
+      hp: 1500, atk: { min:16, max:25 }, def: 17, element: 'earth',
+      resist: { earth:40 },
+      goldMin: 150, goldMax: 210,
+      loot: [
+        { key:'material_quake_geode', chance:0.5, min:1, max:2 },
+        { key:'material_rockhide_plating', chance:0.6, min:1, max:2 },
+        { key:'material_monster_bone', chance:1, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/geobrute_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/geobrute_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/geobrute_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/geobrute_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    aurorawisp: {
+      name: 'AURORAWISP', part: '✨ Aurora mane intact', emojiFallback: '🦄', icon: 'assets/aurorawisp.webp',
+      tier: 'B',
+      desc: "A light-steed with small wings and a mane of living aurora. Hunters who chase it at dawn swear it laughs like bells.",
+      hp: 1400, atk: { min:15, max:24 }, def: 14, element: 'light',
+      resist: { light:40 },
+      goldMin: 150, goldMax: 210,
+      loot: [
+        { key:'material_radiant_shard', chance:0.5, min:1, max:2 },
+        { key:'material_golden_dawn_leaf', chance:0.4, min:1, max:2 },
+        { key:'material_lumen_dust', chance:0.6, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/aurorawisp_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/aurorawisp_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/aurorawisp_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/aurorawisp_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    cyclonix: {
+      name: 'CYCLONIX', part: '🌀 Cyclone tail intact', emojiFallback: '🦊', icon: 'assets/cyclonix.webp',
+      tier: 'B',
+      desc: "A wind fox-wolf whose tail is a chained cyclone. It runs just above the ground and never leaves tracks, only scattered leaves.",
+      hp: 1380, atk: { min:17, max:26 }, def: 13, element: 'wind',
+      resist: { wind:40 },
+      goldMin: 145, goldMax: 205,
+      loot: [
+        { key:'material_cyclone_heart', chance:0.4, min:1, max:1 },
+        { key:'material_tempest_fleece', chance:0.6, min:1, max:2 },
+        { key:'material_beast_hide', chance:0.5, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/cyclonix_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/cyclonix_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/cyclonix_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/cyclonix_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    magmahound: {
+      name: 'MAGMAHOUND', part: '🔥 Ember fang intact', emojiFallback: '🐺', icon: 'assets/magmahound.webp',
+      tier: 'C',
+      desc: "A hellhound of charcoal fur and glowing lava cracks. Its howl smells of sulfur and its bite leaves embers in the wound.",
+      hp: 1180, atk: { min:14, max:22 }, def: 12, element: 'fire',
+      resist: { fire:35 },
+      goldMin: 125, goldMax: 175,
+      loot: [
+        { key:'material_emberfang_fang', chance:0.7, min:1, max:2 },
+        { key:'material_ember_core', chance:0.2, min:1, max:1 },
+        { key:'material_beast_hide', chance:0.6, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/magmahound_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/magmahound_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/magmahound_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/magmahound_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    nightreaper: {
+      name: 'NIGHTREAPER', part: '🌑 Reaper scythe intact', emojiFallback: '🦗', icon: 'assets/nightreaper.webp',
+      tier: 'C',
+      desc: "A shadow mantis with scythe arms and violet eyes, hovering just off the ground. It harvests in silence, one slash at a time.",
+      hp: 1100, atk: { min:15, max:23 }, def: 11, element: 'dark',
+      resist: { dark:35 },
+      goldMin: 125, goldMax: 175,
+      loot: [
+        { key:'material_shadow_pelt', chance:0.7, min:1, max:2 },
+        { key:'material_cursed_soul_gem', chance:0.15, min:1, max:1 },
+        { key:'material_monster_bone', chance:1, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/nightreaper_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/nightreaper_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/nightreaper_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/nightreaper_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
     }
   };
 
@@ -13523,7 +13656,8 @@
     seraph:1.34, voidfang:1.18, flareclaw:1.24, skyrender:1.28, titanback:1.38,
     ashviper:1.05, coralhulk:1.2, zephyrbat:0.95, graveknight:1.15, dawnstag:0.98,
     cinderpup:0.8, puddlehop:0.82, glimkit:0.78, gloomrat:0.92, reedserpent:0.95, briarboar:1.0,
-    ignivaroth:1.42, thalassyr:1.36, zephyraos:1.34, terramorg:1.46, umbraath:1.36, solmirael:1.34
+    ignivaroth:1.42, thalassyr:1.36, zephyraos:1.34, terramorg:1.46, umbraath:1.36, solmirael:1.34,
+    pyrosaur:1.24, tempestroc:1.22, geobrute:1.18, aurorawisp:1.08, cyclonix:1.05, magmahound:1.05, nightreaper:1.08
   };
   function monsterScale(){ return MONSTER_SCALE[currentMonsterKey] || 1; }
   let currentMonster = MONSTERS.grubling;
@@ -13537,8 +13671,8 @@
     document.getElementById('monsterHudAtk').textContent = currentMonster.atk ? (currentMonster.atk.min + '-' + currentMonster.atk.max) : '—';
     document.getElementById('monsterHudDef').textContent = (typeof currentMonster.def === 'number') ? currentMonster.def : '—';
     document.getElementById('arenaMonster').style.setProperty('--mscale', monsterScale());
-    document.getElementById('arenaMonster').classList.toggle('flying-monster', ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat','thalassyr','zephyraos','umbraath','solmirael'].indexOf(currentMonsterKey) !== -1);
-    document.getElementById('arenaMonster').style.setProperty('--hover', currentMonsterKey === 'zephyrbat' ? '104px' : (['seraph','lumenmoth','stormwing','skyrender','sparkmite','thalassyr','zephyraos','umbraath','solmirael'].indexOf(currentMonsterKey) !== -1 ? '34px' : '0px')); // zephyrbat frame is wide/horizontal, body sits low
+    document.getElementById('arenaMonster').classList.toggle('flying-monster', ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat','thalassyr','zephyraos','umbraath','solmirael','tempestroc','aurorawisp','cyclonix','nightreaper'].indexOf(currentMonsterKey) !== -1);
+    document.getElementById('arenaMonster').style.setProperty('--hover', currentMonsterKey === 'zephyrbat' ? '104px' : (['seraph','lumenmoth','stormwing','skyrender','sparkmite','thalassyr','zephyraos','umbraath','solmirael','tempestroc','aurorawisp','cyclonix','nightreaper'].indexOf(currentMonsterKey) !== -1 ? '34px' : '0px')); // zephyrbat frame is wide/horizontal, body sits low
     document.getElementById('arenaMonster').style.setProperty('--lift', '0px'); // dawnstag legs hide behind the intent chip
     animator.setMonster(currentMonster);
   }
@@ -13880,7 +14014,7 @@
     const monsterEl = document.getElementById('searchMonster');
     const monFrames = monsterEl.querySelectorAll('.search-mon-frame');
     monsterEl.classList.toggle('flying',
-      ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat','thalassyr','zephyraos','umbraath','solmirael'].indexOf(picked.key) !== -1);
+      ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat','thalassyr','zephyraos','umbraath','solmirael','tempestroc','aurorawisp','cyclonix','nightreaper'].indexOf(picked.key) !== -1);
     if(searchMonsterTimer){ clearInterval(searchMonsterTimer); searchMonsterTimer = null; }
     const idle = m.anims && m.anims.idle;
     let startMonsterFrames = function(){};
