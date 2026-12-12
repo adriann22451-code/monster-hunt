@@ -3894,15 +3894,37 @@
   @keyframes searchBlink{ 50%{ opacity:0.35; } }
   #searchOverlay.eyes #searchEyes{ opacity:1; transform:scale(1); }
   #searchOverlay.found #searchEyes{ opacity:0; }
-  #searchMonster{ position:absolute; right:2%; bottom:17%; width:230px; height:230px; z-index:6;
-    background-size:contain; background-position:center bottom; background-repeat:no-repeat;
-    opacity:0; transform:translate(90px,-70px) scale(0.72);
-    filter:drop-shadow(0 20px 22px rgba(0,0,0,0.75)); pointer-events:none; }
-  #searchOverlay.found #searchMonster{ opacity:1; transform:translate(0,0) scale(1.04);
+  /* Encounter uses the transparent idle sprite sheet, never the card icon:
+     some icons (Zephyrbat/Ashviper/Coralhulk/Graveknight/Dawnstag) are RGB
+     with a baked dark background, so brightness(0) turned them into a solid
+     black rectangle. Two sprite layers crossfade idle frames (wing flap /
+     breathing) instead of hard frame cuts. Safe inset + no overshoot scale
+     keeps wide wings inside the screen. */
+  #searchMonster{ position:absolute; right:3%; bottom:15%; width:min(58vw,224px);
+    aspect-ratio:1; z-index:6; opacity:0; pointer-events:none;
+    transform:translate(58px,-46px) scale(0.8) rotate(4deg);
     filter:brightness(0) drop-shadow(0 0 18px rgba(255,209,102,0.65));
-    transition:transform 0.42s cubic-bezier(0.16,1.35,0.3,1), opacity 0.18s ease, filter 0.35s ease; }
-  #searchOverlay.revealed #searchMonster{ transform:translate(0,0) scale(1);
+    transition:filter 0.55s ease; will-change:transform,opacity,filter; }
+  #searchMonster.flying{ bottom:20%; }
+  .search-mon-frame{ position:absolute; inset:0; background-repeat:no-repeat;
+    background-position:0 0; opacity:0; transition:opacity 0.16s linear;
+    will-change:opacity,transform; }
+  .search-mon-frame.on{ opacity:1; }
+  #searchOverlay.found #searchMonster{ opacity:1;
+    animation:searchMonsterEnter 0.8s cubic-bezier(0.22,1,0.36,1) forwards; }
+  @keyframes searchMonsterEnter{
+    0%{ opacity:0; transform:translate(58px,-46px) scale(0.8) rotate(4deg); }
+    45%{ opacity:1; transform:translate(14px,-18px) scale(0.96) rotate(-1deg); }
+    72%{ transform:translate(-4px,3px) scale(1.015) rotate(0.5deg); }
+    100%{ opacity:1; transform:translate(0,0) scale(1) rotate(0); } }
+  #searchOverlay.revealed #searchMonster{
     filter:drop-shadow(0 20px 22px rgba(0,0,0,0.75)); }
+  #searchOverlay.revealed #searchMonster .search-mon-frame{
+    animation:searchMonsterBob 1.7s ease-in-out infinite; }
+  #searchOverlay.revealed #searchMonster.flying .search-mon-frame{
+    animation-duration:1.25s; }
+  @keyframes searchMonsterBob{ 0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-7px); } }
   #searchText{ position:absolute; left:0; right:0; top:15%; z-index:7; text-align:center;
     font-family:'Press Start 2P',monospace; font-size:13px; letter-spacing:1px; color:#fff3d6;
     text-shadow:0 3px 0 rgba(0,0,0,0.75), 0 0 22px rgba(242,169,59,0.55); padding:0 24px; }
@@ -3917,7 +3939,7 @@
     box-shadow:0 16px 36px rgba(0,0,0,0.6), 0 0 30px rgba(242,169,59,0.35);
     backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
   #searchOverlay.found #searchBanner{ opacity:1; transform:translate(-50%,0) scale(1);
-    transition:opacity 0.25s ease 0.42s, transform 0.38s cubic-bezier(0.16,1.4,0.3,1) 0.42s; }
+    transition:opacity 0.3s ease 0.55s, transform 0.45s cubic-bezier(0.22,1,0.36,1) 0.55s; }
   #searchBannerTag{ font-family:'Press Start 2P',monospace; font-size:8px; letter-spacing:2px; color:#ffd166; }
   #searchBannerName{ font-family:'Press Start 2P',monospace; font-size:19px; color:#fff3d6;
     margin-top:9px; text-shadow:0 3px 0 rgba(0,0,0,0.7); white-space:nowrap; }
@@ -6188,7 +6210,7 @@
     <div id="searchHero"><div id="searchHeroShadow"></div><span class="search-dust d1"></span><span class="search-dust d2"></span><div id="searchHeroSprite"></div></div>
     <div id="searchFore"></div>
     <div id="searchBurst"></div>
-    <div id="searchMonster"></div>
+    <div id="searchMonster"><div class="search-mon-frame on"></div><div class="search-mon-frame"></div></div>
     <div id="searchAlert">!</div>
     <div id="searchBars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div id="searchFlash"></div>
@@ -13267,12 +13289,13 @@
     return { key: key, rare: rare };
   }
 
-  let searchTimers = [], searchPending = null;
+  let searchTimers = [], searchPending = null, searchMonsterTimer = null;
   function finishSearch(){
     if(!searchPending) return;
     const pending = searchPending;
     searchPending = null;
     searchTimers.forEach(clearTimeout); searchTimers = [];
+    if(searchMonsterTimer){ clearInterval(searchMonsterTimer); searchMonsterTimer = null; }
     document.getElementById('searchOverlay').classList.remove('open', 'eyes', 'found', 'encounter', 'revealed');
     randomHuntBountyKey = pending.rare ? pending.key : null;
     goTo('screen-combat');
@@ -13305,9 +13328,50 @@
     overlay.classList.remove('eyes', 'found', 'encounter', 'revealed');
     document.getElementById('searchBg').style.backgroundImage =
       "url('" + (ELEMENT_ARENA_BG[m.element] || ELEMENT_ARENA_BG.earth) + "')";
-    const icon = m.icon || (m.anims && m.anims.idle && m.anims.idle.url);
-    document.getElementById('searchMonster').style.backgroundImage =
-      icon ? ("url('" + icon + "')") : '';
+    // Transparent idle sprite (crossfaded frames), not m.icon: several card
+    // icons have a baked dark background that silhouettes as a black box.
+    const monsterEl = document.getElementById('searchMonster');
+    const monFrames = monsterEl.querySelectorAll('.search-mon-frame');
+    monsterEl.classList.toggle('flying',
+      ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat'].indexOf(picked.key) !== -1);
+    if(searchMonsterTimer){ clearInterval(searchMonsterTimer); searchMonsterTimer = null; }
+    const idle = m.anims && m.anims.idle;
+    let startMonsterFrames = function(){};
+    if(idle && idle.url && idle.positions && idle.positions.length){
+      const bg = String(idle.bgSize || '').match(/(\d+(?:\.\d+)?)px\s+(\d+(?:\.\d+)?)px/);
+      const sheetW = bg ? parseFloat(bg[1]) : idle.frameW * 4;
+      const sheetH = bg ? parseFloat(bg[2]) : idle.frameH * 2;
+      const posPct = function(pos){
+        const x = sheetW > idle.frameW ? (pos[0] / (sheetW - idle.frameW)) * 100 : 0;
+        const y = sheetH > idle.frameH ? (pos[1] / (sheetH - idle.frameH)) * 100 : 0;
+        return x.toFixed(2) + '% ' + y.toFixed(2) + '%';
+      };
+      monFrames.forEach(function(layer, i){
+        layer.style.backgroundImage = "url('" + idle.url + "')";
+        layer.style.backgroundSize = (sheetW / idle.frameW * 100) + '% ' + (sheetH / idle.frameH * 100) + '%';
+        layer.style.backgroundPosition = posPct(idle.positions[i % idle.positions.length]);
+        layer.classList.toggle('on', i === 0);
+      });
+      let frameIdx = 0, activeLayer = 0;
+      startMonsterFrames = function(){
+        if(searchMonsterTimer) return;
+        searchMonsterTimer = setInterval(function(){
+          frameIdx = (frameIdx + 1) % idle.positions.length;
+          const nextLayer = 1 - activeLayer;
+          monFrames[nextLayer].style.backgroundPosition = posPct(idle.positions[frameIdx]);
+          monFrames[nextLayer].classList.add('on');
+          monFrames[activeLayer].classList.remove('on');
+          activeLayer = nextLayer;
+        }, Math.max(120, Math.round(1000 / (idle.fps || 6))));
+      };
+    } else {
+      monFrames.forEach(function(layer, i){
+        layer.style.backgroundImage = m.icon ? ("url('" + m.icon + "')") : '';
+        layer.style.backgroundSize = 'contain';
+        layer.style.backgroundPosition = 'center bottom';
+        layer.classList.toggle('on', i === 0);
+      });
+    }
     document.getElementById('searchBannerTag').textContent =
       picked.rare ? '🏆 A RARE MONSTER APPEARED!' : '⚔ A WILD MONSTER APPEARED!';
     document.getElementById('searchBannerName').textContent = m.name;
@@ -13338,7 +13402,7 @@
       setTimeout(() => overlay.classList.add('eyes'), 1350),
       setTimeout(() => { overlay.classList.add('encounter'); SFX.encounter(picked.rare); }, 1750),
       setTimeout(() => {
-        overlay.classList.add('found');
+        overlay.classList.add('found'); startMonsterFrames();
         document.getElementById('searchText').textContent =
           picked.rare ? 'Something rare is coming…!' : 'It found you first!';
       }, 2050),
