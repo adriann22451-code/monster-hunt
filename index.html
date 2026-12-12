@@ -1087,7 +1087,10 @@
   }
   .skill-burst-ring.ring2{ border-width:2px; }
   .skill-burst-ring.ring2.show{ animation:skillRingPop .8s ease .14s; }
-  .arena-hero.flash-skill .arena-hero-sprite{ animation:flashSkillColor .45s ease; }
+  /* filter only, NO animation: an animation here replaces heroIdleSheet/
+     heroAttackSheet, and flash-skill was never removed, so the hero froze
+     on one frame after a monster skill / ultimate (Carter 2026-12-13) */
+  .arena-hero.flash-skill .arena-hero-sprite{ filter:brightness(1.65) saturate(1.35) drop-shadow(0 0 18px var(--skill-color, #fff)); }
   .arena-shake-skill{ animation: arenaShakeSkill 0.45s ease; }
   @keyframes arenaShakeSkill{
     0%,100%{ transform: translate(0,0) rotate(0deg); }
@@ -6293,6 +6296,7 @@
     let ctx = null, master = null, musicVoice = null, sfxBus = null, impulseBuffer = null;
     let reverb = null, musicTimer = null, musicStep = 0, nextStepT = 0;
     let musicPlaying = false, musicMode = 'menu', pendingMode = null;
+    let intenLevel = 0, duckTimer = null, duckToken = 0;
     let noiseBuffer = null;
 
     function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
@@ -6549,8 +6553,11 @@
         const victory = document.getElementById('victoryOverlay');
         const defeat = document.getElementById('defeatOverlay');
         const reward = document.getElementById('screen-reward');
-        if(victory && victory.classList.contains('show')) return 'victory';
-        if(defeat && defeat.classList.contains('show')) return 'defeat';
+        const combat = document.getElementById('screen-combat');
+        const inFightScreen = (combat && combat.classList.contains('active'))
+          || (reward && reward.classList.contains('active'));
+        if(inFightScreen && victory && victory.classList.contains('show')) return 'victory';
+        if(inFightScreen && defeat && defeat.classList.contains('show')) return 'defeat';
         if(!inCombatMusic) return reward && reward.classList.contains('active') ? 'victory' : 'menu';
         const tier = (typeof currentMonster !== 'undefined' && currentMonster) ? currentMonster.tier : '';
         const towerFloor = (typeof towerRun !== 'undefined' && towerRun) ? towerRun.floor : 0;
@@ -6562,7 +6569,14 @@
     function scheduleStep(step, t){
       const cfg = MODES[musicMode], stepDur = 60 / cfg.bpm / 4;
       const bar = Math.floor(step / 16) % 4, st = step % 16;
-      const chord = cfg.chords[bar], inten = musicMode === 'boss' ? Math.max(1, intensity()) : intensity();
+      const chord = cfg.chords[bar];
+      // Intensity ramps one level per bar: an ultimate dropping the monster
+      // under 30% HP used to slam the dense layer in instantly = berisik.
+      if(st === 0){
+        const target = musicMode === 'boss' ? Math.max(1, intensity()) : intensity();
+        intenLevel += Math.sign(target - intenLevel);
+      }
+      const inten = intenLevel;
       const mel = cfg.melody[step % 64];
 
       if(st === 0){
@@ -6638,19 +6652,19 @@
       const t = ctx.currentTime;
       [voice.input, voice.wet].forEach(function(g){
         g.gain.cancelScheduledValues(t);
-        g.gain.setTargetAtTime(0.0001, t, 0.07);
+        g.gain.setTargetAtTime(0.0001, t, 0.035);
       });
       setTimeout(function(){
         try{ voice.input.disconnect(); }catch(e){}
         try{ voice.wet.disconnect(); }catch(e){}
         try{ voice.verb.disconnect(); }catch(e){}
         try{ if(voice.verbTone) voice.verbTone.disconnect(); }catch(e){}
-      }, 420);
+      }, 260);
     }
     function switchMode(want){
       if(want === musicMode && musicVoice) { pendingMode = null; return; }
       silenceMusicVoice(musicVoice);
-      musicMode = want; pendingMode = null; musicStep = 0;
+      musicMode = want; pendingMode = null; musicStep = 0; intenLevel = 0;
       nextStepT = ctx.currentTime + 0.06;
       musicVoice = newMusicVoice(MODES[musicMode].vol);
     }
@@ -6658,7 +6672,13 @@
       if(!musicPlaying) return;
       const want = desiredMode(); // victory/defeat overlays appear mid-combat
       if(want !== musicMode) switchMode(want); // old theme stops now, no overlap
-      while(nextStepT < ctx.currentTime + 0.18){
+      // Jank guard: after cinematic/VFX decode the interval can lag seconds
+      // behind the audio clock. Scheduling every missed step in the past
+      // stacks them all at once = sudden loud burst after ultimate. Skip
+      // missed steps instead, and cap steps per tick.
+      if(nextStepT < ctx.currentTime - 0.06) nextStepT = ctx.currentTime + 0.06;
+      let guard = 0;
+      while(nextStepT < ctx.currentTime + 0.18 && guard++ < 8){
         scheduleStep(musicStep, nextStepT);
         nextStepT += 60 / MODES[musicMode].bpm / 4;
         musicStep++;
@@ -6672,7 +6692,7 @@
         tick();
         return;
       }
-      musicMode = desiredMode(); pendingMode = null;
+      musicMode = desiredMode(); pendingMode = null; intenLevel = 0;
       musicPlaying = true; musicStep = 0; nextStepT = ctx.currentTime + 0.07;
       musicVoice = newMusicVoice(MODES[musicMode].vol);
       if(musicTimer) clearInterval(musicTimer);
@@ -6699,6 +6719,19 @@
         ctxState:ctx ? ctx.state : 'none', step:musicStep }; },
       startMusic:startMusic,
       stopMusic:stopMusic,
+      // Duck the whole master briefly (ultimate cinematic/finisher) so the
+      // layered SFX + music never spike louder than normal battle.
+      duck:function(sec){
+        if(!resume() || !master) return;
+        const token = ++duckToken, t = ctx.currentTime;
+        master.gain.cancelScheduledValues(t);
+        master.gain.setTargetAtTime(0.42, t, 0.08);
+        clearTimeout(duckTimer);
+        duckTimer = setTimeout(function(){
+          if(duckToken !== token || !master) return;
+          master.gain.setTargetAtTime(0.66, ctx.currentTime, 0.35);
+        }, Math.max(200, (sec || 1.4) * 1000));
+      },
       refreshMusic:function(){ if(musicOn) startMusic(); else stopMusic(); },
       // SFX primitives, routed through the warm hall.
       tone:function(freq, dur, type, t, peak){
@@ -6857,14 +6890,15 @@
     // Layered elemental skill: gathering charge -> element signature -> impact.
     // power: 1 = skill 1, 2 = skill 2 / empowered, 'ult' = ultimate.
     skill(element, power){
+      if(power === 'ult' && window.GameAudio) GameAudio.duck(1.6);
       this._play(t => {
         const big = power === 'ult', mid = power === 2 || big;
-        const v = big ? 1.25 : (mid ? 1.08 : 0.92);
+        const v = big ? 0.88 : (mid ? 0.95 : 0.9); // ult was stacked 1.25x = berisik
         playSweep(220, big ? 1180 : 820, big ? 0.36 : 0.22, 'triangle', t, 0.045 * v);
         playNoise(0.24, 'bandpass', 480, 3000, t + 0.04, 0.075 * v);
         if(big) [196,247,294].forEach((f,i)=> GameAudio.choir(f, t + i*0.05, 0.9, 0.045));
         const hit = t + (big ? 0.32 : 0.18);
-        GameAudio.drum(hit, (big ? 0.5 : 0.36) * v, true);
+        GameAudio.drum(hit, (big ? 0.36 : 0.32) * v, true);
         playNoise(big ? 0.62 : 0.4, 'lowpass', 850, 90, hit, 0.16 * v);
         switch(element){
           case 'fire':
@@ -6906,13 +6940,13 @@
           playNoise(0.42, 'lowpass', 1250, 130, hit + 0.24, 0.11 * v);
         }
         if(big){
-          [392,494,587,784].forEach((f,i)=> GameAudio.choir(f, t + 0.12 + i*0.05, 1.25, 0.055));
+          [392,494,587,784].forEach((f,i)=> GameAudio.choir(f, t + 0.12 + i*0.05, 1.25, 0.038));
           [0.58,0.88].forEach(d => {
-            GameAudio.drum(t + d, 0.48, true);
-            playNoise(0.5, 'lowpass', 1000, 75, t + d, 0.15);
+            GameAudio.drum(t + d, 0.3, true);
+            playNoise(0.5, 'lowpass', 1000, 75, t + d, 0.09);
           });
-          GameAudio.cymbal(t + 0.34, 0.045);
-          for(let i=0;i<7;i++) GameAudio.bell(1568 + i*220, t + 0.55 + i*0.09, 0.45, 0.035);
+          GameAudio.cymbal(t + 0.34, 0.03);
+          for(let i=0;i<7;i++) GameAudio.bell(1568 + i*220, t + 0.55 + i*0.09, 0.45, 0.024);
         }
       });
     },
@@ -14170,6 +14204,9 @@
     if(e.target === arenaHero && e.animationName === 'heroCastGlow'){
       arenaHero.classList.remove('cast-skill');
     }
+    if(e.animationName === 'flashSkillColor' && e.target.parentElement){
+      e.target.parentElement.classList.remove('flash-skill');
+    }
   });
   const combatArena = document.getElementById('combatArena');
   const combatLog = document.getElementById('combatLog');
@@ -14530,9 +14567,15 @@
       p.classList.add('show');
     }
 
-    if(!onHero){ arenaHero.classList.remove('cast-skill'); void arenaHero.offsetWidth; arenaHero.classList.add('cast-skill'); }
+    if(!onHero){
+      arenaHero.classList.remove('cast-skill'); void arenaHero.offsetWidth; arenaHero.classList.add('cast-skill');
+      const castAt = Date.now(); arenaHero.dataset.castAt = castAt;
+      setTimeout(() => { if(arenaHero.dataset.castAt == castAt) arenaHero.classList.remove('cast-skill'); }, sp(750));
+    }
     const flashTarget = onHero ? arenaHero : arenaMonster;
     flashTarget.classList.remove('flash-skill'); void flashTarget.offsetWidth; flashTarget.classList.add('flash-skill');
+    const flashAt = Date.now(); flashTarget.dataset.flashAt = flashAt;
+    setTimeout(() => { if(flashTarget.dataset.flashAt == flashAt) flashTarget.classList.remove('flash-skill'); }, sp(560));
 
     combatArena.classList.remove('arena-shake', 'arena-shake-heavy', 'arena-shake-skill');
     camPunch(slot === 'ult'); // zoom-in on the fighters + small impact shake
@@ -14750,6 +14793,7 @@
       combatArena.appendChild(dangerEl);
     }
     const ph = { h: Math.random() * 6.28, m: Math.random() * 6.28, p: Math.random() * 6.28 };
+    let idleCheckAt = 0;
     const t0 = performance.now();
     let amp = 0, zeroed = true;
     const sq = { hx:1, hy:1, mx:1, my:1 }; // current squash, lerped to target
@@ -14770,6 +14814,20 @@
       // paused = frozen robot (Carter 2026-12-13).
       if(combatArena.classList.contains('hitstop') && now > hitstopUntil + 300)
         combatArena.classList.remove('hitstop');
+      // Idle watchdog: if no action pose is playing but the sprite animation
+      // is not the idle sheet (stuck flash-skill/hero-hit/cast-skill), clear
+      // the stuck classes and restart idle. Ultimate -> monster skill used
+      // to leave flash-skill on forever = frozen picture being wiggled.
+      if(live && heroSprite && now > idleCheckAt){
+        idleCheckAt = now + 500;
+        const posed = arenaHero.classList.contains('attack-light') || arenaHero.classList.contains('attack-heavy')
+          || arenaHero.classList.contains('hero-victory') || arenaHero.classList.contains('hero-defeated')
+          || arenaHero.classList.contains('walking') || arenaHero.classList.contains('hero-dodge');
+        if(!posed && getComputedStyle(heroSprite).animationName.indexOf('heroIdleSheet') === -1){
+          arenaHero.classList.remove('flash-skill', 'cast-skill', 'hero-hit', 'show-slash');
+          heroSprite.style.animation = 'none'; void heroSprite.offsetWidth; heroSprite.style.animation = '';
+        }
+      }
       // --- Relic Hunt status sync (runs even as amp fades, so nothing sticks) ---
       const charging = live && telegraphPending;
       const winding = live && arenaMonster.classList.contains('mon-windup');
@@ -15179,7 +15237,8 @@
     if(token && heroAtkToken !== token) return;
     const wasPosed = arenaHero.classList.contains('attack-light') || arenaHero.classList.contains('attack-heavy')
       || arenaHero.classList.contains('cast-skill');
-    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', ...HERO_ATK_PATTERNS);
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'flash-skill', ...HERO_ATK_PATTERNS);
+    if(force) arenaHero.classList.remove('hero-hit');
     if(force || wasPosed){
       combatArena.classList.remove('hitstop'); hitstopUntil = 0;
       if(typeof LifeMotion !== 'undefined' && LifeMotion.resetGhosts) LifeMotion.resetGhosts();
@@ -15656,8 +15715,8 @@
     playerHpNumber.textContent = playerMaxHp + '/' + playerMaxHp;
     victoryOverlay.classList.remove('show');
     defeatOverlay.classList.remove('show');
-    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'walking', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'dodge-up', 'dodge-down', 'dodge-roll', 'dodge-zigzag', 'dodge-slide');
-    arenaMonster.classList.remove('hit', 'monster-dive', ...MON_ATK_PATTERNS);
+    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'walking', 'flash-skill', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'dodge-up', 'dodge-down', 'dodge-roll', 'dodge-zigzag', 'dodge-slide');
+    arenaMonster.classList.remove('hit', 'monster-dive', 'flash-skill', 'flash-hit', ...MON_ATK_PATTERNS);
     combatArena.classList.remove('cam-punch', 'cam-punch-big');
     arenaHero.style.transform = '';
     arenaHero.style.opacity = '';
@@ -15716,7 +15775,7 @@
 
     fightOver = true; turn = 'over';
     setButtonsEnabled(false);
-    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint');
+    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'flash-skill', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint');
     void arenaHero.offsetWidth;
     arenaHero.classList.add('hero-defeated');
     logHunt('loss'); saveGame();
@@ -15798,7 +15857,7 @@
   function triggerVictory(){
     fightOver = true; turn = 'over';
     setButtonsEnabled(false);
-    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint');
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'flash-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint');
     void arenaHero.offsetWidth;
     arenaHero.classList.add('hero-victory');
     animator.play('defeat', { onComplete: ()=>{} }); // stop on the last frame, don't return to idle
@@ -15872,7 +15931,7 @@
     updateUltUi();
   }
 
-  let ultCinePlayed = false;
+  let ultCinePlayed = false, ultCasting = false;
   function playUltCinematic(done){
     const el = document.getElementById('ultCinematic');
     if(!el){ done(); return; }
@@ -15906,7 +15965,13 @@
   function useUltimate(){
     if(fightOver || (turn !== 'player' && turn !== 'action')) return; // 'action' = real-time mode
     if(ultGauge < 100){ logMsg('ULT gauge not full (' + ultGauge + '%).'); return; }
-    if(!ultCinePlayed && !autoMode){ ultCinePlayed = true; playUltCinematic(useUltimate); return; } // AUTO skips the film, damage lands right away
+    if(ultCasting) return; // cinematic/finisher already running: no double SFX stack
+    if(!ultCinePlayed && !autoMode){
+      ultCinePlayed = true; ultCasting = true;
+      if(window.GameAudio) GameAudio.duck(3.6);
+      playUltCinematic(function(){ ultCasting = false; useUltimate(); });
+      return;
+    } // AUTO skips the film, damage lands right away
     ultCinePlayed = false;
     const el = heroStats.weaponElement;
     const critChance = 0.18 + (heroStats.luck || 0) / 200 + 0.25 + modEffects(currentMonster).crit;
@@ -16507,6 +16572,8 @@
         logMsg(empowered ? 'You dodge the powerful strike completely!' : 'You dodge the attack completely!');
       } else {
         arenaHero.classList.remove('hero-hit'); void arenaHero.offsetWidth; arenaHero.classList.add('hero-hit');
+        const hitAt = Date.now(); arenaHero.dataset.hitAt = hitAt;
+        setTimeout(() => { if(arenaHero.dataset.hitAt == hitAt) arenaHero.classList.remove('hero-hit'); }, sp(820));
         if(finalDmg > 0){ Vfx.heroHit(empowered); hitstop(empowered ? 120 : 65); }
         const atkLabel = empowered ? ' unleashes a powerful strike! -' : ' attacks! -';
         logMsg(playerDodging
@@ -16819,6 +16886,8 @@
       if(monsterAtkDownTurnsLeft > 0) d0 *= (1 - monsterAtkDownAmount / 100);
       const d = Math.max(1, Math.round(d0));
       arenaHero.classList.remove('hero-hit'); void arenaHero.offsetWidth; arenaHero.classList.add('hero-hit');
+      const hitAt2 = Date.now(); arenaHero.dataset.hitAt = hitAt2;
+      setTimeout(() => { if(arenaHero.dataset.hitAt == hitAt2) arenaHero.classList.remove('hero-hit'); }, 820);
       Vfx.heroHit(false); hkx = Math.sign((hx + 50) - (mx + arenaMonster.offsetWidth / 2)) * 240;
       applyDamageToPlayer(d);
     }
