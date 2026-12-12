@@ -6293,7 +6293,7 @@
   let musicOn = localStorage.getItem('pixelhunt_music') !== 'off';
   let inCombatMusic = false;
   const GameAudio = (function(){
-    let ctx = null, master = null, musicBus = null, sfxBus = null;
+    let ctx = null, master = null, musicVoice = null, sfxBus = null, impulseBuffer = null;
     let reverb = null, musicTimer = null, musicStep = 0, nextStepT = 0;
     let musicPlaying = false, musicMode = 'menu', pendingMode = null;
     let noiseBuffer = null;
@@ -6310,9 +6310,8 @@
       master = ctx.createGain(); master.gain.value = 0.92;
       master.connect(comp); comp.connect(ctx.destination);
 
-      musicBus = ctx.createGain(); musicBus.gain.value = 0;
       sfxBus = ctx.createGain(); sfxBus.gain.value = 0.88;
-      musicBus.connect(master); sfxBus.connect(master);
+      sfxBus.connect(master);
 
       // Small stone-hall reverb generated from decaying stereo noise.
       reverb = ctx.createConvolver();
@@ -6324,7 +6323,7 @@
           d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
         }
       }
-      reverb.buffer = impulse;
+      reverb.buffer = impulse; impulseBuffer = impulse;
       const reverbGain = ctx.createGain(); reverbGain.gain.value = 0.34;
       reverb.connect(reverbGain); reverbGain.connect(master);
       return true;
@@ -6335,12 +6334,16 @@
       return true;
     }
     function destination(bus, pan, wet){
-      let out = bus === 'music' ? musicBus : sfxBus;
+      // Music notes go to the current mode's own voice (dry + its reverb),
+      // so switching modes can silence every already-scheduled note of the
+      // old theme at once instead of letting long pads overlap the battle.
+      let out = bus === 'music' ? (musicVoice && musicVoice.input) : sfxBus;
+      if(!out) out = sfxBus;
       if(pan && ctx.createStereoPanner){
         const p = ctx.createStereoPanner(); p.pan.value = Math.max(-0.7, Math.min(0.7, pan));
         p.connect(out); out = p;
       }
-      if(wet > 0){
+      if(wet > 0 && bus !== 'music'){
         const send = ctx.createGain(); send.gain.value = wet;
         out.connect(send); send.connect(reverb);
       }
@@ -6603,15 +6606,40 @@
           musicMode === 'boss' ? 0.068 : 0.055, 'music', 0.06);
       }
     }
+    function newMusicVoice(vol){
+      const input = ctx.createGain(); input.gain.value = 0.0001;
+      input.connect(master);
+      const verb = ctx.createConvolver(); verb.buffer = impulseBuffer;
+      const wet = ctx.createGain(); wet.gain.value = 0.3;
+      input.connect(wet); wet.connect(verb); verb.connect(master);
+      input.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), ctx.currentTime + 0.35);
+      return { input:input, wet:wet, verb:verb };
+    }
+    function silenceMusicVoice(voice){
+      if(!voice) return;
+      const t = ctx.currentTime;
+      [voice.input, voice.wet].forEach(function(g){
+        g.gain.cancelScheduledValues(t);
+        g.gain.setTargetAtTime(0.0001, t, 0.07);
+      });
+      setTimeout(function(){
+        try{ voice.input.disconnect(); }catch(e){}
+        try{ voice.wet.disconnect(); }catch(e){}
+        try{ voice.verb.disconnect(); }catch(e){}
+      }, 420);
+    }
+    function switchMode(want){
+      if(want === musicMode && musicVoice) { pendingMode = null; return; }
+      silenceMusicVoice(musicVoice);
+      musicMode = want; pendingMode = null; musicStep = 0;
+      nextStepT = ctx.currentTime + 0.06;
+      musicVoice = newMusicVoice(MODES[musicMode].vol);
+    }
     function tick(){
       if(!musicPlaying) return;
       const want = desiredMode(); // victory/defeat overlays appear mid-combat
-      if(want !== musicMode) pendingMode = want;
+      if(want !== musicMode) switchMode(want); // old theme stops now, no overlap
       while(nextStepT < ctx.currentTime + 0.18){
-        if(pendingMode && pendingMode !== musicMode && musicStep % 4 === 0){
-          musicMode = pendingMode; pendingMode = null; musicStep = 0;
-          musicBus.gain.setTargetAtTime(MODES[musicMode].vol, ctx.currentTime, 0.28);
-        }
         scheduleStep(musicStep, nextStepT);
         nextStepT += 60 / MODES[musicMode].bpm / 4;
         musicStep++;
@@ -6619,20 +6647,24 @@
     }
     function startMusic(){
       if(!musicOn || !resume()) return;
-      pendingMode = desiredMode();
-      if(musicPlaying) return;
-      musicMode = pendingMode; pendingMode = null;
+      if(musicPlaying){
+        const want = desiredMode();
+        if(want !== musicMode) switchMode(want);
+        tick();
+        return;
+      }
+      musicMode = desiredMode(); pendingMode = null;
       musicPlaying = true; musicStep = 0; nextStepT = ctx.currentTime + 0.07;
-      musicBus.gain.cancelScheduledValues(ctx.currentTime);
-      musicBus.gain.setValueAtTime(0.0001, ctx.currentTime);
-      musicBus.gain.exponentialRampToValueAtTime(MODES[musicMode].vol, ctx.currentTime + 0.9);
+      musicVoice = newMusicVoice(MODES[musicMode].vol);
+      if(musicTimer) clearInterval(musicTimer);
       musicTimer = setInterval(tick, 45); tick();
     }
     function stopMusic(){
       musicPlaying = false; pendingMode = null;
       if(musicTimer) clearInterval(musicTimer);
       musicTimer = null;
-      if(ctx && musicBus) musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.16);
+      if(ctx) silenceMusicVoice(musicVoice);
+      musicVoice = null;
     }
     document.addEventListener('visibilitychange', function(){
       if(!ctx) return;
