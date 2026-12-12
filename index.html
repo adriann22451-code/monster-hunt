@@ -1567,8 +1567,8 @@
   .hero-stats-scroll[data-htab="pet"] > .ht:not(.ht-pet){ display:none !important; }
   #heroTabs .qb-tab{ font-size:6px; padding:10px 1px; }
   .pet-head{ display:flex; align-items:center; gap:10px; }
-  .pet-mini{ display:inline-block; width:20px; height:20px; vertical-align:middle; margin:-4px 5px -4px 0; background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; }
-  .pet-ic{ width:60px; height:60px; flex-shrink:0; background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; }
+  .pet-mini{ display:inline-block; width:22px; height:22px; vertical-align:middle; margin:-4px 5px -4px 0; background-size:contain; background-repeat:no-repeat; background-position:center; }
+  .pet-ic{ width:64px; height:64px; flex-shrink:0; background-size:contain; background-repeat:no-repeat; background-position:center; filter:drop-shadow(0 4px 6px rgba(0,0,0,0.5)); }
   .pet-name{ font-size:18px; color:var(--bone); line-height:1.1; }
   .pet-name small{ display:block; font-family:'Press Start 2P', monospace; font-size:7px; color:var(--amber); margin-top:3px; }
   .pet-feed{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
@@ -3080,6 +3080,8 @@
     background-size:contain; background-position:center bottom; background-repeat:no-repeat;
     filter:drop-shadow(0 8px 10px rgba(0,0,0,0.55)); }
   #screen-bestiary .codex-card.locked .codex-portrait-art{ filter:brightness(0) opacity(0.5); }
+  #screen-bestiary .codex-card.locked[data-elem] .codex-portrait-art{ }
+  #screen-bestiary .codex-card.pet-locked .codex-portrait-art{ filter:grayscale(0.6) brightness(0.75); }
   #screen-bestiary .codex-tier{ position:absolute; top:8px; left:8px; z-index:3; min-width:22px; height:22px;
     padding:0 6px; border-radius:999px; display:flex; align-items:center; justify-content:center;
     font-family:'Press Start 2P',monospace; font-size:9px; color:#171021;
@@ -3489,6 +3491,31 @@
   #screen-inbox .mail-claimed-row{ flex:0 0 auto; width:100%; }
   #screen-inbox .mail-claimed-row .mail-claim-btn{ flex:1 1 auto; width:auto; min-width:0; }
   #screen-inbox .mail-delete-btn{ flex:0 0 auto; min-width:44px; min-height:38px; border-radius:10px; }
+  /* same flex-shrink collapse as inbox/Codex: cards with overflow:hidden in
+     a scrolling flex column get automatic min-height 0 and squash into
+     flat pills (achievements screenshot). Cards/labels never shrink in any
+     list screen; the list scrolls instead. */
+  #screen-achievements .ach-list,#screen-daily .ach-list{ min-height:0; }
+  #screen-achievements .ach-card,#screen-daily .daily-card,
+  #screen-shop .shop-item,#screen-craft .craft-item,#screen-quest .quest-card,
+  .ach-list .list-label{ flex:0 0 auto; }
+  /* painted achievement icons: locked = dim silhouette, done = full colour */
+  #screen-achievements .ach-icon,#screen-daily .ach-icon{ width:52px; height:52px; padding:4px; box-sizing:border-box; }
+  .ach-icon img{ width:100%; height:100%; object-fit:contain; display:block;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,0.55)); }
+  #screen-achievements .ach-card:not(.done) .ach-icon img{ filter:grayscale(0.9) brightness(0.55) drop-shadow(0 3px 5px rgba(0,0,0,0.55)); }
+  #screen-achievements .ach-card.done .ach-icon{ box-shadow:0 0 14px -2px rgba(242,169,59,0.65),inset 0 0 12px rgba(242,169,59,0.18); }
+  #screen-achievements .ach-name{ font-size:18px; }
+  #screen-achievements .list-label{ display:flex; justify-content:space-between; align-items:center;
+    font-family:'Press Start 2P',monospace; font-size:9px; color:#f2c978; letter-spacing:0.5px; }
+  .ach-toast-icon img{ width:40px; height:40px; object-fit:contain; display:block; }
+  #screen-hero .skill-card-icon{ width:52px; height:52px; padding:3px; box-sizing:border-box; overflow:hidden; }
+  #screen-hero .skill-card-icon img{ width:100%; height:100%; object-fit:contain; display:block;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,0.55)); }
+  #screen-hero .skill-card.ult-card{ border-color:rgba(255,209,102,0.65);
+    box-shadow:0 0 16px -4px rgba(255,209,102,0.7),inset 0 1px 0 rgba(255,255,255,0.12); }
+  #screen-hero .skill-card-icon.ult-icon{ border-color:rgba(255,209,102,0.8);
+    box-shadow:0 0 12px -2px rgba(255,209,102,0.8); }
   #screen-shop .shop-card{ box-shadow:0 8px 18px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12); }
   #screen-hero .hero-stat-card,#screen-hero .resist-row{ box-shadow:0 8px 16px rgba(0,0,0,0.38),inset 0 1px 0 rgba(255,255,255,0.12); }
 </style>
@@ -3670,6 +3697,28 @@
 <link rel="preload" as="image" href="assets/top_setting.webp">
 <link rel="preload" as="image" href="assets/top_inbox.webp">
 <link rel="preload" as="image" href="assets/top_achievement.webp">
+<link rel="preload" as="image" href="assets/ach_swords.webp">
+<link rel="preload" as="image" href="assets/ach_dagger.webp">
+<link rel="preload" as="image" href="assets/ach_shield.webp">
+<link rel="preload" as="image" href="assets/ach_skull.webp">
+<link rel="preload" as="image" href="assets/ach_trophy.webp">
+<link rel="preload" as="image" href="assets/ach_scroll.webp">
+<link rel="preload" as="image" href="assets/ach_book.webp">
+<link rel="preload" as="image" href="assets/ach_compass.webp">
+<link rel="preload" as="image" href="assets/ach_medal.webp">
+<link rel="preload" as="image" href="assets/ach_crown.webp">
+<link rel="preload" as="image" href="assets/ach_star.webp">
+<link rel="preload" as="image" href="assets/ach_wind.webp">
+<link rel="preload" as="image" href="assets/ach_hammer.webp">
+<link rel="preload" as="image" href="assets/ach_anvil.webp">
+<link rel="preload" as="image" href="assets/ach_purse.webp">
+<link rel="preload" as="image" href="assets/ach_chest.webp">
+<link rel="preload" as="image" href="assets/pet_ember_icon.webp">
+<link rel="preload" as="image" href="assets/pet_tide_icon.webp">
+<link rel="preload" as="image" href="assets/pet_gale_icon.webp">
+<link rel="preload" as="image" href="assets/pet_stone_icon.webp">
+<link rel="preload" as="image" href="assets/pet_shade_icon.webp">
+<link rel="preload" as="image" href="assets/pet_lumen_icon.webp">
 <link rel="preload" as="image" href="assets/top_gold.webp">
 <link rel="preload" as="image" href="assets/top_crystal.webp">
 <link rel="preload" as="image" href="assets/top_ticket.webp">
@@ -4249,6 +4298,7 @@
     </div>
     <div class="tabs" id="codexTabs">
       <div class="tab active" data-category="monster">MONSTER</div>
+      <div class="tab" data-category="pet">PET</div>
       <div class="tab" data-category="weapon">WEAPON</div>
       <div class="tab" data-category="armor">ARMOR</div>
       <div class="tab" data-category="accessory">ACCESSORY</div>
@@ -5576,38 +5626,38 @@
   ];
   const ACHIEVEMENTS = [
     // ---- hunting ----
-    { id:'first_blood', cat:'hunt', icon:'⚔️', name:'First Blood',       desc:'Defeat your first monster.',        stat:'kills', goal:1,   reward:{ gold:100 } },
-    { id:'hunter_10',   cat:'hunt', icon:'🗡️', name:'Journeyman',        desc:'Defeat 10 monsters.',               stat:'kills', goal:10,  reward:{ gold:300, items:[{category:'potion', key:'potion_health', qty:3}] } },
-    { id:'hunter_50',   cat:'hunt', icon:'🛡️', name:'Seasoned Hunter',   desc:'Defeat 50 monsters.',               stat:'kills', goal:50,  reward:{ gold:800, crystal:2 } },
-    { id:'hunter_150',  cat:'hunt', icon:'💀', name:'Monster Bane',      desc:'Defeat 150 monsters.',              stat:'kills', goal:150, reward:{ gold:2500, crystal:3 } },
-    { id:'bounty_5',    cat:'hunt', icon:'🏆', name:'Bounty Collector',  desc:'Complete 5 bounty hunts.',          stat:'bountyKills', goal:5,  reward:{ gold:500, items:[{category:'potion', key:'potion_stamina', qty:3}] } },
-    { id:'bounty_25',   cat:'hunt', icon:'📜', name:'Guild Favorite',    desc:'Complete 25 bounty hunts.',         stat:'bountyKills', goal:25, reward:{ gold:1500, crystal:2 } },
+    { id:'first_blood', cat:'hunt', icon:'swords', name:'First Blood',       desc:'Defeat your first monster.',        stat:'kills', goal:1,   reward:{ gold:100 } },
+    { id:'hunter_10',   cat:'hunt', icon:'dagger', name:'Journeyman',        desc:'Defeat 10 monsters.',               stat:'kills', goal:10,  reward:{ gold:300, items:[{category:'potion', key:'potion_health', qty:3}] } },
+    { id:'hunter_50',   cat:'hunt', icon:'shield', name:'Seasoned Hunter',   desc:'Defeat 50 monsters.',               stat:'kills', goal:50,  reward:{ gold:800, crystal:2 } },
+    { id:'hunter_150',  cat:'hunt', icon:'skull', name:'Monster Bane',      desc:'Defeat 150 monsters.',              stat:'kills', goal:150, reward:{ gold:2500, crystal:3 } },
+    { id:'bounty_5',    cat:'hunt', icon:'trophy', name:'Bounty Collector',  desc:'Complete 5 bounty hunts.',          stat:'bountyKills', goal:5,  reward:{ gold:500, items:[{category:'potion', key:'potion_stamina', qty:3}] } },
+    { id:'bounty_25',   cat:'hunt', icon:'scroll', name:'Guild Favorite',    desc:'Complete 25 bounty hunts.',         stat:'bountyKills', goal:25, reward:{ gold:1500, crystal:2 } },
     // ---- bestiary & ranks ----
-    { id:'codex_5',     cat:'codex', icon:'📖', name:'Field Guide',       desc:'Defeat 5 different monsters.',     stat:'distinct', goal:5,     reward:{ gold:400 } },
-    { id:'codex_all',   cat:'codex', icon:'🧭', name:'Master Naturalist', desc:'Defeat every monster in the bestiary.', stat:'distinct', goal:'all', reward:{ crystal:4, items:[{category:'potion', key:'potion_phoenix', qty:1}] } },
-    { id:'tier_c',      cat:'codex', icon:'🥉', name:'Into the Deep',     desc:'Defeat a C-tier monster.',         stat:'tier:C', goal:1, reward:{ gold:400 } },
-    { id:'tier_a',      cat:'codex', icon:'🥈', name:'Elite Prey',        desc:'Defeat an A-tier monster.',        stat:'tier:A', goal:1, reward:{ gold:1000, items:[{category:'potion', key:'potion_health_greater', qty:2}] } },
-    { id:'tier_s',      cat:'codex', icon:'🥇', name:'Apex Slayer',       desc:'Defeat an S-tier monster.',        stat:'tier:S', goal:1, reward:{ gold:2500, crystal:2 } },
+    { id:'codex_5',     cat:'codex', icon:'book', name:'Field Guide',       desc:'Defeat 5 different monsters.',     stat:'distinct', goal:5,     reward:{ gold:400 } },
+    { id:'codex_all',   cat:'codex', icon:'compass', name:'Master Naturalist', desc:'Defeat every monster in the bestiary.', stat:'distinct', goal:'all', reward:{ crystal:4, items:[{category:'potion', key:'potion_phoenix', qty:1}] } },
+    { id:'tier_c',      cat:'codex', icon:'medal', name:'Into the Deep',     desc:'Defeat a C-tier monster.',         stat:'tier:C', goal:1, reward:{ gold:400 } },
+    { id:'tier_a',      cat:'codex', icon:'medal', name:'Elite Prey',        desc:'Defeat an A-tier monster.',        stat:'tier:A', goal:1, reward:{ gold:1000, items:[{category:'potion', key:'potion_health_greater', qty:2}] } },
+    { id:'tier_s',      cat:'codex', icon:'crown', name:'Apex Slayer',       desc:'Defeat an S-tier monster.',        stat:'tier:S', goal:1, reward:{ gold:2500, crystal:2 } },
     // ---- combat ----
-    { id:'untouched_1',  cat:'combat', icon:'✨', name:'Untouched',        desc:'Win a hunt without taking any damage.', stat:'flawless', goal:1, reward:{ gold:200 } },
-    { id:'untouched_10', cat:'combat', icon:'👻', name:'Ghost of the Wilds', desc:'Win 10 flawless hunts against C-tier or higher.', stat:'flawlessHigh', goal:10, reward:{ gold:1200, crystal:2 } },
-    { id:'stoic_10',     cat:'combat', icon:'🧘', name:'Iron Will',        desc:'Win 10 hunts against C-tier or higher without using an item.', stat:'noItemHigh', goal:10, reward:{ gold:800, items:[{category:'potion', key:'potion_elemental_resist', qty:1}] } },
-    { id:'boss_5',        cat:'combat', icon:'👹', name:'Boss Hunter',      desc:'Defeat 5 bosses (A-tier or S-tier monsters).', stat:'bossKills', goal:5, reward:{ gold:1500, crystal:1 } },
-    { id:'enrage_1',      cat:'combat', icon:'🌋', name:'Calm in the Storm', desc:'Defeat a boss after it reaches its final phase or enrages.', stat:'enragedKills', goal:1, reward:{ gold:1000, items:[{category:'potion', key:'potion_health_greater', qty:1}] } },
-    { id:'dodge_25',     cat:'combat', icon:'💨', name:'Nimble',           desc:'Fully dodge 25 attacks.',          stat:'dodges', goal:25,  reward:{ gold:250, items:[{category:'potion', key:'potion_stamina', qty:2}] } },
-    { id:'dodge_100',    cat:'combat', icon:'🌪️', name:'Wind Dancer',      desc:'Fully dodge 100 attacks.',         stat:'dodges', goal:100, reward:{ gold:900, crystal:1 } },
-    { id:'skill_25',     cat:'combat', icon:'🔥', name:'Elementalist',     desc:'Cast your elemental skill 25 times.', stat:'skillsCast', goal:25, reward:{ gold:400, items:[{category:'potion', key:'potion_antidote', qty:2}] } },
+    { id:'untouched_1',  cat:'combat', icon:'star', name:'Untouched',        desc:'Win a hunt without taking any damage.', stat:'flawless', goal:1, reward:{ gold:200 } },
+    { id:'untouched_10', cat:'combat', icon:'wind', name:'Ghost of the Wilds', desc:'Win 10 flawless hunts against C-tier or higher.', stat:'flawlessHigh', goal:10, reward:{ gold:1200, crystal:2 } },
+    { id:'stoic_10',     cat:'combat', icon:'shield', name:'Iron Will',        desc:'Win 10 hunts against C-tier or higher without using an item.', stat:'noItemHigh', goal:10, reward:{ gold:800, items:[{category:'potion', key:'potion_elemental_resist', qty:1}] } },
+    { id:'boss_5',        cat:'combat', icon:'skull', name:'Boss Hunter',      desc:'Defeat 5 bosses (A-tier or S-tier monsters).', stat:'bossKills', goal:5, reward:{ gold:1500, crystal:1 } },
+    { id:'enrage_1',      cat:'combat', icon:'anvil', name:'Calm in the Storm', desc:'Defeat a boss after it reaches its final phase or enrages.', stat:'enragedKills', goal:1, reward:{ gold:1000, items:[{category:'potion', key:'potion_health_greater', qty:1}] } },
+    { id:'dodge_25',     cat:'combat', icon:'wind', name:'Nimble',           desc:'Fully dodge 25 attacks.',          stat:'dodges', goal:25,  reward:{ gold:250, items:[{category:'potion', key:'potion_stamina', qty:2}] } },
+    { id:'dodge_100',    cat:'combat', icon:'wind', name:'Wind Dancer',      desc:'Fully dodge 100 attacks.',         stat:'dodges', goal:100, reward:{ gold:900, crystal:1 } },
+    { id:'skill_25',     cat:'combat', icon:'star', name:'Elementalist',     desc:'Cast your elemental skill 25 times.', stat:'skillsCast', goal:25, reward:{ gold:400, items:[{category:'potion', key:'potion_antidote', qty:2}] } },
     // ---- craft & wealth ----
-    { id:'craft_1',   cat:'craft', icon:'🔨', name:'First Forge',   desc:'Craft your first piece of gear.', stat:'crafts', goal:1,  reward:{ gold:150 } },
-    { id:'craft_10',  cat:'craft', icon:'⚒️', name:'Journeyman Smith', desc:'Craft 10 pieces of gear.',     stat:'crafts', goal:10, reward:{ gold:600, crystal:1 } },
-    { id:'craft_25',  cat:'craft', icon:'🏭', name:'Master Smith',  desc:'Craft 25 pieces of gear.',        stat:'crafts', goal:25, reward:{ gold:1500, items:[{category:'potion', key:'potion_health_greater', qty:2}] } },
-    { id:'gold_5k',   cat:'craft', icon:'💰', name:'Coin Purse',    desc:'Earn 5,000 gold from hunts.',     stat:'goldEarned', goal:5000,  reward:{ crystal:1 } },
-    { id:'gold_50k',  cat:'craft', icon:'🏦', name:"Dragon's Hoard", desc:'Earn 50,000 gold from hunts.',   stat:'goldEarned', goal:50000, reward:{ gold:5000, crystal:3 } },
+    { id:'craft_1',   cat:'craft', icon:'hammer', name:'First Forge',   desc:'Craft your first piece of gear.', stat:'crafts', goal:1,  reward:{ gold:150 } },
+    { id:'craft_10',  cat:'craft', icon:'anvil', name:'Journeyman Smith', desc:'Craft 10 pieces of gear.',     stat:'crafts', goal:10, reward:{ gold:600, crystal:1 } },
+    { id:'craft_25',  cat:'craft', icon:'trophy', name:'Master Smith',  desc:'Craft 25 pieces of gear.',        stat:'crafts', goal:25, reward:{ gold:1500, items:[{category:'potion', key:'potion_health_greater', qty:2}] } },
+    { id:'gold_5k',   cat:'craft', icon:'purse', name:'Coin Purse',    desc:'Earn 5,000 gold from hunts.',     stat:'goldEarned', goal:5000,  reward:{ crystal:1 } },
+    { id:'gold_50k',  cat:'craft', icon:'chest', name:"Dragon's Hoard", desc:'Earn 50,000 gold from hunts.',   stat:'goldEarned', goal:50000, reward:{ gold:5000, crystal:3 } },
     // ---- hunter level ----
-    { id:'lv_5',  cat:'level', icon:'⭐', name:'Rookie No More', desc:'Reach hunter level 5.',  stat:'level', goal:5,  reward:{ gold:300 } },
-    { id:'lv_10', cat:'level', icon:'🌟', name:'Veteran',        desc:'Reach hunter level 10.', stat:'level', goal:10, reward:{ gold:800, items:[{category:'potion', key:'potion_health_greater', qty:2}] } },
-    { id:'lv_20', cat:'level', icon:'💫', name:'Elite Hunter',   desc:'Reach hunter level 20.', stat:'level', goal:20, reward:{ gold:2000, crystal:2 } },
-    { id:'lv_30', cat:'level', icon:'👑', name:'Legend of the Hunt', desc:'Reach the maximum hunter level.', stat:'level', goal:30, reward:{ gold:5000, crystal:4, items:[{category:'potion', key:'potion_phoenix', qty:1}] } }
+    { id:'lv_5',  cat:'level', icon:'star', name:'Rookie No More', desc:'Reach hunter level 5.',  stat:'level', goal:5,  reward:{ gold:300 } },
+    { id:'lv_10', cat:'level', icon:'medal', name:'Veteran',        desc:'Reach hunter level 10.', stat:'level', goal:10, reward:{ gold:800, items:[{category:'potion', key:'potion_health_greater', qty:2}] } },
+    { id:'lv_20', cat:'level', icon:'crown', name:'Elite Hunter',   desc:'Reach hunter level 20.', stat:'level', goal:20, reward:{ gold:2000, crystal:2 } },
+    { id:'lv_30', cat:'level', icon:'trophy', name:'Legend of the Hunt', desc:'Reach the maximum hunter level.', stat:'level', goal:30, reward:{ gold:5000, crystal:4, items:[{category:'potion', key:'potion_phoenix', qty:1}] } }
   ];
 
   const ACH_HIGH_TIERS = { C:1, B:1, A:1, S:1 };
@@ -5740,6 +5790,20 @@
     }
   }
 
+  // painted achievement icon (assets/ach_<key>.webp); emoji passes through
+  // for daily/weekly/level-up toasts that still carry an emoji icon
+  function achIconHtml(icon){
+    return /^[a-z]+$/.test(icon || '')
+      ? '<img src="assets/ach_' + icon + '.webp" alt="">'
+      : (icon || '🏆');
+  }
+  const DAILY_ICON_KEYS = { kills:'swords', bountyKills:'trophy', dodges:'wind',
+    skillsCast:'star', flawless:'star', goldEarned:'purse', crafts:'hammer' };
+  function dailyQuestIconHtml(q){
+    const key = DAILY_ICON_KEYS[q.key] || (String(q.key).indexOf('kill_elem:') === 0 ? 'swords' : null);
+    return key ? achIconHtml(key) : (q.icon || '🌅');
+  }
+
   // ---- unlock toast (queued so several unlocks don't overwrite each other) ----
   const achToastQueue = [];
   let achToastBusy = false;
@@ -5756,7 +5820,7 @@
       return;
     }
     achToastBusy = true;
-    el.innerHTML = '<span class="ach-toast-icon">' + def.icon + '</span>'
+    el.innerHTML = '<span class="ach-toast-icon">' + achIconHtml(def.icon) + '</span>'
       + '<div class="ach-toast-body"><div class="ach-toast-title">' + (def.toastTitle || 'ACHIEVEMENT UNLOCKED') + '</div>'
       + '<div class="ach-toast-name">' + def.name + '</div>'
       + '<div class="ach-toast-sub">' + (def.toastSub || 'Reward sent to your inbox') + '</div></div>';
@@ -5797,7 +5861,7 @@
           : '<span class="ach-status inbox">CLAIM IN INBOX</span>');
         html += '<div class="ach-card' + (done ? ' done' : '') + (done && !claimed ? ' pending' : '') + '"'
           + (done && !claimed ? ' data-open-inbox="1"' : '') + '>'
-          + '<div class="ach-icon">' + def.icon + '</div>'
+          + '<div class="ach-icon">' + achIconHtml(def.icon) + '</div>'
           + '<div class="ach-mid">'
           +   '<div class="ach-name">' + def.name + status + '</div>'
           +   '<div class="ach-desc">' + def.desc + '</div>'
@@ -6028,7 +6092,7 @@
         : (done ? '<div class="daily-claim ready" data-claim-daily="' + i + '">CLAIM</div>'
                 : '<div class="daily-claim locked">IN PROGRESS</div>');
       html += '<div class="daily-card' + (q.claimed ? ' claimed' : (done ? ' ready' : '')) + '">'
-        + '<div class="ach-icon daily-icon">' + q.icon + '</div>'
+        + '<div class="ach-icon daily-icon">' + dailyQuestIconHtml(q) + '</div>'
         + '<div class="ach-mid">'
         +   '<div class="daily-text">' + q.text + '</div>'
         +   '<div class="ach-track"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
@@ -6046,7 +6110,7 @@
       : (allDone ? '<div class="daily-claim ready" data-claim-bonus="1">CLAIM</div>'
                  : '<div class="daily-claim locked">' + dailyState.quests.filter(q => q.progress >= q.goal).length + ' / ' + dailyState.quests.length + '</div>');
     html += '<div class="daily-card bonus' + (dailyState.bonusClaimed ? ' claimed' : (allDone ? ' ready' : '')) + '">'
-      + '<div class="ach-icon daily-icon">🎁</div>'
+      + '<div class="ach-icon daily-icon">' + achIconHtml('chest') + '</div>'
       + '<div class="ach-mid"><div class="daily-text">All quests complete</div>'
       + '<div class="ach-desc">Finish every quest today for a bonus.</div>'
       + '<div class="ach-rewards">' + bonusRewards + '</div></div>' + bonusBtn + '</div>';
@@ -6197,7 +6261,7 @@
         : (done ? '<div class="daily-claim ready" data-claim-weekly="' + i + '">CLAIM</div>'
                 : '<div class="daily-claim locked">IN PROGRESS</div>');
       html += '<div class="daily-card' + (q.claimed ? ' claimed' : (done ? ' ready' : '')) + '">'
-        + '<div class="ach-icon daily-icon">' + q.icon + '</div>'
+        + '<div class="ach-icon daily-icon">' + dailyQuestIconHtml(q) + '</div>'
         + '<div class="ach-mid">'
         +   '<div class="daily-text">' + q.text + '</div>'
         +   '<div class="ach-track"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
@@ -6217,7 +6281,7 @@
       : (allDone ? '<div class="daily-claim ready" data-claim-wbonus="1">CLAIM</div>'
                  : '<div class="daily-claim locked">' + weeklyState.quests.filter(q => q.progress >= q.goal).length + ' / ' + weeklyState.quests.length + '</div>');
     html += '<div class="daily-card bonus' + (weeklyState.bonusClaimed ? ' claimed' : (allDone ? ' ready' : '')) + '">'
-      + '<div class="ach-icon daily-icon">🎁</div>'
+      + '<div class="ach-icon daily-icon">' + achIconHtml('chest') + '</div>'
       + '<div class="ach-mid"><div class="daily-text">Weekly chest</div>'
       + '<div class="ach-desc">Finish every weekly mission for a big bonus.</div>'
       + '<div class="ach-rewards">' + bonusRewards + '</div></div>' + bonusBtn + '</div>';
@@ -7671,12 +7735,12 @@
   // Plain functions (no top-level consts) so they are safe to call while loading.
   function petDefs(){
     return {
-      ember: { name:'Emberfox',  icon:'🦊', img:'assets/pet_ember.webp', flip:true, element:'fire',  mat:'material_emberfang_fang',    blurb:'Strikes the enemy' },
-      tide:  { name:'Mistotter', icon:'🦦', img:'assets/pet_tide.webp', element:'water', mat:'material_aquafin_scale',     blurb:'Heals you' },
-      gale:  { name:'Galehawk',  icon:'🦅', img:'assets/pet_gale.webp', element:'wind',  mat:'material_stormwing_feather', blurb:'Restores your stamina' },
-      stone: { name:'Stonepup',  icon:'🐢', img:'assets/pet_stone.webp', flip:true, element:'earth', mat:'material_rockhide_plating',  blurb:'Shields you from damage' },
-      shade: { name:'Shadowcat', icon:'🐈', img:'assets/pet_shade.webp', element:'dark',  mat:'material_shadow_pelt',       blurb:'Bites and drains HP' },
-      lumen: { name:'Lumiowl',   icon:'🦉', img:'assets/pet_lumen.webp', flip:true, element:'light', mat:'material_lumen_dust',        blurb:'Charges your ULT and cures poison' }
+      ember: { name:'Emberfox',  icon:'🦊', img:'assets/pet_ember_icon.webp', flip:true, element:'fire',  mat:'material_emberfang_fang',    blurb:'Strikes the enemy', desc:'A fox kit born in campfire ash. Its tail never stops smoldering, and it loves chasing sparks.' },
+      tide:  { name:'Mistotter', icon:'🦦', img:'assets/pet_tide_icon.webp', element:'water', mat:'material_aquafin_scale',     blurb:'Heals you', desc:'A gentle river otter that carries a bubble of healing spring water wherever it goes.' },
+      gale:  { name:'Galehawk',  icon:'🦅', img:'assets/pet_gale_icon.webp', element:'wind',  mat:'material_stormwing_feather', blurb:'Restores your stamina', desc:'A swift hawk that rides storm winds and fans its hunter back to full strength.' },
+      stone: { name:'Stonepup',  icon:'🐢', img:'assets/pet_stone_icon.webp', flip:true, element:'earth', mat:'material_rockhide_plating',  blurb:'Shields you from damage', desc:'A loyal pup with a mossy stone shell. It would rather take the hit than let you.' },
+      shade: { name:'Shadowcat', icon:'🐈', img:'assets/pet_shade_icon.webp', element:'dark',  mat:'material_shadow_pelt',       blurb:'Bites and drains HP', desc:'A shadow cat that slips between darkness and bites where it hurts most.' },
+      lumen: { name:'Lumiowl',   icon:'🦉', img:'assets/pet_lumen_icon.webp', flip:true, element:'light', mat:'material_lumen_dust',        blurb:'Charges your ULT and cures poison', desc:'A radiant owl whose golden light charges your ultimate and burns away poison.' }
     };
   }
   function petTierOf(lvl){ return lvl >= 10 ? 4 : (lvl >= 7 ? 3 : (lvl >= 4 ? 2 : 1)); }
@@ -8296,7 +8360,7 @@
         let html = '';
         if(sk1){
           html += '<div class="skill-card">'
-            + '<div class="skill-card-icon">' + sk1.icon + '</div>'
+            + '<div class="skill-card-icon"><img src="assets/icon_skill_' + s.weaponElement + '_1.webp" alt=""></div>'
             + '<div class="skill-card-body">'
             + '<div class="skill-card-name">' + sk1.name + '</div>'
             + '<div class="skill-card-desc">' + sk1.desc + '</div>'
@@ -8305,7 +8369,7 @@
         }
         if(sk2){
           html += '<div class="skill-card' + (sk2Ready ? '' : ' locked') + '">'
-            + '<div class="skill-card-icon">' + (sk2Ready ? sk2.icon : '🔒') + '</div>'
+            + '<div class="skill-card-icon"><img src="assets/' + (sk2Ready ? 'icon_skill_' + s.weaponElement + '_2.webp' : 'icon_locked.webp') + '" alt=""></div>'
             + '<div class="skill-card-body">'
             + '<div class="skill-card-name">' + sk2.name + '</div>'
             + '<div class="skill-card-desc">' + sk2.desc + '</div>'
@@ -8314,6 +8378,13 @@
                 : '<div class="skill-card-lock">' + skill2LockText() + '</div>')
             + '</div></div>';
         }
+        html += '<div class="skill-card ult-card">'
+          + '<div class="skill-card-icon ult-icon"><img src="assets/icon_ult.webp" alt=""></div>'
+          + '<div class="skill-card-body">'
+          + '<div class="skill-card-name">ULTIMATE — DRAGON FINISHER</div>'
+          + '<div class="skill-card-desc">Summon the elemental dragon for massive damage and heal yourself. Fills as you fight; unleash it when the ULT gauge is full.</div>'
+          + '<div class="skill-card-meta"><span>🐉 Full ULT gauge</span></div>'
+          + '</div></div>';
         skillsPanel.innerHTML = html;
       }
     }
@@ -8354,6 +8425,16 @@
     // Voidfang has no stat block yet (future content) — still shown, just with
     // a mystery description instead of real numbers.
     return entries;
+  }
+
+  function buildPetEntries(){
+    const defs = petDefs();
+    return Object.keys(defs).map(function(key){
+      const d = defs[key], owned = petState.owned[key];
+      return { key:key, name:d.name, img:d.img, element:d.element, blurb:d.blurb,
+        desc:d.desc || d.blurb, owned:!!owned, lvl:owned ? owned.lvl : 0,
+        active: petState.active === key, discovered:!!owned };
+    });
   }
 
   // builds a reference description for a monster codex entry: element,
@@ -8417,36 +8498,39 @@
   function renderCodex(category){
     codexCategory = category || codexCategory;
     const list = document.getElementById('bestiaryList');
-    let entries = codexCategory === 'monster' ? buildMonsterEntries() : (ITEMS[codexCategory] || []);
+    let entries = codexCategory === 'monster' ? buildMonsterEntries() : (codexCategory === 'pet' ? buildPetEntries() : (ITEMS[codexCategory] || []));
 
     // element filter chips only make sense for weapon/armor (6 elements each);
     // monster and material tabs hide the row and always show everything
     const filtersEl = document.getElementById('codexFilters');
     const isMonster = codexCategory === 'monster';
-    const filterable = isMonster || (codexCategory === 'weapon' || codexCategory === 'armor' || codexCategory === 'accessory');
+    const isPet = codexCategory === 'pet';
+    const filterable = isMonster || isPet || (codexCategory === 'weapon' || codexCategory === 'armor' || codexCategory === 'accessory');
     filtersEl.style.display = filterable ? '' : 'none';
     const tierFiltersEl = document.getElementById('codexTierFilters');
     if(tierFiltersEl) tierFiltersEl.style.display = isMonster ? '' : 'none';
     const progressEl = document.getElementById('codexProgress');
     if(progressEl){
-      progressEl.classList.toggle('show', isMonster);
-      if(isMonster){
-        const total = Object.keys(MONSTERS).length;
+      progressEl.classList.toggle('show', isMonster || isPet);
+      if(isMonster || isPet){
+        const total = isPet ? 6 : Object.keys(MONSTERS).length;
         const found = entries.filter(function(e){ return e.discovered; }).length;
+        const titleEl = progressEl.querySelector('.codex-progress-title');
+        if(titleEl) titleEl.textContent = isPet ? 'PETS ADOPTED' : 'MONSTERS DISCOVERED';
         document.getElementById('codexProgressCount').textContent = found + ' / ' + total;
         document.getElementById('codexProgressFill').style.width = (total ? Math.round(found / total * 100) : 0) + '%';
       }
     }
     if(filterable && codexFilter !== 'all'){
       entries = entries.filter(function(it){
-        return isMonster ? it.element === codexFilter
+        return (isMonster || isPet) ? it.element === codexFilter
           : (!!it.elem && it.elem.toLowerCase().indexOf(codexFilter) !== -1);
       });
     }
     if(isMonster && codexTierFilter !== 'all'){
       entries = entries.filter(function(it){ return it.tier === codexTierFilter; });
     }
-    list.classList.toggle('codex-grid', isMonster);
+    list.classList.toggle('codex-grid', isMonster || isPet);
 
     // the weakness chart is only relevant while browsing monsters — build it
     // once per visit to the tab rather than on every render call
@@ -8481,6 +8565,19 @@
           + '<div class="codex-name">' + (m.discovered ? m.name : '???') + '</div>'
           + '<span class="codex-elem">' + (m.discovered ? (ELEMENT_LABELS[m.element] || m.element) : '🌑 Unknown') + '</span>'
           + '<div class="codex-status">' + (m.discovered ? '✓ Discovered' : '🔒 Not yet hunted') + '</div>'
+          + '</div></div>';
+        continue;
+      }
+      if(codexCategory === 'pet'){
+        html += '<div class="codex-card beast-card' + (m.owned ? '' : ' pet-locked') + '" data-index="' + i + '" data-elem="' + (m.element || '') + '">'
+          + '<div class="codex-portrait"><div class="codex-portrait-art" style="background-image:url(\'' + m.img + '\')"></div>'
+          + '<span class="codex-tier" style="background:#f2c978">' + (m.owned ? 'LV ' + m.lvl : 'PET') + '</span>'
+          + (m.active ? '<span class="codex-kills">★ ACTIVE</span>' : '')
+          + '</div>'
+          + '<div class="codex-body">'
+          + '<div class="codex-name">' + m.name + '</div>'
+          + '<span class="codex-elem">' + (ELEMENT_LABELS[m.element] || m.element) + '</span>'
+          + '<div class="codex-status">' + (m.active ? '★ Your companion' : (m.owned ? '✓ Adopted · Lv ' + m.lvl : '🐾 Not adopted yet')) + '</div>'
           + '</div></div>';
         continue;
       }
@@ -8562,7 +8659,7 @@
     const statsEl = document.getElementById('codexSheetStats');
     const descEl = document.getElementById('codexSheetDesc');
 
-    codexSheetOverlay.classList.toggle('tcg-mode', category === 'monster');
+    codexSheetOverlay.classList.toggle('tcg-mode', category === 'monster' || category === 'pet');
     if(category === 'monster'){
       const mm = MONSTERS[entry.key];
       codexSheetRarityBar.className = 'rarity-bar';
@@ -8629,6 +8726,35 @@
           + '</div>';
         descEl.textContent = '';
       }
+    } else if(category === 'pet'){
+      const d = petDefs()[entry.key];
+      const lvl = entry.owned ? entry.lvl : 1;
+      const mi = petMatInfo(entry.key), c = petAdoptCost();
+      const elemLabel = ELEMENT_LABELS[entry.element] || entry.element;
+      const elemIcon = elemLabel.split(' ')[0];
+      document.getElementById('codexSheetType').textContent = elemLabel + ' Companion';
+      codexSheetRarityText.textContent = entry.active ? '★ ACTIVE COMPANION' : (entry.owned ? '✓ ADOPTED · LV ' + entry.lvl : '🐾 NOT ADOPTED YET');
+      codexSheetIconEl.className = 'sheet-icon';
+      statsEl.innerHTML = '<div class="tcg-card" data-elem="' + entry.element + '">'
+        + '<div class="tcg-head"><span class="tcg-stage">PET</span>'
+        + '<div class="tcg-name">' + entry.name + '</div>'
+        + '<div class="tcg-hp"><small>LV</small> ' + (entry.owned ? entry.lvl : '—') + '</div>'
+        + '<span class="tcg-elem-orb">' + elemIcon + '</span></div>'
+        + '<div class="tcg-art" style="background-image:url(\'assets/arena5_' + entry.element + '.webp\')">'
+        + '<div class="tcg-art-mon" style="background-image:url(\'' + entry.img + '\')"></div>'
+        + (entry.active ? '<span class="tcg-kills">★ ACTIVE</span>' : '') + '</div>'
+        + '<div class="tcg-info">' + elemLabel + ' Companion · ' + entry.blurb + '</div>'
+        + '<div class="tcg-atk"><span class="tcg-energy"><i>' + elemIcon + '</i></span>'
+        + '<div class="tcg-atk-body"><div class="tcg-atk-name">Companion Ability</div>'
+        + '<div class="tcg-atk-desc">' + petAbilityText(entry.key, lvl) + '</div></div></div>'
+        + '<div class="tcg-weak"><div><b>ADOPT COST</b>' + c.qty + '× ' + mi.name + ' · ' + c.gold + ' gold</div>'
+        + '<div><b>YOU HAVE</b>' + mi.have + '× ' + mi.name + '</div></div>'
+        + '<div class="tcg-flavor">' + entry.desc + '</div>'
+        + '<div class="tcg-foot"><span>PET ' + (Object.keys(petDefs()).indexOf(entry.key) + 1) + ' / 6</span>'
+        + '<span class="tcg-stars">' + (entry.owned ? '★★★★★★'.slice(0, petTierOf(entry.lvl) + 2) : '☆☆☆☆☆☆') + '</span>'
+        + '<span>' + (entry.owned ? 'LV ' + entry.lvl : '🐾') + '</span></div>'
+        + '</div>';
+      descEl.textContent = '';
     } else {
       document.getElementById('codexSheetType').textContent = entry.sub || '';
       codexSheetRarityBar.className = 'rarity-bar r-' + entry.rarity;
@@ -10533,7 +10659,7 @@
       const petKey = (typeof petState !== 'undefined' && petState.active && petState.owned[petState.active]) ? petState.active : null;
       const petEl = document.getElementById('menuPartyPet');
       if(petEl){
-        if(petKey){ petEl.classList.remove('no-pet'); petEl.style.backgroundImage = "url('assets/pet_" + petKey + ".webp')"; }
+        if(petKey){ petEl.classList.remove('no-pet'); petEl.style.backgroundImage = "url('assets/pet_" + petKey + "_icon.webp')"; }
         else { petEl.classList.add('no-pet'); petEl.style.backgroundImage = ''; }
       }
       let weaponTxt = 'No weapon equipped';
