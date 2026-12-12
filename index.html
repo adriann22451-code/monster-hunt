@@ -3278,31 +3278,52 @@
      The whole screen is a big wooden notice board: plank grain + dark frame
      with corner nails; every quest is a parchment sheet pinned to it. */
   #screen-quest{
+    /* bright horizontal planks: lit top edge, warm body, dark gap between boards */
     background-image:
-      radial-gradient(120% 90% at 50% 0%, rgba(255,190,110,0.14), rgba(0,0,0,0.55) 78%),
-      repeating-linear-gradient(90deg, rgba(0,0,0,0.34) 0 2px, transparent 2px 64px),
-      repeating-linear-gradient(0deg, rgba(255,214,150,0.045) 0 3px, transparent 3px 9px),
-      linear-gradient(180deg,#6b4423 0%,#54331a 34%,#422712 68%,#33200f 100%) !important;
-    background-size:auto,auto,auto,auto; background-position:center;
-    box-shadow:inset 0 0 0 10px #2a190b, inset 0 0 0 13px rgba(242,201,120,0.28),
-      inset 0 0 64px rgba(0,0,0,0.75);
+      radial-gradient(130% 80% at 50% -10%, rgba(255,214,150,0.28), transparent 55%),
+      radial-gradient(ellipse 26px 10px at 18% 21%, rgba(58,30,8,0.55) 0 22%, rgba(122,72,28,0.5) 38%, transparent 68%),
+      radial-gradient(ellipse 30px 11px at 86% 47%, rgba(58,30,8,0.5) 0 22%, rgba(122,72,28,0.45) 38%, transparent 68%),
+      radial-gradient(ellipse 24px 9px at 12% 74%, rgba(58,30,8,0.5) 0 22%, rgba(122,72,28,0.45) 38%, transparent 68%),
+      repeating-linear-gradient(1.2deg, rgba(66,36,10,0.20) 0 1.5px, transparent 1.5px 11px),
+      repeating-linear-gradient(-0.8deg, rgba(255,222,168,0.13) 0 2px, transparent 2px 17px),
+      repeating-linear-gradient(180deg,
+        #c98d4b 0px, #b57a3a 4px, #a06a30 22px, #96602a 46px,
+        #855322 66px, #6e421a 74px, #3a210c 77px, #1e1005 80px,
+        #d9a35c 82px) !important;
+    background-size:auto,auto,auto,auto,auto,auto,100% 82px;
+    background-position:center;
+    box-shadow:inset 0 0 90px rgba(20,9,2,0.55);
   }
-  /* corner nails on the board frame */
-  #screen-quest::before{ content:''; position:absolute; inset:5px; z-index:5; pointer-events:none;
+  /* thick timber frame beams + big corner bolts, over the plank edges */
+  #screen-quest::before{ content:''; position:absolute; inset:0; z-index:5; pointer-events:none;
     background:
-      radial-gradient(circle 4px at 8px 8px,#d8c9a3 0 2px,#5a4630 3px,transparent 4px),
-      radial-gradient(circle 4px at calc(100% - 8px) 8px,#d8c9a3 0 2px,#5a4630 3px,transparent 4px),
-      radial-gradient(circle 4px at 8px calc(100% - 8px),#d8c9a3 0 2px,#5a4630 3px,transparent 4px),
-      radial-gradient(circle 4px at calc(100% - 8px) calc(100% - 8px),#d8c9a3 0 2px,#5a4630 3px,transparent 4px);
-    background-repeat:no-repeat; }
-  #screen-quest .header{ padding:16px 20px 4px; }
+      radial-gradient(circle 10px at 13px 13px,#f4e3ba 0 3px,#a8834f 5px,#4c3418 8px,rgba(0,0,0,0.65) 9px,transparent 10px),
+      radial-gradient(circle 10px at calc(100% - 13px) 13px,#f4e3ba 0 3px,#a8834f 5px,#4c3418 8px,rgba(0,0,0,0.65) 9px,transparent 10px),
+      radial-gradient(circle 10px at 13px calc(100% - 13px),#f4e3ba 0 3px,#a8834f 5px,#4c3418 8px,rgba(0,0,0,0.65) 9px,transparent 10px),
+      radial-gradient(circle 10px at calc(100% - 13px) calc(100% - 13px),#f4e3ba 0 3px,#a8834f 5px,#4c3418 8px,rgba(0,0,0,0.65) 9px,transparent 10px),
+      repeating-linear-gradient(0.6deg, rgba(40,20,5,0.35) 0 1.5px, transparent 1.5px 9px),
+      linear-gradient(180deg,#7c4e22 0,#5d3814 70%,#2e1a08 96%,#c9904e 100%),
+      linear-gradient(0deg,#7c4e22 0,#5d3814 70%,#2e1a08 96%,#c9904e 100%),
+      linear-gradient(90deg,#7c4e22 0,#5d3814 70%,#2e1a08 96%,#c9904e 100%),
+      linear-gradient(270deg,#7c4e22 0,#5d3814 70%,#2e1a08 96%,#c9904e 100%);
+    background-size:auto,auto,auto,auto,100% 16px,100% 16px,100% 16px,16px 100%,16px 100%;
+    background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 100%,0 0,100% 0;
+    background-repeat:no-repeat;
+    box-shadow:inset 0 0 0 16px rgba(46,26,9,0.0), inset 0 22px 26px -14px rgba(0,0,0,0.75),
+      inset 0 -22px 26px -14px rgba(0,0,0,0.75), inset 22px 0 26px -14px rgba(0,0,0,0.7),
+      inset -22px 0 26px -14px rgba(0,0,0,0.7); }
+  /* inner shadow so the parchment sheets sit recessed on the board */
+  #screen-quest::after{ content:''; position:absolute; inset:16px; z-index:4; pointer-events:none;
+    box-shadow:inset 0 14px 22px -10px rgba(24,11,2,0.8), inset 0 -14px 22px -10px rgba(24,11,2,0.8),
+      inset 14px 0 22px -10px rgba(24,11,2,0.75), inset -14px 0 22px -10px rgba(24,11,2,0.75); }
+  #screen-quest .header{ padding:24px 26px 4px; }
   #screen-quest .header-title{ color:#ffe9bd; text-shadow:0 2px 0 rgba(0,0,0,0.7),0 0 18px rgba(242,169,59,0.35); }
   #screen-quest .header-sub{ color:#e6c491; }
   #screen-quest .back-btn,#screen-quest .header .chip{
     background:linear-gradient(180deg,#7a4e26,#4c2f15); border:1.5px solid rgba(242,201,120,0.55);
     color:#ffe9bd; box-shadow:0 4px 10px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,230,180,0.35); }
   /* tier + mode filters become little wooden signs nailed in a row */
-  #screen-quest .tabs{ padding:10px 18px 2px; gap:6px; }
+  #screen-quest .tabs{ padding:10px 26px 2px; gap:6px; }
   #screen-quest .tab,#screen-quest .qb-tab{
     background:linear-gradient(180deg,#8a5a2e,#5d3a1b); border:1.5px solid rgba(0,0,0,0.55);
     color:#f3ddae; border-radius:6px; box-shadow:0 3px 7px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,230,180,0.4);
@@ -3310,13 +3331,13 @@
   #screen-quest .tab.active,#screen-quest .qb-tab.on{
     background:linear-gradient(180deg,#f0c26a,#c9852f); color:#2a190b; border-color:#2a190b;
     text-shadow:none; box-shadow:0 3px 9px rgba(0,0,0,0.6),0 0 14px rgba(242,169,59,0.45); }
-  #screen-quest .qb-tabs{ padding:7px 18px 0; }
+  #screen-quest .qb-tabs{ padding:7px 26px 0; }
   #screen-quest .mod-banner,#screen-quest .diff-banner,#screen-quest .tower-banner{
-    margin:7px 20px 0; background:linear-gradient(180deg,#f3dfae,#e2c384); color:#4a2c10;
+    margin:7px 26px 0; background:linear-gradient(180deg,#f3dfae,#e2c384); color:#4a2c10;
     border:1.5px solid rgba(74,44,16,0.55); border-radius:4px; box-shadow:0 4px 9px rgba(0,0,0,0.5); }
   /* featured target: one big parchment sheet pinned centre-top */
   #screen-quest .featured{
-    margin:14px 22px 0; padding:16px 16px 14px; border-radius:3px; overflow:visible;
+    margin:14px 28px 0; padding:16px 16px 14px; border-radius:3px; overflow:visible;
     color:#3d2410; transform:rotate(-0.6deg);
     background:
       radial-gradient(90% 70% at 50% 0%, rgba(255,248,220,0.9), transparent 70%),
@@ -3357,10 +3378,10 @@
     background:linear-gradient(180deg,#b8432a,#8c2c18); border:2px solid rgba(60,16,8,0.8);
     box-shadow:0 6px 14px rgba(74,30,10,0.55), inset 0 1px 0 rgba(255,220,180,0.45);
     text-shadow:0 2px 0 rgba(0,0,0,0.45); }
-  #screen-quest .list-label{ padding:15px 24px 4px; color:#f3ddae;
+  #screen-quest .list-label{ padding:15px 30px 4px; color:#f3ddae;
     text-shadow:0 2px 0 rgba(0,0,0,0.65); font-size:14px; }
   /* quest list: parchment sheets pinned to the board, slight alternating tilt */
-  #screen-quest .quest-list{ padding:10px 22px 14px; gap:13px; }
+  #screen-quest .quest-list{ padding:10px 28px 22px; gap:15px; background:transparent; }
   #screen-quest .quest-card{
     position:relative; padding:11px 13px 10px; border-radius:3px; color:#3d2410;
     background:
