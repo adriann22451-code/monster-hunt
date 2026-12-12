@@ -3835,6 +3835,45 @@
   #screen-quest #modBanner .mod-title{ color:#ffd166; }
   #screen-quest #modBanner .mod-desc{ color:#fff3d6; }
   #screen-quest .qb-tab{ border-radius:999px; }
+
+  /* ---------- touch highlight fix (Carter 2026-12-12) ----------
+     Mobile browsers paint their own pale/white tap highlight and text/image
+     selection over tapped controls; on the round glass top icons that stuck
+     around as a white patch. Kill both globally (text inputs keep normal
+     selection) and give pressed/focused icon buttons a soft gold glow
+     instead of any white flash. */
+  *, *::before, *::after{ -webkit-tap-highlight-color:transparent; }
+  .device, .device *:not(input):not(textarea):not([contenteditable]){
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .device ::selection{ background:transparent; color:inherit; }
+  .device input::selection, .device textarea::selection{
+    background:rgba(242,169,59,0.45); color:#fff3d6; }
+  .device img{ -webkit-user-drag:none; user-drag:none; }
+  #screen-menu .settings-btn, #screen-menu .menu-row2 .btn,
+  #screen-menu .row2 .btn, #screen-menu .dock-toggle,
+  #screen-menu .hunter-card, #screen-menu .currency-row .chip,
+  .bottom-nav .nav-item{ outline:none; }
+  #screen-menu .settings-btn:active, #screen-menu .settings-btn:focus,
+  #screen-menu .hunter-card:active, #screen-menu .hunter-card:focus,
+  #screen-menu .currency-row .chip:active, #screen-menu .currency-row .chip:focus{
+    background:rgba(58,38,12,0.72); border-color:rgba(255,209,102,0.9);
+    box-shadow:0 0 16px -2px rgba(242,169,59,0.85), inset 0 1px 0 rgba(255,209,102,0.35); }
+  #screen-menu .menu-row2 .btn:active .icon, #screen-menu .row2 .btn:active .icon,
+  #screen-menu .menu-row2 .btn:focus .icon, #screen-menu .row2 .btn:focus .icon{
+    background-color:rgba(58,38,12,0.78);
+    background-image:linear-gradient(160deg, rgba(255,209,102,0.28), rgba(0,0,0,0.45));
+    border-color:rgba(255,209,102,0.95);
+    box-shadow:0 0 18px -2px rgba(242,169,59,0.9), inset 0 1px 0 rgba(255,209,102,0.4); }
+  #screen-menu .dock-toggle:active, #screen-menu .dock-toggle:focus{
+    background:rgba(58,38,12,0.72); color:#ffd166;
+    box-shadow:0 0 14px -2px rgba(242,169,59,0.85); }
+  .bottom-nav .nav-item:focus{ background:rgba(242,169,59,0.10); outline:none; }
+  .bottom-nav .nav-item:active{
+    background:linear-gradient(180deg, rgba(242,169,59,0.24), rgba(242,169,59,0.06));
+    box-shadow:inset 0 3px 0 rgba(255,209,102,0.85); }
+  .device button:focus, .device [role="button"]:focus{ outline:none; }
+  .device button:focus-visible, .device [role="button"]:focus-visible{
+    outline:2px solid rgba(255,209,102,0.9); outline-offset:2px; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
