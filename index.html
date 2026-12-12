@@ -859,6 +859,12 @@
     91.6667%{ background-position: -450px -300px; }
     100%{ background-position: -450px -300px; }
   }
+
+  /* Barbarian: heavier axe swings get a touch more time so poses do not snap */
+  html[data-hero="barbarian"] .arena-hero.attack-light .arena-hero-sprite{ animation-duration:calc(0.60s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.attack-heavy .arena-hero-sprite{ animation-duration:calc(0.78s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.hero-hit .arena-hero-sprite{ animation-duration:calc(0.68s * var(--spd, 1)), calc(0.68s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.walking .arena-hero-sprite{ animation-duration:0.95s; }
   .arena-hero-slash{
     position:absolute; left:100%; top:28%; transform:translate(0,-50%) scale(0.5) rotate(-20deg);
     font-size:32px; opacity:0; pointer-events:none;
@@ -8266,6 +8272,7 @@
     ['idle','walk','attack','hit','defeat','victory'].forEach(a => {
       root.setProperty('--hero-' + a + '-sheet', "url('assets/hero2_" + key + '_' + a + "_sheet.webp')");
     });
+    document.documentElement.dataset.hero = key;
     root.setProperty('--hero-portrait', "url('assets/hero2_" + key + "_portrait.webp')");
     root.setProperty('--hero-face', "url('assets/hero2_" + key + "_face.webp')");
     const hud = document.getElementById('playerHudName');
