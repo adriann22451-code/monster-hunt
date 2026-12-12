@@ -666,7 +666,7 @@
     image-rendering:auto;
     will-change:transform;
     backface-visibility:hidden;
-    transform: scale(calc(0.62 * var(--mscale, 1)));
+    transform: scale(calc(0.62 * var(--mscale, 1) * var(--sq-x, 1)), calc(0.62 * var(--mscale, 1) * var(--sq-y, 1)));
     transform-origin: bottom center;
     filter: drop-shadow(0 0 22px rgba(224,105,42,0.3));
     max-width:100%;
@@ -722,6 +722,8 @@
   .arena-hero-sprite{
     width:150px; height:150px; margin:0 0 0 -25px;
     will-change:transform;
+    transform: scale(var(--sq-x, 1), var(--sq-y, 1));
+    transform-origin: bottom center;
     backface-visibility:hidden;
     background-image:var(--hero-idle-sheet);
     background-size:600px 300px; background-repeat:no-repeat;
@@ -2226,15 +2228,6 @@
     80%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 26px),calc(var(--py,0px) + var(--idle-y,0px) + 10px),0) scale(1.02) rotate(0deg); }
     100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
   }
-  .arena-hero.attack-light.atk-spin{ animation:heroAtkSpin calc(0.45s * var(--spd, 1)) ease; }
-  .arena-hero.attack-heavy.atk-spin{ animation:heroAtkSpin calc(0.65s * var(--spd, 1)) ease; }
-  @keyframes heroAtkSpin{
-    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
-    25%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 8px),calc(var(--py,0px) + var(--idle-y,0px) - 14px),0) rotate(-70deg); }
-    55%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 56px),calc(var(--py,0px) + var(--idle-y,0px) - 22px),0) rotate(-330deg); }
-    75%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 40px),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(-360deg); }
-    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(-360deg); }
-  }
   /* monster attack patterns (monster-dive stays the straight lunge) */
   .arena-monster.monster-dive.mon-jump{ animation:monsterAtkJump calc(0.85s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1); }
   @keyframes monsterAtkJump{
@@ -2281,8 +2274,8 @@
   .arena-hero.hero-dodge.dodge-roll{ animation:heroDodgeRoll calc(0.45s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
   @keyframes heroDodgeRoll{
     0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); opacity:1; }
-    45%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 30px),calc(var(--py,0px) + var(--idle-y,0px) - 20px),0) rotate(200deg); opacity:0.7; }
-    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(360deg); opacity:1; }
+    45%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 32px),calc(var(--py,0px) + var(--idle-y,0px) + 8px),0) rotate(-10deg) scale(1.04,0.94); opacity:0.6; }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); opacity:1; }
   }
   /* camera punch for skills/ultimate: gentle zoom-in on the fighters with a
      small impact shake; the big version also carries the ult arena darkening */
@@ -2306,6 +2299,42 @@
     88%{ transform:scale(1.02) translate(1px,0); filter:none; }
     100%{ transform:scale(1) translate(0,0); filter:none; }
   }
+  /* ---------- Relic Hunt-style battle feel ----------
+     hitstop freeze, danger-zone telegraph ellipse, foot dust, tired phase,
+     low-HP enrage speed-up. Squash-and-stretch + status tints are driven
+     per-frame by LifeMotion through --sq-x/--sq-y and inline sprite filters
+     (small amplitudes: realistic sprites, not cartoon). */
+  .combat-arena.hitstop .arena-hero,.combat-arena.hitstop .arena-monster,
+  .combat-arena.hitstop .arena-pet,.combat-arena.hitstop .arena-hero-sprite,
+  .combat-arena.hitstop .arena-monster-sprite{ animation-play-state:paused !important; }
+  .danger-zone{
+    position:absolute; left:3%; bottom:calc(var(--ground, 28.5%) - 15px);
+    width:156px; height:38px; border-radius:50%; z-index:1; pointer-events:none;
+    background:radial-gradient(ellipse at center, rgba(255,45,30,0.55) 0%, rgba(255,45,30,0.32) 55%, rgba(255,45,30,0) 78%);
+    border:2px solid rgba(255,70,50,0.0);
+    opacity:0; transition:opacity 0.25s ease;
+  }
+  .danger-zone.show{ opacity:1; border-color:rgba(255,70,50,0.65); animation:dangerPulse 0.65s ease-in-out infinite alternate; }
+  @keyframes dangerPulse{
+    from{ opacity:0.45; transform:scale(0.93); }
+    to{ opacity:0.95; transform:scale(1.06); }
+  }
+  .dust-puff{
+    position:absolute; width:26px; height:14px; border-radius:50%; z-index:1;
+    pointer-events:none; opacity:0;
+    background:radial-gradient(ellipse at center, rgba(216,196,168,0.75) 0%, rgba(216,196,168,0) 70%);
+    animation:dustPuff calc(0.5s * var(--spd, 1)) ease-out forwards;
+  }
+  @keyframes dustPuff{
+    0%{ opacity:0; transform:translate(-50%,-50%) scale(0.5); }
+    25%{ opacity:0.85; }
+    100%{ opacity:0; transform:translate(calc(-50% + var(--dust-dx, 0px)),-90%) scale(1.7); }
+  }
+  .status-badge.tired{ background:linear-gradient(180deg,#2e5f8a,#173a57); }
+  /* enrage below 50% HP: wind-up and lunge run faster */
+  .arena-monster.enrage-fast.mon-windup{ animation-duration:calc(0.2s * var(--spd, 1)); }
+  .arena-monster.enrage-fast.monster-dive{ animation-duration:calc(0.66s * var(--spd, 1)); }
+
   .ult-cinematic{
     position:absolute; inset:0; z-index:40; background:#000; display:none;
     overflow:hidden; cursor:pointer;
@@ -6635,11 +6664,14 @@
       playerHpNumber.textContent = playerHp + '/' + playerMaxHp;
     };
     const strike = (lo, hi) => {
+      const tiredSave = monsterTiredTurns; monsterTiredTurns = 0; // tired bonus is for the hero's own hit
       const dmg = computeAttackDamage(lo * m, hi * m);
+      monsterTiredTurns = tiredSave;
       monsterHp = Math.max(0, monsterHp - barrierAbsorb(dmg, false));
       refreshMonster();
       monsterKnockback();
       flashMonsterHit(false);
+      hitstop(50);
       spawnDamage(dmg, false, false);
       return dmg;
     };
@@ -8700,6 +8732,7 @@
   };
 
   // ================= SPRITE ANIMATOR (generic, dipakai semua monster) =================
+  let hitstopUntil = 0, hitstopTimer = null; // Relic Hunt hitstop: brief freeze on impact
   class SpriteAnimator {
     constructor(el, fallbackEl){
       this.el = el;
@@ -8751,6 +8784,7 @@
       const frameMs = 1000 / anim.fps;
       let last = performance.now(), acc = 0;
       const tick = now => {
+        if(now < hitstopUntil){ last = now; this.raf = requestAnimationFrame(tick); return; }
         acc += now - last; last = now;
         while(acc >= frameMs){
           acc -= frameMs;
@@ -9100,7 +9134,7 @@
   // when the lunge finishes, drop the attack pose so the idle loop takes over again
   arenaHero.addEventListener('animationend', function(e){
     if(e.target === arenaHero && (e.animationName.indexOf('heroLunge') === 0 || e.animationName.indexOf('heroAtk') === 0)){
-      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'atk-spin', 'cast-skill');
+      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'cast-skill');
     }
     // same for taking a hit / dodging: the class used to stay on until the fight reset,
     // which froze the hero on the hit pose and blocked the idle loop
@@ -9156,6 +9190,7 @@
   let monsterBurnTurnsLeft = 0, monsterBurnDmgPerTurn = 0;       // Ignite (fire)
   let monsterDefDownTurnsLeft = 0, monsterDefDownAmount = 0;     // Seismic Slam (earth)
   let monsterAtkDownTurnsLeft = 0, monsterAtkDownAmount = 0;     // Riptide (water)
+  let monsterTiredTurns = 0; // Relic Hunt: after an empowered strike the monster is tired for 1 player turn (next hero damage x1.5)
 
   const ELEMENT_SKILLS = {
     fire:  { name:'IGNITE',        icon:'🔥', minRatio:0.50, maxRatio:0.75, staminaCost:25, cooldown:3,
@@ -9480,6 +9515,9 @@
     if(monsterAtkDownTurnsLeft > 0){
       html += '<div class="status-badge weaken">🌊 ATK DOWN x' + monsterAtkDownTurnsLeft + '</div>';
     }
+    if(monsterTiredTurns > 0){
+      html += '<div class="status-badge tired">😮‍💨 LELAH ×1,5</div>';
+    }
     const bossCfg = bossConfig();
     if(bossCfg && bossPhase > 0) html += '<div class="status-badge enrage">💢 ' + bossCfg.names[bossPhase - 1] + '</div>';
     if(bossTimerEnraged) html += '<div class="status-badge enrage">⏳ ENRAGE</div>';
@@ -9643,38 +9681,88 @@
   const LifeMotion = (function(){
     const petEl = document.getElementById('arenaPet');
     const scrEl = document.getElementById('screen-combat');
+    const heroSprite = arenaHero.querySelector('.arena-hero-sprite');
+    const monSprite = document.getElementById('arenaMonsterSprite');
+    // Relic Hunt danger-zone telegraph: red ellipse under the hero while the
+    // monster winds up / charges its empowered strike
+    let dangerEl = document.getElementById('dangerZone');
+    if(!dangerEl){
+      dangerEl = document.createElement('div');
+      dangerEl.className = 'danger-zone'; dangerEl.id = 'dangerZone';
+      combatArena.appendChild(dangerEl);
+    }
     const ph = { h: Math.random() * 6.28, m: Math.random() * 6.28, p: Math.random() * 6.28 };
     const t0 = performance.now();
     let amp = 0, zeroed = true;
+    const sq = { hx:1, hy:1, mx:1, my:1 }; // current squash, lerped to target
     function setIdle(el, x, y){
       el.style.setProperty('--idle-x', x.toFixed(2) + 'px');
       el.style.setProperty('--idle-y', y.toFixed(2) + 'px');
     }
+    function setSquash(el, x, y){
+      el.style.setProperty('--sq-x', x.toFixed(3));
+      el.style.setProperty('--sq-y', y.toFixed(3));
+    }
     function frame(now){
       requestAnimationFrame(frame);
-      const live = scrEl && scrEl.classList.contains('active') && !scrEl.classList.contains('act-on') && !fightOver;
+      const inCombat = scrEl && scrEl.classList.contains('active') && !scrEl.classList.contains('act-on');
+      const live = inCombat && !fightOver;
+      // --- Relic Hunt status sync (runs even as amp fades, so nothing sticks) ---
+      const charging = live && telegraphPending;
+      const winding = live && arenaMonster.classList.contains('mon-windup');
+      const tired = live && monsterTiredTurns > 0;
+      const lowHp = live && monsterMaxHp > 0 && monsterHp < monsterMaxHp * 0.5;
+      arenaMonster.classList.toggle('mon-charging', charging);
+      arenaMonster.classList.toggle('mon-tired', tired);
+      arenaMonster.classList.toggle('enrage-fast', lowHp);
+      dangerEl.classList.toggle('show', charging || winding);
+      // status tints via inline sprite filter (CSS animation would fight the
+      // sheet animations); flash-hit keeps its white flash priority
+      if(monSprite){
+        if(!live || arenaMonster.classList.contains('flash-hit')) monSprite.style.filter = '';
+        else if(bossStunned) monSprite.style.filter = 'brightness(' + (1.25 + 0.45 * Math.sin(now / 90)).toFixed(2) + ') saturate(0.4) drop-shadow(0 0 16px rgba(255,230,120,0.9))';
+        else if(charging || winding) monSprite.style.filter = 'brightness(' + (1.12 + 0.22 * Math.sin(now / 110)).toFixed(2) + ') sepia(0.55) saturate(1.8) hue-rotate(-12deg) drop-shadow(0 0 18px rgba(255,205,40,0.85))';
+        else if(tired) monSprite.style.filter = 'brightness(0.92) saturate(0.75) hue-rotate(18deg) drop-shadow(0 0 18px rgba(80,150,255,0.85))';
+        else if(monsterBurnTurnsLeft > 0) monSprite.style.filter = 'brightness(' + (1.08 + 0.16 * Math.sin(now / 130)).toFixed(2) + ') sepia(0.5) saturate(2) hue-rotate(-18deg) drop-shadow(0 0 20px rgba(255,110,30,0.9))';
+        else monSprite.style.filter = '';
+      }
+      if(heroSprite){
+        if(live && poisonTurnsLeft > 0 && !arenaHero.classList.contains('cast-skill'))
+          heroSprite.style.filter = 'brightness(' + (1.02 + 0.13 * Math.sin(now / 150)).toFixed(2) + ') sepia(0.45) saturate(1.9) hue-rotate(55deg) drop-shadow(0 0 16px rgba(90,220,90,0.8))';
+        else heroSprite.style.filter = '';
+      }
       amp += ((live ? 1 : 0) - amp) * 0.05;
       if(amp < 0.01){
-        if(!zeroed){ zeroed = true; setIdle(arenaHero, 0, 0); setIdle(arenaMonster, 0, 0); if(petEl) setIdle(petEl, 0, 0); }
+        if(!zeroed){
+          zeroed = true; setIdle(arenaHero, 0, 0); setIdle(arenaMonster, 0, 0); if(petEl) setIdle(petEl, 0, 0);
+          if(heroSprite) setSquash(heroSprite, 1, 1);
+          if(monSprite) setSquash(monSprite, 1, 1);
+          sq.hx = sq.hy = sq.mx = sq.my = 1;
+        }
         return;
       }
+      if(now < hitstopUntil) return; // hitstop: fighters freeze, timers keep running
       zeroed = false;
       const t = (now - t0) / 1000;
       // hero: gentle side sway + upward-only breathing bob
       const hx = Math.sin(t * 0.9 + ph.h) * 2.2 * amp;
       const hy = -(0.5 + 0.5 * Math.sin(t * 1.8 + ph.h * 2)) * 3 * amp;
       setIdle(arenaHero, hx, hy);
-      // monster: slower, heavier sway; enraged = faster; flying = wide drift
+      // monster: slower, heavier sway; enraged / low HP = faster, tired =
+      // slow heavy breathing, charging = trembling in place; flying = wide drift
       const flying = arenaMonster.classList.contains('flying-monster');
-      const fr = arenaMonster.classList.contains('enraged') ? 1.6 : 1;
+      let fr = arenaMonster.classList.contains('enraged') ? 1.6 : 1;
+      if(lowHp) fr *= 1.35;          // enrage under 50% HP
+      if(tired) fr *= 0.5;           // exhausted: everything slows down
       // circular strafe: ellipse path (x sin / y cos, quarter phase apart) so
       // the monster prowls up/down lanes while waiting instead of bobbing in
       // place; ground monsters only lift upward so feet stay planted-ish
-      const mx = Math.sin(t * 0.55 * fr + ph.m) * (flying ? 15 : 7.5) * amp;
+      let mx = Math.sin(t * 0.55 * fr + ph.m) * (flying ? 15 : 7.5) * amp;
       const my = flying
         ? Math.cos(t * 0.55 * fr + ph.m) * 11 * amp + Math.sin(t * 1.35 * fr + ph.m * 2) * 4 * amp
         : -(0.5 + 0.5 * Math.cos(t * 0.55 * fr + ph.m)) * 5.5 * amp
-          - (0.5 + 0.5 * Math.sin(t * 1.5 * fr + ph.m * 2)) * 2 * amp;
+          - (0.5 + 0.5 * Math.sin(t * (tired ? 2.6 : 1.5) * fr + ph.m * 2)) * (tired ? 4.5 : 2) * amp;
+      if(charging || winding) mx += Math.sin(now / 16) * 1.3 * amp; // wind-up tremble
       setIdle(arenaMonster, mx, my);
       // pet trails the hero's bob with its own quicker bounce on top
       if(petEl){
@@ -9683,6 +9771,24 @@
         const py = hy * 0.4 - (0.5 + 0.5 * Math.sin(t * 2.4 + ph.p)) * (petFlying ? 7 : 2.6) * amp;
         setIdle(petEl, px, py);
       }
+      // --- squash-and-stretch (Relic Hunt, small amplitudes) ---
+      // idle breathing scaleY +-1.5%; attack swells, hit squashes, monster
+      // wind-up/charging swells ~6% leaning back, tired breathes deep
+      const hBreath = Math.sin(t * 1.8 + ph.h * 2) * 0.015;
+      let thx = 1 - hBreath * 0.6, thy = 1 + hBreath;
+      if(arenaHero.classList.contains('attack-light') || arenaHero.classList.contains('attack-heavy')){ thx = 0.985; thy = 1.045; }
+      else if(arenaHero.classList.contains('hero-hit')){ thx = 1.05; thy = 0.94; }
+      else if(arenaHero.classList.contains('hero-dodge')){ thx = 1.03; thy = 0.97; }
+      const mBreath = Math.sin(t * (tired ? 2.6 : 1.5) * fr + ph.m * 2) * (tired ? 0.035 : 0.015);
+      let tmx = 1 - mBreath * 0.6, tmy = 1 + mBreath;
+      if(charging || winding){ tmx = 1.03; tmy = 1.06; }
+      else if(arenaMonster.classList.contains('monster-dive')){ tmx = 0.985; tmy = 1.045; }
+      else if(arenaMonster.classList.contains('hit')){ tmx = 1.055; tmy = 0.935; }
+      const k = 0.22; // lerp so squash never pops
+      sq.hx += (thx - sq.hx) * k; sq.hy += (thy - sq.hy) * k;
+      sq.mx += (tmx - sq.mx) * k; sq.my += (tmy - sq.my) * k;
+      if(heroSprite) setSquash(heroSprite, 1 + (sq.hx - 1) * amp, 1 + (sq.hy - 1) * amp);
+      if(monSprite) setSquash(monSprite, 1 + (sq.mx - 1) * amp, 1 + (sq.my - 1) * amp);
     }
     requestAnimationFrame(frame);
 
@@ -9755,8 +9861,8 @@
       // '' = straight lunge; force=true (skill/ult) always picks a fancy one
       heroPattern: function(force){
         return pick('hero', force
-          ? [['atk-jump', 4], ['atk-spin', 3], ['atk-lane-up', 2], ['atk-lane-down', 2]]
-          : [['', 4], ['atk-jump', 3], ['atk-lane-up', 2], ['atk-lane-down', 2], ['atk-spin', 1.5]]);
+          ? [['atk-jump', 4], ['atk-lane-up', 3], ['atk-lane-down', 3]]
+          : [['', 4], ['atk-jump', 3], ['atk-lane-up', 2.5], ['atk-lane-down', 2.5]]);
       },
       monsterPattern: function(){
         return pick('monster', [['', 4], ['mon-jump', 3], ['mon-lane-up', 2], ['mon-lane-down', 2]]);
@@ -9767,7 +9873,43 @@
     };
   })();
 
-  const HERO_ATK_PATTERNS = ['atk-jump', 'atk-lane-up', 'atk-lane-down', 'atk-spin'];
+  // ---------- Relic Hunt impact feel ----------
+  // hitstop: freeze fighter animations for a beat on contact (CSS pause +
+  // LifeMotion/animator hold). Turn timers are untouched, so nothing shifts
+  // or sticks; duration follows the 2X speed toggle through sp().
+  function hitstop(ms){
+    hitstopUntil = performance.now() + sp(ms);
+    combatArena.classList.add('hitstop');
+    clearTimeout(hitstopTimer);
+    hitstopTimer = setTimeout(() => combatArena.classList.remove('hitstop'), sp(ms) + 40);
+  }
+  // small foot-dust puffs where a fighter lands / dodges (light CSS particles)
+  function spawnDust(el){
+    if(!el || fightOver) return;
+    const a = combatArena.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const cx = (a.width && r.width) ? (r.left + r.width / 2 - a.left) / a.width * 100
+      : (el === arenaHero ? 16 : 80);
+    const by = (a.height && r.height) ? (a.bottom - r.bottom) / a.height * 100 : 27;
+    for(let i = 0; i < 5; i++){
+      const d = document.createElement('div');
+      d.className = 'dust-puff';
+      d.style.left = (cx + (Math.random() * 10 - 5)).toFixed(1) + '%';
+      d.style.bottom = Math.max(0, by - 1 + Math.random() * 1.5).toFixed(1) + '%';
+      d.style.setProperty('--dust-dx', (Math.random() * 36 - 18).toFixed(0) + 'px');
+      combatArena.appendChild(d);
+      setTimeout(() => d.remove(), sp(560));
+    }
+  }
+  // tired-phase bonus is spent by the hero's next damaging action
+  function consumeTiredBonus(){
+    if(monsterTiredTurns <= 0) return;
+    monsterTiredTurns = 0;
+    logMsg('💥 Memanfaatkan kelelahan monster! Damage ×1,5');
+    renderMonsterStatusBadges();
+    updateIntentChip();
+  }
+
+  const HERO_ATK_PATTERNS = ['atk-jump', 'atk-lane-up', 'atk-lane-down'];
   const MON_ATK_PATTERNS = ['mon-jump', 'mon-lane-up', 'mon-lane-down'];
   const DODGE_PATTERNS = ['dodge-up', 'dodge-down', 'dodge-roll'];
 
@@ -9780,6 +9922,7 @@
     void arenaHero.offsetWidth;
     arenaHero.classList.add(heavy ? 'attack-heavy' : 'attack-light', 'show-slash');
     if(pat) arenaHero.classList.add(pat);
+    setTimeout(() => spawnDust(arenaHero), sp(heavy ? 400 : 300)); // landing dust
     setTimeout(() => arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', ...HERO_ATK_PATTERNS), sp(heavy ? 780 : 580));
   }
   // monster swing with a random pattern; removing the classes afterwards is
@@ -9790,6 +9933,8 @@
     void arenaMonster.offsetWidth;
     arenaMonster.classList.add('monster-dive');
     if(pat) arenaMonster.classList.add(pat);
+    if(!arenaMonster.classList.contains('flying-monster'))
+      setTimeout(() => spawnDust(arenaMonster), sp(520)); // landing dust (ground monsters only)
     setTimeout(() => arenaMonster.classList.remove('monster-dive', ...MON_ATK_PATTERNS), sp(960));
   }
   function heroDodgeAnim(){
@@ -9798,6 +9943,7 @@
     void arenaHero.offsetWidth;
     arenaHero.classList.add('hero-dodge');
     if(pat) arenaHero.classList.add(pat);
+    spawnDust(arenaHero); // dust kicked up by the dodge (sprite goes semi-transparent in the keyframes)
     setTimeout(() => arenaHero.classList.remove('hero-dodge', ...DODGE_PATTERNS), sp(580));
   }
   // knockback flinch, fired at the contact moment (not at swing start);
@@ -10127,6 +10273,10 @@
     monsterBurnTurnsLeft = 0; monsterBurnDmgPerTurn = 0;
     monsterDefDownTurnsLeft = 0; monsterDefDownAmount = 0;
     monsterAtkDownTurnsLeft = 0; monsterAtkDownAmount = 0;
+    monsterTiredTurns = 0; hitstopUntil = 0;
+    combatArena.classList.remove('hitstop');
+    arenaMonster.classList.remove('mon-charging', 'mon-tired', 'enrage-fast', 'mon-windup');
+    const dz = document.getElementById('dangerZone'); if(dz) dz.classList.remove('show');
     renderBossMarkers();
     refreshMonsterHudAtk();
     huntTurnCount = 1; monsterTurnCount = 0; telegraphPending = false;
@@ -10153,7 +10303,7 @@
     playerHpNumber.textContent = playerMaxHp + '/' + playerMaxHp;
     victoryOverlay.classList.remove('show');
     defeatOverlay.classList.remove('show');
-    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'atk-spin', 'dodge-up', 'dodge-down', 'dodge-roll');
+    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'dodge-up', 'dodge-down', 'dodge-roll');
     arenaMonster.classList.remove('hit', 'monster-dive', 'mon-jump', 'mon-lane-up', 'mon-lane-down');
     combatArena.classList.remove('cam-punch', 'cam-punch-big');
     arenaHero.style.transform = '';
@@ -10283,7 +10433,7 @@
     // Seismic Slam (Earth skill) temporarily shatters the monster's defense
     const monsterDef = Math.max(0, Math.round((currentMonster.def || 0) * modEffects(currentMonster).defMult) - (monsterDefDownTurnsLeft > 0 ? monsterDefDownAmount : 0));
     const mitigation = 100 / (100 + monsterDef * 4);
-    return Math.max(1, Math.round(dmg * mitigation * modEffects(currentMonster).pDmg));
+    return Math.max(1, Math.round(dmg * mitigation * modEffects(currentMonster).pDmg * (monsterTiredTurns > 0 ? 1.5 : 1)));
   }
 
   // ---------- shared victory sequence ----------
@@ -10402,7 +10552,8 @@
     heroAttackAnim(true, true);
     if(el) playSkillCastAnimation(el, '💥', 'ult'); else camPunch(true);
     showSkillCutin('icon_ult.webp', 'ULTIMATE', 'DRAGON FINISHER', '#ffd166', true);
-    setTimeout(()=>{ monsterKnockback(); flashMonsterHit(true); spawnDamage(total, anyCrit, superEffective); }, sp(320));
+    setTimeout(()=>{ monsterKnockback(); flashMonsterHit(true); hitstop(monsterHp <= 0 ? 200 : 160); spawnDamage(total, anyCrit, superEffective); }, sp(320));
+    consumeTiredBonus();
     SFX.swing(); SFX.crit();
     logMsg('💥 ULTIMATE! ' + (superEffective ? 'Super effective! ' : '') + '-' + total + ' HP');
 
@@ -10499,7 +10650,8 @@
     monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
 
     heroAttackAnim(isHeavyBtn, false);
-    setTimeout(()=>{ monsterKnockback(); flashMonsterHit(crit || isHeavyBtn); Vfx.hit(crit || isHeavyBtn); spawnDamage(finalDmg, crit, superEffective); }, sp(isHeavyBtn ? 320 : 240));
+    setTimeout(()=>{ monsterKnockback(); flashMonsterHit(crit || isHeavyBtn); Vfx.hit(crit || isHeavyBtn); hitstop(monsterHp <= 0 ? 200 : (crit ? 120 : 65)); spawnDamage(finalDmg, crit, superEffective); }, sp(isHeavyBtn ? 320 : 240));
+    consumeTiredBonus();
     SFX.swing();
     crit ? SFX.crit() : SFX.hit();
     logMsg((crit ? 'CRITICAL! ' : 'Hit! ') + (superEffective ? 'Super effective! ' : '') + '-' + finalDmg + ' HP');
@@ -10704,7 +10856,8 @@
     heroAttackAnim(true, true);
     playSkillCastAnimation(elementKey, skill.icon, slot);
     showSkillCutin('icon_skill_' + elementKey + '_' + slot + '.webp', skill.name, slot === 2 ? 'SKILL 2' : 'SKILL', ELEMENT_SKILL_COLORS[elementKey], false);
-    setTimeout(()=>{ monsterKnockback(); spawnDamage(totalDmg, anyCrit, superEffective); }, sp(320));
+    setTimeout(()=>{ monsterKnockback(); hitstop(monsterHp <= 0 ? 200 : (anyCrit ? 140 : 120)); spawnDamage(totalDmg, anyCrit, superEffective); }, sp(320));
+    consumeTiredBonus();
     SFX.swing(); SFX.crit();
     logMsg(skill.icon + ' ' + skill.name + '! ' + (comboPrimed ? 'COMBO! ' : '') + (superEffective ? 'Super effective! ' : '') + '-' + totalDmg + ' HP');
     if(detonated) logMsg('The burning flames detonate! (+' + detonated + ')');
@@ -10781,7 +10934,10 @@
     if(!chip) return;
     if(fightOver){ chip.textContent = ''; chip.className = 'intent-chip'; return; }
     const every = telegraphEvery();
-    if(telegraphPending){
+    if(monsterTiredTurns > 0){
+      chip.textContent = '😮‍💨 Lelah! Serang sekarang! Damage ×1,5';
+      chip.className = 'intent-chip soon';
+    } else if(telegraphPending){
       chip.textContent = '\u26a0 HEAVY ATTACK INCOMING! Dodge now';
       chip.className = 'intent-chip danger';
     } else {
@@ -10798,6 +10954,10 @@
 
   function endPlayerTurn(){
     if(fightOver) return;
+    if(monsterTiredTurns > 0){ // window missed (dodge/item): monster recovers
+      monsterTiredTurns = 0;
+      renderMonsterStatusBadges();
+    }
     checkBossPhase(); // the player's hit may have just pushed a boss into its next phase
     if(turn === 'action') return; // real-time mode: no turn hand-off, the monster acts on its own
     turn = 'monster';
@@ -10973,7 +11133,7 @@
         logMsg(empowered ? 'You dodge the powerful strike completely!' : 'You dodge the attack completely!');
       } else {
         arenaHero.classList.remove('hero-hit'); void arenaHero.offsetWidth; arenaHero.classList.add('hero-hit');
-        if(finalDmg > 0) Vfx.heroHit(empowered);
+        if(finalDmg > 0){ Vfx.heroHit(empowered); hitstop(empowered ? 120 : 65); }
         const atkLabel = empowered ? ' unleashes a powerful strike! -' : ' attacks! -';
         logMsg(playerDodging
           ? currentMonster.name + ' hits through your dodge! -' + finalDmg + ' HP'
@@ -11016,6 +11176,16 @@
 
       if(result === 'defeated'){
         return; // applyDamageToPlayer already ended the fight and showed the overlay
+      }
+
+      // Relic Hunt tired phase: an empowered strike (landed or fully dodged)
+      // exhausts the monster for the next player turn — hero damage x1.5.
+      // Empowered strikes only come every telegraph cycle, so the window
+      // cannot chain; AUTO simply attacks into it like any other turn.
+      if(empowered && !fightOver){
+        monsterTiredTurns = 1;
+        logMsg('😮‍💨 ' + currentMonster.name + ' lelah! Serang sekarang! Damage berikutnya ×1,5');
+        renderMonsterStatusBadges();
       }
 
       // Regenerating elite: patches itself up at the end of its turn
@@ -11234,7 +11404,7 @@
       const cost = heavy ? 30 : 15;
       if(stamina < cost) return;
       stamina -= cost; atkCd = heavy ? 0.8 : 0.4;
-      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'atk-spin'); void arenaHero.offsetWidth;
+      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-jump', 'atk-lane-up', 'atk-lane-down'); void arenaHero.offsetWidth;
       arenaHero.classList.add(heavy ? 'attack-heavy' : 'attack-light', 'show-slash');
       SFX.swing();
       const dx = (mx + arenaMonster.offsetWidth / 2) - (hx + 50), dy = my - hy;
