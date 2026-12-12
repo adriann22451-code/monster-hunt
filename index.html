@@ -3017,6 +3017,114 @@
     position:absolute; top:94px; left:auto; right:12px; width:258px;
     max-width:calc(100% - 24px); box-sizing:border-box; z-index:60;
     border-radius:14px; }
+
+  /* ---------- QUEST icons whole + CODEX modern (Carter 2026-12-12) ----------
+     Quest thumbs were cropped: modern rule used background-size:cover and
+     overflow:hidden clipped the tier badge at top-left into a stray corner
+     fragment. Now contain + safe padding, badge sits inside the frame. */
+  #screen-quest .quest-icon{ overflow:visible; box-sizing:border-box; }
+  #screen-quest .quest-icon.monster-art{
+    background-size:contain; background-origin:content-box;
+    background-position:center; background-repeat:no-repeat;
+    padding:5px; image-rendering:auto; }
+  #screen-quest .quest-icon .tier-badge{ top:3px; left:3px; border-radius:999px; }
+  #screen-quest .featured-monster{ box-sizing:border-box; border-radius:16px;
+    border:1.5px solid rgba(242,201,120,0.45); background-color:rgba(0,0,0,0.42);
+    box-shadow:inset 0 0 24px rgba(0,0,0,0.55), 0 8px 18px rgba(0,0,0,0.4); }
+  #screen-quest .featured-monster.monster-art{
+    background-size:contain; background-origin:content-box;
+    background-position:center; background-repeat:no-repeat;
+    padding:7px; image-rendering:auto; }
+  #screen-quest .featured-row .tier-badge{ top:4px; left:4px; border-radius:999px; z-index:3; }
+
+  /* CODEX: glass/gold modern RPG, matching home + shop */
+  #screen-bestiary .codex-progress{ margin:10px 14px 0; padding:10px 14px; border-radius:16px;
+    border:1.5px solid rgba(242,201,120,0.4);
+    background:linear-gradient(165deg,rgba(255,255,255,0.08),rgba(0,0,0,0.35)),rgba(20,15,28,0.8);
+    box-shadow:0 8px 20px rgba(0,0,0,0.4); display:none; }
+  #screen-bestiary .codex-progress.show{ display:block; }
+  #screen-bestiary .codex-progress-top{ display:flex; justify-content:space-between; align-items:baseline; }
+  #screen-bestiary .codex-progress-title{ font-family:'Press Start 2P',monospace; font-size:8px; color:#ffe2a8; letter-spacing:1px; }
+  #screen-bestiary .codex-progress-count{ font-size:15px; color:var(--bone); }
+  #screen-bestiary .codex-progress-track{ margin-top:8px; height:8px; border-radius:999px; background:rgba(0,0,0,0.6); overflow:hidden; }
+  #screen-bestiary .codex-progress-fill{ height:100%; border-radius:999px;
+    background:linear-gradient(90deg,#c9781f,#f2c978,#ffe2a8); box-shadow:0 0 10px rgba(242,169,59,0.7); transition:width .4s ease; }
+  #screen-bestiary .filter-chip[data-filter="fire"].active{ border-color:#ff7a3c; color:#ffb38a; background:rgba(255,90,40,0.18); }
+  #screen-bestiary .filter-chip[data-filter="water"].active{ border-color:#4ab3ff; color:#a8dcff; background:rgba(40,140,255,0.18); }
+  #screen-bestiary .filter-chip[data-filter="wind"].active{ border-color:#3ee6c4; color:#a8f5e6; background:rgba(40,220,190,0.16); }
+  #screen-bestiary .filter-chip[data-filter="earth"].active{ border-color:#d9a441; color:#f2d49a; background:rgba(200,140,50,0.18); }
+  #screen-bestiary .filter-chip[data-filter="dark"].active{ border-color:#a56fe0; color:#d3b3f5; background:rgba(130,70,220,0.2); }
+  #screen-bestiary .filter-chip[data-filter="light"].active{ border-color:#ffe27a; color:#fff3b3; background:rgba(255,220,90,0.18); }
+  #screen-bestiary .bestiary-list.codex-grid{ display:grid; grid-template-columns:1fr 1fr;
+    gap:12px; padding:14px 14px 90px; align-content:start; }
+  #screen-bestiary .codex-card{ position:relative; border-radius:18px; overflow:hidden; cursor:pointer;
+    border:1.5px solid rgba(242,201,120,0.32);
+    background:linear-gradient(165deg,rgba(255,255,255,0.08),rgba(0,0,0,0.38)),var(--panel);
+    box-shadow:0 8px 20px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.1);
+    transition:transform .12s ease, border-color .2s; }
+  #screen-bestiary .codex-card:active{ transform:scale(0.965); }
+  #screen-bestiary .codex-card::before{ content:''; position:absolute; inset:0 0 auto 0; height:3px;
+    background:var(--elem,#f2c978); box-shadow:0 0 12px var(--elem,#f2c978); z-index:2; }
+  #screen-bestiary .codex-card[data-elem="fire"]{ --elem:#ff7a3c; }
+  #screen-bestiary .codex-card[data-elem="water"]{ --elem:#4ab3ff; }
+  #screen-bestiary .codex-card[data-elem="wind"]{ --elem:#3ee6c4; }
+  #screen-bestiary .codex-card[data-elem="earth"]{ --elem:#d9a441; }
+  #screen-bestiary .codex-card[data-elem="dark"]{ --elem:#a56fe0; }
+  #screen-bestiary .codex-card[data-elem="light"]{ --elem:#ffe27a; }
+  #screen-bestiary .codex-portrait{ height:118px; margin:10px 10px 0; border-radius:14px; position:relative;
+    border:1px solid rgba(242,201,120,0.25);
+    background:radial-gradient(90% 100% at 50% 0%, color-mix(in srgb, var(--elem,#f2c978) 26%, transparent), rgba(0,0,0,0.55) 72%);
+    display:flex; align-items:center; justify-content:center; font-size:52px; overflow:hidden; }
+  #screen-bestiary .codex-portrait-art{ position:absolute; inset:6px;
+    background-size:contain; background-position:center bottom; background-repeat:no-repeat;
+    filter:drop-shadow(0 8px 10px rgba(0,0,0,0.55)); }
+  #screen-bestiary .codex-card.locked .codex-portrait-art{ filter:brightness(0) opacity(0.5); }
+  #screen-bestiary .codex-tier{ position:absolute; top:8px; left:8px; z-index:3; min-width:22px; height:22px;
+    padding:0 6px; border-radius:999px; display:flex; align-items:center; justify-content:center;
+    font-family:'Press Start 2P',monospace; font-size:9px; color:#171021;
+    box-shadow:0 2px 8px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.5); }
+  #screen-bestiary .codex-kills{ position:absolute; top:8px; right:8px; z-index:3; padding:3px 8px; border-radius:999px;
+    background:rgba(0,0,0,0.6); border:1px solid rgba(242,201,120,0.45);
+    font-size:11px; color:#ffe2a8; backdrop-filter:blur(4px); }
+  #screen-bestiary .codex-body{ padding:10px 12px 12px; text-align:center; }
+  #screen-bestiary .codex-name{ font-family:'Press Start 2P',monospace; font-size:9.5px; line-height:1.5;
+    color:var(--bone); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #screen-bestiary .codex-card.locked .codex-name{ color:var(--bone-dim); letter-spacing:3px; }
+  #screen-bestiary .codex-elem{ display:inline-block; margin-top:7px; padding:3px 10px; border-radius:999px;
+    font-size:12px; color:var(--elem,#ffe2a8);
+    border:1px solid color-mix(in srgb, var(--elem,#f2c978) 55%, transparent);
+    background:color-mix(in srgb, var(--elem,#f2c978) 14%, transparent); }
+  #screen-bestiary .codex-status{ margin-top:7px; font-size:12px; color:var(--moss); }
+  #screen-bestiary .codex-card.locked .codex-status{ color:var(--bone-dim); }
+  #screen-bestiary .codex-empty{ grid-column:1/-1; text-align:center; color:var(--bone-dim); font-size:14px; padding:34px 10px; }
+  /* detail sheet modern */
+  #codexSheetOverlay .sheet{ border-radius:24px 24px 0 0; border-top:1.5px solid rgba(242,201,120,0.55);
+    background:linear-gradient(180deg,rgba(46,34,60,0.98),rgba(16,11,24,0.99)); }
+  #codexSheetOverlay .sheet-icon{ width:104px; height:104px; border-radius:18px; padding:8px;
+    border:1.5px solid rgba(242,201,120,0.5);
+    background:radial-gradient(90% 100% at 50% 0%,rgba(242,201,120,0.22),rgba(0,0,0,0.55) 75%);
+    box-shadow:0 10px 24px rgba(0,0,0,0.5); }
+  #codexSheetOverlay .sheet-icon.locked-art{ filter:brightness(0) opacity(0.55); }
+  #codexSheetOverlay .sheet-stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #codexSheetOverlay .stat-row{ flex-direction:column; align-items:center; gap:2px; padding:9px 4px; text-align:center;
+    border:1.5px solid rgba(242,201,120,0.28); border-radius:14px;
+    background:linear-gradient(165deg,rgba(255,255,255,0.07),rgba(0,0,0,0.32)); font-size:12px; }
+  #codexSheetOverlay .stat-row b{ font-size:17px; color:#ffe2a8; }
+  #codexSheetOverlay .sheet-desc{ font-size:14.5px; }
+  #codexSheetOverlay .codex-loot{ margin-top:12px; }
+  #codexSheetOverlay .codex-loot-title{ font-family:'Press Start 2P',monospace; font-size:8px; color:#ffe2a8; letter-spacing:1px; margin-bottom:8px; }
+  #codexSheetOverlay .codex-loot-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  #codexSheetOverlay .codex-loot-chip{ padding:5px 11px; border-radius:999px; font-size:12.5px; color:var(--bone);
+    border:1px solid rgba(242,201,120,0.45); background:rgba(242,169,59,0.12); }
+
+  #screen-bestiary .elem-chart{ border-radius:16px; border:1.5px solid rgba(242,201,120,0.3);
+    background:linear-gradient(165deg,rgba(255,255,255,0.06),rgba(0,0,0,0.35)),rgba(20,15,28,0.85); }
+  #screen-bestiary .elem-chart-title{ cursor:pointer; margin-bottom:0; }
+  #screen-bestiary .elem-chart-title::after{ content:' ▾'; color:var(--bone-dim); }
+  #screen-bestiary .elem-chart.open .elem-chart-title{ margin-bottom:10px; }
+  #screen-bestiary .elem-chart.open .elem-chart-title::after{ content:' ▴'; }
+  #screen-bestiary .elem-chart:not(.open) #codexElementChartBody,
+  #screen-bestiary .elem-chart:not(.open) .elem-chart-note{ display:none; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -3782,6 +3890,19 @@
       <div class="filter-chip" data-filter="earth">Earth</div>
       <div class="filter-chip" data-filter="dark">Dark</div>
       <div class="filter-chip" data-filter="light">Light</div>
+    </div>
+    <div class="codex-progress" id="codexProgress">
+      <div class="codex-progress-top"><span class="codex-progress-title">MONSTERS DISCOVERED</span><span class="codex-progress-count" id="codexProgressCount">0 / 25</span></div>
+      <div class="codex-progress-track"><div class="codex-progress-fill" id="codexProgressFill" style="width:0%"></div></div>
+    </div>
+    <div class="filter-row" id="codexTierFilters" style="display:none;">
+      <div class="filter-chip active" data-tier-filter="all">All Tiers</div>
+      <div class="filter-chip" data-tier-filter="E">Tier E</div>
+      <div class="filter-chip" data-tier-filter="D">Tier D</div>
+      <div class="filter-chip" data-tier-filter="C">Tier C</div>
+      <div class="filter-chip" data-tier-filter="B">Tier B</div>
+      <div class="filter-chip" data-tier-filter="A">Tier A</div>
+      <div class="filter-chip" data-tier-filter="S">Tier S</div>
     </div>
     <div class="elem-chart" id="codexElementChart" style="display:none;">
       <div class="elem-chart-title">ELEMENTAL WEAKNESS CHART</div>
@@ -7828,7 +7949,10 @@
       const statSub = (typeof mm.hp === 'number')
         ? (mm.part + ' · HP ' + mm.hp + ' · ATK ' + mm.atk.min + '-' + mm.atk.max + ' · DEF ' + mm.def)
         : mm.part;
-      entries.push({ key: key, name: mm.name, sub: statSub, emojiFallback: mm.emojiFallback, img: mm.icon, tag: ELEMENT_LABELS[mm.element] || '' });
+      const kills = (typeof achStats !== 'undefined' && achStats.killsByMonster) ? (achStats.killsByMonster[key] || 0) : 0;
+      entries.push({ key: key, name: mm.name, sub: statSub, emojiFallback: mm.emojiFallback, img: mm.icon,
+        tag: ELEMENT_LABELS[mm.element] || '', tier: mm.tier || '', element: mm.element || '',
+        discovered: kills > 0, kills: kills });
     }
     // Voidfang has no stat block yet (future content) — still shown, just with
     // a mystery description instead of real numbers.
@@ -7873,6 +7997,7 @@
   }
 
   let codexFilter = 'all';
+  let codexTierFilter = 'all';
 
   // Some legendary weapon names use a "Proper Name, the Epithet" format
   // (e.g. "Infernus, the Cinderfall Greatsword"). Shown inline that runs
@@ -7900,11 +8025,31 @@
     // element filter chips only make sense for weapon/armor (6 elements each);
     // monster and material tabs hide the row and always show everything
     const filtersEl = document.getElementById('codexFilters');
-    const filterable = (codexCategory === 'weapon' || codexCategory === 'armor' || codexCategory === 'accessory');
+    const isMonster = codexCategory === 'monster';
+    const filterable = isMonster || (codexCategory === 'weapon' || codexCategory === 'armor' || codexCategory === 'accessory');
     filtersEl.style.display = filterable ? '' : 'none';
-    if(filterable && codexFilter !== 'all'){
-      entries = entries.filter(function(it){ return !!it.elem && it.elem.toLowerCase().indexOf(codexFilter) !== -1; });
+    const tierFiltersEl = document.getElementById('codexTierFilters');
+    if(tierFiltersEl) tierFiltersEl.style.display = isMonster ? '' : 'none';
+    const progressEl = document.getElementById('codexProgress');
+    if(progressEl){
+      progressEl.classList.toggle('show', isMonster);
+      if(isMonster){
+        const total = Object.keys(MONSTERS).length;
+        const found = entries.filter(function(e){ return e.discovered; }).length;
+        document.getElementById('codexProgressCount').textContent = found + ' / ' + total;
+        document.getElementById('codexProgressFill').style.width = (total ? Math.round(found / total * 100) : 0) + '%';
+      }
     }
+    if(filterable && codexFilter !== 'all'){
+      entries = entries.filter(function(it){
+        return isMonster ? it.element === codexFilter
+          : (!!it.elem && it.elem.toLowerCase().indexOf(codexFilter) !== -1);
+      });
+    }
+    if(isMonster && codexTierFilter !== 'all'){
+      entries = entries.filter(function(it){ return it.tier === codexTierFilter; });
+    }
+    list.classList.toggle('codex-grid', isMonster);
 
     // the weakness chart is only relevant while browsing monsters — build it
     // once per visit to the tab rather than on every render call
@@ -7925,6 +8070,23 @@
     let html = '';
     for(let i=0; i<entries.length; i++){
       const m = entries[i];
+      if(codexCategory === 'monster'){
+        const tierColor = (typeof TIER_META !== 'undefined' && TIER_META[m.tier]) ? TIER_META[m.tier].color : '#f2c978';
+        const portrait = m.img
+          ? '<div class="codex-portrait-art" style="background-image:url(\'' + m.img + '\')"></div>'
+          : (m.emojiFallback || '❔');
+        html += '<div class="codex-card beast-card' + (m.discovered ? '' : ' locked') + '" data-index="' + i + '" data-elem="' + (m.element || '') + '">'
+          + '<div class="codex-portrait">' + portrait
+          + '<span class="codex-tier" style="background:' + tierColor + '">' + (m.tier || '?') + '</span>'
+          + (m.discovered ? '<span class="codex-kills">⚔ ×' + m.kills + '</span>' : '')
+          + '</div>'
+          + '<div class="codex-body">'
+          + '<div class="codex-name">' + (m.discovered ? m.name : '???') + '</div>'
+          + '<span class="codex-elem">' + (m.discovered ? (ELEMENT_LABELS[m.element] || m.element) : '🌑 Unknown') + '</span>'
+          + '<div class="codex-status">' + (m.discovered ? '✓ Discovered' : '🔒 Not yet hunted') + '</div>'
+          + '</div></div>';
+        continue;
+      }
       const iconInner = m.img ? '' : (m.emojiFallback || '❔');
       const iconStyle = m.img ? (' style="background-image:url(\'' + m.img + '\')"') : '';
       const rarityClass = m.rarity ? (' rar-' + m.rarity) : '';
@@ -7940,7 +8102,7 @@
         + (m.tag ? ('<div class="beast-status">' + m.tag + '</div>') : (m.rarity ? ('<div class="beast-status">' + m.rarity.toUpperCase() + '</div>') : ''))
         + '</div>';
     }
-    list.innerHTML = html || '<div style="text-align:center; color:var(--bone-dim); font-size:14px; padding:30px 10px;">No entries for this filter.</div>';
+    list.innerHTML = html || '<div class="codex-empty">No entries for this filter.</div>';
 
     // tapping any entry opens its description
     list.querySelectorAll('.beast-card').forEach(function(el){
@@ -7960,6 +8122,18 @@
     });
   });
 
+  document.querySelector('#codexElementChart .elem-chart-title').addEventListener('click', function(){
+    document.getElementById('codexElementChart').classList.toggle('open');
+  });
+  document.getElementById('codexTierFilters').querySelectorAll('.filter-chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      document.getElementById('codexTierFilters').querySelectorAll('.filter-chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      codexTierFilter = chip.dataset.tierFilter || 'all';
+      renderCodex(codexCategory);
+    });
+  });
+
   // kept for backward compatibility with the initial call further down
   function renderBestiary(){ renderCodex('monster'); }
 
@@ -7971,7 +8145,10 @@
   const codexSheetRarityText = document.getElementById('codexSheetRarityText');
 
   function openCodexSheet(entry, category){
-    document.getElementById('codexSheetName').innerHTML = nameHtml(entry.name, 'sheet-name-main', 'sheet-name-epithet');
+    const monsterLocked = category === 'monster' && !entry.discovered;
+    document.getElementById('codexSheetName').innerHTML = monsterLocked
+      ? '<div class="sheet-name-main">???</div>'
+      : nameHtml(entry.name, 'sheet-name-main', 'sheet-name-epithet');
 
     const img = category === 'monster' ? entry.img : entry.img;
     if(img){
@@ -7989,28 +8166,50 @@
     const descEl = document.getElementById('codexSheetDesc');
 
     if(category === 'monster'){
-      document.getElementById('codexSheetType').textContent = entry.sub || '';
-      codexSheetRarityBar.className = 'rarity-bar';
-      codexSheetRarityText.textContent = '';
-      codexSheetIconEl.className = 'sheet-icon';
       const mm = MONSTERS[entry.key];
-      let statsHtml = '';
-      if(mm){
-        statsHtml += '<div class="stat-row"><span>HP</span><b>' + mm.hp + '</b></div>';
-        statsHtml += '<div class="stat-row"><span>Attack</span><b>' + mm.atk.min + '-' + mm.atk.max + '</b></div>';
-        statsHtml += '<div class="stat-row"><span>Defense</span><b>' + mm.def + '</b></div>';
-        if(mm.element){
-          statsHtml += '<div class="stat-row"><span>Element</span><b>' + (ELEMENT_LABELS[mm.element] || mm.element) + '</b></div>';
+      codexSheetRarityBar.className = 'rarity-bar';
+      codexSheetIconEl.className = 'sheet-icon' + (monsterLocked ? ' locked-art' : '');
+      if(monsterLocked){
+        document.getElementById('codexSheetType').textContent = 'Tier ' + (entry.tier || '?') + ' · Undiscovered';
+        codexSheetRarityText.textContent = '🔒 NOT YET HUNTED';
+        statsEl.innerHTML = '';
+        descEl.textContent = 'No hunter has brought this beast down yet. Find it on the Quest Board, defeat it once, and its lore, stats and loot will be recorded here.';
+      } else {
+        document.getElementById('codexSheetType').textContent = entry.sub || '';
+        codexSheetRarityText.textContent = 'TIER ' + (entry.tier || '?') + ' · ⚔ ×' + entry.kills;
+        let statsHtml = '';
+        if(mm){
+          statsHtml += '<div class="stat-row"><span>HP</span><b>' + mm.hp + '</b></div>';
+          statsHtml += '<div class="stat-row"><span>Attack</span><b>' + mm.atk.min + '-' + mm.atk.max + '</b></div>';
+          statsHtml += '<div class="stat-row"><span>Defense</span><b>' + mm.def + '</b></div>';
+          if(mm.element){
+            statsHtml += '<div class="stat-row"><span>Element</span><b>' + (ELEMENT_LABELS[mm.element] || mm.element) + '</b></div>';
+          }
+          if(typeof mm.goldMin === 'number'){
+            statsHtml += '<div class="stat-row"><span>Gold</span><b>' + mm.goldMin + '-' + mm.goldMax + '</b></div>';
+          }
+          statsHtml += '<div class="stat-row"><span>Defeated</span><b>×' + entry.kills + '</b></div>';
+          if(mm.resist){
+            const resistText = Object.keys(mm.resist).map(function(el){
+              return (ELEMENT_LABELS[el] || el) + ' +' + mm.resist[el] + '%';
+            }).join(', ');
+            if(resistText) statsHtml += '<div class="stat-row"><span>Resist</span><b>' + resistText + '</b></div>';
+          }
         }
-        if(mm.resist){
-          const resistText = Object.keys(mm.resist).map(function(el){
-            return (ELEMENT_LABELS[el] || el) + ' +' + mm.resist[el] + '%';
-          }).join(', ');
-          if(resistText) statsHtml += '<div class="stat-row"><span>Resist</span><b>' + resistText + '</b></div>';
+        statsEl.innerHTML = statsHtml;
+        const lore = (mm && mm.desc) ? mm.desc + ' ' : '';
+        let lootHtml = '';
+        if(mm && mm.loot && mm.loot.length){
+          const chips = mm.loot.map(function(l){
+            const mat = (ITEMS.material || []).find(function(x){ return x.key === l.key; });
+            return '<span class="codex-loot-chip">◆ ' + (mat ? mat.name : l.key) + '</span>';
+          }).join('');
+          lootHtml = '<div class="codex-loot"><div class="codex-loot-title">LOOT DROPS</div><div class="codex-loot-chips">' + chips + '</div></div>';
         }
+        descEl.innerHTML = '';
+        descEl.textContent = lore + buildMonsterDesc(entry.key);
+        descEl.insertAdjacentHTML('beforeend', lootHtml);
       }
-      statsEl.innerHTML = statsHtml;
-      descEl.textContent = buildMonsterDesc(entry.key);
     } else {
       document.getElementById('codexSheetType').textContent = entry.sub || '';
       codexSheetRarityBar.className = 'rarity-bar r-' + entry.rarity;
