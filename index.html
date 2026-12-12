@@ -2159,6 +2159,8 @@
   .action-btn.on-cooldown .circle{ opacity:0.55; }
   /* flying monsters hover and dive when attacking */
   .arena-monster.flying-monster{ animation:monsterHover 2.6s ease-in-out infinite; }
+  /* flying monsters: no ground shadow glued to the hovering body */
+  .arena-monster.flying-monster::after,.arena-monster.flying-monster::before{ display:none; }
   @keyframes monsterHover{
     0%,100%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - var(--hover,34px)), 0); }
     50%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - var(--hover,34px) - 18px), 0); }
