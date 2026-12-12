@@ -2160,14 +2160,14 @@
   /* flying monsters hover and dive when attacking */
   .arena-monster.flying-monster{ animation:monsterHover 2.6s ease-in-out infinite; }
   @keyframes monsterHover{
-    0%,100%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - 34px), 0); }
-    50%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - 52px), 0); }
+    0%,100%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - var(--hover,34px)), 0); }
+    50%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - var(--hover,34px) - 18px), 0); }
   }
   .arena-monster.flying-monster.monster-dive{ animation:monsterDive 0.85s cubic-bezier(0.22,1,0.36,1); }
   @keyframes monsterDive{
-    0%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - 44px), 0); }
-    45%{ transform:translate3d(calc(var(--px,0px) - 78px), calc(var(--py,0px) - 6px), 0); }
-    100%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - 40px), 0); }
+    0%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - var(--hover,34px) - 10px), 0); }
+    45%{ transform:translate3d(calc(var(--px,0px) - 78px), calc(var(--py,0px) - var(--hover,34px) + 28px), 0); }
+    100%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - var(--hover,34px) - 6px), 0); }
   }
 
   .ult-cinematic{
@@ -8532,6 +8532,7 @@
     document.getElementById('monsterHudDef').textContent = (typeof currentMonster.def === 'number') ? currentMonster.def : '—';
     document.getElementById('arenaMonster').style.setProperty('--mscale', monsterScale());
     document.getElementById('arenaMonster').classList.toggle('flying-monster', ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat'].indexOf(currentMonsterKey) !== -1);
+    document.getElementById('arenaMonster').style.setProperty('--hover', currentMonsterKey === 'zephyrbat' ? '104px' : '34px'); // zephyrbat frame is wide/horizontal, body sits low
     animator.setMonster(currentMonster);
   }
 
