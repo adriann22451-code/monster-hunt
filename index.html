@@ -1736,7 +1736,7 @@
   .intent-chip.soon{ color:var(--amber); border-color:var(--amber); }
   .intent-chip.danger{ color:#ff8a70; border-color:var(--blood); animation: telegraphPulse 0.8s ease-in-out infinite; }
   .nav-item{ position:relative; }
-  .nav-dot{ position:absolute; top:6px; left:calc(50% + 8px); width:11px; height:11px; background:var(--moss); border:2px solid #000; border-radius:50%; display:none; animation: cgReadyPulse 1.6s ease-in-out infinite; }
+  .nav-dot{ position:absolute; top:10px; left:calc(50% + 12px); width:11px; height:11px; background:var(--moss); border:2px solid #000; border-radius:50%; display:none; animation: cgReadyPulse 1.6s ease-in-out infinite; }
   .nav-dot.show{ display:block; }
   .cs-src{ margin:5px 0 0 33px; font-size:13px; color:var(--bone-dim); line-height:1.1; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .cs-src .go{ font-family:'Press Start 2P', monospace; font-size:8px; color:#1a1006; background:linear-gradient(180deg, var(--amber), #c9781f); border-radius:8px; padding:5px 8px; cursor:pointer; }
@@ -1909,15 +1909,24 @@
     border-top: 2px solid #000;
   }
   .nav-item{
-    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
-    padding:10px 4px 8px 4px;
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    min-height:66px;
+    padding:11px 4px 10px 4px;
     color: var(--bone-dim);
     cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
   }
-  .nav-item .nav-icon{ font-size:19px; }
-  .nav-item .nav-label{ font-family:'Press Start 2P', monospace; font-size:7px; letter-spacing:0.5px; }
-  .nav-item.active{ color: var(--amber); }
-  .nav-item.active .nav-icon{ filter: drop-shadow(0 0 4px rgba(242,169,59,0.6)); }
+  .nav-item .nav-icon{ font-size:28px; line-height:1; }
+  .nav-item .nav-label{ font-family:'Press Start 2P', monospace; font-size:9px; letter-spacing:0.5px; }
+  .nav-item.active{ color: var(--amber); background:linear-gradient(180deg, rgba(242,169,59,0.20), rgba(242,169,59,0.05)); box-shadow:inset 0 3px 0 var(--amber); }
+  .nav-item.active .nav-icon{ filter: drop-shadow(0 0 5px rgba(242,169,59,0.7)); }
+  .nav-item:active{ background:rgba(242,169,59,0.14); }
+  /* keep scrollable content clear of the taller bottom nav */
+  .screen .mail-list, .screen .quest-list, .screen .grid-wrap, .screen .bestiary-list,
+  .screen .craft-list, .screen .shop-list, .screen .ach-list{ padding-bottom:86px; }
+  .screen .hero-stats-scroll{ padding-bottom:76px; }
+  #screen-menu{ padding-bottom:70px; }
 
   /* =====================================================================
      MODERN SKIN — same look as the Craft screen across Items, Hero, Shop,
