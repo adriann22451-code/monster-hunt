@@ -3477,6 +3477,18 @@
     color:#1a1006; border-color:#ffe2a8; box-shadow:0 4px 14px rgba(242,169,59,0.4); }
   #screen-achievements .ach-fill{ background:linear-gradient(90deg,#ff7a2a,#ffd166); box-shadow:0 0 10px rgba(255,170,60,0.65); }
   #screen-inbox .mail-card.unread{ border-color:rgba(255,209,102,0.75); box-shadow:0 0 16px -4px rgba(255,209,102,0.7),0 8px 18px rgba(0,0,0,0.4); }
+  /* inbox claim row must stay whole inside its card: cards are flex items
+     in the scrolling column list, and overflow:hidden above makes their
+     automatic minimum height zero, so they shrank and clipped the CLAIM /
+     CLAIMED row to a sliver at the card's bottom edge. Never shrink the
+     card or its claim row; the list scrolls instead. */
+  #screen-inbox .mail-list{ min-height:0; }
+  #screen-inbox .mail-card{ flex:0 0 auto; }
+  #screen-inbox .mail-claim-btn{ flex:0 0 auto; width:100%; min-height:38px;
+    display:flex; align-items:center; justify-content:center; border-radius:10px; }
+  #screen-inbox .mail-claimed-row{ flex:0 0 auto; width:100%; }
+  #screen-inbox .mail-claimed-row .mail-claim-btn{ flex:1 1 auto; width:auto; min-width:0; }
+  #screen-inbox .mail-delete-btn{ flex:0 0 auto; min-width:44px; min-height:38px; border-radius:10px; }
   #screen-shop .shop-card{ box-shadow:0 8px 18px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12); }
   #screen-hero .hero-stat-card,#screen-hero .resist-row{ box-shadow:0 8px 16px rgba(0,0,0,0.38),inset 0 1px 0 rgba(255,255,255,0.12); }
 </style>
