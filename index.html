@@ -2855,6 +2855,32 @@
   #screen-menu .btn.primary{ flex:1 1 100%; }
   .menu-row2,#screen-menu .row2{ display:contents; }
   .menu-row2 .btn,#screen-menu .row2 .btn{ width:60px; }
+
+  /* ---------- HOME V3: side dock, tap arrow to hide/show ---------- */
+  #screen-menu .title{ font-size:24px; letter-spacing:-1px; white-space:nowrap; padding:0 84px 0 8px; box-sizing:border-box; }
+  #screen-menu .hero{ padding-right:84px; }
+  .bounty-card{ transform:translateX(-38px); max-width:calc(100% - 110px); }
+  .bounty-tag{ white-space:nowrap; font-size:7px; letter-spacing:0.5px; }
+  .bounty-name{ white-space:nowrap; overflow:visible; text-overflow:clip; }
+  .bounty-bonus{ white-space:nowrap; }
+  #screen-menu .menu{ padding-right:88px; }
+  .menu-row2 .btn,#screen-menu .row2 .btn{ position:absolute; right:10px; width:62px; z-index:5;
+    transition:transform .35s cubic-bezier(.22,1,.36,1), opacity .3s; }
+  .menu-row2 .btn .icon,#screen-menu .row2 .btn .icon{ width:48px; height:48px; }
+  .menu-row2 .btn .label,#screen-menu .row2 .btn .label{ font-size:6.5px; letter-spacing:0; white-space:nowrap; }
+  #screen-menu .btn[data-goto="screen-craft"]{ top:238px; }
+  #dailyBtn{ top:318px; }
+  #screen-menu .btn[data-goto="screen-bestiary"]{ top:398px; }
+  #screen-menu .btn[data-goto="screen-inventory"]{ top:478px; }
+  #screen-menu .btn[data-goto="screen-shop"]{ top:558px; }
+  .dock-toggle{ position:absolute; right:0; top:386px; z-index:6; width:20px; height:64px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    background:rgba(14,9,16,0.72); border:1.5px solid rgba(242,201,120,0.55); border-right:none;
+    border-radius:12px 0 0 12px; color:#ffd166; font-size:13px; backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px); touch-action:manipulation; }
+  #screen-menu.dock-hidden .menu-row2 .btn,
+  #screen-menu.dock-hidden .row2 .btn{ transform:translateX(86px); opacity:0; pointer-events:none; }
+  #screen-menu.dock-hidden .dock-toggle{ color:#ffe9bb; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -3305,7 +3331,7 @@
         <div class="btn daily-btn" id="dailyBtn">
           <span class="icon">🌅</span>
           <div>
-            <div class="label">DAILY QUESTS</div>
+            <div class="label">DAILY</div>
             <div class="sub" id="dailyBtnSub">New quests every day</div>
           </div>
           <span class="daily-dot" id="dailyDot"></span>
@@ -3328,6 +3354,8 @@
       </div>
     </div>
 
+
+    <div class="dock-toggle" id="dockToggle" role="button" aria-label="Show or hide side menu">›</div>
 
     <div class="party-strip" data-goto="screen-hero" role="button" aria-label="Hunting party">
       <div class="party-ground"></div>
@@ -6003,6 +6031,12 @@
   document.getElementById('dailyBtn').addEventListener('click', ()=>{
     goTo('screen-daily');
     renderDaily();
+  });
+
+  document.getElementById('dockToggle').addEventListener('click', ()=>{
+    const menu = document.getElementById('screen-menu');
+    const hidden = menu.classList.toggle('dock-hidden');
+    document.getElementById('dockToggle').textContent = hidden ? '‹' : '›';
   });
 
   document.getElementById('achBtn').addEventListener('click', ()=>{
