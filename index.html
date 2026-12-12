@@ -2170,6 +2170,9 @@
     100%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - var(--hover,34px) - 6px), 0); }
   }
 
+  /* clip 2px inside sprite boxes so neighbouring sheet frames never bleed
+     in as a dark edge line when the game canvas is scaled non-uniformly */
+  .arena-monster-sprite,.arena-hero-sprite,.arena-pet-sprite{ clip-path:inset(2px); }
   .ult-cinematic{
     position:absolute; inset:0; z-index:40; background:#000; display:none;
     overflow:hidden; cursor:pointer;
