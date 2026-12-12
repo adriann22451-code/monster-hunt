@@ -5545,7 +5545,7 @@
       <div class="filter-chip" data-filter="light">Light</div>
     </div>
     <div class="codex-progress" id="codexProgress">
-      <div class="codex-progress-top"><span class="codex-progress-title">MONSTERS DISCOVERED</span><span class="codex-progress-count" id="codexProgressCount">0 / 31</span></div>
+      <div class="codex-progress-top"><span class="codex-progress-title">MONSTERS DISCOVERED</span><span class="codex-progress-count" id="codexProgressCount">0 / 37</span></div>
       <div class="codex-progress-track"><div class="codex-progress-fill" id="codexProgressFill" style="width:0%"></div></div>
     </div>
     <div class="filter-row" id="codexTierFilters" style="display:none;">
@@ -7460,6 +7460,7 @@
       { key:'material_storm_down_feather', name:'Storm Down Feather', sub:'Rare Material', icon:'🪶', img:'assets/material_storm_down_feather.webp', rarity:'rare', atk:'—', elem:'—', qty:0, crystalPrice:3, desc:"White down from a Zephyrbat's chest, crackling softly whenever the air turns.", locked:false },
       { key:'material_graveknight_plate_shard', name:'Graveknight Plate Shard', sub:'Monster Material', icon:'🛡️', img:'assets/material_graveknight_plate_shard.webp', rarity:'common', atk:'—', elem:'—', qty:0, desc:"A shard of black plate armor, violet light still leaking from the crack.", locked:false },
       { key:'material_cursed_soul_gem', name:'Cursed Soul Gem', sub:'Epic Material', icon:'💎', img:'assets/material_cursed_soul_gem.webp', rarity:'epic', atk:'—', elem:'—', qty:0, crystalPrice:6, desc:"A violet gem that whispers in a voice almost like your own. Almost.", locked:false },
+      { key:'material_mythic_essence', name:'Mythic Essence', sub:'Mythic Material', icon:'✦', img:'assets/material_mythic_essence.webp', rarity:'legendary', atk:'—', elem:'—', qty:0, desc:'Condensed essence of a wallpaper mythic. It hums with the element of the beast it came from. Drop-only, never sold.', locked:false },
       { key:'material_dawnstag_antler_branch', name:'Dawnstag Antler Branch', sub:'Monster Material', icon:'🦌', img:'assets/material_dawnstag_antler_branch.webp', rarity:'common', atk:'—', elem:'—', qty:0, desc:"A branch of white-gold antler, warm as first sunlight.", locked:false },
       { key:'material_golden_dawn_leaf', name:'Golden Dawn Leaf', sub:'Rare Material', icon:'🍂', img:'assets/material_golden_dawn_leaf.webp', rarity:'rare', atk:'—', elem:'—', qty:0, crystalPrice:3, desc:"A leaf of living gold from a Dawnstag's antlers. It glows until the next sunrise, then rests.", locked:false }
     ],
@@ -12622,7 +12623,7 @@
     if(!monster || !monster.tier) return '';
     const t = TIER_META[monster.tier];
     if(!t) return '';
-    return '<span class="tier-badge" style="background:' + t.color + '">' + t.label + '</span>';
+    return '<span class="tier-badge" style="background:' + (monster.mythic ? 'linear-gradient(90deg,#7b2ff7,#f2a93b)' : t.color) + '">' + (monster.mythic ? 'S ✦ MYTHIC' : t.label) + '</span>';
   }
 
   const MONSTERS = {
@@ -13243,6 +13244,120 @@
         hit: { url: 'assets/briarboar_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
         defeat: { url: 'assets/briarboar_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
       }
+    },
+    ignivaroth: {
+      name: 'IGNIVAROTH', part: '🌋 Magma heart intact', emojiFallback: '👹', icon: 'assets/ignivaroth.webp',
+      tier: 'S', mythic: true,
+      desc: "The magma demon from Emberfall's oldest warning murals, an obsidian titan whose cracks run with living lava. The caldera bows when it rises.",
+      hp: 3200, atk: { min:28, max:38 }, def: 34, element: 'fire',
+      resist: { fire:55 },
+      goldMin: 420, goldMax: 540,
+      loot: [
+        { key:'material_mythic_essence', chance:1, min:2, max:4 },
+        { key:'material_ember_core', chance:0.35, min:1, max:2 },
+        { key:'material_singularity_shard', chance:0.2, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/ignivaroth_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/ignivaroth_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/ignivaroth_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/ignivaroth_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    thalassyr: {
+      name: 'THALASSYR', part: '🌊 Abyssal fin intact', emojiFallback: '🐉', icon: 'assets/thalassyr.webp',
+      tier: 'S', mythic: true,
+      desc: "A mythic sea-serpent dragon older than the drowned temples, its fins trailing abyssal light. Sailors call its passing a second tide.",
+      hp: 3050, atk: { min:27, max:37 }, def: 30, element: 'water',
+      resist: { water:55 },
+      goldMin: 410, goldMax: 530,
+      loot: [
+        { key:'material_mythic_essence', chance:1, min:2, max:4 },
+        { key:'material_tidal_core', chance:0.35, min:1, max:2 },
+        { key:'material_singularity_shard', chance:0.2, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/thalassyr_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/thalassyr_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/thalassyr_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/thalassyr_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    zephyraos: {
+      name: 'ZEPHYRAOS', part: '❄️ Storm plume intact', emojiFallback: '🦉', icon: 'assets/zephyraos.webp',
+      tier: 'S', mythic: true,
+      desc: "The storm-owl of the high wallpaper peaks, wings of ice and lightning spread wider than a cathedral roof. Its cry arrives before the thunder.",
+      hp: 2950, atk: { min:28, max:38 }, def: 28, element: 'wind',
+      resist: { wind:55 },
+      goldMin: 410, goldMax: 530,
+      loot: [
+        { key:'material_mythic_essence', chance:1, min:2, max:4 },
+        { key:'material_eye_of_the_storm', chance:0.35, min:1, max:2 },
+        { key:'material_singularity_shard', chance:0.2, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/zephyraos_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/zephyraos_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/zephyraos_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/zephyraos_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    terramorg: {
+      name: 'TERRAMORG', part: '💎 Amber crystal intact', emojiFallback: '🗿', icon: 'assets/terramorg.webp',
+      tier: 'S', mythic: true,
+      desc: "A mountain given a heartbeat: a mossy stone colossus crowned with burning amber crystal. Ruins in the valley are its old footprints.",
+      hp: 3400, atk: { min:26, max:36 }, def: 38, element: 'earth',
+      resist: { earth:55 },
+      goldMin: 430, goldMax: 550,
+      loot: [
+        { key:'material_mythic_essence', chance:1, min:2, max:4 },
+        { key:'material_worldroot_seed', chance:0.35, min:1, max:2 },
+        { key:'material_singularity_shard', chance:0.2, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/terramorg_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/terramorg_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/terramorg_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/terramorg_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    umbraath: {
+      name: 'UMBRAATH', part: '🌑 Void horn intact', emojiFallback: '👁️', icon: 'assets/umbraath.webp',
+      tier: 'S', mythic: true,
+      desc: "The horned shadow from the umbral grove, a wraith of smoke and violet eyes that hunters glimpse in every dark wallpaper. It remembers every name it has taken.",
+      hp: 3100, atk: { min:29, max:39 }, def: 29, element: 'dark',
+      resist: { dark:55 },
+      goldMin: 430, goldMax: 550,
+      loot: [
+        { key:'material_mythic_essence', chance:1, min:2, max:4 },
+        { key:'material_cursed_soul_gem', chance:0.35, min:1, max:2 },
+        { key:'material_singularity_shard', chance:0.2, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/umbraath_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/umbraath_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/umbraath_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/umbraath_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    solmirael: {
+      name: 'SOLMIRAEL', part: '☀️ Solar antler intact', emojiFallback: '🦌', icon: 'assets/solmirael.webp',
+      tier: 'S', mythic: true,
+      desc: "A radiant winged stag with antlers of captured sunrise, guardian of the celestial temple. Dawn itself seems to follow it into battle.",
+      hp: 3000, atk: { min:27, max:37 }, def: 30, element: 'light',
+      resist: { light:55 },
+      goldMin: 430, goldMax: 550,
+      loot: [
+        { key:'material_mythic_essence', chance:1, min:2, max:4 },
+        { key:'material_seraph_feather', chance:0.35, min:1, max:2 },
+        { key:'material_singularity_shard', chance:0.2, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/solmirael_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/solmirael_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/solmirael_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/solmirael_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
     }
   };
 
@@ -13407,7 +13522,8 @@
     stormwing:1.06, galehorn:1.12, brinefang:1.12, rockhide:1.16, deepmaw:1.16,
     seraph:1.34, voidfang:1.18, flareclaw:1.24, skyrender:1.28, titanback:1.38,
     ashviper:1.05, coralhulk:1.2, zephyrbat:0.95, graveknight:1.15, dawnstag:0.98,
-    cinderpup:0.8, puddlehop:0.82, glimkit:0.78, gloomrat:0.92, reedserpent:0.95, briarboar:1.0
+    cinderpup:0.8, puddlehop:0.82, glimkit:0.78, gloomrat:0.92, reedserpent:0.95, briarboar:1.0,
+    ignivaroth:1.42, thalassyr:1.36, zephyraos:1.34, terramorg:1.46, umbraath:1.36, solmirael:1.34
   };
   function monsterScale(){ return MONSTER_SCALE[currentMonsterKey] || 1; }
   let currentMonster = MONSTERS.grubling;
@@ -13421,8 +13537,8 @@
     document.getElementById('monsterHudAtk').textContent = currentMonster.atk ? (currentMonster.atk.min + '-' + currentMonster.atk.max) : '—';
     document.getElementById('monsterHudDef').textContent = (typeof currentMonster.def === 'number') ? currentMonster.def : '—';
     document.getElementById('arenaMonster').style.setProperty('--mscale', monsterScale());
-    document.getElementById('arenaMonster').classList.toggle('flying-monster', ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat'].indexOf(currentMonsterKey) !== -1);
-    document.getElementById('arenaMonster').style.setProperty('--hover', currentMonsterKey === 'zephyrbat' ? '104px' : (['seraph','lumenmoth','stormwing','skyrender','sparkmite'].indexOf(currentMonsterKey) !== -1 ? '34px' : '0px')); // zephyrbat frame is wide/horizontal, body sits low
+    document.getElementById('arenaMonster').classList.toggle('flying-monster', ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat','thalassyr','zephyraos','umbraath','solmirael'].indexOf(currentMonsterKey) !== -1);
+    document.getElementById('arenaMonster').style.setProperty('--hover', currentMonsterKey === 'zephyrbat' ? '104px' : (['seraph','lumenmoth','stormwing','skyrender','sparkmite','thalassyr','zephyraos','umbraath','solmirael'].indexOf(currentMonsterKey) !== -1 ? '34px' : '0px')); // zephyrbat frame is wide/horizontal, body sits low
     document.getElementById('arenaMonster').style.setProperty('--lift', '0px'); // dawnstag legs hide behind the intent chip
     animator.setMonster(currentMonster);
   }
@@ -13764,7 +13880,7 @@
     const monsterEl = document.getElementById('searchMonster');
     const monFrames = monsterEl.querySelectorAll('.search-mon-frame');
     monsterEl.classList.toggle('flying',
-      ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat'].indexOf(picked.key) !== -1);
+      ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat','thalassyr','zephyraos','umbraath','solmirael'].indexOf(picked.key) !== -1);
     if(searchMonsterTimer){ clearInterval(searchMonsterTimer); searchMonsterTimer = null; }
     const idle = m.anims && m.anims.idle;
     let startMonsterFrames = function(){};
