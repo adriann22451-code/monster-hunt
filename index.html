@@ -4249,6 +4249,148 @@
   .device button:focus, .device [role="button"]:focus{ outline:none; }
   .device button:focus-visible, .device [role="button"]:focus-visible{
     outline:2px solid rgba(255,209,102,0.9); outline-offset:2px; }
+
+  /* ---------- HERO STATS V2: modern RPG profile (Carter 2026-12-12) ---------- */
+  #screen-hero{ background:radial-gradient(110% 42% at 50% -6%,rgba(242,169,59,0.22),transparent 62%),radial-gradient(120% 60% at 50% -10%,#2e2145 0%,#171021 48%,#0a0710 100%); }
+  #screen-hero .header-title{ color:#ffe2a8; text-shadow:0 0 14px rgba(242,169,59,0.45); letter-spacing:1px; }
+  #heroTabs{ display:flex; padding:12px 12px 4px; gap:7px; }
+  #heroTabs .qb-tab{ flex:1; text-align:center; font-size:7px; padding:12px 2px; border-radius:999px; cursor:pointer;
+    border:1.5px solid rgba(242,201,120,0.35); background:linear-gradient(180deg,rgba(255,255,255,0.07),rgba(0,0,0,0.45));
+    color:var(--bone-dim); box-shadow:inset 0 1px 0 rgba(255,255,255,0.12); touch-action:manipulation; position:relative; }
+  #heroTabs .qb-tab.on,#heroTabs .qb-tab.active{ background:linear-gradient(180deg,#ffe2a8,#f2a93b 55%,#c9781f); color:#1a1006;
+    border-color:#ffe9bb; box-shadow:0 6px 16px rgba(242,169,59,0.45),inset 0 1px 0 rgba(255,255,255,0.6); }
+  #heroTabs .qb-tab.alert::after{ content:''; position:absolute; top:5px; right:8px; width:8px; height:8px; border-radius:50%;
+    background:#ff5a3c; box-shadow:0 0 8px #ff5a3c; animation:heroDotPulse 1s ease-in-out infinite alternate; }
+  @keyframes heroDotPulse{ from{transform:scale(0.8)} to{transform:scale(1.25)} }
+  #screen-hero .hero-stats-scroll{ padding-bottom:8px; }
+  #screen-hero .hero-stats-scroll > .ht{ flex:0 0 auto; }
+  /* big hero banner */
+  #screen-hero .hero-banner{ height:198px; margin:12px 12px 0; border-radius:24px; border:1.5px solid rgba(255,209,102,0.6);
+    background:radial-gradient(55% 80% at 22% 30%,rgba(255,209,102,0.30),transparent 65%),linear-gradient(90deg,rgba(10,6,16,0.05),rgba(10,6,16,0.78) 60%),url('assets/village3d_default.webp') center 28%/cover;
+    box-shadow:0 16px 34px rgba(0,0,0,0.6),0 0 28px -8px rgba(242,169,59,0.7),inset 0 1px 0 rgba(255,255,255,0.25); }
+  #screen-hero .hero-banner::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:4px;
+    background:linear-gradient(90deg,transparent,#ffd166,transparent); }
+  #screen-hero .hero-banner-sprite{ left:8px; bottom:0; width:150px; height:192px; animation:none;
+    background:var(--hero-portrait) center bottom/contain no-repeat;
+    filter:drop-shadow(0 10px 12px rgba(0,0,0,0.75)) drop-shadow(0 0 14px rgba(242,169,59,0.35)); }
+  #screen-hero .hero-banner-info{ right:16px; max-width:52%; }
+  .hero-banner-chips{ display:flex; gap:6px; justify-content:flex-end; margin-bottom:7px; }
+  .hero-banner-chip{ font-size:9px; font-weight:800; letter-spacing:1.4px; color:#ffe2a8; padding:4px 9px; border-radius:999px;
+    border:1px solid rgba(255,209,102,0.65); background:rgba(0,0,0,0.55); }
+  .hero-banner-chip.lv{ color:#2a1a08; background:linear-gradient(180deg,#ffe2a8,#f2a93b); border-color:#ffe9bb; }
+  #screen-hero .hero-banner-name{ font-size:16px; line-height:1.35; word-break:break-word; }
+  #screen-hero .hero-banner-power{ margin-top:10px; font-size:11px; letter-spacing:3px; color:#e6c491; }
+  #screen-hero .hero-banner-power b{ font-size:44px; color:#ffd166; text-shadow:0 0 20px rgba(242,169,59,0.8),0 3px 0 rgba(0,0,0,0.6); }
+  #screen-hero .hero-banner-elem{ margin-top:9px; font-weight:700; }
+  /* level / XP */
+  #screen-hero .hero-level-card{ margin:12px 12px 0; padding:13px 15px; border-radius:18px;
+    border:1.5px solid rgba(242,201,120,0.4); background:linear-gradient(160deg,rgba(255,255,255,0.08),rgba(0,0,0,0.35)),var(--panel);
+    box-shadow:0 10px 22px rgba(0,0,0,0.42),inset 0 1px 0 rgba(255,255,255,0.14); }
+  #screen-hero .hero-level-badge{ font-size:11px; padding:6px 12px; border-radius:999px; color:#2a1a08;
+    background:linear-gradient(180deg,#ffe2a8,#f2a93b); box-shadow:0 4px 12px rgba(242,169,59,0.45); }
+  #screen-hero .hero-level-xp{ font-size:14px; font-weight:700; color:#ffe2a8; }
+  #screen-hero .hero-level-track{ height:16px; margin-top:10px; }
+  #screen-hero .hero-level-fill{ box-shadow:0 0 12px rgba(255,170,60,0.8); transition:width .5s ease; }
+  #screen-hero .hero-level-next{ margin-top:8px; font-size:13px; color:var(--bone-dim); }
+  /* stat cards */
+  #screen-hero .hero-stats-grid{ margin:12px 12px 0; gap:9px; }
+  #screen-hero .hero-stat-card{ position:relative; overflow:hidden; border-radius:18px; padding:12px 6px 11px;
+    border:1.5px solid rgba(242,201,120,0.32);
+    background:radial-gradient(90% 70% at 50% 0%,rgba(255,255,255,0.13),transparent 65%),linear-gradient(165deg,rgba(255,255,255,0.08),rgba(0,0,0,0.38)),var(--panel);
+    box-shadow:0 10px 20px rgba(0,0,0,0.42),inset 0 1px 0 rgba(255,255,255,0.14); }
+  #screen-hero .hero-stat-card::before{ content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg,transparent,rgba(255,209,102,0.9),transparent); }
+  .hero-stat-ico{ font-size:19px; line-height:1; filter:drop-shadow(0 3px 5px rgba(0,0,0,0.6)); }
+  #screen-hero .hero-stat-label{ margin-top:6px; font-size:7px; letter-spacing:0.4px; color:#e6c491; }
+  #screen-hero .hero-stat-value{ margin-top:5px; font-size:27px; font-weight:800; }
+  #screen-hero .hero-stat-value.small{ font-size:15px; }
+  #screen-hero .hero-stat-sub{ margin-top:4px; }
+  #screen-hero .hero-stat-sub b{ color:#ffd166; }
+  /* section labels */
+  #screen-hero .list-label{ margin:20px 14px 9px; display:flex; align-items:center; gap:10px;
+    font-family:'Press Start 2P',monospace; font-size:9px; color:#f2c978; letter-spacing:0.5px; }
+  #screen-hero .list-label::before,#screen-hero .list-label::after{ content:''; flex:1; height:1.5px;
+    background:linear-gradient(90deg,transparent,rgba(242,201,120,0.55)); }
+  #screen-hero .list-label::after{ background:linear-gradient(90deg,rgba(242,201,120,0.55),transparent); }
+  /* resistance with bars */
+  #screen-hero .resist-list{ margin:0 12px; }
+  #screen-hero .resist-row{ border-radius:16px; padding:11px 6px 10px; }
+  #screen-hero .resist-row[data-el="fire"]{ --elc:#ff7a2a; } #screen-hero .resist-row[data-el="water"]{ --elc:#3fa9f5; }
+  #screen-hero .resist-row[data-el="wind"]{ --elc:#5ee0c0; } #screen-hero .resist-row[data-el="earth"]{ --elc:#c98a3d; }
+  #screen-hero .resist-row[data-el="dark"]{ --elc:#a06be8; } #screen-hero .resist-row[data-el="light"]{ --elc:#ffd166; }
+  #screen-hero .resist-row{ border-color:color-mix(in srgb,var(--elc,#f2c978) 55%,transparent);
+    box-shadow:0 8px 16px rgba(0,0,0,0.38),0 0 14px -6px var(--elc,transparent),inset 0 1px 0 rgba(255,255,255,0.12); }
+  .resist-track{ width:86%; height:7px; margin-top:7px; border-radius:999px; background:rgba(0,0,0,0.55);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,0.8); overflow:hidden; }
+  .resist-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,var(--elc,#ffd166),#ffe9bb);
+    box-shadow:0 0 8px var(--elc,transparent); transition:width .5s ease; }
+  /* gear tab: ring loadout + presets + set bonus */
+  #screen-hero .loadout{ margin:12px 12px 0; border-radius:24px; border:1.5px solid rgba(255,209,102,0.5);
+    box-shadow:0 16px 32px rgba(0,0,0,0.55),0 0 24px -8px rgba(242,169,59,0.6); }
+  #screen-hero .preset-row{ margin:12px 12px 0; gap:9px; }
+  #screen-hero .preset-card{ border-radius:16px; padding:11px 6px; border:1.5px solid rgba(242,201,120,0.32);
+    background:linear-gradient(160deg,rgba(255,255,255,0.08),rgba(0,0,0,0.35)),var(--panel);
+    box-shadow:0 8px 18px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12); cursor:pointer; }
+  #screen-hero .preset-card.active{ border-color:#ffd166; box-shadow:0 0 16px -2px rgba(255,209,102,0.75); }
+  #screen-hero .set-panel,#screen-hero .skills-panel{ margin:0 12px; display:flex; flex-direction:column; gap:9px; }
+  #screen-hero .set-card{ border-radius:18px; padding:13px 14px; border:1.5px solid rgba(242,201,120,0.32);
+    background:linear-gradient(160deg,rgba(255,255,255,0.08),rgba(0,0,0,0.35)),var(--panel);
+    box-shadow:0 10px 20px rgba(0,0,0,0.42),inset 0 1px 0 rgba(255,255,255,0.13); }
+  #screen-hero .set-card.active{ border-color:#ffd166; box-shadow:0 0 18px -4px rgba(255,209,102,0.8),0 10px 20px rgba(0,0,0,0.42); }
+  #screen-hero .set-head{ display:flex; justify-content:space-between; align-items:center; font-size:16px; font-weight:800; color:#ffe2a8; }
+  #screen-hero .set-head small{ font-size:10px; letter-spacing:1px; color:#f2c978; padding:3px 8px; border-radius:999px;
+    border:1px solid rgba(242,201,120,0.5); background:rgba(0,0,0,0.45); }
+  #screen-hero .set-tier{ margin-top:7px; font-size:14px; color:var(--bone-dim); }
+  #screen-hero .set-tier.on{ color:#9fe8a8; font-weight:700; }
+  #screen-hero .set-empty{ padding:16px; text-align:center; color:var(--bone-dim); border-radius:18px;
+    border:1.5px dashed rgba(242,201,120,0.35); background:rgba(0,0,0,0.3); }
+  #screen-hero .ach-track{ height:12px; border-radius:999px; background:rgba(0,0,0,0.55); overflow:hidden; }
+  #screen-hero .ach-fill{ height:100%; border-radius:999px; background:linear-gradient(90deg,#ff7a2a,#ffd166);
+    box-shadow:0 0 10px rgba(255,170,60,0.7); }
+  /* talents */
+  #screen-hero .tal-tier{ border-radius:18px; padding:13px 14px; border:1.5px solid rgba(242,201,120,0.32);
+    background:linear-gradient(160deg,rgba(255,255,255,0.08),rgba(0,0,0,0.35)),var(--panel);
+    box-shadow:0 10px 20px rgba(0,0,0,0.42),inset 0 1px 0 rgba(255,255,255,0.13); }
+  #screen-hero .tal-tier.open{ border-color:#ffd166; box-shadow:0 0 18px -4px rgba(255,209,102,0.85); }
+  #screen-hero .tal-tier.locked{ opacity:0.55; }
+  #screen-hero .tal-head{ display:flex; justify-content:space-between; align-items:center; font-weight:800; color:#ffe2a8; }
+  #screen-hero .tal-head small{ font-size:10px; letter-spacing:1px; color:#f2c978; }
+  #screen-hero .tal-opt{ margin-top:9px; padding:11px 12px; border-radius:14px; cursor:pointer;
+    border:1.5px solid rgba(242,201,120,0.4); background:rgba(0,0,0,0.4); touch-action:manipulation; }
+  #screen-hero .tal-opt:active{ transform:scale(0.98); border-color:#ffd166; }
+  #screen-hero .tal-opt b{ display:block; color:#ffd166; font-size:16px; }
+  #screen-hero .tal-opt span{ display:block; margin-top:3px; color:var(--bone-dim); font-size:14px; }
+  #screen-hero .tal-chosen{ margin-top:9px; padding:11px 12px; border-radius:14px; color:#9fe8a8; font-weight:700;
+    border:1.5px solid rgba(120,220,140,0.45); background:rgba(30,80,40,0.28); }
+  #screen-hero .tal-reset{ text-align:center; padding:13px; border-radius:999px; cursor:pointer; font-weight:800; letter-spacing:1px;
+    color:#ffe2a8; border:1.5px solid rgba(255,120,90,0.55); background:rgba(90,25,15,0.4); }
+  /* skills + ultimate */
+  #screen-hero .skill-card{ border-radius:20px; padding:14px; gap:13px; align-items:center;
+    border:1.5px solid rgba(242,201,120,0.38);
+    background:radial-gradient(80% 90% at 0% 0%,rgba(255,255,255,0.12),transparent 60%),linear-gradient(160deg,rgba(255,255,255,0.08),rgba(0,0,0,0.38)),var(--panel);
+    box-shadow:0 12px 24px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,255,255,0.14); }
+  #screen-hero .skill-card-icon{ width:64px; height:64px; border-radius:16px; padding:4px;
+    border:1.5px solid rgba(255,209,102,0.55); background:radial-gradient(80% 80% at 50% 30%,rgba(255,255,255,0.16),rgba(0,0,0,0.55));
+    box-shadow:0 8px 16px rgba(0,0,0,0.5),0 0 14px -4px rgba(242,169,59,0.65); }
+  #screen-hero .skill-card-name{ font-size:12px; line-height:1.5; }
+  #screen-hero .skill-card-desc{ font-size:15px; }
+  #screen-hero .skill-card-meta span{ padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700;
+    color:#ffe2a8; border:1px solid rgba(242,201,120,0.45); background:rgba(0,0,0,0.45); }
+  #screen-hero .skill-card.ult-card{ border-color:rgba(255,209,102,0.85);
+    background:radial-gradient(90% 100% at 0% 0%,rgba(255,209,102,0.28),transparent 62%),linear-gradient(160deg,rgba(255,209,102,0.14),rgba(0,0,0,0.4)),var(--panel);
+    box-shadow:0 0 24px -4px rgba(255,209,102,0.85),0 12px 24px rgba(0,0,0,0.45); }
+  #screen-hero .skill-card-empty{ border-radius:18px; padding:20px 16px; border:1.5px dashed rgba(242,201,120,0.4); background:rgba(0,0,0,0.32); }
+  /* hunt history */
+  #screen-hero .hist-grid{ margin:0 12px; gap:9px; }
+  #screen-hero .hist-stat{ border-radius:16px; padding:11px 12px; border:1.5px solid rgba(242,201,120,0.3);
+    box-shadow:0 8px 18px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12); }
+  #screen-hero .hist-list{ margin:10px 12px 0; }
+  #screen-hero .hist-row{ border-radius:14px; padding:10px 12px; border:1.5px solid rgba(242,201,120,0.25);
+    background:linear-gradient(160deg,rgba(255,255,255,0.06),rgba(0,0,0,0.32)),var(--panel); }
+  #screen-hero #btnCharts{ border-radius:999px; font-weight:800; letter-spacing:1px; padding:13px;
+    background:linear-gradient(180deg,#ffe2a8,#f2a93b 55%,#c9781f); color:#1a1006; border:1.5px solid #ffe9bb;
+    box-shadow:0 8px 18px rgba(242,169,59,0.4); }
+
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -5357,6 +5499,7 @@
       <div class="hero-banner ht ht-stats">
         <div class="hero-banner-sprite"></div>
         <div class="hero-banner-info">
+          <div class="hero-banner-chips"><span class="hero-banner-chip" id="heroBannerClass">HUNTER</span><span class="hero-banner-chip lv" id="heroBannerLevel">LV 1</span></div>
           <div class="hero-banner-name" id="heroBannerName">HUNTER</div>
           <div class="hero-banner-power"><span>POWER</span><b id="heroPower">0</b></div>
           <div class="hero-banner-elem" id="heroBannerElem">—</div>
@@ -5373,12 +5516,12 @@
       </div>
 
       <div class="hero-stats-grid ht ht-stats">
-        <div class="hero-stat-card"><div class="hero-stat-label">MAX HP</div><div class="hero-stat-value" id="heroHp">100</div><div class="hero-stat-sub" id="heroHpSub"></div></div>
-        <div class="hero-stat-card"><div class="hero-stat-label">STAMINA</div><div class="hero-stat-value" id="heroStamina">100</div><div class="hero-stat-sub" id="heroStaminaSub"></div></div>
-        <div class="hero-stat-card"><div class="hero-stat-label">ATTACK</div><div class="hero-stat-value" id="heroAtk">10</div><div class="hero-stat-sub" id="heroAtkSub"></div></div>
-        <div class="hero-stat-card"><div class="hero-stat-label">DEFENSE</div><div class="hero-stat-value" id="heroDef">0</div><div class="hero-stat-sub" id="heroDefSub"></div></div>
-        <div class="hero-stat-card"><div class="hero-stat-label">LUCK</div><div class="hero-stat-value" id="heroLuck">0</div><div class="hero-stat-sub" id="heroLuckSub"></div></div>
-        <div class="hero-stat-card"><div class="hero-stat-label">WEAPON ELEMENT</div><div class="hero-stat-value small" id="heroWeaponElem">—</div></div>
+        <div class="hero-stat-card"><div class="hero-stat-ico">❤</div><div class="hero-stat-label">MAX HP</div><div class="hero-stat-value" id="heroHp">100</div><div class="hero-stat-sub" id="heroHpSub"></div></div>
+        <div class="hero-stat-card"><div class="hero-stat-ico">⚡</div><div class="hero-stat-label">STAMINA</div><div class="hero-stat-value" id="heroStamina">100</div><div class="hero-stat-sub" id="heroStaminaSub"></div></div>
+        <div class="hero-stat-card"><div class="hero-stat-ico">⚔</div><div class="hero-stat-label">ATTACK</div><div class="hero-stat-value" id="heroAtk">10</div><div class="hero-stat-sub" id="heroAtkSub"></div></div>
+        <div class="hero-stat-card"><div class="hero-stat-ico">🛡</div><div class="hero-stat-label">DEFENSE</div><div class="hero-stat-value" id="heroDef">0</div><div class="hero-stat-sub" id="heroDefSub"></div></div>
+        <div class="hero-stat-card"><div class="hero-stat-ico">🍀</div><div class="hero-stat-label">LUCK</div><div class="hero-stat-value" id="heroLuck">0</div><div class="hero-stat-sub" id="heroLuckSub"></div></div>
+        <div class="hero-stat-card"><div class="hero-stat-ico">✦</div><div class="hero-stat-label">WEAPON ELEMENT</div><div class="hero-stat-value small" id="heroWeaponElem">—</div></div>
       </div>
 
       <div class="list-label ht ht-talents"><span>TALENTS</span></div>
@@ -10478,6 +10621,7 @@
     set('heroDef', s.def);
     set('heroLuck', s.luck);
     set('heroBannerName', heroDisplayName().toUpperCase());
+    try{ set('heroBannerClass', heroDef().className.toUpperCase()); set('heroBannerLevel', 'LV ' + heroLevel); }catch(e){}
     set('heroPower', Math.round(s.maxHp + s.atk*12 + s.def*10 + s.luck*6 + s.maxStamina*0.5));
 
     // e.g. "Base 10 + " + gear bonus in amber-highlighted <b>, or just the
@@ -10592,8 +10736,9 @@
       Object.keys(ELEMENT_LABELS).forEach(elKey => {
         const amount = s.resist[elKey] || 0;
         const cls = amount > 0 ? 'pos' : (amount < 0 ? 'neg' : '');
-        html += '<div class="resist-row"><span>' + ELEMENT_LABELS[elKey] + '</span>'
-          + '<b class="' + cls + '">' + (amount > 0 ? '+' : '') + amount + '%</b></div>';
+        html += '<div class="resist-row" data-el="' + elKey + '"><span>' + ELEMENT_LABELS[elKey] + '</span>'
+          + '<b class="' + cls + '">' + (amount > 0 ? '+' : '') + amount + '%</b>'
+          + '<div class="resist-track"><div class="resist-fill" style="width:' + Math.max(0, Math.min(100, amount)) + '%"></div></div></div>';
       });
       resistList.innerHTML = html;
     }
