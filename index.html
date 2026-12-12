@@ -451,6 +451,7 @@
   .loadout .hex-frame .icon{ width:100%; height:100%; box-sizing:border-box; padding:9px; background-size:contain; background-origin:content-box; background-repeat:no-repeat; background-position:center; display:flex; align-items:center; justify-content:center; color:var(--bone-dim); font-size:18px; }
   .loadout .avatar-hex{ width:88px; height:88px; border-color:var(--amber); box-shadow:0 0 14px 1px rgba(242,169,59,0.5), inset 0 0 10px rgba(0,0,0,0.6); }
   .loadout .avatar-hex svg{ width:100%; height:100%; display:block; }
+  #screen-inventory .loadout .avatar-hex .avatar-icon, .loadout .avatar-hex .avatar-icon{ padding:0; background:var(--hero-portrait) center top/auto 142% no-repeat; }
   .loadout .slot-cell .name{ font-size:9px; color:var(--bone); max-width:78px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; }
   .loadout .slot-cell .rarity-label{ font-size:7px; letter-spacing:0.4px; color:var(--rc, var(--bone-dim)); max-width:78px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; }
   .loadout .slot-cell.empty .name{ color:var(--bone-dim); }
@@ -8273,7 +8274,7 @@
 
   // ---------- equipped loadout panel (Weapon / Armor / Talisman / Accessory) ----------
   // Laid out as a hex ring around the hunter avatar portrait.
-  const AVATAR_SVG = '<div class="icon" style="background-image:url(\'assets/hero_avatar.webp\')"></div>';
+  const AVATAR_SVG = '<div class="icon avatar-icon"></div>';
 
   function renderLoadout(panelId){
     const panel = document.getElementById(panelId || 'loadoutPanel');
