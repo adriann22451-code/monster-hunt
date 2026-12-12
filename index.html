@@ -3420,6 +3420,8 @@
   #screen-quest .quest-card.locked .quest-name{ color:#5d4630; }
   #screen-quest .quest-lock-reason{ color:#8c3a1c; font-size:12.5px; }
   #screen-quest .lock-icon{ font-size:20px; filter:drop-shadow(0 2px 2px rgba(0,0,0,0.4)); }
+#screen-menu .top-icon{width:32px;height:32px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+#screen-menu .currency-row .chip .icon-img{width:20px;height:20px;background-size:contain;background-repeat:no-repeat;background-position:center}
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -3596,6 +3598,12 @@
   }).catch(function(e){ console.warn('tg cloud load failed', e); });
 })();
 </script>
+<link rel="preload" as="image" href="assets/top_setting.webp">
+<link rel="preload" as="image" href="assets/top_inbox.webp">
+<link rel="preload" as="image" href="assets/top_achievement.webp">
+<link rel="preload" as="image" href="assets/top_gold.webp">
+<link rel="preload" as="image" href="assets/top_crystal.webp">
+<link rel="preload" as="image" href="assets/top_ticket.webp">
 </head>
 <body>
 
@@ -3805,16 +3813,16 @@
         </div>
       </div>
       <div class="topbar-actions">
-        <div class="settings-btn" id="achBtn">🏆</div>
-        <div class="settings-btn inbox-btn" id="inboxBtn">✉<span class="inbox-badge" id="inboxBadge"></span></div>
-        <div class="settings-btn" id="settingsBtn">⚙</div>
+        <div class="settings-btn" id="achBtn"><img class="top-icon" src="assets/top_achievement.webp" alt=""></div>
+        <div class="settings-btn inbox-btn" id="inboxBtn"><img class="top-icon" src="assets/top_inbox.webp" alt=""><span class="inbox-badge" id="inboxBadge"></span></div>
+        <div class="settings-btn" id="settingsBtn"><img class="top-icon" src="assets/top_setting.webp" alt=""></div>
       </div>
     </div>
 
     <div class="currency-row">
-      <div class="chip currency-chip" data-currency="gold"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="goldAmount">0</span></div>
-      <div class="chip currency-chip" data-currency="crystal"><span class="icon icon-img" style="background-image:url('assets/gem_premium.webp')"></span><span id="crystalAmount">0</span></div>
-      <div class="chip currency-chip" data-currency="ticket"><span class="icon">🎫</span><span class="ticket-amount" id="ticketAmount">10</span></div>
+      <div class="chip currency-chip" data-currency="gold"><span class="icon icon-img" style="background-image:url('assets/top_gold.webp')"></span><span id="goldAmount">0</span></div>
+      <div class="chip currency-chip" data-currency="crystal"><span class="icon icon-img" style="background-image:url('assets/top_crystal.webp')"></span><span id="crystalAmount">0</span></div>
+      <div class="chip currency-chip" data-currency="ticket"><span class="icon icon-img" style="background-image:url('assets/top_ticket.webp')"></span><span class="ticket-amount" id="ticketAmount">10</span></div>
     </div>
 
     <div class="currency-toast" id="currencyToast">
@@ -3906,8 +3914,8 @@
         <div class="header-title">QUEST BOARD</div>
         <div class="header-sub">Emberfall Village</div>
       </div>
-      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="questGoldAmount">0</span></div>
-      <div class="chip"><span class="icon">🎫</span><span class="ticket-amount" id="questTicketAmount">10</span></div>
+      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/top_gold.webp')"></span><span id="questGoldAmount">0</span></div>
+      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/top_ticket.webp')"></span><span class="ticket-amount" id="questTicketAmount">10</span></div>
     </div>
 
     <div class="tabs">
@@ -3952,22 +3960,22 @@
       <div class="quest-card" data-goto="screen-combat" data-monster="rockhide">
         <div class="quest-icon monster-art" style="background-image:url('assets/rockhide.webp')"></div>
         <div class="quest-mid"><div class="quest-name">TAKE DOWN ROCKHIDE</div><div class="quest-meta">🪨 Earth <span class="stars">★★★<span class="off">☆☆</span></span></div></div>
-        <div class="quest-reward"><span class="icon-img" style="width:14px; height:14px; background-image:url('assets/gold_coin.webp')"></span>80</div>
+        <div class="quest-reward"><span class="icon-img" style="width:14px; height:14px; background-image:url('assets/top_gold.webp')"></span>80</div>
       </div>
       <div class="quest-card" data-goto="screen-combat" data-monster="stormwing">
         <div class="quest-icon">🦅</div>
         <div class="quest-mid"><div class="quest-name">BRING DOWN STORMWING</div><div class="quest-meta">💨 Wind <span class="stars">★★★<span class="off">☆☆</span></span></div></div>
-        <div class="quest-reward"><span class="icon-img" style="width:14px; height:14px; background-image:url('assets/gold_coin.webp')"></span>95</div>
+        <div class="quest-reward"><span class="icon-img" style="width:14px; height:14px; background-image:url('assets/top_gold.webp')"></span>95</div>
       </div>
       <div class="quest-card" data-goto="screen-combat" data-monster="aquafin">
         <div class="quest-icon monster-art" style="background-image:url('assets/aquafin.webp')"></div>
         <div class="quest-mid"><div class="quest-name">CAPTURE AQUAFIN</div><div class="quest-meta">💧 Water <span class="stars">★★<span class="off">☆☆☆</span></span></div></div>
-        <div class="quest-reward"><span class="icon-img" style="width:14px; height:14px; background-image:url('assets/gold_coin.webp')"></span>60</div>
+        <div class="quest-reward"><span class="icon-img" style="width:14px; height:14px; background-image:url('assets/top_gold.webp')"></span>60</div>
       </div>
       <div class="quest-card" data-goto="screen-combat" data-monster="flareclaw">
         <div class="quest-icon">🔥</div>
         <div class="quest-mid"><div class="quest-name">HUNT FLARECLAW</div><div class="quest-meta">🔥 Fire <span class="stars">★★<span class="off">☆☆☆</span></span></div></div>
-        <div class="quest-reward"><span class="icon-img" style="width:14px; height:14px; background-image:url('assets/gold_coin.webp')"></span>55</div>
+        <div class="quest-reward"><span class="icon-img" style="width:14px; height:14px; background-image:url('assets/top_gold.webp')"></span>55</div>
       </div>
       <div class="quest-card locked">
         <div class="quest-icon asset-icon"></div>
@@ -4034,7 +4042,7 @@
         <div class="header-title">CRAFT GEAR</div>
         <div class="header-sub">Blacksmith's Bench</div>
       </div>
-      <div class="chip" id="craftGoldChip"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="craftGoldAmount">0</span></div>
+      <div class="chip" id="craftGoldChip"><span class="icon icon-img" style="background-image:url('assets/top_gold.webp')"></span><span id="craftGoldAmount">0</span></div>
     </div>
 
     <div class="tabs" id="craftTabs">
@@ -4126,7 +4134,7 @@
         <div class="header-title">CRAFT GEAR</div>
         <div class="header-sub">Blacksmith's Bench</div>
       </div>
-      <div class="chip" id="craftGoldChip"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="craftGoldAmount">0</span></div>
+      <div class="chip" id="craftGoldChip"><span class="icon icon-img" style="background-image:url('assets/top_gold.webp')"></span><span id="craftGoldAmount">0</span></div>
     </div>
 
     <div class="tabs" id="craftTabs">
@@ -4368,7 +4376,7 @@
     <div class="reward-monster" id="rewardMonster">🐉</div>
 
     <div class="reward-list" id="rewardList">
-      <div class="reward-row"><div class="rarity-bar r-common"></div><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span class="name">Gold</span><span class="amount">+80</span></div>
+      <div class="reward-row"><div class="rarity-bar r-common"></div><span class="icon icon-img" style="background-image:url('assets/top_gold.webp')"></span><span class="name">Gold</span><span class="amount">+80</span></div>
       <div class="reward-row"><div class="rarity-bar r-common"></div><span class="icon icon-img" style="background-image:url('assets/material_claw.webp')"></span><span class="name">Flareclaw Claw</span><span class="amount">x3</span></div>
       <div class="reward-row"><div class="rarity-bar r-rare"></div><span class="icon icon-img" style="background-image:url('assets/material_scale.webp')"></span><span class="name">Pure Fire Scale</span><span class="amount">x1</span></div>
       <div class="reward-row"><div class="rarity-bar r-epic"></div><span class="icon icon-img" style="background-image:url('assets/material_ember_core.webp')"></span><span class="name">Ember Core</span><span class="amount">x1</span></div>
@@ -4471,8 +4479,8 @@
         <div class="header-title">SHOP</div>
         <div class="header-sub">Emberfall Trading Post</div>
       </div>
-      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="shopGoldAmount">0</span></div>
-      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/gem_premium.webp')"></span><span id="shopCrystalAmount">0</span></div>
+      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/top_gold.webp')"></span><span id="shopGoldAmount">0</span></div>
+      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/top_crystal.webp')"></span><span id="shopCrystalAmount">0</span></div>
     </div>
 
     <div class="shop-scene" id="shopScene">
@@ -4583,7 +4591,7 @@
       <div class="bonus-box" id="sheetBonusBox" style="display:none"></div>
       <div class="bonus-box" id="sheetSocketBox" style="display:none"></div>
       <div class="sheet-actions">
-        <div class="sheet-btn repair" id="sheetRepairBtn"><span class="icon-img" style="width:12px; height:12px; margin-right:4px; vertical-align:middle; background-image:url('assets/gold_coin.webp')"></span>REPAIR · <span id="sheetRepairCost">0</span></div>
+        <div class="sheet-btn repair" id="sheetRepairBtn"><span class="icon-img" style="width:12px; height:12px; margin-right:4px; vertical-align:middle; background-image:url('assets/top_gold.webp')"></span>REPAIR · <span id="sheetRepairCost">0</span></div>
         <div class="sheet-btn equip">EQUIP</div>
         <div class="sheet-btn close" id="sheetClose">CLOSE</div>
       </div>
@@ -4691,7 +4699,7 @@
       <div class="sheet-name" style="margin-bottom:6px;">OUT OF TICKETS</div>
       <div class="sheet-desc" style="margin-top:0; border-top:none; padding-top:0;">You've used today's 10 free hunt tickets. Buy one more with Crystal to keep hunting, or come back tomorrow for 10 fresh ones.</div>
       <div class="sheet-actions">
-        <div class="sheet-btn buy-ticket" id="ticketBuyBtn"><span class="icon-img" style="width:12px; height:12px; margin-right:4px; vertical-align:middle; background-image:url('assets/gem_premium.webp')"></span>BUY · <span id="ticketBuyPrice">3</span></div>
+        <div class="sheet-btn buy-ticket" id="ticketBuyBtn"><span class="icon-img" style="width:12px; height:12px; margin-right:4px; vertical-align:middle; background-image:url('assets/top_crystal.webp')"></span>BUY · <span id="ticketBuyPrice">3</span></div>
         <div class="sheet-btn close" id="ticketSheetClose">CANCEL</div>
       </div>
     </div>
@@ -4704,7 +4712,7 @@
       <div class="sheet-name" style="margin-bottom:6px;">EXPAND INVENTORY</div>
       <div class="sheet-desc" style="margin-top:0; border-top:none; padding-top:0;" id="slotExpandDesc">Add 5 more inventory slots (60 → 65) using Crystal.</div>
       <div class="sheet-actions">
-        <div class="sheet-btn buy-ticket" id="slotExpandBuyBtn"><span class="icon-img" style="width:12px; height:12px; margin-right:4px; vertical-align:middle; background-image:url('assets/gem_premium.webp')"></span>BUY · <span id="slotExpandPrice">5</span></div>
+        <div class="sheet-btn buy-ticket" id="slotExpandBuyBtn"><span class="icon-img" style="width:12px; height:12px; margin-right:4px; vertical-align:middle; background-image:url('assets/top_crystal.webp')"></span>BUY · <span id="slotExpandPrice">5</span></div>
         <div class="sheet-btn close" id="slotExpandSheetClose">CANCEL</div>
       </div>
     </div>
