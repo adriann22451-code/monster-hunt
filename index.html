@@ -1700,6 +1700,44 @@
   .tut-btns .sheet-btn{ flex:1; }
   .tut-skip{ margin-top:12px; font-size:14px; color:var(--bone-dim); text-decoration:underline; cursor:pointer; }
 
+
+  /* ---------- HOW TO PLAY (wah edition) ---------- */
+  #tutOverlay{ background:radial-gradient(120% 90% at 50% 0%, rgba(90,50,16,0.55), rgba(0,0,0,0.92) 65%); backdrop-filter:blur(3px); padding:14px; }
+  #tutOverlay .tut-card{ max-width:362px; padding:0; overflow:hidden; border:2px solid rgba(242,169,59,0.85); border-radius:22px; background:linear-gradient(180deg,#241610,#120b08); box-shadow:0 24px 60px rgba(0,0,0,0.8), 0 0 42px -8px var(--amber); transform:translateY(14px) scale(0.97); transition:transform .35s cubic-bezier(.16,1,.3,1); }
+  #tutOverlay.open .tut-card{ transform:none; }
+  .tut-art{ position:relative; height:238px; overflow:hidden; background:#1a0f08; }
+  .tut-art-bg{ position:absolute; inset:0; background-size:cover; background-position:center 30%; animation:tutKen 7s ease-in-out infinite alternate; }
+  .tut-art::after{ content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0.05) 40%, rgba(18,11,8,0.96) 100%); }
+  @keyframes tutKen{ from{ transform:scale(1.02) translateY(0);} to{ transform:scale(1.14) translateY(-8px);} }
+  .tut-fg{ position:absolute; z-index:2; bottom:8px; left:0; right:0; display:flex; align-items:flex-end; justify-content:center; gap:6px; pointer-events:none; }
+  .tut-fg img{ max-height:168px; max-width:46%; object-fit:contain; filter:drop-shadow(0 10px 14px rgba(0,0,0,0.75)); animation:tutFloat 2.6s ease-in-out infinite; }
+  .tut-fg img.small{ max-height:104px; max-width:30%; }
+  .tut-fg img:nth-child(2){ animation-delay:.35s; }
+  .tut-fg img:nth-child(3){ animation-delay:.7s; }
+  @keyframes tutFloat{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-7px);} }
+  .tut-arrow{ z-index:2; align-self:center; font-size:26px; color:var(--amber); text-shadow:0 0 12px var(--amber); animation:tutPulse 1.1s ease-in-out infinite; }
+  @keyframes tutPulse{ 0%,100%{ transform:scale(1); opacity:.75;} 50%{ transform:scale(1.3); opacity:1;} }
+  .tut-sparkles{ position:absolute; inset:0; z-index:1; pointer-events:none; }
+  .tut-sparkles i{ position:absolute; width:4px; height:4px; border-radius:50%; background:#ffd98a; box-shadow:0 0 8px 2px rgba(255,190,80,.8); animation:tutSpark 2.8s ease-in infinite; opacity:0; }
+  @keyframes tutSpark{ 0%{ transform:translateY(10px); opacity:0;} 25%{ opacity:1;} 100%{ transform:translateY(-90px); opacity:0;} }
+  .tut-body{ padding:4px 18px 14px; }
+  .tut-kicker{ font-family:'Press Start 2P',monospace; font-size:7.5px; letter-spacing:2px; color:var(--amber); text-align:center; }
+  #tutOverlay .tut-title{ font-size:15px; margin-top:7px; text-shadow:0 2px 0 #000, 0 0 18px rgba(242,169,59,.45); }
+  #tutOverlay .tut-text{ min-height:5.4em; font-size:16.5px; margin-top:9px; }
+  .tut-chips{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; min-height:26px; margin-top:2px; }
+  .tut-chips span{ font-size:13.5px; line-height:1; padding:6px 9px; border-radius:999px; border:1px solid rgba(242,169,59,.55); background:rgba(242,169,59,.12); color:#ffe3ae; }
+  .tut-progress{ height:6px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; margin:12px 0 9px; }
+  .tut-progress i{ display:block; height:100%; width:10%; border-radius:99px; background:linear-gradient(90deg,var(--ember),var(--amber),#ffe3ae); box-shadow:0 0 12px var(--amber); transition:width .45s cubic-bezier(.16,1,.3,1); }
+  #tutOverlay .tut-dots{ margin:0 0 12px; }
+  #tutOverlay .tut-dots i{ width:7px; height:7px; cursor:pointer; transition:all .3s; }
+  #tutOverlay .tut-dots i.on{ width:22px; border-radius:99px; background:var(--amber); box-shadow:0 0 10px var(--amber); }
+  #tutOverlay .tut-btns .sheet-btn{ padding:14px 4px; font-size:11px; border-radius:14px; }
+  #tutNext{ background:linear-gradient(180deg,#ffd98a,var(--amber) 55%,#c9781f); color:#241203; box-shadow:0 6px 22px -6px var(--amber); animation:cgReadyPulse 1.8s ease-in-out infinite; }
+  .tut-slide-in-r{ animation:tutInR .42s cubic-bezier(.16,1,.3,1); }
+  .tut-slide-in-l{ animation:tutInL .42s cubic-bezier(.16,1,.3,1); }
+  @keyframes tutInR{ from{ opacity:0; transform:translateX(46px) scale(.98);} to{ opacity:1; transform:none;} }
+  @keyframes tutInL{ from{ opacity:0; transform:translateX(-46px) scale(.98);} to{ opacity:1; transform:none;} }
+
   /* ---------- gear bonus (reroll) ---------- */
   .bonus-box{ margin:10px 0 0 0; padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; background:rgba(0,0,0,0.28); }
   .bonus-title{ font-family:'Press Start 2P', monospace; font-size:8px; color:var(--bone-dim); letter-spacing:1px; }
@@ -5495,17 +5533,25 @@
   </div>
 
   <div class="tut-overlay" id="tutOverlay">
-    <div class="tut-card">
-      <div class="tut-step" id="tutStep"></div>
-      <div class="tut-icon" id="tutIcon"></div>
-      <div class="tut-title" id="tutTitle"></div>
-      <div class="tut-text" id="tutText"></div>
-      <div class="tut-dots" id="tutDots"></div>
-      <div class="tut-btns">
-        <div class="sheet-btn close" id="tutBack">BACK</div>
-        <div class="sheet-btn equip" id="tutNext">NEXT</div>
+    <div class="tut-card" id="tutCard">
+      <div class="tut-art">
+        <div class="tut-art-bg" id="tutArtBg"></div>
+        <div class="tut-sparkles" id="tutSparkles"></div>
+        <div class="tut-fg" id="tutFg"></div>
       </div>
-      <div class="tut-skip" id="tutSkip">Skip tutorial</div>
+      <div class="tut-body">
+        <div class="tut-kicker" id="tutStep"></div>
+        <div class="tut-title" id="tutTitle"></div>
+        <div class="tut-text" id="tutText"></div>
+        <div class="tut-chips" id="tutChips"></div>
+        <div class="tut-progress"><i id="tutProgressFill"></i></div>
+        <div class="tut-dots" id="tutDots"></div>
+        <div class="tut-btns">
+          <div class="sheet-btn close" id="tutBack">◀ BACK</div>
+          <div class="sheet-btn equip" id="tutNext">NEXT ▶</div>
+        </div>
+        <div class="tut-skip" id="tutSkip">Skip tutorial</div>
+      </div>
     </div>
   </div>
 
@@ -16349,35 +16395,74 @@
     }
   });
 
-  // ---------- TUTORIAL ----------
+  // ---------- HOW TO PLAY (wah edition) ----------
   // Shown once to brand-new players (no save yet) and replayable from Settings → HOW TO PLAY.
+  // Illustrated slides using the game's own art; swipe, dots, NEXT/BACK, SKIP.
   function tutorialSteps(){
     return [
-      { icon:'🏹', title:'Welcome, Hunter!', text:'Pick a monster on the <b>HUNT</b> board and defeat it to earn <b>gold, materials and XP</b>. Stronger monsters drop better loot.' },
-      { icon:'⚔', title:'Fight with stamina', text:'<b>Light</b> attacks give stamina back. <b>Heavy</b> attacks and <b>skills</b> cost more. Mix them so you never run dry.' },
-      { icon:'💨', title:'Dodge heavy attacks', text:'A warning shows when an enemy is charging a heavy attack. Tap <b>DODGE</b> to avoid it completely and fill your ULT gauge.' },
-      { icon:'💥', title:'Ultimate and Auto', text:'Fight to fill the <b>ULT</b> gauge, then tap 💥 for a huge finisher that also heals you. <b>AUTO</b> fights for you while you grind and stops when your HP gets low.' },
-      { icon:'🔨', title:'Craft and upgrade', text:'Monster materials are used in <b>CRAFT</b> to make gear. Enchant it, <b>reroll its bonus</b>, and wear 2 to 4 pieces of one element for a <b>set bonus</b>.' },
-      { icon:'🍲', title:'Cook, sell and lock', text:'Cook meals in <b>Craft → FOOD</b> for a one-hunt buff. Sell extras in your Inventory, and tap <b>🔓 LOCK</b> on gear you want to keep.' },
-      { icon:'🔥', title:'Choose your challenge', text:'On the Quest Board pick <b>HARD</b> or <b>NIGHTMARE</b> for elite monsters and bigger rewards. Win streaks add up to <b>+40%</b> gold and drops.' },
-      { icon:'🎖', title:'Keep progressing', text:'Finish <b>Daily Quests</b> and <b>Weekly Missions</b>, climb the <b>Hunter Rank</b>, and use Settings → <b>EXPORT</b> to back up your save.' }
+      { kicker:'WELCOME, HUNTER', title:'Hunt. Craft. Survive.', bg:'assets/loading_art.webp', fg:['assets/hero2_hunter_portrait.webp'],
+        text:'Tap <b>START HUNTING</b> for a random monster near your level, or open <b>HUNT</b> for the Quest Board. Win to earn <b>gold, materials, XP</b> — and sometimes a mystery egg!',
+        chips:['🏹 START HUNTING','🎫 1 ticket / hunt','🥚 Egg drops'] },
+      { kicker:'TURN-BASED BATTLE', title:'Your turn, then theirs', bg:'assets/arena5_fire.webp', fg:['assets/emberfang.webp'],
+        text:'Battles are <b>turn-based</b>: you strike, then the monster strikes back. <b>Light</b> attacks restore stamina, <b>Heavy</b> hits harder. Watch the intent chip — it tells you what is coming.',
+        chips:['⚔ Light = +stamina','💥 Heavy = big damage','👁 Read the intent'] },
+      { kicker:'SKILLS · ULTIMATE · DODGE', title:'Dodge the telegraph!', bg:'assets/arena5_dark.webp', fg:['assets/icon_skill_fire_2.webp','assets/icon_ult.webp'],
+        text:'When the monster glows and a <b>red zone</b> appears, it is charging an empowered attack — tap <b>DODGE</b>! Afterwards it gets <b>tired</b>: your next hit deals <b>×1.5 damage</b>. Fill the ULT gauge for a cinematic finisher. <b>AUTO</b> unlocks at LV 10.',
+        chips:['🔴 Red zone = DODGE','😮‍💨 Tired = ×1.5','🌟 ULT finisher'] },
+      { kicker:'WEAPON AFFINITY', title:'Match your hero ★ +10%', bg:'assets/wall_fire.webp', fg:['assets/weapon_fire_legendary_dagger.webp','assets/weapon_fire_legendary_bow.webp','assets/weapon_fire_legendary_greataxe.webp'],
+        text:'Every hero has favourite weapons: <b>Hunter</b> Dagger + Sword & Shield, <b>Huntress</b> Bow + Twinfangs, <b>Barbarian</b> Greatsword + Greataxe. Affinity weapons give <b>★ +10% ATK</b>. Every rarity has every type — legendary is the most glorious!',
+        chips:['★ Affinity +10% ATK','👑 Legendary = prestige'] },
+      { kicker:'CRAFT & GEAR', title:'Forge your legend', bg:'assets/wall_earth.webp', fg:['assets/nav_craft.webp','assets/weapon_earth_legendary_shield.webp'],
+        text:'Monster materials become gear in <b>CRAFT</b> — with a full forging ceremony. <b>Legendary</b> gear needs boss trophies that are <b>never sold in the shop</b>: you must hunt for them. Junk materials? Sell them for gold!',
+        chips:['🔨 Craft + enchant','🗑 Sell junk = gold','👑 Boss trophies only'] },
+      { kicker:'PETS · EGGS · EVOLUTION', title:'Raise a companion', bg:'assets/wall_camp.webp', fg:['assets/egg_legendary.webp','assets/pet_ember_icon.webp','assets/pet_ember_evo_icon.webp'],
+        text:'Eggs drop from monsters or come from the shop (crystal). Incubate by winning hunts, hatch a <b>random pet</b>, and pick your companion before each hunt. At <b>LV 7 + materials ×5</b> your pet <b>EVOLVES</b> into a stronger form!',
+        chips:['🥚 Hatch random pets','🐾 Pick companion','✨ Evolve at LV 7'] },
+      { kicker:'WORLD MAP & EXPEDITION', title:'Explore six regions', bg:'assets/world_map.webp', fg:[],
+        text:'HUNT → <b>WORLD MAP</b>: six elemental regions unlock as you level. Tap a region to hunt its monsters. Send a pet on <b>EXPEDITION</b> to bring back loot — but it cannot hunt with you until it returns!',
+        chips:['🗺 6 regions','🧭 Expedition loot'] },
+      { kicker:'ENDLESS TOWER', title:'How high can you climb?', bg:'assets/tower_art.webp', fg:[],
+        text:'Fight floor after floor without rest — monsters grow stronger, a <b>boss waits every 10 floors</b>, and you choose a <b>relic</b> after each victory. Beat your best floor!',
+        chips:['🗼 Floor after floor','👹 Boss every 10','💎 Choose relics'] },
+      { kicker:'WEEKLY EVENT BOSS', title:'A new boss every week', bg:'assets/arena5_dark.webp', fg:['assets/graveknight.webp'],
+        text:'Each week a mighty boss appears on the Quest Board. You get <b>10 attempts</b>; the first kill pays <b>gold, crystal, a rune and a Rare Egg</b>. Come back every week!',
+        chips:['👑 Weekly boss','🎁 Rare Egg reward'] },
+      { kicker:'GACHA & DAILY LIFE', title:'Spend crystal wisely', bg:'assets/gacha_banner_pet.webp', fg:['assets/gacha_banner_weapon.webp'],
+        text:'Crystal is rare — spend it on <b>eggs</b> or the <b>GACHA</b> for pets and unique weapons (pity guarantees a great pull). Do <b>Daily Quests</b>, sell junk, and back up your save in Settings. Now go hunt!',
+        chips:['💎 Crystal = rare','🎰 Pity guaranteed','📅 Daily quests'] }
     ];
   }
+  let tutDir = 1;
   function renderTutorial(){
     const steps = tutorialSteps();
     const st = steps[tutIdx];
-    document.getElementById('tutStep').textContent = 'STEP ' + (tutIdx + 1) + ' / ' + steps.length;
-    document.getElementById('tutIcon').textContent = st.icon;
+    const card = document.getElementById('tutCard');
+    document.getElementById('tutStep').textContent = 'HOW TO PLAY · ' + st.kicker + '  ·  ' + (tutIdx + 1) + '/' + steps.length;
+    document.getElementById('tutArtBg').style.backgroundImage = "url('" + st.bg + "')";
+    document.getElementById('tutFg').innerHTML = st.fg.map((src, i) =>
+      (i > 0 && st.fg.length === 3 && tutIdx === 5 ? '<span class="tut-arrow">➜</span>' : '') +
+      '<img class="' + (st.fg.length > 1 ? 'small' : '') + '" src="' + src + '" alt="">').join('');
+    document.getElementById('tutSparkles').innerHTML = Array.from({length:14}, (_, i) =>
+      '<i style="left:' + ((i * 67) % 96 + 2) + '%;bottom:' + ((i * 29) % 55 + 4) + '%;animation-delay:' + (i * 0.21).toFixed(2) + 's"></i>').join('');
     document.getElementById('tutTitle').textContent = st.title;
     document.getElementById('tutText').innerHTML = st.text;
-    document.getElementById('tutDots').innerHTML = steps.map((x, i) => '<i class="' + (i === tutIdx ? 'on' : '') + '"></i>').join('');
+    document.getElementById('tutChips').innerHTML = st.chips.map(c => '<span>' + c + '</span>').join('');
+    document.getElementById('tutProgressFill').style.width = ((tutIdx + 1) / steps.length * 100) + '%';
+    document.getElementById('tutDots').innerHTML = steps.map((x, i) => '<i data-tut-dot="' + i + '" class="' + (i === tutIdx ? 'on' : '') + '"></i>').join('');
+    document.querySelectorAll('[data-tut-dot]').forEach(d => d.addEventListener('click', () => {
+      const n = +d.dataset.tutDot; if(n === tutIdx) return;
+      tutDir = n > tutIdx ? 1 : -1; tutIdx = n; renderTutorial();
+    }));
     const last = tutIdx === steps.length - 1;
-    document.getElementById('tutNext').textContent = last ? "LET'S GO" : 'NEXT';
+    document.getElementById('tutNext').textContent = last ? "⚔ LET'S HUNT!" : 'NEXT ▶';
     document.getElementById('tutBack').style.visibility = tutIdx === 0 ? 'hidden' : 'visible';
     document.getElementById('tutSkip').style.display = last ? 'none' : '';
+    card.classList.remove('tut-slide-in-r', 'tut-slide-in-l');
+    void card.offsetWidth;
+    card.classList.add(tutDir >= 0 ? 'tut-slide-in-r' : 'tut-slide-in-l');
   }
   function openTutorial(){
-    tutIdx = 0;
+    tutIdx = 0; tutDir = 1;
     renderTutorial();
     document.getElementById('tutOverlay').classList.add('open');
   }
@@ -16387,14 +16472,27 @@
   }
   document.getElementById('tutNext').addEventListener('click', () => {
     if(tutIdx >= tutorialSteps().length - 1){ closeTutorial(); return; }
-    tutIdx++; renderTutorial();
+    tutDir = 1; tutIdx++; renderTutorial();
   });
-  document.getElementById('tutBack').addEventListener('click', () => { if(tutIdx > 0){ tutIdx--; renderTutorial(); } });
+  document.getElementById('tutBack').addEventListener('click', () => { if(tutIdx > 0){ tutDir = -1; tutIdx--; renderTutorial(); } });
   document.getElementById('tutSkip').addEventListener('click', closeTutorial);
   document.getElementById('btnReplayTutorial').addEventListener('click', () => {
     document.getElementById('settingsOverlay').classList.remove('open');
     openTutorial();
   });
+  // swipe left/right through the slides
+  (function(){
+    let sx = null;
+    const ov = document.getElementById('tutOverlay');
+    ov.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive:true });
+    ov.addEventListener('touchend', e => {
+      if(sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if(Math.abs(dx) < 42) return;
+      if(dx < 0) document.getElementById('tutNext').click();
+      else document.getElementById('tutBack').click();
+    }, { passive:true });
+  })();
   // new players: wait for the loading screen to finish, then show it once
   if(!tutorialDone){
     const tutWait = setInterval(() => {
