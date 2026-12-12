@@ -2658,6 +2658,119 @@
     font-family:'Press Start 2P',monospace; font-size:13px; letter-spacing:1px; color:#1a1006;
     background:linear-gradient(180deg,#f2c978,#c9781f); border:1.5px solid #ffe2a8; box-shadow:0 8px 22px rgba(242,169,59,0.35); transition:transform 0.12s ease; }
   #heroSelectConfirm:active{ transform:scale(0.97); }
+
+  /* ---------- MAIN MENU REDESIGN: modern monster-hunting camp ---------- */
+  #screen-menu{ padding-bottom:74px; }
+  #screen-menu::before{
+    background-image:
+      linear-gradient(180deg, rgba(8,5,10,0.55) 0%, rgba(8,5,10,0.08) 30%, rgba(8,5,10,0.25) 58%, rgba(5,3,8,0.92) 100%),
+      var(--menu-bg);
+  }
+  #screen-menu .topbar{ padding:12px 14px 0; align-items:flex-start; }
+  .hunter-card{ display:flex; align-items:center; gap:10px; cursor:pointer; max-width:196px;
+    background:linear-gradient(160deg, rgba(255,255,255,0.10), rgba(0,0,0,0.35));
+    border:1.5px solid rgba(242,201,120,0.45); border-radius:16px; padding:6px 12px 6px 6px;
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    box-shadow:0 8px 20px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12); }
+  .hunter-card:active{ transform:scale(0.97); }
+  .hunter-avatar{ width:46px; height:46px; flex-shrink:0; border-radius:12px;
+    border:1.5px solid rgba(255,209,102,0.7); background-color:rgba(0,0,0,0.45);
+    background-image:var(--hero-portrait); background-position:center top; background-size:auto 150%; background-repeat:no-repeat;
+    box-shadow:0 0 12px -2px rgba(242,169,59,0.55); }
+  .hunter-meta{ min-width:0; }
+  .hunter-name{ font-family:'Press Start 2P',monospace; font-size:10px; color:#ffe9bb; letter-spacing:0.5px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:1px 1px 0 #000; }
+  .hunter-sub{ font-size:12px; color:var(--bone-dim); margin-top:3px; white-space:nowrap; }
+  .hunter-sub b{ color:var(--amber); font-weight:normal; }
+  .hunter-xp{ height:5px; width:104px; margin-top:5px; border-radius:99px; overflow:hidden;
+    background:rgba(0,0,0,0.55); border:1px solid rgba(242,201,120,0.35); }
+  .hunter-xp-fill{ height:100%; width:0%; border-radius:99px;
+    background:linear-gradient(90deg,#7ee787,#3fb950); box-shadow:0 0 8px rgba(126,231,135,0.8); transition:width 0.4s ease; }
+  #screen-menu .topbar-actions{ gap:6px; }
+  #screen-menu .settings-btn{ width:36px; height:36px; border-radius:12px; font-size:17px;
+    background:linear-gradient(160deg, rgba(255,255,255,0.10), rgba(0,0,0,0.35));
+    border:1.5px solid rgba(242,201,120,0.4); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    box-shadow:0 6px 14px rgba(0,0,0,0.45); cursor:pointer; }
+  #screen-menu .settings-btn:active{ transform:scale(0.94); }
+  .currency-row{ display:flex; gap:7px; padding:9px 14px 0; }
+  .currency-row .chip{ flex:1; justify-content:center; padding:5px 6px; font-size:14.5px;
+    background:rgba(10,6,14,0.55); border:1.5px solid rgba(242,201,120,0.35);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); box-shadow:0 6px 14px rgba(0,0,0,0.4); }
+  .currency-row .chip .icon-img{ width:17px; height:17px; image-rendering:auto; }
+  #screen-menu .hero{ margin-top:10px; padding:0 14px; }
+  #screen-menu .subtitle-eyebrow{ font-size:11px; letter-spacing:5px; color:#f2c978; text-shadow:1px 1px 0 #000; }
+  #screen-menu .title{ font-size:25px; margin-top:5px; line-height:1.25; }
+  #screen-menu .title br{ display:none; }
+  #screen-menu .tagline{ margin-top:3px; font-size:14.5px; letter-spacing:2.5px; color:#e8dcc0; text-shadow:1px 1px 0 #000; }
+  #screen-menu .install-pill{ margin:8px auto 0; padding:5px 11px; border-radius:999px; font-size:7.5px;
+    background:rgba(10,6,14,0.6); backdrop-filter:blur(6px); }
+  #screen-menu .scene{ flex:1; min-height:26px; height:auto; margin-top:0; }
+  .ember-particle{ border-radius:50%; }
+  /* featured bounty card */
+  .bounty-card{ position:relative; margin:0 14px; border-radius:20px; overflow:hidden; cursor:pointer;
+    border:1.5px solid rgba(255,120,80,0.55);
+    background:linear-gradient(115deg, rgba(90,20,10,0.72), rgba(20,8,16,0.82) 62%);
+    backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+    box-shadow:0 14px 30px rgba(0,0,0,0.6), 0 0 24px -6px rgba(224,105,42,0.65), inset 0 1px 0 rgba(255,255,255,0.14);
+    display:flex; align-items:stretch; min-height:118px; }
+  .bounty-card:active{ transform:scale(0.985); }
+  .bounty-art{ width:128px; flex-shrink:0; position:relative;
+    background-size:contain; background-position:center bottom; background-repeat:no-repeat;
+    filter:drop-shadow(0 8px 10px rgba(0,0,0,0.65)); }
+  .bounty-art::after{ content:''; position:absolute; inset:0;
+    background:radial-gradient(90% 90% at 50% 78%, rgba(255,150,60,0.30), transparent 65%); }
+  .bounty-body{ flex:1; min-width:0; padding:12px 12px 11px 2px; display:flex; flex-direction:column; }
+  .bounty-tag{ display:inline-flex; align-items:center; gap:5px; align-self:flex-start;
+    font-family:'Press Start 2P',monospace; font-size:7.5px; letter-spacing:0.5px; color:#ffd9c4;
+    background:linear-gradient(180deg,#c0392b,#7a2317); border:1px solid rgba(255,180,140,0.6);
+    border-radius:999px; padding:4px 8px; box-shadow:0 4px 10px rgba(0,0,0,0.45); }
+  .bounty-tag .dot{ width:5px; height:5px; border-radius:50%; background:#ffd166; animation:blink 1.4s infinite steps(2); }
+  .bounty-name{ font-family:'Press Start 2P',monospace; font-size:15px; color:#fff3d6; margin-top:8px;
+    letter-spacing:0.5px; text-shadow:2px 2px 0 #000, 0 0 16px rgba(255,140,60,0.5);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bounty-meta{ font-size:13.5px; color:#e8dcc0; margin-top:4px; }
+  .bounty-meta b{ color:#ffd166; font-weight:normal; }
+  .bounty-foot{ margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; }
+  .bounty-bonus{ font-size:12.5px; color:#ffe2a8; background:rgba(0,0,0,0.45);
+    border:1px solid rgba(255,209,102,0.5); border-radius:999px; padding:3px 9px; white-space:nowrap; }
+  .bounty-hunt{ font-family:'Press Start 2P',monospace; font-size:9px; color:#1a1006; white-space:nowrap;
+    background:linear-gradient(180deg,#ffd166,#e08a1f); border:1.5px solid #ffe2a8; border-radius:999px;
+    padding:8px 13px; box-shadow:0 6px 16px -4px rgba(242,169,59,0.8); }
+  /* menu buttons */
+  #screen-menu .menu{ padding:11px 14px 0; gap:9px; }
+  #screen-menu .btn{ border-radius:17px; border:1.5px solid rgba(242,201,120,0.38);
+    background:linear-gradient(160deg, rgba(255,255,255,0.09), rgba(0,0,0,0.38)), rgba(18,11,20,0.72);
+    backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+    box-shadow:0 10px 22px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.10); }
+  #screen-menu .btn::after{ display:none; }
+  #screen-menu .btn .nail{ display:none; }
+  #screen-menu .btn.primary{ padding:15px 16px; border:1.5px solid #ffe2a8;
+    background:linear-gradient(180deg,#ffc95e,#e08a1f 70%,#c9781f);
+    box-shadow:0 14px 30px -8px rgba(242,169,59,0.75), 0 0 26px -6px rgba(242,169,59,0.8), inset 0 1px 0 rgba(255,255,255,0.55);
+    animation:huntPulse 2.2s ease-in-out infinite; }
+  @keyframes huntPulse{ 0%,100%{ box-shadow:0 14px 30px -8px rgba(242,169,59,0.65), 0 0 18px -6px rgba(242,169,59,0.6), inset 0 1px 0 rgba(255,255,255,0.55); }
+    50%{ box-shadow:0 14px 34px -8px rgba(242,169,59,0.9), 0 0 34px -4px rgba(242,169,59,0.95), inset 0 1px 0 rgba(255,255,255,0.55); } }
+  #screen-menu .btn.primary .label{ font-size:15px; letter-spacing:1px; }
+  #screen-menu .btn.primary .sub{ font-size:14px; }
+  #screen-menu .btn.primary .icon{ width:40px; height:40px; }
+  #screen-menu .btn.primary .icon-img{ image-rendering:auto; filter:drop-shadow(0 3px 4px rgba(0,0,0,0.45)); }
+  #screen-menu .btn.primary .arrow{ font-size:19px; }
+  .menu-row2{ display:flex; gap:9px; }
+  .menu-row2 .btn{ flex:1; padding:11px 13px; min-width:0; }
+  .menu-row2 .btn .icon{ width:38px; height:38px; font-size:26px; }
+  .menu-row2 .btn .icon-img{ image-rendering:auto; filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
+  .menu-row2 .btn .label{ font-size:10.5px; }
+  .menu-row2 .btn .sub{ font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .menu-row2 .daily-dot{ top:8px; right:10px; }
+  #screen-menu .row2{ gap:9px; }
+  #screen-menu .row2 .btn{ align-items:center; text-align:center; padding:10px 4px 9px; gap:5px; }
+  #screen-menu .row2 .btn .icon{ width:46px; height:46px; }
+  #screen-menu .row2 .btn .icon-img{ image-rendering:auto; filter:drop-shadow(0 4px 5px rgba(0,0,0,0.6)); }
+  #screen-menu .row2 .btn .label{ font-size:9.5px; letter-spacing:0.5px; }
+  #screen-menu .footer{ padding:9px 14px 2px; }
+  #screen-menu .version{ font-size:12px; opacity:0.75; }
+  #screen-menu .icon-btn{ width:31px; height:31px; border-radius:10px; font-size:14px;
+    background:rgba(10,6,14,0.55); border:1.5px solid rgba(242,201,120,0.35); backdrop-filter:blur(6px); cursor:pointer; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -3034,16 +3147,25 @@
   <!-- ================= SCREEN: MAIN MENU ================= -->
   <div class="screen active" id="screen-menu">
     <div class="topbar">
-      <div class="currency">
-        <div class="chip currency-chip" data-currency="gold"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="goldAmount">0</span></div>
-        <div class="chip currency-chip" data-currency="crystal"><span class="icon icon-img" style="background-image:url('assets/gem_premium.webp')"></span><span id="crystalAmount">0</span></div>
-        <div class="chip currency-chip" data-currency="ticket"><span class="icon">🎫</span><span class="ticket-amount" id="ticketAmount">10</span></div>
+      <div class="hunter-card" data-goto="screen-hero" role="button" aria-label="Hunter profile">
+        <div class="hunter-avatar"></div>
+        <div class="hunter-meta">
+          <div class="hunter-name" id="menuHunterName">HUNTER</div>
+          <div class="hunter-sub"><b id="menuHunterLevel">LV 1</b> · <span id="menuHunterClass">Hunter</span></div>
+          <div class="hunter-xp"><div class="hunter-xp-fill" id="menuHunterXpFill"></div></div>
+        </div>
       </div>
       <div class="topbar-actions">
         <div class="settings-btn" id="achBtn">🏆</div>
         <div class="settings-btn inbox-btn" id="inboxBtn">✉<span class="inbox-badge" id="inboxBadge"></span></div>
         <div class="settings-btn" id="settingsBtn">⚙</div>
       </div>
+    </div>
+
+    <div class="currency-row">
+      <div class="chip currency-chip" data-currency="gold"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="goldAmount">0</span></div>
+      <div class="chip currency-chip" data-currency="crystal"><span class="icon icon-img" style="background-image:url('assets/gem_premium.webp')"></span><span id="crystalAmount">0</span></div>
+      <div class="chip currency-chip" data-currency="ticket"><span class="icon">🎫</span><span class="ticket-amount" id="ticketAmount">10</span></div>
     </div>
 
     <div class="currency-toast" id="currencyToast">
@@ -3054,16 +3176,9 @@
       </div>
     </div>
 
-    <div class="ribbon-wrap">
-      <div class="ribbon pixel-frame">
-        <span class="dot"></span>
-        BOUNTY: RED FLARECLAW — +50% GOLD
-      </div>
-    </div>
-
     <div class="hero">
       <div class="subtitle-eyebrow">huntsman's log</div>
-      <div class="title">MONSTER<br><span class="accent">HUNT</span></div>
+      <div class="title">MONSTER <span class="accent">HUNT</span></div>
       <div class="tagline">Hunt. Craft. Survive.</div>
       <div class="install-pill" id="installBtn" role="button" aria-label="Install Monster Hunt as an app">📲 INSTALL APP</div>
     </div>
@@ -3072,20 +3187,21 @@
       <div id="embers"></div>
     </div>
 
-    <div class="menu">
-      <div class="btn daily-btn pixel-frame" id="dailyBtn">
-        <span class="nail tl"></span><span class="nail br"></span>
-        <span class="icon">🌅</span>
-        <div>
-          <div class="label">DAILY QUESTS</div>
-          <div class="sub" id="dailyBtnSub">New quests every day</div>
+    <div class="bounty-card" data-goto="screen-quest" role="button" aria-label="Featured bounty">
+      <div class="bounty-art" id="menuBountyArt"></div>
+      <div class="bounty-body">
+        <span class="bounty-tag"><span class="dot"></span><span id="menuBountyTag">FEATURED BOUNTY</span></span>
+        <div class="bounty-name" id="menuBountyName">???</div>
+        <div class="bounty-meta" id="menuBountyMeta">A beast awaits…</div>
+        <div class="bounty-foot">
+          <span class="bounty-bonus" id="menuBountyBonus">🏆 +50% GOLD</span>
+          <span class="bounty-hunt">HUNT ▶</span>
         </div>
-        <span class="daily-dot" id="dailyDot"></span>
-        <span class="arrow">▶</span>
       </div>
+    </div>
 
-      <div class="btn primary pixel-frame" data-goto="screen-quest">
-        <span class="nail tl"></span><span class="nail br"></span>
+    <div class="menu">
+      <div class="btn primary" data-goto="screen-quest">
         <span class="icon icon-img" style="background-image:url('assets/icon_quest.webp')"></span>
         <div>
           <div class="label">START HUNTING</div>
@@ -3094,29 +3210,34 @@
         <span class="arrow">▶</span>
       </div>
 
-      <div class="btn pixel-frame" data-goto="screen-craft">
-        <span class="nail tl"></span><span class="nail br"></span>
-        <span class="icon icon-img" style="background-image:url('assets/icon_armor.webp')"></span>
-        <div>
-          <div class="label">GEAR</div>
-          <div class="sub">Craft & upgrade gear</div>
+      <div class="menu-row2">
+        <div class="btn" data-goto="screen-craft">
+          <span class="icon icon-img" style="background-image:url('assets/icon_armor.webp')"></span>
+          <div>
+            <div class="label">GEAR</div>
+            <div class="sub">Craft &amp; upgrade</div>
+          </div>
         </div>
-        <span class="arrow">▶</span>
+        <div class="btn daily-btn" id="dailyBtn">
+          <span class="icon">🌅</span>
+          <div>
+            <div class="label">DAILY QUESTS</div>
+            <div class="sub" id="dailyBtnSub">New quests every day</div>
+          </div>
+          <span class="daily-dot" id="dailyDot"></span>
+        </div>
       </div>
 
       <div class="row2">
-        <div class="btn pixel-frame" data-goto="screen-bestiary">
-          <span class="nail tl"></span><span class="nail br"></span>
+        <div class="btn" data-goto="screen-bestiary">
           <span class="icon icon-img" style="background-image:url('assets/menu_codex.webp')"></span>
           <div class="label">CODEX</div>
         </div>
-        <div class="btn pixel-frame" data-goto="screen-inventory">
-          <span class="nail tl"></span><span class="nail br"></span>
+        <div class="btn" data-goto="screen-inventory">
           <span class="icon icon-img" style="background-image:url('assets/menu_inventory.webp')"></span>
           <div class="label">INVENTORY</div>
         </div>
-        <div class="btn pixel-frame" data-goto="screen-shop">
-          <span class="nail tl"></span><span class="nail br"></span>
+        <div class="btn" data-goto="screen-shop">
           <span class="icon icon-img" style="background-image:url('assets/menu_shop.webp')"></span>
           <div class="label">SHOP</div>
         </div>
@@ -4014,6 +4135,7 @@
     if(bottomNavEl) bottomNavEl.style.display = FULLSCREEN_IDS.indexOf(id) === -1 ? '' : 'none';
     // re-render so qty/loot changes picked up elsewhere (loot pickup, potion
     // use, etc) are reflected immediately, including the slot count chip
+    if(id === 'screen-menu' && typeof updateMenuProfile === 'function') updateMenuProfile();
     if(id === 'screen-inventory') renderInventory(currentCategory);
     if(id === 'screen-craft') renderCraftList();
     if(id === 'screen-quest' && typeof renderModBanner === 'function') renderModBanner();
@@ -9211,19 +9333,53 @@
 
   // updates the main-menu ribbon + "Tier X — ... " line to match whichever
   // tier's bounty is currently featured on the Quest Board.
+  // hunter profile card on the main menu: chosen hero portrait (CSS var),
+  // character name, level and XP progress toward the next level
+  function updateMenuProfile(){
+    const nameEl = document.getElementById('menuHunterName');
+    if(!nameEl) return;
+    nameEl.textContent = heroDisplayName().toUpperCase();
+    document.getElementById('menuHunterLevel').textContent = 'LV ' + heroLevel;
+    document.getElementById('menuHunterClass').textContent = titleCase(heroDef().className);
+    const fill = document.getElementById('menuHunterXpFill');
+    if(fill){
+      const atMax = heroLevel >= MAX_HERO_LEVEL;
+      fill.style.width = (atMax ? 100 : Math.min(100, Math.round(heroXp / xpToNext(heroLevel) * 100))) + '%';
+    }
+  }
+
   function updateMenuEvent(tier){
     const data = QUEST_TIERS[tier];
     if(!data) return;
     const fMonster = data.featured.monster ? MONSTERS[data.featured.monster] : null;
     const fName = fMonster ? fMonster.name : (data.featured.name || '???');
 
-    // the ribbon always shows today's one bounty, whichever tier tab is open
+    // the featured bounty card always shows today's one bounty,
+    // whichever tier tab is open (falls back to the tier target)
     const bKey = getBountyKey();
     const bMonster = bKey ? MONSTERS[bKey] : null;
-    const ribbon = document.querySelector('#screen-menu .ribbon');
-    if(ribbon) ribbon.innerHTML = '<span class="dot"></span>' + (bMonster
-      ? ('BOUNTY: ' + bMonster.name + ' (' + bMonster.tier + ') — +' + BOUNTY_GOLD_BONUS_PCT + '% GOLD')
-      : (fName + ' AWAITS'));
+    const cardMonster = bMonster || fMonster;
+    const artEl = document.getElementById('menuBountyArt');
+    if(artEl){
+      const art = cardMonster ? (cardMonster.icon || (cardMonster.anims && cardMonster.anims.idle && cardMonster.anims.idle.url)) : null;
+      artEl.style.backgroundImage = art ? ("url('" + art + "')") : '';
+    }
+    const tagEl2 = document.getElementById('menuBountyTag');
+    if(tagEl2) tagEl2.textContent = bMonster ? 'FEATURED BOUNTY' : 'QUEST TARGET';
+    const nameEl = document.getElementById('menuBountyName');
+    if(nameEl) nameEl.textContent = cardMonster ? cardMonster.name : fName;
+    const metaEl = document.getElementById('menuBountyMeta');
+    if(metaEl){
+      const elem = cardMonster ? ELEM_INFO[cardMonster.element] : null;
+      metaEl.innerHTML = cardMonster
+        ? ('Tier <b>' + cardMonster.tier + '</b>' + (elem ? ' · ' + elem.emoji + ' ' + elem.label : ''))
+        : 'A beast awaits…';
+    }
+    const bonusEl2 = document.getElementById('menuBountyBonus');
+    if(bonusEl2) bonusEl2.textContent = bMonster
+      ? ('🏆 +' + BOUNTY_GOLD_BONUS_PCT + '% GOLD · +' + BOUNTY_XP_BONUS_PCT + '% XP')
+      : '★ Next target';
+    updateMenuProfile();
 
     // the hunt button's sub-text describes the target of the tier being viewed
     const featuredIsBounty = !!fMonster && data.featured.monster === bKey;
