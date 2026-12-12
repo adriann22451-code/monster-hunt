@@ -4281,18 +4281,6 @@
 <link rel="preload" as="image" href="assets/gacha_banner_weapon.webp">
 <link rel="preload" as="image" href="assets/world_map.webp">
 <link rel="preload" as="image" href="assets/tower_art.webp">
-<link rel="preload" as="image" href="assets/weapon_gacha_dragonfang.webp">
-<link rel="preload" as="image" href="assets/weapon_gacha_tidebow.webp">
-<link rel="preload" as="image" href="assets/weapon_gacha_stormtwin.webp">
-<link rel="preload" as="image" href="assets/weapon_gacha_voidreaper.webp">
-<link rel="preload" as="image" href="assets/weapon_gacha_sunblade.webp">
-<link rel="preload" as="image" href="assets/weapon_gacha_terraaxe.webp">
-<link rel="preload" as="image" href="assets/weapon_gacha_nightfang.webp">
-<link rel="preload" as="image" href="assets/weapon_gacha_dawnbow.webp">
-<link rel="preload" as="image" href="assets/weapon_gacha_infernotwin.webp">
-<link rel="preload" as="image" href="assets/weapon_gacha_stormaxe.webp">
-<link rel="preload" as="image" href="assets/weapon_gacha_tideguard.webp">
-<link rel="preload" as="image" href="assets/weapon_gacha_mountainaxe.webp">
 <link rel="preload" as="image" href="assets/top_gold.webp">
 <link rel="preload" as="image" href="assets/top_crystal.webp">
 <link rel="preload" as="image" href="assets/top_ticket.webp">
@@ -4321,55 +4309,99 @@
   <script>
   window.addEventListener('DOMContentLoaded', function(){
     var ASSETS = [
-      "assets/loading_art.webp","assets/world_map.webp","assets/tower_art.webp",
-      "assets/accessory_hunters_ring.webp","assets/accessory_lucky_charm.webp","assets/accessory_void_amulet.webp",
-      "assets/accessory_fire_common.webp","assets/accessory_fire_uncommon.webp","assets/accessory_fire_rare.webp",
-      "assets/accessory_fire_epic.webp","assets/accessory_fire_legendary.webp",
-      "assets/accessory_water_common.webp","assets/accessory_water_uncommon.webp","assets/accessory_water_rare.webp",
-      "assets/accessory_water_epic.webp","assets/accessory_water_legendary.webp",
-      "assets/accessory_wind_common.webp","assets/accessory_wind_uncommon.webp","assets/accessory_wind_rare.webp",
-      "assets/accessory_wind_epic.webp","assets/accessory_wind_legendary.webp",
-      "assets/accessory_earth_common.webp","assets/accessory_earth_uncommon.webp","assets/accessory_earth_rare.webp",
-      "assets/accessory_earth_epic.webp","assets/accessory_earth_legendary.webp",
-      "assets/aquafin.webp","assets/mudwisp.webp","assets/lumenmoth.webp","assets/thornmaw.webp","assets/seraph.webp","assets/voidfang.webp","assets/armor_dark_common.webp","assets/armor_dark_epic.webp","assets/armor_dark_legendary.webp",
-      "assets/armor_dark_rare.webp","assets/armor_dark_uncommon.webp","assets/armor_earth_common.webp","assets/armor_earth_epic.webp",
-      "assets/armor_earth_legendary.webp","assets/armor_earth_rare.webp","assets/armor_earth_uncommon.webp","assets/armor_fire_common.webp",
-      "assets/armor_fire_epic.webp","assets/armor_fire_legendary.webp","assets/armor_fire_rare.webp","assets/armor_fire_uncommon.webp",
-      "assets/armor_leather.webp","assets/armor_light_common.webp","assets/armor_light_epic.webp","assets/armor_light_legendary.webp",
-      "assets/armor_light_rare.webp","assets/armor_light_uncommon.webp","assets/armor_water_common.webp","assets/armor_water_epic.webp",
-      "assets/armor_water_legendary.webp","assets/armor_water_rare.webp","assets/armor_water_uncommon.webp","assets/armor_wind_common.webp",
-      "assets/armor_wind_epic.webp","assets/armor_wind_legendary.webp","assets/armor_wind_rare.webp","assets/armor_wind_uncommon.webp",
-      "assets/flareclaw.webp","assets/emberfang.webp","assets/sparkmite.webp","assets/gravemole.webp","assets/ripfin.webp","assets/duskhowl.webp",
-      "assets/arena4_fire.webp","assets/arena4_water.webp","assets/arena4_wind.webp","assets/arena4_earth.webp","assets/tileset_earth.webp","assets/tileset_pixel_earth.webp","assets/ashviper.webp","assets/ashviper_real_idle_sheet.webp","assets/ashviper_real_attack_sheet.webp","assets/ashviper_real_hit_sheet.webp","assets/ashviper_real_defeat_sheet.webp","assets/coralhulk.webp","assets/coralhulk_real_idle_sheet.webp","assets/coralhulk_real_attack_sheet.webp","assets/coralhulk_real_hit_sheet.webp","assets/coralhulk_real_defeat_sheet.webp","assets/zephyrbat.webp","assets/zephyrbat_real_idle_sheet.webp","assets/zephyrbat_real_attack_sheet.webp","assets/zephyrbat_real_hit_sheet.webp","assets/zephyrbat_real_defeat_sheet.webp","assets/graveknight.webp","assets/graveknight_real_idle_sheet.webp","assets/graveknight_real_attack_sheet.webp","assets/graveknight_real_hit_sheet.webp","assets/graveknight_real_defeat_sheet.webp","assets/dawnstag.webp","assets/dawnstag_real_idle_sheet.webp","assets/dawnstag_real_attack_sheet.webp","assets/dawnstag_real_hit_sheet.webp","assets/dawnstag_real_defeat_sheet.webp","assets/material_ashviper_scale.webp","assets/material_magma_fang.webp","assets/material_coral_shell_fragment.webp","assets/material_anemone_core.webp","assets/material_zephyr_wing_membrane.webp","assets/material_storm_down_feather.webp","assets/material_graveknight_plate_shard.webp","assets/material_cursed_soul_gem.webp","assets/material_dawnstag_antler_branch.webp","assets/material_golden_dawn_leaf.webp","assets/weapon_magma_fang_dagger.webp","assets/armor_coral_plate.webp","assets/accessory_zephyr_cloak.webp","assets/weapon_cursed_graveblade.webp","assets/accessory_dawn_antler_charm.webp","assets/tileset_pixel_light.webp","assets/tileset_pixel_dark.webp","assets/tileset_pixel_wind.webp","assets/tileset_pixel_water.webp","assets/tileset_pixel_fire.webp","assets/arena4_dark.webp","assets/arena4_light.webp","assets/arena5_earth.webp","assets/arena5_fire.webp","assets/arena5_water.webp","assets/arena5_wind.webp","assets/arena5_dark.webp","assets/arena5_light.webp",
-      "assets/fx_pfire.webp","assets/fx_explode.webp","assets/fx_charged.webp","assets/fx_vortex.webp","assets/fx_hit_wind.webp","assets/fx_wheel_wind.webp",
-      "assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp","assets/fx_worm_dark.webp","assets/fx_wheel.webp",
-      "assets/fx_explode2_light.webp","assets/fx_hit.webp","assets/fx_dfire.webp",
-      "assets/hero_walk_sheet.webp","assets/gem_premium.webp","assets/gold_coin.webp","assets/grubling.webp","assets/grubling_idle.webp","assets/grubling_attack.webp","assets/grubling_hit.webp","assets/grubling_defeat.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_idle_sheet.webp","assets/hero_attack_sheet.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/hero_real_idle_sheet.webp","assets/hero_real_walk_sheet.webp","assets/hero_real_attack_sheet.webp","assets/hero_real_hit_sheet.webp","assets/hero_real_defeat_sheet.webp","assets/hero_real_victory_sheet.webp","assets/hero2_hunter_portrait.webp","assets/hero2_hunter_face.webp","assets/hero2_hunter_idle_sheet.webp","assets/hero2_hunter_walk_sheet.webp","assets/hero2_hunter_attack_sheet.webp","assets/hero2_hunter_hit_sheet.webp","assets/hero2_hunter_defeat_sheet.webp","assets/hero2_hunter_victory_sheet.webp","assets/hero2_huntress_portrait.webp","assets/hero2_huntress_face.webp","assets/hero2_huntress_idle_sheet.webp","assets/hero2_huntress_walk_sheet.webp","assets/hero2_huntress_attack_sheet.webp","assets/hero2_huntress_hit_sheet.webp","assets/hero2_huntress_defeat_sheet.webp","assets/hero2_huntress_victory_sheet.webp","assets/hero2_barbarian_portrait.webp","assets/hero2_barbarian_face.webp","assets/hero2_barbarian_idle_sheet.webp","assets/hero2_barbarian_walk_sheet.webp","assets/hero2_barbarian_attack_sheet.webp","assets/hero2_barbarian_hit_sheet.webp","assets/hero2_barbarian_defeat_sheet.webp","assets/hero2_barbarian_victory_sheet.webp","assets/emberfang_real_idle_sheet.webp","assets/emberfang_real_attack_sheet.webp","assets/emberfang_real_hit_sheet.webp","assets/emberfang_real_defeat_sheet.webp","assets/grubling_real_idle_sheet.webp","assets/grubling_real_attack_sheet.webp","assets/grubling_real_hit_sheet.webp","assets/grubling_real_defeat_sheet.webp","assets/mudwisp_real_idle_sheet.webp","assets/mudwisp_real_attack_sheet.webp","assets/mudwisp_real_hit_sheet.webp","assets/mudwisp_real_defeat_sheet.webp","assets/lumenmoth_real_idle_sheet.webp","assets/lumenmoth_real_attack_sheet.webp","assets/lumenmoth_real_hit_sheet.webp","assets/lumenmoth_real_defeat_sheet.webp","assets/thornmaw_real_idle_sheet.webp","assets/thornmaw_real_attack_sheet.webp","assets/thornmaw_real_hit_sheet.webp","assets/thornmaw_real_defeat_sheet.webp","assets/seraph_real_idle_sheet.webp","assets/seraph_real_attack_sheet.webp","assets/seraph_real_hit_sheet.webp","assets/seraph_real_defeat_sheet.webp","assets/voidfang_real_idle_sheet.webp","assets/voidfang_real_attack_sheet.webp","assets/voidfang_real_hit_sheet.webp","assets/voidfang_real_defeat_sheet.webp","assets/sparkmite_real_idle_sheet.webp","assets/sparkmite_real_attack_sheet.webp","assets/sparkmite_real_hit_sheet.webp","assets/sparkmite_real_defeat_sheet.webp","assets/gravemole_real_idle_sheet.webp","assets/gravemole_real_attack_sheet.webp","assets/gravemole_real_hit_sheet.webp","assets/gravemole_real_defeat_sheet.webp","assets/ripfin_real_idle_sheet.webp","assets/ripfin_real_attack_sheet.webp","assets/ripfin_real_hit_sheet.webp","assets/ripfin_real_defeat_sheet.webp","assets/duskhowl_real_idle_sheet.webp","assets/duskhowl_real_attack_sheet.webp","assets/duskhowl_real_hit_sheet.webp","assets/duskhowl_real_defeat_sheet.webp","assets/flareclaw_real_idle_sheet.webp","assets/flareclaw_real_attack_sheet.webp","assets/flareclaw_real_hit_sheet.webp","assets/flareclaw_real_defeat_sheet.webp","assets/rockhide_real_idle_sheet.webp","assets/rockhide_real_attack_sheet.webp","assets/rockhide_real_hit_sheet.webp","assets/rockhide_real_defeat_sheet.webp","assets/stormwing_real_idle_sheet.webp","assets/stormwing_real_attack_sheet.webp","assets/stormwing_real_hit_sheet.webp","assets/stormwing_real_defeat_sheet.webp","assets/brinefang_real_idle_sheet.webp","assets/brinefang_real_attack_sheet.webp","assets/brinefang_real_hit_sheet.webp","assets/brinefang_real_defeat_sheet.webp","assets/skyrender_real_idle_sheet.webp","assets/skyrender_real_attack_sheet.webp","assets/skyrender_real_hit_sheet.webp","assets/skyrender_real_defeat_sheet.webp","assets/aquafin_real_idle_sheet.webp","assets/aquafin_real_attack_sheet.webp","assets/aquafin_real_hit_sheet.webp","assets/aquafin_real_defeat_sheet.webp","assets/galehorn_real_idle_sheet.webp","assets/galehorn_real_attack_sheet.webp","assets/galehorn_real_hit_sheet.webp","assets/galehorn_real_defeat_sheet.webp","assets/deepmaw_real_idle_sheet.webp","assets/deepmaw_real_attack_sheet.webp","assets/deepmaw_real_hit_sheet.webp","assets/deepmaw_real_defeat_sheet.webp","assets/titanback_real_idle_sheet.webp","assets/titanback_real_attack_sheet.webp","assets/titanback_real_hit_sheet.webp","assets/titanback_real_defeat_sheet.webp","assets/icon_armor.webp",
-      "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/cinderpup.webp","assets/cinderpup_real_idle_sheet.webp","assets/cinderpup_real_attack_sheet.webp","assets/cinderpup_real_hit_sheet.webp","assets/cinderpup_real_defeat_sheet.webp","assets/puddlehop.webp","assets/puddlehop_real_idle_sheet.webp","assets/puddlehop_real_attack_sheet.webp","assets/puddlehop_real_hit_sheet.webp","assets/puddlehop_real_defeat_sheet.webp","assets/glimkit.webp","assets/glimkit_real_idle_sheet.webp","assets/glimkit_real_attack_sheet.webp","assets/glimkit_real_hit_sheet.webp","assets/glimkit_real_defeat_sheet.webp","assets/gloomrat.webp","assets/gloomrat_real_idle_sheet.webp","assets/gloomrat_real_attack_sheet.webp","assets/gloomrat_real_hit_sheet.webp","assets/gloomrat_real_defeat_sheet.webp","assets/reedserpent.webp","assets/reedserpent_real_idle_sheet.webp","assets/reedserpent_real_attack_sheet.webp","assets/reedserpent_real_hit_sheet.webp","assets/reedserpent_real_defeat_sheet.webp","assets/briarboar.webp","assets/briarboar_real_idle_sheet.webp","assets/briarboar_real_attack_sheet.webp","assets/briarboar_real_hit_sheet.webp","assets/briarboar_real_defeat_sheet.webp","assets/material_junk_cracked_fang.webp","assets/material_junk_torn_hide.webp","assets/material_junk_dull_scale.webp","assets/material_junk_broken_claw.webp","assets/menu_codex.webp","assets/menu_inventory.webp","assets/menu_shop.webp","assets/menu_pet.webp","assets/egg_fire.webp","assets/egg_water.webp","assets/egg_wind.webp","assets/egg_earth.webp","assets/egg_dark.webp","assets/egg_light.webp","assets/menu_daily.webp","assets/shopkeeper.webp","assets/shop_bg.webp","assets/nav_camp.webp","assets/nav_hunt.webp","assets/nav_items.webp","assets/nav_craft.webp","assets/nav_hero.webp","assets/material_aquafin_membrane.webp",
-      "assets/material_aquafin_scale.webp","assets/material_beast_hide.webp","assets/material_claw.webp","assets/material_ember_core.webp",
-      "assets/material_grubling_shell.webp","assets/material_monster_bone.webp","assets/material_rockhide_core.webp",
-      "assets/material_rockhide_plating.webp","assets/material_scale.webp","assets/material_singularity_shard.webp",
-      "assets/material_stormwing_crystal.webp","assets/material_stormwing_feather.webp","assets/potion_antidote.webp",
-      "assets/potion_elemental_resist.webp","assets/potion_health.webp","assets/potion_health_greater.webp","assets/potion_phoenix.webp",
-      "assets/potion_stamina.webp","assets/quest_board.webp","assets/rockhide.webp","assets/stormwing.webp",
-      "assets/galehorn.webp","assets/deepmaw.webp","assets/skyrender.webp",
-      "assets/titanback.webp","assets/material_titanback_shard.webp","assets/material_quake_geode.webp","assets/material_worldroot_seed.webp",
-      "assets/brinefang.webp","assets/material_brinefang_tooth.webp","assets/material_brinefang_scale.webp","assets/material_brinefang_spine.webp",
-      "assets/material_galehorn_horn.webp","assets/material_tempest_fleece.webp","assets/material_cyclone_heart.webp",
-      "assets/material_deepmaw_plate.webp","assets/material_abyssal_pearl.webp","assets/material_tidal_core.webp",
-      "assets/material_skyrender_scale.webp","assets/material_thunderglass_shard.webp","assets/material_eye_of_the_storm.webp",
-      "assets/talisman_dark.webp","assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
-      "assets/talisman_wind.webp",
-      
-      "assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/pet_magma_idle_sheet.webp","assets/pet_magma_attack_sheet.webp","assets/pet_frost_idle_sheet.webp","assets/pet_frost_attack_sheet.webp","assets/pet_volt_idle_sheet.webp","assets/pet_volt_attack_sheet.webp","assets/pet_moon_idle_sheet.webp","assets/pet_moon_attack_sheet.webp","assets/pet_crystal_idle_sheet.webp","assets/pet_crystal_attack_sheet.webp","assets/pet_drake_idle_sheet.webp","assets/pet_drake_attack_sheet.webp","assets/icon_ult.webp","assets/ult_frame1.webp","assets/ult_frame2.webp","assets/ult_frame3.webp","assets/ult_frame4.webp","assets/ult_fire_frame1.webp","assets/ult_fire_frame2.webp","assets/ult_fire_frame3.webp","assets/ult_fire_frame4.webp","assets/ult_water_frame1.webp","assets/ult_water_frame2.webp","assets/ult_water_frame3.webp","assets/ult_water_frame4.webp","assets/ult_wind_frame1.webp","assets/ult_wind_frame2.webp","assets/ult_wind_frame3.webp","assets/ult_wind_frame4.webp","assets/ult_earth_frame1.webp","assets/ult_earth_frame2.webp","assets/ult_earth_frame3.webp","assets/ult_earth_frame4.webp","assets/ult_dark_frame1.webp","assets/ult_dark_frame2.webp","assets/ult_dark_frame3.webp","assets/ult_dark_frame4.webp","assets/ult_light_frame1.webp","assets/ult_light_frame2.webp","assets/ult_light_frame3.webp","assets/ult_light_frame4.webp","assets/ult_frame5.webp","assets/ult_frame6.webp","assets/ult_frame7.webp","assets/ult_frame8.webp","assets/ult_fire_frame5.webp","assets/ult_fire_frame6.webp","assets/ult_fire_frame7.webp","assets/ult_fire_frame8.webp","assets/ult_water_frame5.webp","assets/ult_water_frame6.webp","assets/ult_water_frame7.webp","assets/ult_water_frame8.webp","assets/ult_wind_frame5.webp","assets/ult_wind_frame6.webp","assets/ult_wind_frame7.webp","assets/ult_wind_frame8.webp","assets/ult_earth_frame5.webp","assets/ult_earth_frame6.webp","assets/ult_earth_frame7.webp","assets/ult_earth_frame8.webp","assets/ult_dark_frame5.webp","assets/ult_dark_frame6.webp","assets/ult_dark_frame7.webp","assets/ult_dark_frame8.webp","assets/ult_light_frame5.webp","assets/ult_light_frame6.webp","assets/ult_light_frame7.webp","assets/ult_light_frame8.webp","assets/ult_hero_hunter.webp","assets/ult_hero_huntress.webp","assets/ult_hero_barbarian.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp","assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp","assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp","assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp","assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
-      "assets/weapon_dark_legendary.webp","assets/weapon_dark_rare.webp","assets/weapon_dark_uncommon.webp","assets/weapon_earth_common.webp",
-      "assets/weapon_earth_epic.webp","assets/weapon_earth_legendary.webp","assets/weapon_earth_rare.webp","assets/weapon_earth_uncommon.webp",
-      "assets/weapon_fire_common.webp","assets/weapon_fire_epic.webp","assets/weapon_fire_legendary.webp","assets/weapon_fire_rare.webp",
-      "assets/weapon_fire_uncommon.webp","assets/weapon_light_common.webp","assets/weapon_light_epic.webp","assets/weapon_light_legendary.webp",
-      "assets/weapon_light_rare.webp","assets/weapon_light_uncommon.webp","assets/weapon_mystery.webp","assets/weapon_water_common.webp",
-      "assets/weapon_water_epic.webp","assets/weapon_water_legendary.webp","assets/weapon_water_rare.webp","assets/weapon_water_uncommon.webp",
-      "assets/weapon_wind_common.webp","assets/weapon_wind_epic.webp","assets/weapon_wind_legendary.webp","assets/weapon_wind_rare.webp",
-      "assets/weapon_wind_uncommon.webp","assets/weapon_fire_legendary_dagger.webp","assets/weapon_water_legendary_dagger.webp","assets/weapon_wind_legendary_dagger.webp","assets/weapon_earth_legendary_dagger.webp","assets/weapon_dark_legendary_dagger.webp","assets/weapon_light_legendary_dagger.webp","assets/weapon_fire_legendary_shield.webp","assets/weapon_water_legendary_shield.webp","assets/weapon_wind_legendary_shield.webp","assets/weapon_earth_legendary_shield.webp","assets/weapon_dark_legendary_shield.webp","assets/weapon_light_legendary_shield.webp","assets/weapon_fire_legendary_bow.webp","assets/weapon_water_legendary_bow.webp","assets/weapon_wind_legendary_bow.webp","assets/weapon_earth_legendary_bow.webp","assets/weapon_dark_legendary_bow.webp","assets/weapon_light_legendary_bow.webp","assets/weapon_fire_legendary_twin.webp","assets/weapon_water_legendary_twin.webp","assets/weapon_wind_legendary_twin.webp","assets/weapon_earth_legendary_twin.webp","assets/weapon_dark_legendary_twin.webp","assets/weapon_light_legendary_twin.webp","assets/weapon_fire_legendary_greataxe.webp","assets/weapon_water_legendary_greataxe.webp","assets/weapon_wind_legendary_greataxe.webp","assets/weapon_earth_legendary_greataxe.webp","assets/weapon_dark_legendary_greataxe.webp","assets/weapon_light_legendary_greataxe.webp"
+      "assets/loading_art.webp","assets/world_map.webp","assets/tower_art.webp","assets/aquafin.webp",
+      "assets/mudwisp.webp","assets/lumenmoth.webp","assets/thornmaw.webp","assets/seraph.webp",
+      "assets/voidfang.webp","assets/flareclaw.webp","assets/emberfang.webp","assets/sparkmite.webp",
+      "assets/gravemole.webp","assets/ripfin.webp","assets/duskhowl.webp","assets/arena4_fire.webp",
+      "assets/arena4_water.webp","assets/arena4_wind.webp","assets/arena4_earth.webp","assets/tileset_earth.webp",
+      "assets/tileset_pixel_earth.webp","assets/ashviper.webp","assets/ashviper_real_idle_sheet.webp","assets/ashviper_real_attack_sheet.webp",
+      "assets/ashviper_real_hit_sheet.webp","assets/ashviper_real_defeat_sheet.webp","assets/coralhulk.webp","assets/coralhulk_real_idle_sheet.webp",
+      "assets/coralhulk_real_attack_sheet.webp","assets/coralhulk_real_hit_sheet.webp","assets/coralhulk_real_defeat_sheet.webp","assets/zephyrbat.webp",
+      "assets/zephyrbat_real_idle_sheet.webp","assets/zephyrbat_real_attack_sheet.webp","assets/zephyrbat_real_hit_sheet.webp","assets/zephyrbat_real_defeat_sheet.webp",
+      "assets/graveknight.webp","assets/graveknight_real_idle_sheet.webp","assets/graveknight_real_attack_sheet.webp","assets/graveknight_real_hit_sheet.webp",
+      "assets/graveknight_real_defeat_sheet.webp","assets/dawnstag.webp","assets/dawnstag_real_idle_sheet.webp","assets/dawnstag_real_attack_sheet.webp",
+      "assets/dawnstag_real_hit_sheet.webp","assets/dawnstag_real_defeat_sheet.webp","assets/tileset_pixel_light.webp","assets/tileset_pixel_dark.webp",
+      "assets/tileset_pixel_wind.webp","assets/tileset_pixel_water.webp","assets/tileset_pixel_fire.webp","assets/arena4_dark.webp",
+      "assets/arena4_light.webp","assets/arena5_earth.webp","assets/arena5_fire.webp","assets/arena5_water.webp",
+      "assets/arena5_wind.webp","assets/arena5_dark.webp","assets/arena5_light.webp","assets/fx_pfire.webp",
+      "assets/fx_explode.webp","assets/fx_charged.webp","assets/fx_vortex.webp","assets/fx_hit_wind.webp",
+      "assets/fx_wheel_wind.webp","assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp",
+      "assets/fx_worm_dark.webp","assets/fx_wheel.webp","assets/fx_explode2_light.webp","assets/fx_hit.webp",
+      "assets/fx_dfire.webp","assets/hero_walk_sheet.webp","assets/gem_premium.webp","assets/gold_coin.webp",
+      "assets/grubling.webp","assets/grubling_idle.webp","assets/grubling_attack.webp","assets/grubling_hit.webp",
+      "assets/grubling_defeat.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_idle_sheet.webp",
+      "assets/hero_attack_sheet.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/hero_real_idle_sheet.webp",
+      "assets/hero_real_walk_sheet.webp","assets/hero_real_attack_sheet.webp","assets/hero_real_hit_sheet.webp","assets/hero_real_defeat_sheet.webp",
+      "assets/hero_real_victory_sheet.webp","assets/hero2_hunter_portrait.webp","assets/hero2_hunter_face.webp","assets/hero2_hunter_idle_sheet.webp",
+      "assets/hero2_hunter_walk_sheet.webp","assets/hero2_hunter_attack_sheet.webp","assets/hero2_hunter_hit_sheet.webp","assets/hero2_hunter_defeat_sheet.webp",
+      "assets/hero2_hunter_victory_sheet.webp","assets/hero2_huntress_portrait.webp","assets/hero2_huntress_face.webp","assets/hero2_huntress_idle_sheet.webp",
+      "assets/hero2_huntress_walk_sheet.webp","assets/hero2_huntress_attack_sheet.webp","assets/hero2_huntress_hit_sheet.webp","assets/hero2_huntress_defeat_sheet.webp",
+      "assets/hero2_huntress_victory_sheet.webp","assets/hero2_barbarian_portrait.webp","assets/hero2_barbarian_face.webp","assets/hero2_barbarian_idle_sheet.webp",
+      "assets/hero2_barbarian_walk_sheet.webp","assets/hero2_barbarian_attack_sheet.webp","assets/hero2_barbarian_hit_sheet.webp","assets/hero2_barbarian_defeat_sheet.webp",
+      "assets/hero2_barbarian_victory_sheet.webp","assets/emberfang_real_idle_sheet.webp","assets/emberfang_real_attack_sheet.webp","assets/emberfang_real_hit_sheet.webp",
+      "assets/emberfang_real_defeat_sheet.webp","assets/grubling_real_idle_sheet.webp","assets/grubling_real_attack_sheet.webp","assets/grubling_real_hit_sheet.webp",
+      "assets/grubling_real_defeat_sheet.webp","assets/mudwisp_real_idle_sheet.webp","assets/mudwisp_real_attack_sheet.webp","assets/mudwisp_real_hit_sheet.webp",
+      "assets/mudwisp_real_defeat_sheet.webp","assets/lumenmoth_real_idle_sheet.webp","assets/lumenmoth_real_attack_sheet.webp","assets/lumenmoth_real_hit_sheet.webp",
+      "assets/lumenmoth_real_defeat_sheet.webp","assets/thornmaw_real_idle_sheet.webp","assets/thornmaw_real_attack_sheet.webp","assets/thornmaw_real_hit_sheet.webp",
+      "assets/thornmaw_real_defeat_sheet.webp","assets/seraph_real_idle_sheet.webp","assets/seraph_real_attack_sheet.webp","assets/seraph_real_hit_sheet.webp",
+      "assets/seraph_real_defeat_sheet.webp","assets/voidfang_real_idle_sheet.webp","assets/voidfang_real_attack_sheet.webp","assets/voidfang_real_hit_sheet.webp",
+      "assets/voidfang_real_defeat_sheet.webp","assets/sparkmite_real_idle_sheet.webp","assets/sparkmite_real_attack_sheet.webp","assets/sparkmite_real_hit_sheet.webp",
+      "assets/sparkmite_real_defeat_sheet.webp","assets/gravemole_real_idle_sheet.webp","assets/gravemole_real_attack_sheet.webp","assets/gravemole_real_hit_sheet.webp",
+      "assets/gravemole_real_defeat_sheet.webp","assets/ripfin_real_idle_sheet.webp","assets/ripfin_real_attack_sheet.webp","assets/ripfin_real_hit_sheet.webp",
+      "assets/ripfin_real_defeat_sheet.webp","assets/duskhowl_real_idle_sheet.webp","assets/duskhowl_real_attack_sheet.webp","assets/duskhowl_real_hit_sheet.webp",
+      "assets/duskhowl_real_defeat_sheet.webp","assets/flareclaw_real_idle_sheet.webp","assets/flareclaw_real_attack_sheet.webp","assets/flareclaw_real_hit_sheet.webp",
+      "assets/flareclaw_real_defeat_sheet.webp","assets/rockhide_real_idle_sheet.webp","assets/rockhide_real_attack_sheet.webp","assets/rockhide_real_hit_sheet.webp",
+      "assets/rockhide_real_defeat_sheet.webp","assets/stormwing_real_idle_sheet.webp","assets/stormwing_real_attack_sheet.webp","assets/stormwing_real_hit_sheet.webp",
+      "assets/stormwing_real_defeat_sheet.webp","assets/brinefang_real_idle_sheet.webp","assets/brinefang_real_attack_sheet.webp","assets/brinefang_real_hit_sheet.webp",
+      "assets/brinefang_real_defeat_sheet.webp","assets/skyrender_real_idle_sheet.webp","assets/skyrender_real_attack_sheet.webp","assets/skyrender_real_hit_sheet.webp",
+      "assets/skyrender_real_defeat_sheet.webp","assets/aquafin_real_idle_sheet.webp","assets/aquafin_real_attack_sheet.webp","assets/aquafin_real_hit_sheet.webp",
+      "assets/aquafin_real_defeat_sheet.webp","assets/galehorn_real_idle_sheet.webp","assets/galehorn_real_attack_sheet.webp","assets/galehorn_real_hit_sheet.webp",
+      "assets/galehorn_real_defeat_sheet.webp","assets/deepmaw_real_idle_sheet.webp","assets/deepmaw_real_attack_sheet.webp","assets/deepmaw_real_hit_sheet.webp",
+      "assets/deepmaw_real_defeat_sheet.webp","assets/titanback_real_idle_sheet.webp","assets/titanback_real_attack_sheet.webp","assets/titanback_real_hit_sheet.webp",
+      "assets/titanback_real_defeat_sheet.webp","assets/icon_armor.webp","assets/icon_bestiary.webp","assets/icon_inventory.webp",
+      "assets/icon_quest.webp","assets/cinderpup.webp","assets/cinderpup_real_idle_sheet.webp","assets/cinderpup_real_attack_sheet.webp",
+      "assets/cinderpup_real_hit_sheet.webp","assets/cinderpup_real_defeat_sheet.webp","assets/puddlehop.webp","assets/puddlehop_real_idle_sheet.webp",
+      "assets/puddlehop_real_attack_sheet.webp","assets/puddlehop_real_hit_sheet.webp","assets/puddlehop_real_defeat_sheet.webp","assets/glimkit.webp",
+      "assets/glimkit_real_idle_sheet.webp","assets/glimkit_real_attack_sheet.webp","assets/glimkit_real_hit_sheet.webp","assets/glimkit_real_defeat_sheet.webp",
+      "assets/gloomrat.webp","assets/gloomrat_real_idle_sheet.webp","assets/gloomrat_real_attack_sheet.webp","assets/gloomrat_real_hit_sheet.webp",
+      "assets/gloomrat_real_defeat_sheet.webp","assets/reedserpent.webp","assets/reedserpent_real_idle_sheet.webp","assets/reedserpent_real_attack_sheet.webp",
+      "assets/reedserpent_real_hit_sheet.webp","assets/reedserpent_real_defeat_sheet.webp","assets/briarboar.webp","assets/briarboar_real_idle_sheet.webp",
+      "assets/briarboar_real_attack_sheet.webp","assets/briarboar_real_hit_sheet.webp","assets/briarboar_real_defeat_sheet.webp","assets/menu_codex.webp",
+      "assets/menu_inventory.webp","assets/menu_shop.webp","assets/menu_pet.webp","assets/egg_fire.webp",
+      "assets/egg_water.webp","assets/egg_wind.webp","assets/egg_earth.webp","assets/egg_dark.webp",
+      "assets/egg_light.webp","assets/menu_daily.webp","assets/shopkeeper.webp","assets/shop_bg.webp",
+      "assets/nav_camp.webp","assets/nav_hunt.webp","assets/nav_items.webp","assets/nav_craft.webp",
+      "assets/nav_hero.webp","assets/potion_antidote.webp","assets/potion_elemental_resist.webp","assets/potion_health.webp",
+      "assets/potion_health_greater.webp","assets/potion_phoenix.webp","assets/potion_stamina.webp","assets/quest_board.webp",
+      "assets/rockhide.webp","assets/stormwing.webp","assets/galehorn.webp","assets/deepmaw.webp",
+      "assets/skyrender.webp","assets/titanback.webp","assets/brinefang.webp","assets/talisman_dark.webp",
+      "assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
+      "assets/talisman_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp",
+      "assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp",
+      "assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp",
+      "assets/pet_lumen_attack_sheet.webp","assets/pet_magma_idle_sheet.webp","assets/pet_magma_attack_sheet.webp","assets/pet_frost_idle_sheet.webp",
+      "assets/pet_frost_attack_sheet.webp","assets/pet_volt_idle_sheet.webp","assets/pet_volt_attack_sheet.webp","assets/pet_moon_idle_sheet.webp",
+      "assets/pet_moon_attack_sheet.webp","assets/pet_crystal_idle_sheet.webp","assets/pet_crystal_attack_sheet.webp","assets/pet_drake_idle_sheet.webp",
+      "assets/pet_drake_attack_sheet.webp","assets/icon_ult.webp","assets/ult_frame1.webp","assets/ult_frame2.webp",
+      "assets/ult_frame3.webp","assets/ult_frame4.webp","assets/ult_fire_frame1.webp","assets/ult_fire_frame2.webp",
+      "assets/ult_fire_frame3.webp","assets/ult_fire_frame4.webp","assets/ult_water_frame1.webp","assets/ult_water_frame2.webp",
+      "assets/ult_water_frame3.webp","assets/ult_water_frame4.webp","assets/ult_wind_frame1.webp","assets/ult_wind_frame2.webp",
+      "assets/ult_wind_frame3.webp","assets/ult_wind_frame4.webp","assets/ult_earth_frame1.webp","assets/ult_earth_frame2.webp",
+      "assets/ult_earth_frame3.webp","assets/ult_earth_frame4.webp","assets/ult_dark_frame1.webp","assets/ult_dark_frame2.webp",
+      "assets/ult_dark_frame3.webp","assets/ult_dark_frame4.webp","assets/ult_light_frame1.webp","assets/ult_light_frame2.webp",
+      "assets/ult_light_frame3.webp","assets/ult_light_frame4.webp","assets/ult_frame5.webp","assets/ult_frame6.webp",
+      "assets/ult_frame7.webp","assets/ult_frame8.webp","assets/ult_fire_frame5.webp","assets/ult_fire_frame6.webp",
+      "assets/ult_fire_frame7.webp","assets/ult_fire_frame8.webp","assets/ult_water_frame5.webp","assets/ult_water_frame6.webp",
+      "assets/ult_water_frame7.webp","assets/ult_water_frame8.webp","assets/ult_wind_frame5.webp","assets/ult_wind_frame6.webp",
+      "assets/ult_wind_frame7.webp","assets/ult_wind_frame8.webp","assets/ult_earth_frame5.webp","assets/ult_earth_frame6.webp",
+      "assets/ult_earth_frame7.webp","assets/ult_earth_frame8.webp","assets/ult_dark_frame5.webp","assets/ult_dark_frame6.webp",
+      "assets/ult_dark_frame7.webp","assets/ult_dark_frame8.webp","assets/ult_light_frame5.webp","assets/ult_light_frame6.webp",
+      "assets/ult_light_frame7.webp","assets/ult_light_frame8.webp","assets/ult_hero_hunter.webp","assets/ult_hero_huntress.webp",
+      "assets/ult_hero_barbarian.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp",
+      "assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp",
+      "assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp",
+      "assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp",
+      "assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp"
     ];
     // preload ONLY the wallpaper the player actually selected (the other 7
     // load on demand from Settings) — home art must not queue behind them
@@ -6522,6 +6554,25 @@
     it.elem = enchantedElemString(it.baseElem, lv);
   }
   function gearName(it){ return ((it.enchant || 0) > 0 ? '+' + it.enchant + ' ' : '') + it.name; }
+
+  // Lazy item icons: grid artwork (inventory/craft/shop/codex) only downloads
+  // when its card scrolls near the viewport, instead of hundreds of icons
+  // queueing at once and making the visible ones load slowly.
+  const lazyIconObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if(!entry.isIntersecting) return;
+      const el = entry.target;
+      const url = el.dataset.lazyBg || el.dataset.img;
+      if(url) el.style.backgroundImage = "url('" + url + "')";
+      lazyIconObserver.unobserve(el);
+    });
+  }, { rootMargin: '260px' }) : null;
+  function observeLazyIcons(root){
+    (root || document).querySelectorAll('[data-lazy-bg]').forEach(el => {
+      if(lazyIconObserver) lazyIconObserver.observe(el);
+      else el.style.backgroundImage = "url('" + el.dataset.lazyBg + "')";
+    });
+  }
   function copiesOwned(it){ return it.locked ? 0 : 1 + (it.extra || 0); }
   // what the NEXT enchant step costs, or null if already at max
   function enchantCost(it){
@@ -7983,6 +8034,11 @@
   }
 
   loadGame();
+  // Preload ONLY the equipped gear icons (loadout/hero screens show them
+  // right away); every other weapon/armor/accessory/material icon lazy-loads.
+  ['weapon','armor','accessory'].forEach(cat => {
+    (ITEMS[cat] || []).filter(i => i.equipped && i.img).forEach(i => { const im = new Image(); im.src = i.img; });
+  });
   applyHeroVisuals();
   refreshDailyTickets(); // tops tickets back up if a new day started since the last save
   if(TEST_TICKETS) playerTickets = Math.max(playerTickets, TEST_TICKETS);
@@ -8882,11 +8938,12 @@
       const ready = mi.have >= mi.need && playerGold >= runeForgeGold();
       html += '<div class="cg-card rar-uncommon' + (ready || total ? ' is-ready' : '') + '" data-open-rune="' + k + '">'
         + (total ? '<div class="cg-badge stock">x' + total + '</div>' : (ready ? '<div class="cg-badge ready">READY</div>' : ''))
-        + '<div class="cg-icon" style="background-image:url(\'' + types[k].img + '\')"></div>'
+        + '<div class="cg-icon" data-lazy-bg="' + types[k].img + '"></div>'
         + '<div class="cg-name">' + types[k].name + '</div>'
         + '<div class="cg-prog"><i style="width:' + Math.round(Math.min(1, mi.have / mi.need) * 100) + '%"></i></div></div>';
     });
     list.innerHTML = html;
+    observeLazyIcons(list);
     list.querySelectorAll('[data-open-rune]').forEach(el => el.addEventListener('click', () => openRuneSheet(el.dataset.openRune)));
   }
 
@@ -10187,7 +10244,7 @@
       if(codexCategory === 'monster'){
         const tierColor = (typeof TIER_META !== 'undefined' && TIER_META[m.tier]) ? TIER_META[m.tier].color : '#f2c978';
         const portrait = m.img
-          ? '<div class="codex-portrait-art" style="background-image:url(\'' + m.img + '\')"></div>'
+          ? '<div class="codex-portrait-art" data-lazy-bg="' + m.img + '"></div>'
           : (m.emojiFallback || '❔');
         html += '<div class="codex-card beast-card' + (m.discovered ? '' : ' locked') + '" data-index="' + i + '" data-elem="' + (m.element || '') + '">'
           + '<div class="codex-portrait">' + portrait
@@ -10203,7 +10260,7 @@
       }
       if(codexCategory === 'pet'){
         html += '<div class="codex-card beast-card' + (m.owned ? '' : ' pet-locked') + '" data-index="' + i + '" data-elem="' + (m.element || '') + '">'
-          + '<div class="codex-portrait"><div class="codex-portrait-art" style="background-image:url(\'' + m.img + '\')"></div>'
+          + '<div class="codex-portrait"><div class="codex-portrait-art" data-lazy-bg="' + m.img + '"></div>'
           + '<span class="codex-tier" style="background:#f2c978">' + m.tier + (m.owned ? ' · LV ' + m.lvl : '') + '</span>'
           + (m.active ? '<span class="codex-kills">★ ACTIVE</span>' : '')
           + '</div>'
@@ -10215,7 +10272,7 @@
         continue;
       }
       const iconInner = m.img ? '' : (m.emojiFallback || '❔');
-      const iconStyle = m.img ? (' style="background-image:url(\'' + m.img + '\')"') : '';
+      const iconStyle = m.img ? (' data-lazy-bg="' + m.img + '"') : '';
       const rarityClass = m.rarity ? (' rar-' + m.rarity) : '';
       const iconClass = 'beast-icon' + (m.img ? ' icon-art' : '') + rarityClass;
       const elLabel = codexCategory === 'monster' ? '' : itemElementLabel(m);
@@ -10230,6 +10287,7 @@
         + '</div>';
     }
     list.innerHTML = html || '<div class="codex-empty">No entries for this filter.</div>';
+    observeLazyIcons(list);
 
     // tapping any entry opens its description
     list.querySelectorAll('.beast-card').forEach(function(el){
@@ -10827,7 +10885,7 @@
     owned.forEach(d => {
       const n = foodStock[d.key] || 0;
       const queued = activeMeal === d.key;
-      html += '<div class="item item-art rar-' + d.rarity + (queued ? ' equipped' : '') + '" data-food="' + d.key + '" style="background-image:url(\'' + d.img + '\')">'
+      html += '<div class="item item-art rar-' + d.rarity + (queued ? ' equipped' : '') + '" data-food="' + d.key + '" data-lazy-bg="' + d.img + '">'
         + (queued ? '<span class="equip-badge">E</span>' : '')
         + (n ? '<span class="qty-badge">x' + n + '</span>' : '')
         + '<div class="name-bar">' + d.name + '<span class="rarity-label">' + d.rarity.toUpperCase() + '</span></div></div>';
@@ -10836,6 +10894,7 @@
       html = '<div style="grid-column:1/-1; text-align:center; color:var(--bone-dim); font-size:14px; padding:30px 10px; line-height:1.2;">No meals yet.<br>Cook one in Craft → FOOD tab.</div>';
     }
     grid.innerHTML = html;
+    observeLazyIcons(grid);
     grid.querySelectorAll('[data-food]').forEach(el => {
       el.addEventListener('click', () => openFoodItemSheet(el.dataset.food));
     });
@@ -10902,7 +10961,7 @@
     keys.forEach(k => {
       const r = runeParse(k);
       const rar = ['uncommon', 'rare', 'epic'][r.tier - 1];
-      html += '<div class="item item-art rar-' + rar + ' tier' + r.tier + '" data-rune="' + k + '" style="background-image:url(\'' + runeTypes()[r.type].img + '\')">'
+      html += '<div class="item item-art rar-' + rar + ' tier' + r.tier + '" data-rune="' + k + '" data-lazy-bg="' + runeTypes()[r.type].img + '">'
         + '<span class="tier-pips">' + '★'.repeat(r.tier) + '</span>'
         + '<span class="qty-badge">x' + runeCount(k) + '</span>'
         + '<div class="name-bar">' + runeName(k) + '<span class="rarity-label">' + rar.toUpperCase() + '</span></div></div>';
@@ -10911,6 +10970,7 @@
       html = '<div style="grid-column:1/-1; text-align:center; color:var(--bone-dim); font-size:14px; padding:30px 10px; line-height:1.2;">No runes yet.<br>Forge one in Craft → RUNE.</div>';
     }
     grid.innerHTML = html;
+    observeLazyIcons(grid);
     grid.querySelectorAll('[data-rune]').forEach(el => el.addEventListener('click', () => openRuneItemSheet(el.dataset.rune)));
     updateSlotsChip();
   }
@@ -11158,9 +11218,14 @@
 
     grid.innerHTML = html;
 
-    // apply artwork backgrounds
+    // apply artwork backgrounds: equipped loads now, the rest lazy-loads
+    // as cards scroll near the viewport
     grid.querySelectorAll('[data-img]').forEach(el=>{
-      el.style.backgroundImage = `url('${el.dataset.img}')`;
+      if(el.classList.contains('equipped') || !lazyIconObserver){
+        el.style.backgroundImage = `url('${el.dataset.img}')`;
+      } else {
+        lazyIconObserver.observe(el);
+      }
     });
     // wire up detail sheet taps (empty slots aren't clickable)
     grid.querySelectorAll('.item:not(.item-empty)').forEach(item=>{
@@ -15360,12 +15425,13 @@
                   : info.canCook ? '<div class="cg-badge ready">READY</div>' : '';
       html += '<div class="cg-card rar-' + d.rarity + (info.canCook || stock > 0 ? ' is-ready' : '') + '" data-open-food="' + d.key + '">'
         + badge
-        + '<div class="cg-icon" style="background-image:url(\'' + d.img + '\')"></div>'
+        + '<div class="cg-icon" data-lazy-bg="' + d.img + '"></div>'
         + '<div class="cg-name">' + d.name + '</div>'
         + '<div class="cg-prog"><i style="width:' + Math.round(info.progress * 100) + '%"></i></div>'
         + '</div>';
     });
     list.innerHTML = html;
+    observeLazyIcons(list);
     list.querySelectorAll('[data-open-food]').forEach(el => {
       el.addEventListener('click', () => openFoodSheet(el.dataset.openFood));
     });
@@ -15518,13 +15584,14 @@
                   : info.canCraft ? '<div class="cg-badge ready">READY</div>' : '';
       html += '<div class="cg-card rar-' + it.rarity + (info.canCraft ? ' is-ready' : '') + (it.locked ? ' is-locked' : '') + '" data-open-craft="' + info.key + '">'
         + badge
-        + '<div class="cg-icon" style="background-image:url(\'' + it.img + '\')"></div>'
+        + '<div class="cg-icon" data-lazy-bg="' + it.img + '"></div>'
         + '<div class="cg-name">' + it.name + '</div>'
         + (info.recipe.category === 'weapon' ? affinityBadgeHtml(it, true) : '')
         + (info.alreadyCrafted ? '' : '<div class="cg-prog"><i style="width:' + Math.round(info.progress * 100) + '%"></i></div>')
         + '</div>';
     });
     list.innerHTML = html || '<div style="grid-column:1/-1; text-align:center; color:var(--bone-dim); padding:30px 10px; font-size:14px;">Nothing to craft in this category yet.</div>';
+    observeLazyIcons(list);
     list.querySelectorAll('[data-open-craft]').forEach(el => {
       el.addEventListener('click', () => openCraftSheet(el.dataset.openCraft));
     });
@@ -15691,7 +15758,7 @@
         const dupesOk = spare >= cost.dupes;
         const goldOk = playerGold >= cost.gold;
         reqHtml = '<div class="craft-mats"><div class="craft-mat-row">'
-          + '<div class="mat-icon" style="background-image:url(\'' + it.img + '\')"></div>'
+          + '<div class="mat-icon" data-lazy-bg="' + it.img + '"></div>'
           + '<div class="mat-name">Spare ' + it.name + '</div>'
           + '<div class="mat-count ' + (dupesOk ? 'ok' : 'short') + '">' + spare + '/' + cost.dupes + '</div>'
           + '</div></div>';
@@ -15704,7 +15771,7 @@
 
       html += '<div class="craft-card rar-' + it.rarity + '">'
         + '<div class="craft-card-head">'
-        +   '<div class="craft-icon" style="background-image:url(\'' + it.img + '\')"></div>'
+        +   '<div class="craft-icon" data-lazy-bg="' + it.img + '"></div>'
         +   '<div><div class="craft-name">' + it.name + '</div><div class="craft-sub">' + it.sub + ' &middot; ' + it.rarity + (it.equipped ? ' &middot; equipped' : '') + '</div></div>'
         +   '<div class="enchant-lv">+' + lv + '</div>'
         + '</div>'
@@ -15719,6 +15786,7 @@
       html += '<div style="text-align:center; color:var(--bone-dim); padding:30px 10px; font-size:14px;">No weapon or armor to enchant yet. Claim your starter kit or craft some gear first.</div>';
     }
     list.innerHTML = html;
+    observeLazyIcons(list);
 
     list.querySelectorAll('[data-enchant-key]:not(.disabled)').forEach(btn => {
       btn.addEventListener('click', () => enchantItem(btn.dataset.enchantCat, btn.dataset.enchantKey));
@@ -16087,7 +16155,7 @@
         const et = petEggTiers()[tk], o = et.odds;
         const rar = tk === 'legendary' ? 'legendary' : (tk === 'rare' ? 'epic' : 'common');
         html += '<div class="shop-card rar-' + rar + '" data-key="egg_' + tk + '">'
-          + '<div class="shop-icon" style="background-image:url(\'' + et.img + '\')"></div>'
+          + '<div class="shop-icon" data-lazy-bg="' + et.img + '"></div>'
           + '<div class="shop-mid"><div class="shop-name">' + et.name + '</div>'
           + '<div class="shop-sub">Random companion — Tier D ' + o.D + '% · C ' + o.C + '% · B ' + o.B + '% · A ' + o.A + '% · S ' + o.S + '%. Win ' + ec.hunts + ' hunts to hatch. Incubator: ' + petState.eggs.length + '/' + ec.max + '</div></div>'
           + (full ? '<div class="shop-buy-btn owned">FULL</div>'
@@ -16111,13 +16179,14 @@
         : (stackableGear ? ('Owned: ' + copiesOwned(it)) : '');
 
       html += '<div class="shop-card rar-' + it.rarity + '" data-key="' + it.key + '">'
-        + '<div class="shop-icon" style="background-image:url(\'' + it.img + '\')"></div>'
+        + '<div class="shop-icon" data-lazy-bg="' + it.img + '"></div>'
         + '<div class="shop-mid"><div class="shop-name">' + it.name + '</div><div class="shop-sub">' + subText + '</div>' + (currentShopCategory === 'weapon' ? affinityBadgeHtml(it, true) : '') + (qtyText ? '<div class="shop-qty">' + qtyText + '</div>' : '') + '</div>'
         + btnHtml
         + '</div>';
     });
 
     list.innerHTML = html || '<div class="shop-sub" style="padding:20px; text-align:center;">Nothing here yet.</div>';
+    observeLazyIcons(list);
 
     list.querySelectorAll('[data-shop-key]').forEach(btn=>{
       btn.addEventListener('click', ()=> buyShopItem(btn.dataset.shopKey));
