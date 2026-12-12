@@ -651,14 +651,14 @@
     position:absolute; right:6%; bottom:14%; z-index:3;
     font-size:110px;
     filter: drop-shadow(0 0 24px rgba(224,105,42,0.35));
-    transform:translate3d(var(--px,0px),var(--py,0px),0);
+    transform:translate3d(var(--px,0px),calc(var(--py,0px) - var(--lift,0px)),0);
     will-change:transform;
     user-select:none;
     display:flex; align-items:flex-end; justify-content:center;
     overflow:visible;
   }
   .arena-monster.hit{ animation: monsterHit calc(0.25s * var(--spd, 1)) ease; }
-  @keyframes monsterHit{ 0%{ transform: translate3d(var(--px,0px),var(--py,0px),0) scale(1);} 30%{ transform: translate3d(calc(var(--px,0px) - 6px),var(--py,0px),0) scale(0.97);} 60%{ transform: translate3d(calc(var(--px,0px) + 4px),var(--py,0px),0);} 100%{ transform: translate3d(var(--px,0px),var(--py,0px),0) scale(1);} }
+  @keyframes monsterHit{ 0%{ transform: translate3d(var(--px,0px),calc(var(--py,0px) - var(--lift,0px)),0) scale(1);} 30%{ transform: translate3d(calc(var(--px,0px) - 6px),calc(var(--py,0px) - var(--lift,0px)),0) scale(0.97);} 60%{ transform: translate3d(calc(var(--px,0px) + 4px),calc(var(--py,0px) - var(--lift,0px)),0);} 100%{ transform: translate3d(var(--px,0px),calc(var(--py,0px) - var(--lift,0px)),0) scale(1);} }
 
   .arena-monster-sprite{
     background-repeat: no-repeat;
@@ -8520,7 +8520,7 @@
     lumenmoth:0.96, ripfin:1.0, thornmaw:1.06, gravemole:1.1, duskhowl:1.06,
     stormwing:1.06, galehorn:1.12, brinefang:1.12, rockhide:1.16, deepmaw:1.16,
     seraph:1.34, voidfang:1.18, flareclaw:1.24, skyrender:1.28, titanback:1.38,
-    ashviper:1.05, coralhulk:1.2, zephyrbat:0.95, graveknight:1.15, dawnstag:1.1
+    ashviper:1.05, coralhulk:1.2, zephyrbat:0.95, graveknight:1.15, dawnstag:0.98
   };
   function monsterScale(){ return MONSTER_SCALE[currentMonsterKey] || 1; }
   let currentMonster = MONSTERS.grubling;
@@ -8536,6 +8536,7 @@
     document.getElementById('arenaMonster').style.setProperty('--mscale', monsterScale());
     document.getElementById('arenaMonster').classList.toggle('flying-monster', ['seraph','lumenmoth','stormwing','skyrender','sparkmite','zephyrbat'].indexOf(currentMonsterKey) !== -1);
     document.getElementById('arenaMonster').style.setProperty('--hover', currentMonsterKey === 'zephyrbat' ? '104px' : '34px'); // zephyrbat frame is wide/horizontal, body sits low
+    document.getElementById('arenaMonster').style.setProperty('--lift', currentMonsterKey === 'dawnstag' ? '52px' : '0px'); // dawnstag legs hide behind the intent chip
     animator.setMonster(currentMonster);
   }
 
