@@ -3679,6 +3679,81 @@
   .pet-card-img{ width:92px; height:92px; margin:0 auto 3px; background-size:contain; background-repeat:no-repeat; background-position:center; }
   .pet-card-name{ font-family:'Press Start 2P',monospace; font-size:9px; color:#ffe9bb; line-height:1.5; }
   .pet-card-sub{ color:var(--bone-dim); font-size:13.5px; line-height:1.28; margin-top:3px; min-height:34px; }
+
+  /* ---------- PET EVOLUTION ---------- */
+  .evo-panel{ margin-top:12px; padding:12px; border-radius:16px; text-align:left;
+    background:linear-gradient(165deg, rgba(255,209,102,.16), rgba(20,14,30,.72)); border:1.5px solid rgba(255,209,102,.55); }
+  .evo-panel.ready{ box-shadow:0 0 20px rgba(255,209,102,.5); animation:evoReadyPulse 1.6s ease-in-out infinite; }
+  @keyframes evoReadyPulse{ 0%,100%{ box-shadow:0 0 10px rgba(255,209,102,.3);} 50%{ box-shadow:0 0 26px rgba(255,209,102,.75);} }
+  .evo-title{ font-family:'Press Start 2P',monospace; font-size:10px; color:#ffd166; line-height:1.7; text-align:center; }
+  .evo-next{ display:flex; align-items:center; justify-content:center; gap:10px; margin:8px 0 4px; }
+  .evo-next img{ width:64px; height:64px; object-fit:contain; filter:drop-shadow(0 0 12px rgba(255,209,102,.8)); }
+  .evo-next .evo-arrow{ font-size:24px; color:#ffd166; }
+  .evo-next .evo-name{ font-family:'Press Start 2P',monospace; font-size:11px; color:#ffe9bb; line-height:1.6; }
+  .evo-req{ display:flex; align-items:center; gap:9px; margin-top:8px; padding:8px 10px; border-radius:11px;
+    background:rgba(0,0,0,.38); border:1px solid rgba(242,201,120,.3); color:var(--bone); font-size:15px; }
+  .evo-req img{ width:30px; height:30px; object-fit:contain; flex:0 0 auto; }
+  .evo-req .evo-check{ margin-left:auto; font-size:18px; flex:0 0 auto; }
+  .evo-req.done{ border-color:rgba(140,230,140,.65); }
+  .evo-req .evo-prog{ color:var(--bone-dim); font-size:13.5px; }
+  .evo-btn{ margin-top:11px; text-align:center; padding:13px 10px; border-radius:13px; cursor:pointer;
+    font-family:'Press Start 2P',monospace; font-size:11px; line-height:1.6; color:#8d8577;
+    background:linear-gradient(180deg,#4a4438,#2c2820); border:1.5px solid rgba(242,201,120,.25); }
+  .evo-btn.ready{ color:#3a1c00; background:linear-gradient(180deg,#fff3b0,#ffd166 55%,#fb8500);
+    border-color:#ffe9bb; box-shadow:0 0 22px rgba(255,183,3,.85); animation:evoReadyPulse 1.4s ease-in-out infinite; }
+  .evo-btn:active{ transform:scale(.98); }
+  .evo-badge{ display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:bold; color:#3a1c00;
+    background:linear-gradient(180deg,#fff3b0,#ffb703); box-shadow:0 0 10px rgba(255,183,3,.8); vertical-align:2px; margin-left:6px; }
+  .pet-card .evo-mini{ margin-top:7px; font-size:12.5px; color:var(--bone-dim); line-height:1.35; }
+  .pet-card .evo-btn{ font-size:9px; padding:10px 6px; }
+  .arena-pet.evo{ width:64px; height:64px; }
+  .arena-pet.evo .arena-pet-sprite{ background-size:256px 128px; animation-name:petIdleSheetEvo; }
+  .arena-pet.evo.act-strike .arena-pet-sprite, .arena-pet.evo.act-support .arena-pet-sprite{ animation-name:petIdleSheetEvo; }
+  @keyframes petIdleSheetEvo{
+    0%{ background-position:0 0; } 12.5%{ background-position:-64px 0; }
+    25%{ background-position:-128px 0; } 37.5%{ background-position:-192px 0; }
+    50%{ background-position:0 -64px; } 62.5%{ background-position:-64px -64px; }
+    75%{ background-position:-128px -64px; } 87.5%{ background-position:-192px -64px; }
+    100%{ background-position:0 0; }
+  }
+  .evo-overlay{ position:absolute; inset:0; z-index:90; display:none; align-items:center; justify-content:center; flex-direction:column;
+    background:radial-gradient(circle at 50% 42%, rgba(255,209,102,.4), rgba(5,3,8,.96) 64%); text-align:center; padding:24px; overflow:hidden; }
+  .evo-overlay.show{ display:flex; }
+  .evo-rays{ position:absolute; left:50%; top:42%; width:560px; height:560px; transform:translate(-50%,-50%); opacity:0; pointer-events:none;
+    background:repeating-conic-gradient(from 0deg, rgba(255,209,102,.35) 0deg 9deg, transparent 9deg 24deg);
+    -webkit-mask-image:radial-gradient(circle, #000 0%, transparent 68%); mask-image:radial-gradient(circle, #000 0%, transparent 68%); }
+  .evo-overlay.revealed .evo-rays{ opacity:1; animation:evoRaysSpin 9s linear infinite; }
+  @keyframes evoRaysSpin{ from{ transform:translate(-50%,-50%) rotate(0);} to{ transform:translate(-50%,-50%) rotate(360deg);} }
+  .evo-stage{ position:relative; width:240px; height:240px; }
+  .evo-stage-img{ position:absolute; inset:0; background-size:contain; background-repeat:no-repeat; background-position:center; }
+  .evo-overlay.charging .evo-stage-img{ animation:evoCharge 1.5s ease-in-out forwards; }
+  @keyframes evoCharge{ 0%{ transform:scale(1); filter:brightness(1);} 35%{ transform:scale(1.06); filter:brightness(0) drop-shadow(0 0 18px rgba(255,209,102,.9));}
+    70%{ transform:scale(.94); filter:brightness(0) drop-shadow(0 0 34px rgba(255,209,102,1));} 100%{ transform:scale(1.12); filter:brightness(3) drop-shadow(0 0 44px #fff);} }
+  .evo-overlay.revealed .evo-stage-img{ animation:evoRevealPop .8s cubic-bezier(.2,1.6,.4,1), petBob 2.6s ease-in-out .8s infinite;
+    filter:drop-shadow(0 0 34px rgba(255,209,102,.95)); }
+  @keyframes evoRevealPop{ 0%{ transform:scale(.3); opacity:0;} 100%{ transform:scale(1); opacity:1;} }
+  .evo-flash{ position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+  .evo-overlay.revealed .evo-flash{ animation:evoFlash .7s ease-out; }
+  @keyframes evoFlash{ 0%{ opacity:.95;} 100%{ opacity:0;} }
+  .evo-overlay-title{ position:relative; font-family:'Press Start 2P',monospace; font-size:14px; color:#ffd166; margin:14px 0 6px; line-height:1.8; }
+  .evo-overlay-sub{ position:relative; color:var(--bone); font-size:17px; line-height:1.4; max-width:310px; }
+
+  /* ---------- expedition pet + pre-hunt companion picker ---------- */
+  .exp-pet-chip{ display:inline-flex; align-items:center; gap:7px; }
+  .exp-pet-chip img{ width:30px; height:30px; object-fit:contain; }
+  .pet-expedition-badge{ display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:bold;
+    color:#0f2a16; background:linear-gradient(180deg,#b8f0c8,#5fbf7e); vertical-align:2px; margin-left:6px; }
+  .pet-card.on-expedition{ border-color:rgba(95,191,126,.75); }
+  .pet-card.on-expedition .pet-card-img{ filter:saturate(.75) brightness(.9); }
+  .hunt-pet-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .hunt-pet-card{ border-radius:16px; padding:11px 8px; text-align:center; cursor:pointer;
+    background:linear-gradient(165deg, rgba(255,255,255,.07), rgba(0,0,0,.32)), var(--panel);
+    border:1.5px solid rgba(242,201,120,.35); }
+  .hunt-pet-card.selected{ border-color:#ffd166; box-shadow:0 0 16px rgba(255,209,102,.55); }
+  .hunt-pet-card.disabled{ opacity:.55; cursor:not-allowed; filter:grayscale(.55); }
+  .hunt-pet-card img{ width:78px; height:78px; object-fit:contain; }
+  .hunt-pet-name{ font-family:'Press Start 2P',monospace; font-size:9px; color:#ffe9bb; line-height:1.6; }
+  .hunt-pet-sub{ color:var(--bone-dim); font-size:13px; line-height:1.3; margin-top:3px; }
   .hatch-overlay{ position:absolute; inset:0; z-index:80; display:none; align-items:center; justify-content:center; flex-direction:column;
     background:radial-gradient(circle at 50% 42%, rgba(255,209,102,.32), rgba(5,3,8,.94) 62%); text-align:center; padding:24px; }
   .hatch-overlay.show{ display:flex; }
@@ -4081,6 +4156,18 @@
 <link rel="preload" as="image" href="assets/pet_moon_icon.webp">
 <link rel="preload" as="image" href="assets/pet_crystal_icon.webp">
 <link rel="preload" as="image" href="assets/pet_drake_icon.webp">
+<link rel="preload" as="image" href="assets/pet_ember_evo_icon.webp">
+<link rel="preload" as="image" href="assets/pet_tide_evo_icon.webp">
+<link rel="preload" as="image" href="assets/pet_gale_evo_icon.webp">
+<link rel="preload" as="image" href="assets/pet_stone_evo_icon.webp">
+<link rel="preload" as="image" href="assets/pet_shade_evo_icon.webp">
+<link rel="preload" as="image" href="assets/pet_lumen_evo_icon.webp">
+<link rel="preload" as="image" href="assets/pet_magma_evo_icon.webp">
+<link rel="preload" as="image" href="assets/pet_frost_evo_icon.webp">
+<link rel="preload" as="image" href="assets/pet_moon_evo_icon.webp">
+<link rel="preload" as="image" href="assets/pet_volt_evo_icon.webp">
+<link rel="preload" as="image" href="assets/pet_crystal_evo_icon.webp">
+<link rel="preload" as="image" href="assets/pet_drake_evo_icon.webp">
 <link rel="preload" as="image" href="assets/menu_pet.webp">
 <link rel="preload" as="image" href="assets/egg_fire.webp">
 <link rel="preload" as="image" href="assets/egg_water.webp">
@@ -5056,6 +5143,14 @@
       <div class="chip"><span class="icon icon-img" style="background-image:url('assets/top_gold.webp')"></span><span id="petGoldAmount">0</span></div>
     </div>
     <div class="pet-scroll" id="petScreenBody"></div>
+    <div class="evo-overlay" id="evoOverlay">
+      <div class="evo-rays"></div>
+      <div class="evo-stage"><div class="evo-stage-img" id="evoStageImg"></div></div>
+      <div class="evo-overlay-title" id="evoTitle"></div>
+      <div class="evo-overlay-sub" id="evoSub"></div>
+      <div class="save-btns" style="margin-top:18px; width:220px; position:relative;"><div class="save-btn go" id="evoCloseBtn">AMAZING!</div></div>
+      <div class="evo-flash"></div>
+    </div>
     <div class="hatch-overlay" id="hatchOverlay">
       <div class="hatch-img" id="hatchImg"></div>
       <div class="hatch-title" id="hatchTitle"></div>
@@ -5300,6 +5395,19 @@
       </div>
       <div class="sheet-actions">
         <div class="sheet-btn close" id="settingsClose">CLOSE</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- CHOOSE HUNT COMPANION SHEET ---------- -->
+  <div class="sheet-overlay" id="huntPetSheetOverlay">
+    <div class="sheet pixel-frame">
+      <div class="sheet-handle"></div>
+      <div class="sheet-name" style="margin-bottom:6px;">🐾 CHOOSE YOUR COMPANION</div>
+      <div class="sheet-desc" style="margin-top:0; border-top:none; padding-top:0;">Who hunts beside you? Your choice becomes your active companion. Pets on an expedition cannot hunt until they return and you collect them.</div>
+      <div class="hunt-pet-grid" id="huntPetGrid"></div>
+      <div class="sheet-actions">
+        <div class="sheet-btn close" id="huntPetCancel">CANCEL HUNT</div>
       </div>
     </div>
   </div>
@@ -6407,7 +6515,7 @@
   let socketPick = null;   // which socket of the open item sheet is being filled
   let talents = [null, null, null, null, null, null]; // chosen talent (0-2) for each tier, null = not chosen yet
   let gearPresets = [null, null, null];                  // 3 saved equipment sets
-  let expedition = null, expSel = { element:'fire', dur:'30m' }; // idle expedition in progress, and the picker's selection
+  let expedition = null, expSel = { element:'fire', dur:'30m', pet:null }; // idle expedition in progress, and the picker's selection
   let towerRun = null, towerBest = 0; // Endless Tower: the run in progress (not saved), and the best floor cleared
   let tutorialDone = false, tutIdx = 0; // has the new-player tutorial been seen?
   let hunterRp = 0, lastRankResult = null; // Hunter Rank points, and what the last win gave
@@ -7431,7 +7539,7 @@
         Object.keys(data.pets.owned || {}).forEach(k => {
           const o = data.pets.owned[k];
           if(!petDefs()[k] || !o) return;
-          petState.owned[k] = { lvl: Math.min(10, Math.max(1, parseInt(o.lvl, 10) || 1)), xp: Math.max(0, parseInt(o.xp, 10) || 0) };
+          petState.owned[k] = { lvl: Math.min(10, Math.max(1, parseInt(o.lvl, 10) || 1)), xp: Math.max(0, parseInt(o.xp, 10) || 0), evo: !!o.evo };
         });
         if(data.pets.active && petState.owned[data.pets.active]) petState.active = data.pets.active;
         petState.pity = Math.min(9, Math.max(0, parseInt(data.pets.pity, 10) || 0));
@@ -7448,7 +7556,7 @@
       }
       expedition = null;
       if(data.expedition && typeof data.expedition === 'object' && typeof data.expedition.start === 'number' && typeof data.expedition.dur === 'string' && typeof data.expedition.element === 'string'){
-        expedition = { start: data.expedition.start, dur: data.expedition.dur, element: data.expedition.element };
+        expedition = { start: data.expedition.start, dur: data.expedition.dur, element: data.expedition.element, pet: (data.expedition.pet && petState.owned[data.expedition.pet]) ? data.expedition.pet : null };
       }
       if(data.food && typeof data.food === 'object'){
         foodStock = {};
@@ -7524,6 +7632,16 @@
   document.addEventListener('click', function(e){
     const el = e.target.closest('[data-goto="screen-combat"]');
     if(!el) return;
+    if(el.classList.contains('locked')) return;
+    // choose the hunting companion first (expedition pets cannot be picked);
+    // the replayed click after picking carries huntPetPickedForNext so the
+    // ticket gate below runs exactly once for this hunt
+    if(!huntPetPickedForNext){
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      choosePetForHunt(function(){ huntPetPickedForNext = true; el.click(); });
+      return;
+    }
 
     // broken (0-durability) equipped weapon/armor blocks hunting outright,
     // even before the ticket check — repair comes first
@@ -7536,6 +7654,7 @@
 
     refreshDailyTickets();
     if(playerTickets > 0){
+      huntPetPickedForNext = false;
       playerTickets -= 1;
       updateTicketChip();
       wearEquippedGear(); // gear takes wear every time it's actually used on a hunt
@@ -7552,6 +7671,14 @@
     ticketSheetOverlay.classList.add('open');
   }, true);
 
+  document.getElementById('huntPetCancel').addEventListener('click', function(){
+    document.getElementById('huntPetSheetOverlay').classList.remove('open');
+    huntPetPickCallback = null;
+    huntPetPickedForNext = false;
+  });
+  document.getElementById('huntPetSheetOverlay').addEventListener('click', function(e){
+    if(e.target === this){ this.classList.remove('open'); huntPetPickCallback = null; huntPetPickedForNext = false; }
+  });
   document.getElementById('gearBrokenGoInv').addEventListener('click', function(){
     gearBrokenSheetOverlay.classList.remove('open');
     goTo('screen-inventory');
@@ -7579,6 +7706,7 @@
   document.getElementById('ticketSheetClose').addEventListener('click', function(){
     ticketSheetOverlay.classList.remove('open');
     pendingHuntTarget = null;
+    huntPetPickedForNext = false;
   });
   ticketSheetOverlay.addEventListener('click', function(e){
     if(e.target === ticketSheetOverlay){
@@ -8256,6 +8384,144 @@
       drake: { name:'Gildrake',  icon:'🐉', img:'assets/pet_drake_icon.webp', element:'light', tier:'S', mat:'material_lumen_dust', blurb:'Golden breath, healing light and ULT charge', desc:'A baby golden dragon, rarer than a falling star. Its breath burns enemies while its light mends its hunter.' }
     };
   }
+
+  // ---- PET EVOLUTION: at LV7 + 5 of the pet's element material, a companion
+  // evolves into a bigger, fiercer form: new name, tier up one step (S stays S),
+  // ability power x1.25 on top of the higher tier, bigger battle sprite.
+  function petEvoDefs(){
+    return {
+      ember:  { name:'Blazefox',     tier:'C', desc:'A majestic three-tailed fire fox. Its mane burns like a campfire that never dies.' },
+      tide:   { name:'Tideotter',    tier:'B', desc:'A great river otter carrying a living orb of spring water and a shell crown.' },
+      gale:   { name:'Stormhawk',    tier:'C', desc:'A storm hawk whose wings crackle with lightning as it rides the high winds.' },
+      stone:  { name:'Bouldershell', tier:'B', desc:'A mighty stone turtle with a mossy amber-crystal boulder shell. Nothing gets past it.' },
+      shade:  { name:'Umbralynx',    tier:'A', desc:'An umbral lynx wreathed in violet flame. It hunts where light is afraid to go.' },
+      lumen:  { name:'Solowl',       tier:'S', desc:'A radiant sun owl with a golden halo. Its light mends wounds and kindles ultimates.' },
+      magma:  { name:'Volcanander',  tier:'C', desc:'A volcanic salamander with a tiny erupting mountain on its back and obsidian horns.' },
+      frost:  { name:'Glacibunny',   tier:'B', desc:'A glacier bunny with great crystal-ice ears. Its snowfall soothes and re-energizes.' },
+      moon:   { name:'Eclipsebat',   tier:'B', desc:'An eclipse bat with star-patterned wings. Its bite leaves a silver spark of moonlight.' },
+      volt:   { name:'Tempestjelly', tier:'A', desc:'A tempest jellyfish crowned with lightning. Every zap recharges its hunter.' },
+      crystal:{ name:'Gemguard',     tier:'A', desc:'A towering crystal golem guardian. Its gem shield hums a warm, mending note.' },
+      drake:  { name:'Aurumdrake',   tier:'S', desc:'A majestic adult golden dragon. Its breath burns enemies while its light mends its hunter.' }
+    };
+  }
+  function petEvolveReq(){ return { lvl:7, matQty:5 }; }
+  function petIsEvolved(key){ return !!(key && typeof petState !== 'undefined' && petState.owned[key] && petState.owned[key].evo); }
+  // current form of a pet (evolved name/art/tier once evolved, base form otherwise)
+  function petForm(key){
+    const d = petDefs()[key];
+    if(!d) return d;
+    if(!petIsEvolved(key)) return d;
+    const e = petEvoDefs()[key];
+    return Object.assign({}, d, { name:e.name, tier:e.tier, desc:e.desc, img:'assets/pet_' + key + '_evo_icon.webp', evolved:true, baseName:d.name, baseTier:d.tier });
+  }
+  function petEvoStatus(key){
+    const st = petState.owned[key], req = petEvolveReq(), mi = petMatInfo(key);
+    const lvlOk = !!st && st.lvl >= req.lvl, matOk = mi.have >= req.matQty;
+    return { owned:!!st, evolved:petIsEvolved(key), lvl:st ? st.lvl : 0, reqLvl:req.lvl, lvlOk:lvlOk,
+      matName:mi.name, matHave:mi.have, matNeed:req.matQty, matOk:matOk, matImg:mi.item ? mi.item.img : '',
+      ready:!!st && !petIsEvolved(key) && lvlOk && matOk };
+  }
+  function petEvoPanelHtml(key, compact){
+    const d = petDefs()[key], e = petEvoDefs()[key], es = petEvoStatus(key);
+    if(es.evolved) return '<div class="evo-panel"><div class="evo-title">✨ EVOLVED FORM ✨</div>'
+      + '<div class="pet-hero-sub" style="text-align:center">' + d.name + ' evolved into <b>' + e.name + '</b> · Tier ' + e.tier + ' · ability power boosted!</div></div>';
+    const btn = '<div class="evo-btn' + (es.ready ? ' ready' : '') + '" data-pet-evolve="' + key + '">'
+      + (es.ready ? '✨ EVOLVE INTO ' + e.name.toUpperCase() + '!' : '🔒 EVOLVE — ' + (!es.lvlOk ? 'NEED LV ' + es.reqLvl : 'NEED ' + es.matName.toUpperCase() + ' ×' + es.matNeed)) + '</div>';
+    if(compact) return '<div class="evo-mini">✨ Evolves into <b>' + e.name + '</b> (Tier ' + e.tier + ')<br>'
+      + (es.lvlOk ? '✅' : '⬜') + ' LV ' + es.lvl + '/' + es.reqLvl + ' · ' + (es.matOk ? '✅' : '⬜') + ' ' + es.matName + ' ' + es.matHave + '/' + es.matNeed + '</div>' + btn;
+    return '<div class="evo-panel' + (es.ready ? ' ready' : '') + '"><div class="evo-title">✨ EVOLUTION ✨</div>'
+      + '<div class="evo-next"><img src="' + d.img + '" alt=""><span class="evo-arrow">➜</span><img src="assets/pet_' + key + '_evo_icon.webp" alt="">'
+      + '<div><div class="evo-name">' + e.name.toUpperCase() + '</div><div>' + petTierBadge({ tier:e.tier }) + '</div></div></div>'
+      + '<div class="pet-hero-sub" style="text-align:center">Bigger form, tier up, ability power +25%.<br>Duplicate hatches give +12 XP toward evolution.</div>'
+      + '<div class="evo-req' + (es.lvlOk ? ' done' : '') + '"><span>⭐</span><span>Reach <b>Level ' + es.reqLvl + '</b><br><span class="evo-prog">Now LV ' + es.lvl + ' — win hunts, feed meals, hatch duplicates</span></span><span class="evo-check">' + (es.lvlOk ? '✅' : es.lvl + '/' + es.reqLvl) + '</span></div>'
+      + '<div class="evo-req' + (es.matOk ? ' done' : '') + '">' + (es.matImg ? '<img src="' + es.matImg + '" alt="">' : '<span>💎</span>')
+      + '<span>Offer <b>' + es.matName + ' ×' + es.matNeed + '</b><br><span class="evo-prog">Element material from monster loot</span></span><span class="evo-check">' + (es.matOk ? '✅' : es.matHave + '/' + es.matNeed) + '</span></div>'
+      + btn + '</div>';
+  }
+  function evolvePet(key){
+    if(petOnExpedition(key)){ showSellToast('🧭 ON EXPEDITION', petForm(key).name + ' is away on an expedition. Collect it first, then evolve.', petForm(key).img); return false; }
+    const es = petEvoStatus(key), d = petDefs()[key], e = petEvoDefs()[key];
+    if(!es.owned || es.evolved) return false;
+    if(!es.ready){
+      showSellToast('NOT READY TO EVOLVE', d.name + ' needs LV ' + es.reqLvl + ' (now ' + es.lvl + ') and ' + es.matName + ' ×' + es.matNeed + ' (have ' + es.matHave + ').', d.img);
+      return false;
+    }
+    const mi = petMatInfo(key);
+    if(mi.item) mi.item.qty = Math.max(0, (mi.item.qty || 0) - es.matNeed);
+    petState.owned[key].evo = true;
+    saveGame(); renderPetPanel(); updateArenaPet();
+    // cinematic: old form silhouettes and charges with light, flash, new form reveals
+    const ov = document.getElementById('evoOverlay'), img = document.getElementById('evoStageImg');
+    const title = document.getElementById('evoTitle'), sub = document.getElementById('evoSub');
+    if(ov && img){
+      ov.className = 'evo-overlay show charging';
+      img.style.backgroundImage = "url('" + d.img + "')";
+      title.textContent = 'What? ' + d.name.toUpperCase() + ' is evolving…';
+      sub.textContent = '';
+      if(SFX.craftReveal) SFX.craftReveal(2);
+      setTimeout(() => {
+        ov.className = 'evo-overlay show revealed';
+        img.style.backgroundImage = "url('assets/pet_" + key + "_evo_icon.webp')";
+        title.textContent = d.name.toUpperCase() + ' evolved into ' + e.name.toUpperCase() + '!';
+        sub.textContent = 'Tier ' + d.tier + ' ➜ Tier ' + e.tier + ' · ' + petAbilityText(key, petState.owned[key].lvl);
+        SFX.victory();
+      }, 1550);
+      const close = () => { ov.className = 'evo-overlay'; ov.onclick = null; };
+      ov.onclick = () => { if(ov.classList.contains('revealed')) close(); };
+      const cb = document.getElementById('evoCloseBtn');
+      if(cb) cb.onclick = (ev) => { ev.stopPropagation(); if(ov.classList.contains('revealed')) close(); };
+    }
+    return true;
+  }
+
+  // ---- expedition availability + pre-hunt companion choice ----
+  // A pet sent on an expedition is away: it cannot be the hunting companion
+  // (not in battle, no assist, no hunt XP) until the expedition is collected
+  // or cancelled. Sending your active companion clears the active slot, so
+  // you hunt without a pet unless you pick a backup.
+  function petOnExpedition(key){
+    return !!(key && typeof expedition !== 'undefined' && expedition && expedition.pet === key);
+  }
+  function activePetKey(){
+    const k = (typeof petState !== 'undefined') ? petState.active : null;
+    return (k && petState.owned[k] && !petOnExpedition(k)) ? k : null;
+  }
+  let huntPetPickCallback = null;
+  let huntPetPickedForNext = false; // quest-card replay after picker/ticket-buy must not re-ask
+  function choosePetForHunt(onPick){
+    const owned = Object.keys(petDefs()).filter(k => petState.owned[k]);
+    if(!owned.length){ onPick(); return; }
+    huntPetPickCallback = onPick;
+    const grid = document.getElementById('huntPetGrid');
+    const act = activePetKey();
+    let html = owned.map(k => {
+      const d = petForm(k), st = petState.owned[k], away = petOnExpedition(k);
+      return '<div class="hunt-pet-card' + (k === act ? ' selected' : '') + (away ? ' disabled' : '') + '" data-hunt-pet="' + k + '">'
+        + '<img src="' + d.img + '" alt="">'
+        + '<div class="hunt-pet-name">' + d.name.toUpperCase() + '</div>'
+        + '<div>' + petTierBadge(d) + (d.evolved ? '<span class="evo-badge">✨ EVOLVED</span>' : '') + (petOnExpedition(k) ? '<span class="pet-expedition-badge">🧭 ON EXPEDITION</span>' : '') + '</div>'
+        + '<div class="hunt-pet-sub">LV ' + st.lvl + ' · ' + d.blurb + '<br>'
+        + (away ? '🧭 <b>ON EXPEDITION</b> — cannot hunt' : (k === act ? '★ Current companion' : 'Tap to bring')) + '</div></div>';
+    }).join('');
+    html += '<div class="hunt-pet-card' + (!act ? ' selected' : '') + '" data-hunt-pet="">'
+      + '<div style="font-size:52px; line-height:78px;">🚶</div>'
+      + '<div class="hunt-pet-name">NO COMPANION</div>'
+      + '<div class="hunt-pet-sub">Hunt solo this time</div></div>';
+    grid.innerHTML = html;
+    grid.querySelectorAll('[data-hunt-pet]').forEach(card => card.addEventListener('click', () => {
+      const k = card.dataset.huntPet;
+      if(k && petOnExpedition(k)){
+        showSellToast('🧭 ON EXPEDITION', petForm(k).name + ' is away on an expedition and cannot hunt. Collect the expedition first, or pick a backup.', petForm(k).img);
+        return;
+      }
+      petState.active = k || null;
+      saveGame(); updateArenaPet(); renderPetPanel();
+      document.getElementById('huntPetSheetOverlay').classList.remove('open');
+      const cb = huntPetPickCallback; huntPetPickCallback = null;
+      if(cb) cb();
+    }));
+    document.getElementById('huntPetSheetOverlay').classList.add('open');
+  }
   function petTierOf(lvl){ return lvl >= 10 ? 4 : (lvl >= 7 ? 3 : (lvl >= 4 ? 2 : 1)); }
   function petTierName(lvl){ return ['Cub', 'Adept', 'Elite', 'Legend'][petTierOf(lvl) - 1]; }
   // Pet tier follows ability value: plain damage/stamina = D, heal/shield = C,
@@ -8275,7 +8541,7 @@
   function petAdoptCost(key){ return petEggCost(); }
   function petTierBadge(d){ return '<span class="pet-tier-badge tier-' + d.tier + '">TIER ' + d.tier + '</span>'; }
   function petXpNeed(lvl){ return 5 * lvl; }
-  function petMult(lvl, key){ const t = key && petDefs()[key] ? petTierInfo(petDefs()[key].tier).mult : 1; return t * (1 + 0.12 * (lvl - 1)); }
+  function petMult(lvl, key){ const f = key ? petForm(key) : null; const t = f ? petTierInfo(f.tier).mult : 1; const evoBonus = petIsEvolved(key) ? 1.25 : 1; return t * evoBonus * (1 + 0.12 * (lvl - 1)); }
   function petAbilityText(key, lvl){
     const m = petMult(lvl, key);
     return {
@@ -8310,12 +8576,13 @@
       petState.eggs.forEach(e => { if(e.prog < petEggCost().hunts){ e.prog++; if(e.prog >= petEggCost().hunts) ready = true; } });
       if(ready) setTimeout(() => showAchToast({ icon:'🥚', name:'Your mystery egg is ready to hatch!', toastTitle:'EGG READY', toastSub:'Open the PET menu to hatch it' }), 2600);
     }
-    const key = petState.active;
+    const key = activePetKey();
     if(!key || !petState.owned[key]) return;
     const ups = addPetXp(key, 1);
     if(ups){
-      const d = petDefs()[key], lv = petState.owned[key].lvl;
-      setTimeout(() => showAchToast({ icon:d.icon, name:d.name + ' reached level ' + lv, toastTitle:'PET LEVEL UP', toastSub:petAbilityText(key, lv) }), 2200);
+      const d = petForm(key), lv = petState.owned[key].lvl;
+      const evoHint = (!petIsEvolved(key) && lv >= petEvolveReq().lvl) ? ' ✨ Ready to EVOLVE in the PET menu!' : '';
+      setTimeout(() => showAchToast({ icon:d.icon, name:d.name + ' reached level ' + lv, toastTitle:'PET LEVEL UP', toastSub:petAbilityText(key, lv) + evoHint }), 2200);
     }
   }
 
@@ -8323,19 +8590,20 @@
   function updateArenaPet(){
     const box = document.getElementById('arenaPet'), sp = document.getElementById('arenaPetSprite');
     if(!box || !sp) return;
-    const key = petState.active, st = key && petState.owned[key];
+    const key = activePetKey(), st = key && petState.owned[key];
     if(!st || !petDefs()[key]){ box.classList.remove('show'); return; }
-    sp.style.setProperty('--pet-idle', "url('assets/pet_" + key + "_idle_sheet.webp')");
-    sp.style.setProperty('--pet-attack', "url('assets/pet_" + key + "_attack_sheet.webp')");
-    ['idle','attack'].forEach(a => { const im = new Image(); im.src = 'assets/pet_' + key + '_' + a + '_sheet.webp'; if(im.decode) im.decode().catch(()=>{}); });
-    box.className = 'arena-pet show pt' + petTierOf(st.lvl) + ((key === 'gale' || key === 'lumen' || key === 'volt' || key === 'moon' || key === 'drake') ? ' flying' : '');
+    const suf = petIsEvolved(key) ? '_evo' : '';
+    sp.style.setProperty('--pet-idle', "url('assets/pet_" + key + suf + "_idle_sheet.webp')");
+    sp.style.setProperty('--pet-attack', "url('assets/pet_" + key + suf + "_attack_sheet.webp')");
+    ['idle','attack'].forEach(a => { const im = new Image(); im.src = 'assets/pet_' + key + suf + '_' + a + '_sheet.webp'; if(im.decode) im.decode().catch(()=>{}); });
+    box.className = 'arena-pet show pt' + petTierOf(st.lvl) + (petIsEvolved(key) ? ' evo' : '') + ((key === 'gale' || key === 'lumen' || key === 'volt' || key === 'moon' || key === 'drake') ? ' flying' : '');
   }
   function playPetAnim(key){
     const box = document.getElementById('arenaPet'), fx = document.getElementById('arenaPetFx');
     if(!box) return;
     const strike = (key === 'ember' || key === 'shade' || key === 'magma' || key === 'moon' || key === 'volt' || key === 'drake');
     const tier = Array.prototype.find.call(box.classList, c => /^pt\d$/.test(c)) || 'pt1';
-    box.className = 'arena-pet show ' + tier + ((key === 'gale' || key === 'lumen' || key === 'volt' || key === 'moon' || key === 'drake') ? ' flying' : '');
+    box.className = 'arena-pet show ' + tier + (petIsEvolved(key) ? ' evo' : '') + ((key === 'gale' || key === 'lumen' || key === 'volt' || key === 'moon' || key === 'drake') ? ' flying' : '');
     void box.offsetWidth;
     box.classList.add(strike ? 'act-strike' : 'act-support');
     if(fx){
@@ -8351,12 +8619,12 @@
 
   // runs at the start of your turn; returns true if the pet's attack ended the fight
   function petAssist(){
-    const key = petState.active;
+    const key = activePetKey();
     const st = key && petState.owned[key];
     if(!st || fightOver) return false;
     if(monsterTurnCount <= 0 || monsterTurnCount % 3 !== 0 || petLastTurn === monsterTurnCount) return false;
     petLastTurn = monsterTurnCount;
-    const d = petDefs()[key], m = petMult(st.lvl, key);
+    const d = petForm(key), m = petMult(st.lvl, key);
     playPetAnim(key);
     const refreshMonster = () => {
       monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
@@ -8451,23 +8719,29 @@
     const goldEl = document.getElementById('petGoldAmount');
     if(goldEl) goldEl.textContent = playerGold;
     const defs = petDefs();
-    const act = petState.active && petState.owned[petState.active] ? petState.active : null;
+    const act = activePetKey();
     const eggs = petState.eggs || (petState.eggs = []);
     const ec = petEggCost();
     let html = '';
     if(act){
-      const d = defs[act], st = petState.owned[act];
+      const d = petForm(act), st = petState.owned[act];
       const maxed = st.lvl >= 10;
       const pct = maxed ? 100 : Math.round(st.xp / petXpNeed(st.lvl) * 100);
       const meals = foodDishes().filter(x => (foodStock[x.key] || 0) > 0);
       const xpFor = { common:4, uncommon:6, rare:8, epic:12 };
       html += '<div class="pet-hero"><div class="pet-hero-img" style="background-image:url(\'' + d.img + '\')"></div>'
-        + '<div class="pet-hero-name">' + d.name.toUpperCase() + petTierBadge(d) + '</div>'
+        + '<div class="pet-hero-name">' + d.name.toUpperCase() + petTierBadge(d) + (d.evolved ? '<span class="evo-badge">✨ EVOLVED</span>' : '') + '</div>'
         + '<div class="pet-hero-sub">LEVEL ' + st.lvl + ' · ' + petTierName(st.lvl).toUpperCase() + (maxed ? ' · MAX' : '') + ' · ACTIVE COMPANION<br>' + petAbilityText(act, st.lvl) + '</div>'
         + '<div class="ach-track" style="margin-top:10px"><div class="ach-fill" style="width:' + pct + '%"></div></div>'
         + '<div class="pet-hero-sub">' + (maxed ? 'Max level reached.' : st.xp + ' / ' + petXpNeed(st.lvl) + ' XP · +1 XP for every hunt you win') + '</div>'
         + (!maxed && meals.length ? '<div class="pet-hero-sub">Feed a meal for bonus XP:</div><div class="pet-feed">' + meals.map(x => '<div data-pet-feed="' + x.key + '">' + x.icon + ' ' + x.name + ' ×' + foodStock[x.key] + ' (+' + (xpFor[x.rarity] || 4) + ')</div>').join('') + '</div>' : '')
+        + petEvoPanelHtml(act, false)
         + '</div>';
+    } else if(expedition && expedition.pet && petState.owned[expedition.pet]){
+      const awayD = petForm(expedition.pet);
+      html += '<div class="pet-hero"><div class="pet-hero-img" style="background-image:url(\'' + awayD.img + '\')"></div>'
+        + '<div class="pet-hero-name">' + awayD.name.toUpperCase() + '<span class="pet-expedition-badge">🧭 ON EXPEDITION</span></div>'
+        + '<div class="pet-hero-sub">' + awayD.name + ' is away and cannot hunt. Pick a backup companion below (SET ACTIVE), or hunt solo until the expedition is collected.</div></div>';
     } else {
       html += '<div class="pet-hero"><div class="pet-hero-img" style="background-image:url(\'assets/egg_light.webp\')"></div>'
         + '<div class="pet-hero-name">NO COMPANION YET</div>'
@@ -8500,20 +8774,22 @@
     // collection
     html += '<div class="pet-sec">🐾 COMPANIONS</div><div class="pet-grid">';
     Object.keys(defs).forEach(k => {
-      const d = defs[k], owned = petState.owned[k];
-      html += '<div class="pet-card' + (k === act ? ' active' : (owned ? '' : ' locked')) + '">'
+      const d = petForm(k), owned = petState.owned[k];
+      html += '<div class="pet-card' + (k === act ? ' active' : (owned ? '' : ' locked')) + (petOnExpedition(k) ? ' on-expedition' : '') + '">'
         + '<div class="pet-card-img" style="background-image:url(\'' + d.img + '\')"></div>'
         + '<div class="pet-card-name">' + d.name.toUpperCase() + '</div>'
-        + '<div>' + petTierBadge(d) + '</div>'
-        + '<div class="pet-card-sub">' + (owned ? ('LEVEL ' + owned.lvl + ' · ' + petTierName(owned.lvl) + '<br>' + petAbilityText(k, owned.lvl)) : (d.blurb + '<br>Hatch chance ' + Math.round(petHatchOdds()[d.tier] / Object.keys(defs).filter(x => defs[x].tier === d.tier).length) + '%')) + '</div>'
-        + (owned && k !== act ? '<div class="save-btns"><div class="save-btn go" data-pet-active="' + k + '">SET ACTIVE</div></div>' : '')
+        + '<div>' + petTierBadge(d) + (d.evolved ? '<span class="evo-badge">✨ EVOLVED</span>' : '') + '</div>'
+        + '<div class="pet-card-sub">' + (owned ? ('LEVEL ' + owned.lvl + ' · ' + petTierName(owned.lvl) + '<br>' + petAbilityText(k, owned.lvl)) : (d.blurb + '<br>Hatch chance ' + Math.round(petHatchOdds()[defs[k].tier] / Object.keys(defs).filter(x => defs[x].tier === defs[k].tier).length) + '%')) + '</div>'
+        + (petOnExpedition(k) ? '<div class="evo-mini">🧭 <b>ON EXPEDITION</b> — cannot hunt or evolve until collected.</div>' : (owned ? petEvoPanelHtml(k, true) : '<div class="evo-mini">✨ Evolves into <b>' + petEvoDefs()[k].name + '</b> at LV ' + petEvolveReq().lvl + ' + ' + petMatInfo(k).name + ' ×' + petEvolveReq().matQty + '</div>'))
+        + (owned && k !== act && !petOnExpedition(k) ? '<div class="save-btns"><div class="save-btn go" data-pet-active="' + k + '">SET ACTIVE</div></div>' : '')
         + (k === act ? '<div class="pet-card-sub" style="color:#ffd166">★ ACTIVE</div>' : '')
         + '</div>';
     });
     html += '</div>';
     el.innerHTML = html;
-    el.querySelectorAll('[data-pet-active]').forEach(b => b.addEventListener('click', () => { petState.active = b.dataset.petActive; saveGame(); renderPetPanel(); updateArenaPet(); }));
+    el.querySelectorAll('[data-pet-active]').forEach(b => b.addEventListener('click', () => { if(petOnExpedition(b.dataset.petActive)) return; petState.active = b.dataset.petActive; saveGame(); renderPetPanel(); updateArenaPet(); }));
     el.querySelectorAll('[data-pet-feed]').forEach(b => b.addEventListener('click', () => feedPet(b.dataset.petFeed)));
+    el.querySelectorAll('[data-pet-evolve]').forEach(b => b.addEventListener('click', () => evolvePet(b.dataset.petEvolve)));
     el.querySelectorAll('[data-egg-hatch]').forEach(b => b.addEventListener('click', () => hatchEgg(parseInt(b.dataset.eggHatch, 10))));
     el.querySelectorAll('[data-pet-goto-shop]').forEach(b => b.addEventListener('click', () => { goTo('screen-shop'); renderShop('pet'); shopkeeperGreet(); }));
   }
@@ -8559,12 +8835,14 @@
     const egg = petState.eggs[idx];
     if(!egg || egg.prog < petEggCost().hunts) return;
     petState.eggs.splice(idx, 1);
-    const key = rollHatchPet(eggTierOf(egg)), d = petDefs()[key];
+    const key = rollHatchPet(eggTierOf(egg));
+    let d = petForm(key);
     let title, sub;
     if(petState.owned[key]){
       const ups = addPetXp(key, 12);
+      d = petForm(key);
       title = 'IT\'S ' + d.name.toUpperCase() + ' AGAIN!';
-      sub = 'Tier ' + d.tier + ' · You already have this companion, so it shares its warmth: +12 XP' + (ups ? ' — LEVEL UP to ' + petState.owned[key].lvl + '!' : ' (now ' + petState.owned[key].xp + '/' + petXpNeed(petState.owned[key].lvl) + ' XP).');
+      sub = 'Tier ' + d.tier + ' · You already have this companion, so it shares its warmth: +12 XP' + (ups ? ' — LEVEL UP to ' + petState.owned[key].lvl + '!' : ' (now ' + petState.owned[key].xp + '/' + petXpNeed(petState.owned[key].lvl) + ' XP).') + (!petIsEvolved(key) && petState.owned[key].lvl >= petEvolveReq().lvl ? ' ✨ It can EVOLVE in the PET menu!' : '');
     } else {
       petState.owned[key] = { lvl:1, xp:0 };
       if(!petState.active) petState.active = key;
@@ -8579,7 +8857,7 @@
     document.getElementById('hatchOverlay').classList.add('show');
   }
   function feedPet(dishKey){
-    const key = petState.active, st = key && petState.owned[key];
+    const key = activePetKey(), st = key && petState.owned[key];
     if(!st || st.lvl >= 10 || !(foodStock[dishKey] > 0)) return;
     const dish = foodDish(dishKey);
     const xp = { common:4, uncommon:6, rare:8, epic:12 }[dish.rarity] || 4;
@@ -8589,7 +8867,7 @@
     SFX.buy();
     saveGame();
     renderPetPanel();
-    showSellToast(ups ? 'PET LEVEL UP!' : 'YUM!', petDefs()[key].name + (ups ? ' is now level ' + st.lvl : ' gained ' + xp + ' XP'), dish.img);
+    showSellToast(ups ? 'PET LEVEL UP!' : 'YUM!', petForm(key).name + (ups ? ' is now level ' + st.lvl : ' gained ' + xp + ' XP') + (!petIsEvolved(key) && st.lvl >= petEvolveReq().lvl ? ' ✨ Ready to EVOLVE!' : ''), dish.img);
   }
 
   // ================= GACHA (crystal summon) =================
@@ -8621,10 +8899,11 @@
     const tier = r < o.D ? 'D' : (r < o.D + o.C ? 'C' : (r < o.D + o.C + o.B ? 'B' : (r < o.D + o.C + o.B + o.A ? 'A' : 'S')));
     gachaState.petPity = (tier === 'B' || tier === 'A' || tier === 'S') ? 0 : Math.min(9, gachaState.petPity + 1);
     const pool = Object.keys(petDefs()).filter(k => petDefs()[k].tier === tier);
-    const key = pool[Math.floor(Math.random() * pool.length)], d = petDefs()[key];
+    const key = pool[Math.floor(Math.random() * pool.length)];
     let sub;
-    if(petState.owned[key]){ const ups = addPetXp(key, 12); sub = 'TIER ' + tier + ' · duplicate +12 XP' + (ups ? ' · LEVEL UP!' : ''); }
+    if(petState.owned[key]){ const ups = addPetXp(key, 12); sub = 'TIER ' + tier + ' · duplicate +12 XP' + (ups ? ' · LEVEL UP!' : '') + (!petIsEvolved(key) && petState.owned[key].lvl >= petEvolveReq().lvl ? ' · ✨ CAN EVOLVE!' : ''); }
     else { petState.owned[key] = { lvl:1, xp:0 }; if(!petState.active) petState.active = key; sub = 'TIER ' + tier + ' · NEW COMPANION!'; }
+    const d = petForm(key);
     return { img:d.img, name:d.name.toUpperCase(), sub:sub, rar:(tier === 'S' || tier === 'A') ? 'legendary' : (tier === 'B' ? 'rare' : 'common') };
   }
   function gachaRollWeapon(){
@@ -9142,10 +9421,10 @@
   function buildPetEntries(){
     const defs = petDefs();
     return Object.keys(defs).map(function(key){
-      const d = defs[key], owned = petState.owned[key];
-        return { key:key, name:d.name, img:d.img, element:d.element, tier:d.tier, blurb:d.blurb,
+      const d = petForm(key), owned = petState.owned[key];
+        return { key:key, name:d.name, img:d.img, element:d.element, tier:d.tier, baseTier:defs[key].tier, evolved:!!d.evolved, blurb:d.blurb,
         desc:d.desc || d.blurb, owned:!!owned, lvl:owned ? owned.lvl : 0,
-        active: petState.active === key, discovered:!!owned };
+        active: activePetKey() === key, onExpedition: petOnExpedition(key), discovered:!!owned };
     });
   }
 
@@ -9460,7 +9739,8 @@
         + '<div class="tcg-atk-body"><div class="tcg-atk-name">Companion Ability</div>'
         + '<div class="tcg-atk-desc">' + petAbilityText(entry.key, lvl) + '</div></div></div>'
         + '<div class="tcg-weak"><div><b>MYSTERY EGG</b>' + c.gold + ' gold / ' + c.crystal + ' crystal in Shop, or rare monster drop</div>'
-        + '<div><b>HATCH CHANCE</b>' + Math.round(petHatchOdds()[entry.tier] / Object.keys(petDefs()).filter(x => petDefs()[x].tier === entry.tier).length) + '% per common egg</div></div>'
+        + '<div><b>HATCH CHANCE</b>' + Math.round(petHatchOdds()[entry.baseTier || entry.tier] / Object.keys(petDefs()).filter(x => petDefs()[x].tier === (entry.baseTier || entry.tier)).length) + '% per common egg</div></div>'
+        + '<div class="tcg-weak"><div><b>✨ EVOLUTION</b>' + (entry.evolved ? 'Evolved form of ' + petDefs()[entry.key].name + ' — ability power boosted!' : 'Evolves into ' + petEvoDefs()[entry.key].name + ' (Tier ' + petEvoDefs()[entry.key].tier + ') at LV ' + petEvolveReq().lvl + ' + ' + petMatInfo(entry.key).name + ' ×' + petEvolveReq().matQty + (entry.owned ? ' · now LV ' + entry.lvl + ', have ' + petMatInfo(entry.key).have : '')) + '</div></div>'
         + '<div class="tcg-flavor">' + entry.desc + '</div>'
         + '<div class="tcg-foot"><span>PET ' + (Object.keys(petDefs()).indexOf(entry.key) + 1) + ' / ' + Object.keys(petDefs()).length + '</span>'
         + '<span class="tcg-stars">' + (entry.owned ? '★★★★★★'.slice(0, petTierOf(entry.lvl) + 2) : '☆☆☆☆☆☆') + '</span>'
@@ -11354,7 +11634,9 @@
   }
 
   function startRandomHunt(){
-    startHuntSearch(pickRandomHuntMonster(), document.getElementById('startHuntingBtn'));
+    choosePetForHunt(function(){
+      startHuntSearch(pickRandomHuntMonster(), document.getElementById('startHuntingBtn'));
+    });
   }
 
   // ---------- WORLD MAP: elemental hunting regions (Carter 2026-12-12) ----------
@@ -11446,10 +11728,12 @@
     const region = huntRegion(regionKey);
     selectedRegionKey = region.key;
     if(!regionUnlocked(region)){ renderWorldMap(); return; }
-    const picked = pickRandomHuntMonster(region.element);
-    picked.region = region;
-    startHuntSearch(picked, sourceEl || document.querySelector('.region-pin[data-region="' + region.key + '"]'),
-      'Searching in ' + titleCase(region.name));
+    choosePetForHunt(function(){
+      const picked = pickRandomHuntMonster(region.element);
+      picked.region = region;
+      startHuntSearch(picked, sourceEl || document.querySelector('.region-pin[data-region="' + region.key + '"]'),
+        'Searching in ' + titleCase(region.name));
+    });
   }
 
   document.getElementById('startHuntingBtn').addEventListener('click', startRandomHunt);
@@ -11489,10 +11773,10 @@
     const partyName = document.getElementById('menuPartyName');
     if(partyName){
       partyName.textContent = heroDisplayName().toUpperCase() + ' · LV ' + heroLevel;
-      const petKey = (typeof petState !== 'undefined' && petState.active && petState.owned[petState.active]) ? petState.active : null;
+      const petKey = (typeof petState !== 'undefined') ? activePetKey() : null;
       const petEl = document.getElementById('menuPartyPet');
       if(petEl){
-        if(petKey){ petEl.classList.remove('no-pet'); petEl.style.backgroundImage = "url('assets/pet_" + petKey + "_icon.webp')"; }
+        if(petKey){ petEl.classList.remove('no-pet'); petEl.style.backgroundImage = "url('" + petForm(petKey).img + "')"; }
         else { petEl.classList.add('no-pet'); petEl.style.backgroundImage = ''; }
       }
       let weaponTxt = 'No weapon equipped';
@@ -11500,7 +11784,7 @@
         const w = (ITEMS.weapon || []).find(i => i.equipped);
         if(w) weaponTxt = '⚔ ' + w.name + (w.atk ? ' · ATK ' + w.atk : '');
       }catch(e){}
-      const petTxt = petKey ? ('🐾 ' + petDefs()[petKey].name + ' Lv ' + petState.owned[petKey].lvl + '<br>') : '';
+      const petTxt = petKey ? ('🐾 ' + petForm(petKey).name + ' Lv ' + petState.owned[petKey].lvl + '<br>') : '';
       const subEl = document.getElementById('menuPartySub');
       if(subEl) subEl.innerHTML = petTxt + '<b>' + weaponTxt + '</b>';
     }
@@ -12044,9 +12328,9 @@
     if(poisonTurnsLeft > 0){
       html += '<div class="status-badge poison">☠ POISON x' + poisonTurnsLeft + '</div>';
     }
-    if(petState.active && petDefs()[petState.active]){
-      const pd = petDefs()[petState.active];
-      html += '<div class="status-badge resist"><span class="pet-mini pt' + petTierOf((petState.owned[petState.active] || { lvl:1 }).lvl) + '" style="background-image:url(\'' + pd.img + '\')"></span>' + pd.name.toUpperCase() + ' · ' + (3 - (monsterTurnCount % 3)) + '</div>';
+    if(activePetKey() && petDefs()[activePetKey()]){
+      const pd = petForm(activePetKey());
+      html += '<div class="status-badge resist"><span class="pet-mini pt' + petTierOf((petState.owned[activePetKey()] || { lvl:1 }).lvl) + '" style="background-image:url(\'' + pd.img + '\')"></span>' + pd.name.toUpperCase() + ' · ' + (3 - (monsterTurnCount % 3)) + '</div>';
     }
     if(huntMeal && foodDish(huntMeal)){
       html += '<div class="status-badge resist">🍲 ' + foodDish(huntMeal).name.toUpperCase() + '</div>';
@@ -15519,6 +15803,8 @@
   function startEventBoss(){
     const key = eventBossKey();
     if(!key) return;
+    if(!huntPetPickedForNext){ choosePetForHunt(function(){ huntPetPickedForNext = true; startEventBoss(); }); return; }
+
     if(towerRun){ showSellToast('TOWER RUN ACTIVE', 'Finish or abandon your tower run first.', null); return; }
     eventEnsure();
     if((eventState.attempts || 0) >= 10){ showSellToast('NO ATTEMPTS LEFT', 'You used all 10 event boss attempts this week. ' + weeklyResetText() + '.', null); return; }
@@ -15531,6 +15817,7 @@
       ticketSheetOverlay.classList.add('open');
       return;
     }
+    huntPetPickedForNext = false;
     playerTickets -= 1;
     eventState.attempts = (eventState.attempts || 0) + 1;
     updateTicketChip();
@@ -15610,6 +15897,7 @@
   }
 
   function startTower(){
+    if(!towerRun && !huntPetPickedForNext){ choosePetForHunt(function(){ huntPetPickedForNext = true; startTower(); }); return; }
     if(towerRun){ // resume: refight the current floor with the HP carried over
       loadMonster(towerRun.monster);
       goTo('screen-combat');
@@ -15625,6 +15913,7 @@
       ticketSheetOverlay.classList.add('open');
       return;
     }
+    huntPetPickedForNext = false;
     playerTickets -= 1;
     updateTicketChip();
     wearEquippedGear();
@@ -15886,8 +16175,9 @@
     if(!sub || !entry) return;
     if(expedition){
       const done = expeditionLeftMs() <= 0;
-      sub.textContent = done ? '🎁 Your companion is back — tap to collect!'
-        : DAILY_ELEM_LABELS[expedition.element] + ' expedition · returns in ' + fmtLeft(expeditionLeftMs());
+      const awayName = (expedition.pet && petState.owned[expedition.pet]) ? petForm(expedition.pet).name : 'Your companion';
+      sub.textContent = done ? '🎁 ' + awayName + ' is back — tap to collect!'
+        : '🧭 ' + awayName + ' · ' + DAILY_ELEM_LABELS[expedition.element] + ' expedition · returns in ' + fmtLeft(expeditionLeftMs());
       entry.classList.toggle('ready', done);
     } else {
       sub.textContent = 'Send your companion, bring back loot';
@@ -15904,8 +16194,10 @@
       const d = durs[expedition.dur] || durs['30m'];
       const done = expeditionLeftMs() <= 0;
       const pct = done ? 100 : Math.max(2, Math.min(98, Math.round((1 - expeditionLeftMs() / d.ms) * 100)));
-      html += '<div class="mod-desc">' + DAILY_ELEM_LABELS[expedition.element] + ' expedition (' + d.label + '): '
-        + (done ? '<b>complete!</b> Your companion is back with the haul.' : 'returns in <b id="expTimer">' + fmtLeft(expeditionLeftMs()) + '</b>.') + '</div>'
+      const awayD = (expedition.pet && petState.owned[expedition.pet]) ? petForm(expedition.pet) : null;
+      html += (awayD ? '<div class="mod-desc"><img src="' + awayD.img + '" alt="" style="width:54px;height:54px;object-fit:contain;vertical-align:middle;"> <b>' + awayD.name + '</b> <span class="pet-expedition-badge">🧭 ON EXPEDITION</span><br>It cannot hunt until you collect this expedition.</div>' : '')
+        + '<div class="mod-desc">' + DAILY_ELEM_LABELS[expedition.element] + ' expedition (' + d.label + '): '
+        + (done ? '<b>complete!</b> ' + (awayD ? awayD.name : 'Your companion') + ' is back with the haul.' : 'returns in <b id="expTimer">' + fmtLeft(expeditionLeftMs()) + '</b>.') + '</div>'
         + '<div class="exp-progress"><div style="width:' + pct + '%"></div></div>'
         + '<div class="mod-note">Expected haul: ~' + d.gold + ' gold · ' + d.xp + ' XP · ' + expedition.element + ' materials'
         + (d.crystal ? ' · ' + d.crystal + ' crystal' : '') + ' · 🥚 egg chance</div>'
@@ -15913,28 +16205,47 @@
     } else {
       const els = expeditionElements();
       if(els.indexOf(expSel.element) === -1) expSel.element = els[0] || 'fire';
-      html += '<div class="mod-desc">Send your companion pet out while you are away. Pick an element and duration — it returns with materials, gold, XP and maybe a mystery egg. No ticket needed.</div>'
+      const ownedPets = Object.keys(petDefs()).filter(k => petState.owned[k]);
+      if(!expSel.pet || !petState.owned[expSel.pet]) expSel.pet = activePetKey() || ownedPets[0] || null;
+      html += '<div class="mod-desc">Choose <b>which pet</b> to send on the expedition — it cannot hunt while away, so pick a backup for hunting if you send your companion. Pick an element and duration; it returns with materials, gold, XP and maybe a mystery egg. No ticket needed.</div>'
+        + (ownedPets.length
+          ? '<div class="mod-note">🧭 SEND WHICH PET?</div><div class="exp-chips">' + ownedPets.map(k => { const pd = petForm(k); return '<div class="exp-chip exp-pet-chip' + (expSel.pet === k ? ' on' : '') + '" data-exp-pet="' + k + '"><img src="' + pd.img + '" alt="">' + pd.name + ' LV ' + petState.owned[k].lvl + (k === activePetKey() ? ' ★' : '') + '</div>'; }).join('') + '</div>'
+          : '<div class="mod-note">🥚 You need a pet first — hatch a mystery egg in the PET menu, then send it on an expedition.</div>')
         + '<div class="exp-chips">' + els.map(e => '<div class="exp-chip' + (expSel.element === e ? ' on' : '') + '" data-exp-el="' + e + '">' + DAILY_ELEM_LABELS[e] + '</div>').join('') + '</div>'
         + '<div class="exp-chips">' + Object.keys(durs).map(k => '<div class="exp-chip' + (expSel.dur === k ? ' on' : '') + '" data-exp-dur="' + k + '">' + durs[k].label + '</div>').join('') + '</div>'
-        + '<div class="save-btns"><div class="save-btn go" id="expStartBtn">SEND COMPANION</div></div>';
+        + '<div class="save-btns"><div class="save-btn go" id="expStartBtn">' + (expSel.pet ? 'SEND ' + petForm(expSel.pet).name.toUpperCase() : 'NO PET TO SEND') + '</div></div>';
     }
     el.innerHTML = html;
+    el.querySelectorAll('[data-exp-pet]').forEach(c => c.addEventListener('click', () => { expSel.pet = c.dataset.expPet; renderExpBanner(); }));
     el.querySelectorAll('[data-exp-el]').forEach(c => c.addEventListener('click', () => { expSel.element = c.dataset.expEl; renderExpBanner(); }));
     el.querySelectorAll('[data-exp-dur]').forEach(c => c.addEventListener('click', () => { expSel.dur = c.dataset.expDur; renderExpBanner(); }));
     const st = document.getElementById('expStartBtn'); if(st) st.addEventListener('click', startExpedition);
     const co = document.getElementById('expCollectBtn'); if(co) co.addEventListener('click', collectExpedition);
     const ca = document.getElementById('expCancelBtn'); if(ca) ca.addEventListener('click', () => {
-      if(confirm('Cancel the expedition? You will not get any rewards.')){ expedition = null; saveGame(); renderExpBanner(); }
+      if(confirm('Cancel the expedition? You will not get any rewards.')){
+        const backKey = expedition.pet;
+        expedition = null;
+        saveGame(); renderExpBanner(); renderPetPanel(); updateArenaPet();
+        if(backKey && petState.owned[backKey]) showSellToast('🧭 ' + petForm(backKey).name.toUpperCase() + ' IS BACK', 'Available for hunting again — pick it before your next hunt or SET ACTIVE in the PET menu.', petForm(backKey).img);
+      }
     });
     renderQbTabs();
   }
 
   function startExpedition(){
     if(expedition) return;
-    expedition = { start: Date.now(), dur: expSel.dur, element: expSel.element };
+    const key = expSel.pet;
+    if(!key || !petState.owned[key]){
+      showSellToast('NO PET TO SEND', 'Hatch a mystery egg in the PET menu first, then choose which pet to send.', 'assets/egg_light.webp');
+      return;
+    }
+    const wasActive = petState.active === key;
+    expedition = { start: Date.now(), dur: expSel.dur, element: expSel.element, pet: key };
+    if(wasActive) petState.active = null; // away pets cannot hunt: hunt solo or pick a backup
     saveGame();
-    renderExpBanner();
-    showSellToast('EXPEDITION STARTED', DAILY_ELEM_LABELS[expSel.element] + ' · ' + expeditionDurations()[expSel.dur].label, null);
+    renderExpBanner(); renderPetPanel(); updateArenaPet();
+    showSellToast('🧭 EXPEDITION STARTED', petForm(key).name + ' · ' + DAILY_ELEM_LABELS[expSel.element] + ' · ' + expeditionDurations()[expSel.dur].label
+      + (wasActive ? ' — it was your companion, so pick a backup before hunting!' : ' — it cannot hunt until collected.'), petForm(key).img);
   }
 
   function collectExpedition(){
@@ -15959,6 +16270,7 @@
     if(expedition.dur === '8h'){ if(eggRoll < 0.04) eggTier = 'legendary'; else if(eggRoll < 0.25) eggTier = 'rare'; }
     else if(expedition.dur === '2h'){ if(eggRoll < 0.03) eggTier = 'rare'; else if(eggRoll < 0.15) eggTier = 'common'; }
     else if(eggRoll < 0.06) eggTier = 'common';
+    const backKey = expedition.pet;
     expedition = null;
     grantBundle(bundle);
     if(eggTier && petState.eggs.length < petEggCost().max){
@@ -15968,8 +16280,9 @@
     }
     const text = bundleEntries(bundle).slice(0, 4).map(e => e.label).join(' · ') + (bundle.items.length > 3 ? ' …' : '');
     saveGame();
-    renderExpBanner();
-    showSellToast('EXPEDITION COMPLETE', text, null);
+    renderExpBanner(); renderPetPanel(); updateArenaPet();
+    showSellToast('EXPEDITION COMPLETE', ((backKey && petState.owned[backKey]) ? petForm(backKey).name + ' is back and available for hunting! ' : '') + text,
+      (backKey && petState.owned[backKey]) ? petForm(backKey).img : null);
     afterDailyClaim(grantBonusXp(d.xp));
   }
 
