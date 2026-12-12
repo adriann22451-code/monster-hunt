@@ -1839,6 +1839,12 @@
     transition: transform 0.12s ease, box-shadow 0.2s ease;
   }
   .cg-card:active{ transform:scale(0.95); }
+  /* perf: 236 craft cards — browser skips layout/paint of off-screen ones */
+  .cg-card{ content-visibility:auto; contain-intrinsic-size:auto 136px; }
+  .craft-more{ grid-column:1/-1; text-align:center; padding:14px; border-radius:12px; cursor:pointer;
+    border:1.5px solid rgba(242,201,120,0.55); color:#ffe9bb; font-family:'Press Start 2P',monospace; font-size:9px;
+    background:linear-gradient(180deg,rgba(242,201,120,0.22),rgba(242,201,120,0.08)); touch-action:manipulation; }
+  .craft-more:active{ transform:scale(0.98); }
   .cg-icon{ width:62px; height:62px; flex:0 0 62px; background-size:contain; background-repeat:no-repeat; background-position:center; image-rendering:pixelated; filter:drop-shadow(0 3px 4px rgba(0,0,0,0.6)); }
   .cg-card.is-locked .cg-icon{ filter:brightness(0.55) saturate(0.7) drop-shadow(0 3px 4px rgba(0,0,0,0.6)); }
   .cg-name{ flex:0 0 auto; font-size:13px; line-height:1.05; color:var(--bone); text-align:center; min-height:2.1em; display:flex; align-items:center; justify-content:center; word-break:break-word; }
@@ -4838,48 +4844,6 @@
     <div style="height:74px; flex-shrink:0;"></div>
   </div>
 
-  <!-- ================= SCREEN: INVENTORY ================= -->
-  <div class="screen" id="screen-inventory">
-    <div class="header">
-      <div class="back-btn" data-goto="screen-menu">◀</div>
-      <div>
-        <div class="header-title">INVENTORY</div>
-        <div class="header-sub">Hunter's Lodge</div>
-      </div>
-      <div class="slots-chip" id="inventorySlotsChip">0 / 200</div>
-    </div>
-
-    <div class="loadout" id="loadoutPanel"></div>
-
-    <div class="tabs" id="inventoryTabs">
-      <div class="tab active" data-category="weapon">WEAPONS</div>
-      <div class="tab" data-category="armor">ARMOR</div>
-      <div class="tab" data-category="accessory">ACCESSORIES</div>
-      <div class="tab" data-category="material">MATERIALS</div>
-      <div class="tab" data-category="scroll">SCROLLS</div>
-      <div class="tab" data-category="potion">POTIONS</div>
-      <div class="tab" data-category="food">FOOD</div>
-      <div class="tab" data-category="rune">RUNES</div>
-    </div>
-
-    <div class="filter-row">
-      <div class="filter-chip active" data-filter="all">All</div>
-      <div class="filter-chip" data-filter="equipped">Equipped</div>
-      <div class="filter-chip" data-filter="wind">Wind</div>
-      <div class="filter-chip" data-filter="fire">Fire</div>
-      <div class="filter-chip" data-filter="water">Water</div>
-      <div class="filter-chip" data-filter="earth">Earth</div>
-      <div class="filter-chip" data-filter="dark">Dark</div>
-      <div class="filter-chip" data-filter="light">Light</div>
-    </div>
-
-    <div class="grid-wrap">
-      <div class="grid" id="inventoryGrid"></div>
-    </div>
-
-    <div style="height:64px; flex-shrink:0;"></div>
-  </div>
-
   <!-- ================= SCREEN: CRAFT GEAR ================= -->
   <div class="screen" id="screen-craft">
     <div class="header">
@@ -4967,49 +4931,6 @@
 
     <div class="grid-wrap">
       <div class="grid" id="inventoryGrid"></div>
-    </div>
-
-    <div style="height:64px; flex-shrink:0;"></div>
-  </div>
-
-  <!-- ================= SCREEN: CRAFT GEAR ================= -->
-  <div class="screen" id="screen-craft">
-    <div class="header">
-      <div class="back-btn" data-goto="screen-menu">◀</div>
-      <div>
-        <div class="header-title">CRAFT GEAR</div>
-        <div class="header-sub">Blacksmith's Bench</div>
-      </div>
-      <div class="chip" id="craftGoldChip"><span class="icon icon-img" style="background-image:url('assets/top_gold.webp')"></span><span id="craftGoldAmount">0</span></div>
-    </div>
-
-    <div class="tabs" id="craftTabs">
-      <div class="tab active" data-category="all">ALL</div>
-      <div class="tab" data-category="weapon">WEAPON</div>
-      <div class="tab" data-category="armor">ARMOR</div>
-      <div class="tab" data-category="accessory">ACCESSORY</div>
-      <div class="tab" data-category="enchant">ENCHANT</div>
-      <div class="tab" data-category="food">FOOD</div>
-      <div class="tab" data-category="rune">RUNE</div>
-    </div>
-
-    <div class="craft-list" id="craftList"></div>
-    <div class="craft-sheet-backdrop" id="craftSheetBackdrop"></div>
-    <div class="craft-sheet" id="craftSheet"></div>
-
-    <div class="craft-overlay" id="craftOverlay">
-      <div class="craft-anim-icon-wrap">
-        <div class="craft-anim-icon" id="craftAnimIcon"></div>
-        <div class="craft-anim-hammer" id="craftAnimHammer">🔨</div>
-        <div class="craft-anim-spark" id="craftAnimSpark1" style="top:12%; left:-8%;">✨</div>
-        <div class="craft-anim-spark" id="craftAnimSpark2" style="top:58%; right:-12%;">✨</div>
-      </div>
-      <div class="craft-anim-name" id="craftAnimName">Item</div>
-      <div class="craft-anim-status" id="craftAnimStatus">Forging...</div>
-      <div class="craft-anim-bar-wrap">
-        <div class="craft-anim-bar-track"><div class="craft-anim-bar-fill" id="craftAnimBarFill"></div></div>
-      </div>
-      <div class="craft-anim-done-badge" id="craftAnimDoneBadge">✓ CRAFTED!</div>
     </div>
 
     <div style="height:64px; flex-shrink:0;"></div>
@@ -5740,6 +5661,7 @@
     if(id === 'screen-menu' && typeof updateMenuProfile === 'function') updateMenuProfile();
     if(id === 'screen-inventory') renderInventory(currentCategory);
     if(id === 'screen-craft') renderCraftList();
+    if(id === 'screen-hero' && typeof renderHeroStats === 'function') renderHeroStats();
     if(id === 'screen-pet' && typeof renderPetPanel === 'function') renderPetPanel();
     if(id === 'screen-gacha' && typeof renderGacha === 'function') renderGacha();
     if(id === 'screen-quest' && typeof renderModBanner === 'function') renderModBanner();
@@ -6680,6 +6602,16 @@
     });
   }
   function copiesOwned(it){ return it.locked ? 0 : 1 + (it.extra || 0); }
+  // perf: key->item index so craft/badge scans don't linear-search 195 weapons
+  // per recipe (236 recipes x several finds made Craft + every screen change jank)
+  const _itemIndex = {};
+  function itemByKey(cat, key){
+    if(!_itemIndex[cat]){
+      _itemIndex[cat] = {};
+      (ITEMS[cat] || []).forEach(i => { _itemIndex[cat][i.key] = i; });
+    }
+    return _itemIndex[cat][key] || null;
+  }
   // what the NEXT enchant step costs, or null if already at max
   function enchantCost(it){
     const next = (it.enchant || 0) + 1;
@@ -10001,6 +9933,7 @@
     if(!t) return;
     heroTab = t.dataset.htabGo;
     renderHeroTabs();
+    renderHeroStats();
     const sc = document.querySelector('#screen-hero .hero-stats-scroll');
     if(sc) sc.scrollTop = 0;
   });
@@ -10295,14 +10228,17 @@
     setBreakdown('heroLuckSub', HERO_BASE.luck, s.levelBonus.luck, s.gearLuck);
     renderHeroLevelCard();
 
-    try{ renderTalentPanel(); updateTalentDot(); renderHeroTabs(); }catch(e){}
-    try{ renderPetPanel(); }catch(e){}
-    try{ renderHistoryPanel(); }catch(e){}
-    try{ renderRankPanel(); }catch(e){}
-    try{ renderPresetRow(); }catch(e){}
+    // perf: only the visible tab's panels — previously every Hero open also
+    // rebuilt the whole PET screen (12 cards + images) and all hidden tabs.
+    try{ updateTalentDot(); renderHeroTabs(); }catch(e){}
+    try{
+      if(heroTab === 'stats') renderHistoryPanel();
+      else if(heroTab === 'talents'){ renderTalentPanel(); renderRankPanel(); }
+      else if(heroTab === 'gear') renderPresetRow();
+    }catch(e){}
     try{
       const setPanel = document.getElementById('heroSetPanel');
-      if(setPanel){
+      if(setPanel && heroTab === 'gear'){
         const info = equippedSetInfo();
         const els = Object.keys(info.counts).sort((a, b) => info.counts[b] - info.counts[a]);
         let h = '';
@@ -10340,7 +10276,7 @@
     // quietly and let the later renderHeroStats() call (once the player
     // opens screen-hero) fill it in.
     try{
-    if(skillsPanel){
+    if(skillsPanel && heroTab === 'skills'){
       if(!s.weaponElement){
         skillsPanel.innerHTML = '<div class="skill-card-empty">Equip an elemental weapon to unlock skills.</div>';
       } else {
@@ -10392,7 +10328,7 @@
       resistList.innerHTML = html;
     }
 
-    renderLoadout('heroLoadoutPanel');
+    if(heroTab === 'gear') renderLoadout('heroLoadoutPanel');
   }
 
   function buildMonsterEntries(){
@@ -11557,9 +11493,7 @@
   renderInventory('weapon');
   renderHeroStats();
 
-  document.querySelectorAll('[data-goto="screen-hero"]').forEach(el=>{
-    el.addEventListener('click', renderHeroStats);
-  });
+  // (hero render happens in goTo — a second click handler here double-rendered)
 
   // ================= MONSTER REGISTRY =================
   // Adding a new monster just means adding an entry here — no need to
@@ -15672,14 +15606,21 @@
   }
 
   // green dot on the Craft tab whenever something can be crafted right now
-  function updateCraftBadge(){
+  function updateCraftBadge(){ // flag on window: called during boot before this section runs
     try{ updateTalentDot(); }catch(e){}
-    try {
-      const dot = document.getElementById('craftNavDot');
-      if(!dot) return;
-      const any = Object.keys(RECIPES).some(k => { const i = getCraftInfo(k); return i && i.canCraft; });
-      dot.classList.toggle('show', any);
-    } catch(e){ /* recipes not ready yet — it will refresh on the next save/screen change */ }
+    if(window._craftBadgeQueued) return; // coalesce: badge scan runs off the tap path
+    window._craftBadgeQueued = true;
+    const run = () => {
+      window._craftBadgeQueued = false;
+      try {
+        const dot = document.getElementById('craftNavDot');
+        if(!dot) return;
+        const any = Object.keys(RECIPES).some(k => { const i = getCraftInfo(k); return i && i.canCraft; });
+        dot.classList.toggle('show', any);
+      } catch(e){ /* recipes not ready yet — refresh on next save/screen change */ }
+    };
+    if(window.requestIdleCallback) requestIdleCallback(run, { timeout: 800 });
+    else setTimeout(run, 60);
   }
 
   // ---------- KITCHEN: cook meals from monster materials ----------
@@ -15819,7 +15760,7 @@
   // gathers everything the UI needs to know about one recipe in one place
   function getCraftInfo(key){
     const recipe = RECIPES[key];
-    const item = recipe && (ITEMS[recipe.category] || []).find(i => i.key === key);
+    const item = recipe && itemByKey(recipe.category, key);
     if(!item) return null;
     const owned = !item.locked;
     const repeatable = isEnchantable(item);
@@ -15828,7 +15769,7 @@
     const scrollItem = (ITEMS.scroll || []).find(s => s.rarity === item.rarity);
     if(scrollItem) reqs.push({ name:scrollItem.name, img:scrollItem.img, have:(scrollItem.qty||0), need:1, scroll:true });
     recipe.materials.forEach(m => {
-      const mi = ITEMS.material.find(i => i.key === m.key);
+      const mi = itemByKey('material', m.key);
       reqs.push({ name: mi ? mi.name : m.key, img: mi ? mi.img : '', have: mi ? (mi.qty||0) : 0, need: m.qty, key: m.key });
     });
     const goldOk = playerGold >= recipe.gold;
@@ -15877,24 +15818,47 @@
       return b.progress - a.progress;
     });
 
-    let html = '';
-    infos.forEach(info => {
+    // perf: render in batches — ALL is 236 recipes; building/painting every
+    // card at once froze the screen on phones. First batch shows instantly,
+    // SHOW MORE appends the next batch (ready-to-craft sort keeps best first).
+    const cardHtml = info => {
       const it = info.item;
       const badge = info.alreadyCrafted ? '<div class="cg-badge owned">OWNED</div>'
                   : info.canCraft ? '<div class="cg-badge ready">READY</div>' : '';
-      html += '<div class="cg-card rar-' + it.rarity + (info.canCraft ? ' is-ready' : '') + (it.locked ? ' is-locked' : '') + '" data-open-craft="' + info.key + '">'
+      return '<div class="cg-card rar-' + it.rarity + (info.canCraft ? ' is-ready' : '') + (it.locked ? ' is-locked' : '') + '" data-open-craft="' + info.key + '">'
         + badge
         + '<div class="cg-icon" data-lazy-bg="' + it.img + '"></div>'
         + '<div class="cg-name">' + it.name + '</div>'
         + ((info.recipe.category === 'weapon' || info.recipe.category === 'armor') ? affinityBadgeHtml(it, true) : '')
         + (info.alreadyCrafted ? '' : '<div class="cg-prog"><i style="width:' + Math.round(info.progress * 100) + '%"></i></div>')
         + '</div>';
-    });
-    list.innerHTML = html || '<div style="grid-column:1/-1; text-align:center; color:var(--bone-dim); padding:30px 10px; font-size:14px;">Nothing to craft in this category yet.</div>';
-    observeLazyIcons(list);
-    list.querySelectorAll('[data-open-craft]').forEach(el => {
-      el.addEventListener('click', () => openCraftSheet(el.dataset.openCraft));
-    });
+    };
+    if(!infos.length){
+      list.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--bone-dim); padding:30px 10px; font-size:14px;">Nothing to craft in this category yet.</div>';
+      return;
+    }
+    const BATCH = 36;
+    let shown = 0;
+    list.innerHTML = '';
+    const appendBatch = () => {
+      const more = list.querySelector('.craft-more');
+      if(more) more.remove();
+      const slice = infos.slice(shown, shown + BATCH);
+      shown += slice.length;
+      list.insertAdjacentHTML('beforeend', slice.map(cardHtml).join(''));
+      if(shown < infos.length){
+        list.insertAdjacentHTML('beforeend',
+          '<div class="craft-more" data-craft-more="1">SHOW MORE (' + shown + ' / ' + infos.length + ')</div>');
+        list.querySelector('[data-craft-more]').addEventListener('click', appendBatch);
+      }
+      observeLazyIcons(list);
+      list.querySelectorAll('[data-open-craft]:not([data-wired])').forEach(el => {
+        el.dataset.wired = '1';
+        el.addEventListener('click', () => openCraftSheet(el.dataset.openCraft));
+      });
+    };
+    appendBatch();
+    list.scrollTop = 0;
   }
 
   // ---------- bottom sheet with full recipe details ----------
