@@ -3687,6 +3687,41 @@
   @keyframes hatchPop{ 0%{ transform:scale(.2) rotate(-8deg); opacity:0 } 100%{ transform:scale(1) rotate(0); opacity:1 } }
   .hatch-title{ font-family:'Press Start 2P',monospace; font-size:14px; color:#ffd166; margin:10px 0 6px; line-height:1.7; }
   .hatch-sub{ color:var(--bone); font-size:17px; line-height:1.35; max-width:300px; }
+
+  /* ---------- QUEST BOARD TIDY: compact hierarchy, list visible sooner ---------- */
+  #screen-quest .header{ flex-wrap:nowrap; gap:7px; padding:20px 24px 0; }
+  #screen-quest .back-btn{ width:32px; height:32px; flex:0 0 auto; border-radius:50%; }
+  #screen-quest .header-title{ font-size:11px; white-space:nowrap; }
+  #screen-quest .header-sub{ display:none; }
+  #screen-quest .header .chip{ margin-left:0; padding:4px 8px; font-size:14px; border-radius:999px; white-space:nowrap; }
+  #screen-quest .header .chip:first-of-type{ margin-left:auto; }
+  #screen-quest .header .chip + .chip{ margin-left:0; }
+  #screen-quest .world-map-entry{ margin:7px 26px 0; padding:6px 12px; gap:8px; }
+  #screen-quest .world-map-entry img{ width:25px; height:25px; }
+  #screen-quest .world-map-entry .wme-title{ font-size:8px; }
+  #screen-quest .world-map-entry .wme-sub{ display:none; }
+  #screen-quest .world-map-entry .wme-arrow{ font-size:14px; }
+  #screen-quest .tabs{ padding:7px 26px 0; gap:4px; overflow:visible; }
+  #screen-quest .tab{ flex:1 1 0; min-width:0; padding:6px 0; font-size:7px; white-space:nowrap; }
+  #screen-quest .qb-tabs{ margin:0; padding:5px 26px 0; gap:4px; }
+  #screen-quest .qb-tab{ padding:5px 1px; font-size:6px; opacity:0.88; }
+  #screen-quest .qb-tab.on,#screen-quest .qb-tab.alert{ opacity:1; }
+  #screen-quest .mod-banner,#screen-quest .diff-banner,#screen-quest .tower-banner{ margin:6px 26px 0; }
+  #screen-quest .featured{ margin:10px 28px 0; padding:11px 13px 10px; }
+  #screen-quest .featured .tag{ margin-bottom:6px; padding:3px 6px; font-size:7px; }
+  #screen-quest .featured-row{ gap:10px; }
+  #screen-quest .featured-monster{ width:64px; height:64px; }
+  #screen-quest .featured-name{ font-size:11px; line-height:1.45; }
+  #screen-quest .featured-elem{ font-size:14px; margin-top:2px; }
+  #screen-quest .featured .stars{ margin-top:2px; font-size:13px; }
+  #screen-quest .featured-bonus{ margin-top:7px; padding:4px 8px; font-size:12.5px; }
+  #screen-quest .featured-stats{ margin-top:6px; gap:6px; }
+  #screen-quest .featured-stat{ padding:3px 0; }
+  #screen-quest .featured-stat .fs-value{ font-size:14px; margin-top:1px; }
+  #screen-quest .featured-go{ margin-top:7px; padding:9px 0; font-size:10px; }
+  #screen-quest .list-label{ padding:9px 30px 2px; font-size:12.5px; }
+  #screen-quest .quest-list{ padding:7px 28px 18px; gap:11px; min-height:0; }
+  #screen-quest .quest-card{ flex:0 0 auto; padding:9px 12px 8px; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
