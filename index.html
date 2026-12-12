@@ -173,7 +173,7 @@
   }
   @keyframes enterPulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.05); } }
   /* key-art loading screen */
-  #loadingScreen{ justify-content:flex-end; padding-bottom:64px; background:#0a0705; }
+  #loadingScreen{ justify-content:flex-end; padding-bottom:64px; background:radial-gradient(ellipse 90% 55% at 50% 30%, #3d2f1a 0%, #191008 55%, #0a0705 100%); }
   .loading-art{ position:absolute; inset:-4%; background:url('assets/loading_art.webp') center/cover no-repeat; animation:loadingKenBurns 18s ease-in-out infinite alternate; }
   @keyframes loadingKenBurns{ 0%{ transform:scale(1) translateY(0); } 100%{ transform:scale(1.12) translateY(-2.5%); } }
   .loading-shade{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(5,8,5,.25) 0%, transparent 30%, transparent 45%, rgba(5,6,4,.72) 72%, rgba(3,4,3,.94) 100%); pointer-events:none; }
@@ -303,7 +303,7 @@
   .title .accent{ color:var(--blood); -webkit-text-stroke:1px #000; }
   .tagline{ margin-top:8px; font-size:19px; color:var(--bone-dim); letter-spacing:1px; }
 
-  #screen-menu{ --menu-bg:url('assets/wall_camp.webp'); position:relative; overflow:hidden; background:#120c08; }
+  #screen-menu{ --menu-bg:url('assets/wall_camp.webp'); position:relative; overflow:hidden; background:radial-gradient(ellipse 90% 55% at 50% 22%, #3a2c18 0%, #1c140d 55%, #0d0906 100%); }
   #screen-menu.bg-camp{ --menu-bg:url('assets/wall_camp.webp'); }
   #screen-menu.bg-dragon{ --menu-bg:url('assets/wall_dragon.webp'); }
   #screen-menu.bg-fire{ --menu-bg:url('assets/wall_fire.webp'); }
@@ -1025,6 +1025,31 @@
     100%{ opacity:0; transform: translate(-50%,-50%) scale(1.3) rotate(0deg); }
   }
 
+
+  /* element-shaped skill particles + slash arcs */
+  .skill-particle.p-fire{ background:#ffb347; box-shadow:0 0 10px #ff7a2a,0 0 18px rgba(255,90,20,.7); }
+  .skill-particle.p-water{ width:6px; height:10px; border-radius:50% 50% 65% 65%; background:#7fd8ff; box-shadow:0 0 9px #38c8ff; }
+  .skill-particle.p-wind{ width:17px; height:3px; border-radius:999px; background:#c9fff0; box-shadow:0 0 9px #7dffd4; }
+  .skill-particle.p-earth{ width:8px; height:8px; border-radius:2px; background:#d8b06a; box-shadow:0 0 8px rgba(255,180,80,.8); }
+  .skill-particle.p-dark{ width:11px; height:11px; background:radial-gradient(circle,#e3c2ff,#7a3fd1 65%,transparent 72%); box-shadow:0 0 14px #b57bff; }
+  .skill-particle.p-light{ width:8px; height:8px; border-radius:1px; background:#fff3c4; box-shadow:0 0 12px #ffd166,0 0 20px rgba(255,209,102,.7); }
+  .skill-particle.show{ animation-duration:.7s; }
+  @keyframes skillParticleFly{
+    0%{ opacity:1; transform:translate(0,0) rotate(var(--rot,0deg)) scale(1.15); }
+    100%{ opacity:0; transform:translate(var(--dx),var(--dy)) rotate(calc(var(--rot,0deg) + 160deg)) scale(.25); }
+  }
+  .skill-slash{ position:absolute; left:0; top:0; width:168px; height:6px; margin:-3px 0 0 -84px; border-radius:999px;
+    background:linear-gradient(90deg,transparent,var(--skill-color,#fff) 28%,#fff 50%,var(--skill-color,#fff) 72%,transparent);
+    box-shadow:0 0 16px var(--skill-color,#fff); opacity:0; pointer-events:none; mix-blend-mode:screen; }
+  .skill-slash.show{ animation:skillSlash .42s cubic-bezier(.16,1,.3,1) forwards; }
+  @keyframes skillSlash{
+    0%{ opacity:0; transform:translate(-34px,10px) rotate(var(--srot,-32deg)) scaleX(.25); }
+    30%{ opacity:1; }
+    100%{ opacity:0; transform:translate(34px,-10px) rotate(var(--srot,-32deg)) scaleX(1.25); }
+  }
+  .skill-burst-ring.ring2{ border-width:2px; }
+  .skill-burst-ring.ring2.show{ animation:skillRingPop .8s ease .14s; }
+  .arena-hero.flash-skill .arena-hero-sprite{ animation:flashSkillColor .45s ease; }
   .arena-shake-skill{ animation: arenaShakeSkill 0.45s ease; }
   @keyframes arenaShakeSkill{
     0%,100%{ transform: translate(0,0) rotate(0deg); }
@@ -2549,6 +2574,80 @@
   #screen-reward .reward-btn.primary{ border-color:#ffe2a8; box-shadow:0 4px 14px rgba(242,169,59,0.35); }
   #screen-reward .reward-btn.secondary{ background:rgba(20,15,28,0.75); }
   #screen-reward .reward-btn:active{ transform:scale(0.97); }
+
+  /* ===== victory / reward celebration (compact drops) ===== */
+  #screen-reward{ justify-content:flex-start; overflow-y:auto; padding:26px 16px 20px;
+    background:radial-gradient(ellipse 90% 46% at 50% 16%, rgba(242,169,59,.28), transparent 65%),
+      radial-gradient(ellipse 70% 34% at 50% 108%, rgba(120,60,180,.20), transparent 70%),
+      linear-gradient(180deg,#191024,#0c0812 60%,#08060d); }
+  .reward-rays{ position:absolute; left:50%; top:-120px; width:560px; height:560px; margin-left:-280px;
+    border-radius:50%; pointer-events:none; opacity:.5;
+    background:repeating-conic-gradient(from 0deg, rgba(255,205,110,.16) 0 7deg, transparent 7deg 16deg);
+    -webkit-mask-image:radial-gradient(circle,#000 0 34%,transparent 68%); mask-image:radial-gradient(circle,#000 0 34%,transparent 68%);
+    animation:rewardRays 26s linear infinite; }
+  @keyframes rewardRays{ to{ transform:rotate(360deg);} }
+  .reward-stars{ position:relative; z-index:2; font-size:21px; letter-spacing:8px; color:#ffd76a;
+    text-shadow:0 0 14px rgba(255,190,60,.9); animation:rewardStars .7s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes rewardStars{ from{ transform:scale(.3); opacity:0;} to{ transform:scale(1); opacity:1;} }
+  #screen-reward .reward-eyebrow{ position:relative; z-index:2; margin-top:2px; font-size:12px; letter-spacing:5px; color:#e8c98a; }
+  #screen-reward .reward-title{ position:relative; z-index:2; font-size:25px; line-height:1.25; color:#ffe9b0;
+    text-shadow:0 0 22px rgba(242,169,59,.75),0 3px 0 #7a4a08,0 5px 14px rgba(0,0,0,.7);
+    animation:rewardSlam .55s cubic-bezier(.2,1.7,.4,1) both; }
+  @keyframes rewardSlam{ from{ transform:scale(2.1); opacity:0;} 60%{ transform:scale(.94); opacity:1;} to{ transform:scale(1);} }
+  #screen-reward .reward-sub{ position:relative; z-index:2; margin-top:5px; font-size:14px; color:var(--bone-dim); letter-spacing:1px; }
+  #screen-reward .reward-monster.monster-art{ position:relative; z-index:2; width:104px; height:104px; margin-top:8px;
+    filter:grayscale(.55) brightness(.82) drop-shadow(0 10px 20px rgba(0,0,0,.65));
+    transform:rotate(-5deg); animation:rewardMonster .8s ease both; }
+  @keyframes rewardMonster{ from{ transform:rotate(4deg) translateY(-16px); opacity:0;} to{ transform:rotate(-5deg); opacity:1;} }
+  #screen-reward .reward-list{ position:relative; z-index:2; margin-top:12px; gap:9px; }
+  .reward-totals{ display:flex; gap:8px; justify-content:center; }
+  .reward-total{ flex:1; max-width:118px; display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:8px 6px; border-radius:16px; border:1.5px solid rgba(242,201,120,.45);
+    background:linear-gradient(165deg,rgba(255,220,150,.14),rgba(0,0,0,.4));
+    box-shadow:0 6px 16px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
+    animation:rewardPop .45s cubic-bezier(.2,1.5,.4,1) both; }
+  .reward-total .rt-icon{ width:26px; height:26px; background-size:contain; background-repeat:no-repeat; background-position:center; }
+  .reward-total .rt-val{ font-size:19px; font-weight:700; color:#ffe9b0; }
+  .reward-total .rt-lab{ font-size:9px; letter-spacing:1.5px; color:var(--bone-dim); text-transform:uppercase; }
+  .reward-total.xp .rt-val{ color:#b9f2a0; } .reward-total.crystal .rt-val{ color:#d9b3ff; }
+  .reward-bonus{ font-size:12px; color:#ffd76a; text-align:center; }
+  .reward-drops-label{ font-size:10px; letter-spacing:3px; color:var(--bone-dim); text-transform:uppercase; text-align:left; margin-top:2px; }
+  .reward-drops{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .drop-tile{ position:relative; display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:9px 3px 7px; border-radius:15px; border:1.5px solid var(--dc,rgba(242,201,120,.3));
+    background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(0,0,0,.42));
+    box-shadow:0 5px 13px rgba(0,0,0,.4), 0 0 12px -4px var(--dc,transparent);
+    animation:rewardPop .45s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes rewardPop{ from{ transform:scale(.4) translateY(14px); opacity:0;} to{ transform:scale(1); opacity:1;} }
+  .drop-tile .dt-icon{ width:46px; height:46px; background-size:contain; background-repeat:no-repeat; background-position:center;
+    filter:drop-shadow(0 4px 7px rgba(0,0,0,.55)); }
+  .drop-tile .dt-qty{ position:absolute; top:4px; right:4px; min-width:21px; padding:1px 5px; border-radius:999px;
+    background:rgba(0,0,0,.72); border:1px solid var(--dc,rgba(242,201,120,.5));
+    font-size:11px; font-weight:700; color:#ffe9b0; text-align:center; }
+  .drop-tile .dt-name{ font-size:9.5px; line-height:1.2; color:var(--bone); text-align:center;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:23px; }
+  .drop-tile.rare-plus{ animation:rewardPop .45s cubic-bezier(.2,1.5,.4,1) both, dropGlow 1.6s ease-in-out .5s infinite alternate; }
+  @keyframes dropGlow{ from{ box-shadow:0 5px 13px rgba(0,0,0,.4),0 0 8px -2px var(--dc);} to{ box-shadow:0 5px 13px rgba(0,0,0,.4),0 0 20px 0 var(--dc);} }
+  .drop-tile .dt-spark{ position:absolute; top:2px; left:6px; font-size:12px; color:#ffe9b0; text-shadow:0 0 8px #ffbe3c; }
+  .drop-tile.lost{ opacity:.45; filter:grayscale(.8); }
+  .drop-tile.lost .dt-qty{ color:#ff9a8a; border-color:rgba(255,120,100,.6); }
+  .reward-note{ display:flex; align-items:center; justify-content:center; gap:7px; padding:7px 10px; border-radius:999px;
+    border:1.5px solid rgba(242,201,120,.5); background:linear-gradient(90deg,rgba(242,169,59,.22),rgba(0,0,0,.4));
+    font-size:13px; color:#ffe9b0; text-align:center; animation:rewardPop .45s ease both; }
+  .reward-note small{ color:var(--bone-dim); font-size:11.5px; }
+  #screen-reward .reward-sum{ justify-content:center; }
+  #screen-reward .reward-chip{ font-size:12px; padding:2px 9px; }
+  #screen-reward .reward-next{ padding:7px 11px; border-radius:14px; }
+  #screen-reward .reward-next .name{ font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #screen-reward .reward-next .name small{ display:inline; font-size:11.5px; }
+  #screen-reward .reward-actions{ position:relative; z-index:2; margin-top:15px; }
+  /* victory overlay celebration */
+  .victory-overlay{ background:radial-gradient(ellipse 85% 50% at 50% 42%, rgba(242,169,59,.30), rgba(6,4,3,.9) 68%); overflow:hidden; }
+  .victory-overlay .v-stars{ font-size:24px; letter-spacing:10px; color:#ffd76a; text-shadow:0 0 16px rgba(255,190,60,.95); margin-bottom:12px; }
+  .victory-overlay.show .v-stars{ animation:rewardStars .7s cubic-bezier(.2,1.6,.4,1) both; }
+  .victory-overlay.show .victory-title{ animation:rewardSlam .55s cubic-bezier(.2,1.7,.4,1) both, victoryPulse 1.2s ease-in-out .6s infinite; }
+  .victory-overlay.show .victory-sub{ animation:rewardPop .5s ease .25s both; }
+  .victory-overlay.show .victory-go{ animation:rewardPop .5s cubic-bezier(.2,1.5,.4,1) .45s both; }
 
   /* hero banner: static portrait (idle frames pulse in size), smaller element text */
   .hero-banner-sprite{ left:14px; bottom:0; width:96px; height:128px; animation:none;
@@ -4260,9 +4359,9 @@
       "assets/material_deepmaw_plate.webp","assets/material_abyssal_pearl.webp","assets/material_tidal_core.webp",
       "assets/material_skyrender_scale.webp","assets/material_thunderglass_shard.webp","assets/material_eye_of_the_storm.webp",
       "assets/talisman_dark.webp","assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
-      "assets/talisman_wind.webp","assets/wall_camp.webp","assets/wall_dark.webp","assets/wall_dragon.webp",
-      "assets/wall_earth.webp","assets/wall_fire.webp","assets/wall_light.webp","assets/wall_water.webp",
-      "assets/wall_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/pet_magma_idle_sheet.webp","assets/pet_magma_attack_sheet.webp","assets/pet_frost_idle_sheet.webp","assets/pet_frost_attack_sheet.webp","assets/pet_volt_idle_sheet.webp","assets/pet_volt_attack_sheet.webp","assets/pet_moon_idle_sheet.webp","assets/pet_moon_attack_sheet.webp","assets/pet_crystal_idle_sheet.webp","assets/pet_crystal_attack_sheet.webp","assets/pet_drake_idle_sheet.webp","assets/pet_drake_attack_sheet.webp","assets/icon_ult.webp","assets/ult_frame1.webp","assets/ult_frame2.webp","assets/ult_frame3.webp","assets/ult_frame4.webp","assets/ult_fire_frame1.webp","assets/ult_fire_frame2.webp","assets/ult_fire_frame3.webp","assets/ult_fire_frame4.webp","assets/ult_water_frame1.webp","assets/ult_water_frame2.webp","assets/ult_water_frame3.webp","assets/ult_water_frame4.webp","assets/ult_wind_frame1.webp","assets/ult_wind_frame2.webp","assets/ult_wind_frame3.webp","assets/ult_wind_frame4.webp","assets/ult_earth_frame1.webp","assets/ult_earth_frame2.webp","assets/ult_earth_frame3.webp","assets/ult_earth_frame4.webp","assets/ult_dark_frame1.webp","assets/ult_dark_frame2.webp","assets/ult_dark_frame3.webp","assets/ult_dark_frame4.webp","assets/ult_light_frame1.webp","assets/ult_light_frame2.webp","assets/ult_light_frame3.webp","assets/ult_light_frame4.webp","assets/ult_frame5.webp","assets/ult_frame6.webp","assets/ult_frame7.webp","assets/ult_frame8.webp","assets/ult_fire_frame5.webp","assets/ult_fire_frame6.webp","assets/ult_fire_frame7.webp","assets/ult_fire_frame8.webp","assets/ult_water_frame5.webp","assets/ult_water_frame6.webp","assets/ult_water_frame7.webp","assets/ult_water_frame8.webp","assets/ult_wind_frame5.webp","assets/ult_wind_frame6.webp","assets/ult_wind_frame7.webp","assets/ult_wind_frame8.webp","assets/ult_earth_frame5.webp","assets/ult_earth_frame6.webp","assets/ult_earth_frame7.webp","assets/ult_earth_frame8.webp","assets/ult_dark_frame5.webp","assets/ult_dark_frame6.webp","assets/ult_dark_frame7.webp","assets/ult_dark_frame8.webp","assets/ult_light_frame5.webp","assets/ult_light_frame6.webp","assets/ult_light_frame7.webp","assets/ult_light_frame8.webp","assets/ult_hero_hunter.webp","assets/ult_hero_huntress.webp","assets/ult_hero_barbarian.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp","assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp","assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp","assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp","assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
+      "assets/talisman_wind.webp",
+      
+      "assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/pet_magma_idle_sheet.webp","assets/pet_magma_attack_sheet.webp","assets/pet_frost_idle_sheet.webp","assets/pet_frost_attack_sheet.webp","assets/pet_volt_idle_sheet.webp","assets/pet_volt_attack_sheet.webp","assets/pet_moon_idle_sheet.webp","assets/pet_moon_attack_sheet.webp","assets/pet_crystal_idle_sheet.webp","assets/pet_crystal_attack_sheet.webp","assets/pet_drake_idle_sheet.webp","assets/pet_drake_attack_sheet.webp","assets/icon_ult.webp","assets/ult_frame1.webp","assets/ult_frame2.webp","assets/ult_frame3.webp","assets/ult_frame4.webp","assets/ult_fire_frame1.webp","assets/ult_fire_frame2.webp","assets/ult_fire_frame3.webp","assets/ult_fire_frame4.webp","assets/ult_water_frame1.webp","assets/ult_water_frame2.webp","assets/ult_water_frame3.webp","assets/ult_water_frame4.webp","assets/ult_wind_frame1.webp","assets/ult_wind_frame2.webp","assets/ult_wind_frame3.webp","assets/ult_wind_frame4.webp","assets/ult_earth_frame1.webp","assets/ult_earth_frame2.webp","assets/ult_earth_frame3.webp","assets/ult_earth_frame4.webp","assets/ult_dark_frame1.webp","assets/ult_dark_frame2.webp","assets/ult_dark_frame3.webp","assets/ult_dark_frame4.webp","assets/ult_light_frame1.webp","assets/ult_light_frame2.webp","assets/ult_light_frame3.webp","assets/ult_light_frame4.webp","assets/ult_frame5.webp","assets/ult_frame6.webp","assets/ult_frame7.webp","assets/ult_frame8.webp","assets/ult_fire_frame5.webp","assets/ult_fire_frame6.webp","assets/ult_fire_frame7.webp","assets/ult_fire_frame8.webp","assets/ult_water_frame5.webp","assets/ult_water_frame6.webp","assets/ult_water_frame7.webp","assets/ult_water_frame8.webp","assets/ult_wind_frame5.webp","assets/ult_wind_frame6.webp","assets/ult_wind_frame7.webp","assets/ult_wind_frame8.webp","assets/ult_earth_frame5.webp","assets/ult_earth_frame6.webp","assets/ult_earth_frame7.webp","assets/ult_earth_frame8.webp","assets/ult_dark_frame5.webp","assets/ult_dark_frame6.webp","assets/ult_dark_frame7.webp","assets/ult_dark_frame8.webp","assets/ult_light_frame5.webp","assets/ult_light_frame6.webp","assets/ult_light_frame7.webp","assets/ult_light_frame8.webp","assets/ult_hero_hunter.webp","assets/ult_hero_huntress.webp","assets/ult_hero_barbarian.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp","assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp","assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp","assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp","assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
       "assets/weapon_dark_legendary.webp","assets/weapon_dark_rare.webp","assets/weapon_dark_uncommon.webp","assets/weapon_earth_common.webp",
       "assets/weapon_earth_epic.webp","assets/weapon_earth_legendary.webp","assets/weapon_earth_rare.webp","assets/weapon_earth_uncommon.webp",
       "assets/weapon_fire_common.webp","assets/weapon_fire_epic.webp","assets/weapon_fire_legendary.webp","assets/weapon_fire_rare.webp",
@@ -4272,6 +4371,15 @@
       "assets/weapon_wind_common.webp","assets/weapon_wind_epic.webp","assets/weapon_wind_legendary.webp","assets/weapon_wind_rare.webp",
       "assets/weapon_wind_uncommon.webp","assets/weapon_fire_legendary_dagger.webp","assets/weapon_water_legendary_dagger.webp","assets/weapon_wind_legendary_dagger.webp","assets/weapon_earth_legendary_dagger.webp","assets/weapon_dark_legendary_dagger.webp","assets/weapon_light_legendary_dagger.webp","assets/weapon_fire_legendary_shield.webp","assets/weapon_water_legendary_shield.webp","assets/weapon_wind_legendary_shield.webp","assets/weapon_earth_legendary_shield.webp","assets/weapon_dark_legendary_shield.webp","assets/weapon_light_legendary_shield.webp","assets/weapon_fire_legendary_bow.webp","assets/weapon_water_legendary_bow.webp","assets/weapon_wind_legendary_bow.webp","assets/weapon_earth_legendary_bow.webp","assets/weapon_dark_legendary_bow.webp","assets/weapon_light_legendary_bow.webp","assets/weapon_fire_legendary_twin.webp","assets/weapon_water_legendary_twin.webp","assets/weapon_wind_legendary_twin.webp","assets/weapon_earth_legendary_twin.webp","assets/weapon_dark_legendary_twin.webp","assets/weapon_light_legendary_twin.webp","assets/weapon_fire_legendary_greataxe.webp","assets/weapon_water_legendary_greataxe.webp","assets/weapon_wind_legendary_greataxe.webp","assets/weapon_earth_legendary_greataxe.webp","assets/weapon_dark_legendary_greataxe.webp","assets/weapon_light_legendary_greataxe.webp"
     ];
+    // preload ONLY the wallpaper the player actually selected (the other 7
+    // load on demand from Settings) — home art must not queue behind them
+    (function(){
+      var valid = ['camp','dragon','fire','water','wind','earth','dark','light'];
+      var sel = 'camp';
+      try{ sel = localStorage.getItem('pixelhunt_bg') || 'camp'; }catch(e){}
+      if(valid.indexOf(sel) === -1) sel = 'camp';
+      ASSETS.unshift('assets/wall_' + sel + '.webp');
+    })();
     var TIPS = [
       "💡 Dodge the telegraphed attack, strike while it is tired!",
       "💡 Match your weapon element to the monster's weakness.",
@@ -4968,6 +5076,8 @@
       <div class="skill-burst-wrap" id="skillBurstWrap">
         <div class="skill-burst-rays" id="skillRays"></div>
         <div class="skill-burst-ring" id="skillRing"></div>
+        <div class="skill-burst-ring ring2" id="skillRing2"></div>
+        <div class="skill-slashes" id="skillSlashes"></div>
         <div class="skill-particles" id="skillParticles"></div>
         <div class="skill-burst" id="skillBurst"></div>
       </div>
@@ -5026,7 +5136,8 @@
     </div>
 
     <div class="victory-overlay" id="victoryOverlay">
-      <div class="victory-title">PREY DOWN!</div>
+      <div class="v-stars">★ ★ ★</div>
+      <div class="victory-title">VICTORY!</div>
       <div class="victory-sub" id="victorySub">Red Flareclaw defeated</div>
       <div class="victory-go" id="btnGoReward">VIEW HUNT REWARDS</div>
     </div>
@@ -5040,8 +5151,11 @@
 
   <!-- ================= SCREEN: REWARD ================= -->
   <div class="screen" id="screen-reward">
+    <div class="reward-rays"></div>
+    <div class="reward-stars">★ ★ ★</div>
     <div class="reward-eyebrow">quest complete</div>
-    <div class="reward-title" id="rewardTitle">RED FLARECLAW DEFEATED</div>
+    <div class="reward-title" id="rewardTitle">VICTORY!</div>
+    <div class="reward-sub" id="rewardSub">Red Flareclaw defeated</div>
     <div class="reward-monster" id="rewardMonster">🐉</div>
 
     <div class="reward-list" id="rewardList">
@@ -5801,7 +5915,7 @@
   const screenMenuEl = document.getElementById('screen-menu');
   const bgPicker = document.getElementById('bgPicker');
   bgPicker.innerHTML = BG_OPTIONS.map(function(opt){
-    return '<div class="bg-swatch" data-bg="' + opt.key + '" style="background-image:url(\'' + opt.file + '\')">'
+    return '<div class="bg-swatch" data-bg="' + opt.key + '" data-file="' + opt.file + '">'
       + '<span class="bg-swatch-check">✓</span>'
       + '<span class="bg-swatch-label">' + opt.label + '</span>'
       + '</div>';
@@ -5856,8 +5970,98 @@
     osc.start(startTime);
     osc.stop(startTime + duration + 0.02);
   }
+  // filtered noise burst (whoosh / splash / rumble / boom) for layered skill SFX
+  function playNoise(duration, filterType, freqFrom, freqTo, startTime, peak){
+    const ctx = getAudioCtx(); if(!ctx) return;
+    const len = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for(let i=0;i<len;i++) data[i] = Math.random()*2 - 1;
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const filt = ctx.createBiquadFilter(); filt.type = filterType || 'lowpass';
+    filt.frequency.setValueAtTime(freqFrom, startTime);
+    filt.frequency.exponentialRampToValueAtTime(Math.max(30, freqTo), startTime + duration);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(peak != null ? peak : 0.2, startTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+    src.start(startTime); src.stop(startTime + duration + 0.02);
+  }
+  // pitch-sweeping tone (charge risers, drops, whistles)
+  function playSweep(freqFrom, freqTo, duration, type, startTime, peak){
+    const ctx = getAudioCtx(); if(!ctx) return;
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freqFrom, startTime);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(25, freqTo), startTime + duration);
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(peak != null ? peak : 0.14, startTime + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(startTime); osc.stop(startTime + duration + 0.02);
+  }
   const SFX = {
     _play(fn){ if(!soundOn) return; const ctx = getAudioCtx(); if(!ctx) return; try{ fn(ctx.currentTime); }catch(e){} },
+    // layered elemental skill sound: charge riser -> element signature -> impact boom.
+    // power: 1 = skill 1, 2 = skill 2 / monster empowered, 'ult' = ultimate (biggest).
+    skill(element, power){
+      this._play(t => {
+        const big = power === 'ult', mid = power === 2 || big;
+        const v = big ? 1.35 : (mid ? 1.15 : 0.95);
+        // charge riser + slash whoosh
+        playSweep(240, big ? 1500 : 980, big ? 0.34 : 0.2, 'sawtooth', t, 0.045 * v);
+        playNoise(0.22, 'bandpass', 500, 3400, t + 0.05, 0.10 * v);
+        const hit = t + (big ? 0.30 : 0.17); // impact lands with the visual burst
+        // deep impact boom under everything
+        playSweep(big ? 150 : 120, 38, big ? 0.65 : 0.42, 'sine', hit, 0.30 * v);
+        playNoise(big ? 0.6 : 0.38, 'lowpass', 900, 90, hit, 0.22 * v);
+        switch(element){
+          case 'fire':
+            playNoise(0.55, 'lowpass', 2400, 300, hit, 0.20 * v);              // fireball roar
+            for(let i=0;i<6;i++) playNoise(0.05, 'highpass', 2600, 4200, hit + 0.05 + i*0.055, 0.05 * v); // crackles
+            playSweep(700, 160, 0.4, 'sawtooth', hit, 0.06 * v);
+            break;
+          case 'water':
+            playNoise(0.5, 'bandpass', 3200, 700, hit, 0.20 * v);               // splash crash
+            playSweep(880, 220, 0.42, 'sine', hit, 0.10 * v);                   // deep water drop
+            playNoise(0.3, 'highpass', 4000, 6000, hit + 0.12, 0.05 * v);       // spray
+            break;
+          case 'wind':
+            playNoise(0.55, 'bandpass', 600, 4200, t + 0.08, 0.16 * v);         // rising gale
+            playSweep(1400, 2600, 0.3, 'sine', hit, 0.05 * v);                  // blade whistle
+            playNoise(0.3, 'highpass', 3000, 5500, hit + 0.06, 0.08 * v);
+            break;
+          case 'earth':
+            playSweep(95, 34, 0.7, 'sine', hit, 0.34 * v);                      // ground slam sub
+            playNoise(0.6, 'lowpass', 420, 60, hit, 0.26 * v);                  // rumble
+            [0, 0.13, 0.27].forEach((d,i)=> playTone(72 - i*10, 0.16, 'square', hit + d, 0.16 * v)); // rock thuds
+            break;
+          case 'dark':
+            playSweep(620, 82, 0.6, 'sawtooth', hit, 0.10 * v);                 // void tear down
+            playSweep(634, 88, 0.6, 'sawtooth', hit, 0.08 * v);                 // detuned twin
+            playNoise(0.5, 'bandpass', 1800, 240, hit, 0.12 * v);
+            playTone(55, 0.7, 'sine', hit + 0.08, 0.22 * v);                    // hollow sub
+            break;
+          case 'light':
+            [1319, 1568, 2093, 2637].forEach((f,i)=> playTone(f, 0.5, 'sine', hit + i*0.06, 0.10 * v)); // bell shimmer
+            playNoise(0.45, 'highpass', 5200, 8200, hit, 0.05 * v);
+            playSweep(520, 1560, 0.4, 'triangle', t + 0.04, 0.07 * v);
+            break;
+          default:
+            playNoise(0.4, 'bandpass', 900, 2600, hit, 0.14 * v);
+        }
+        if(mid){ // second detonation wave for skill 2 / empowered
+          playNoise(0.4, 'lowpass', 1400, 140, hit + 0.22, 0.15 * v);
+          playSweep(180, 45, 0.45, 'sine', hit + 0.22, 0.20 * v);
+        }
+        if(big){ // ultimate: choir swell + triple boom + sparkle rain
+          [392, 494, 587, 784].forEach((f,i)=> playTone(f, 1.1, 'triangle', t + 0.1 + i*0.05, 0.07));
+          [0.3, 0.55, 0.85].forEach(d => { playSweep(160, 36, 0.6, 'sine', t + d, 0.30); playNoise(0.5, 'lowpass', 1100, 80, t + d, 0.20); });
+          for(let i=0;i<8;i++) playTone(1568 + Math.random()*1600, 0.3, 'sine', t + 0.5 + i*0.09, 0.045);
+        }
+      });
+    },
     click(){ this._play(t => playTone(520, 0.05, 'square', t, 0.09)); },
     toggleOn(){ this._play(t => { playTone(440, 0.06, 'square', t, 0.12); playTone(660, 0.08, 'square', t+0.06, 0.12); }); },
     buy(){ this._play(t => { playTone(660, 0.06, 'square', t, 0.12); playTone(880, 0.1, 'square', t+0.06, 0.12); }); },
@@ -5885,7 +6089,13 @@
 
   // ---------- settings sheet ----------
   const settingsOverlay = document.getElementById('settingsOverlay');
-  document.getElementById('settingsBtn').addEventListener('click', ()=> settingsOverlay.classList.add('open'));
+  document.getElementById('settingsBtn').addEventListener('click', ()=>{
+    settingsOverlay.classList.add('open');
+    // wallpaper thumbnails load only now, not at startup
+    bgPicker.querySelectorAll('.bg-swatch').forEach(function(sw){
+      if(sw.dataset.file && !sw.style.backgroundImage) sw.style.backgroundImage = "url('" + sw.dataset.file + "')";
+    });
+  });
   document.getElementById('settingsClose').addEventListener('click', ()=> settingsOverlay.classList.remove('open'));
   settingsOverlay.addEventListener('click', (e)=>{ if(e.target === settingsOverlay) settingsOverlay.classList.remove('open'); });
 
@@ -12644,25 +12854,29 @@
       if(delay > 0) setTimeout(()=>{ if(!fightOver || opts.force) play(key, opts); }, sp(delay));
       else play(key, opts);
     }
-    // the sprite effect(s) for one hero skill; `big` = ultimate finisher
-    function skill(el, slot, big){
+    // the sprite effect(s) for one skill at a given centre; `big` = ultimate finisher
+    function skillAt(el, slot, big, c, flip){
       const set = VFX_SKILLS[el] && VFX_SKILLS[el][slot === 2 || big ? 2 : 1];
       if(!set) return;
-      const c = monsterCenter();
+      const scale = big ? 1.4 : (slot === 2 ? 1.18 : 1.05);
       set.forEach(function(e){
         const j = e.jit || 0;
         playAfter(e.t || 0, e.k, {
           x:c.x + (j ? (Math.random()*2-1)*j : 0),
-          y:(e.ab ? c.bottom - 2 : c.y) + (j ? (Math.random()*2-1)*j : 0),
-          anchorBottom:!!e.ab,
-          s:(e.s || 1) * (big ? 1.25 : 1), rot:e.rot ? Math.random()*360 : 0, force:true
+          y:(e.ab && c.bottom ? c.bottom - 2 : c.y) + (j ? (Math.random()*2-1)*j : 0),
+          anchorBottom:!!(e.ab && c.bottom),
+          s:(e.s || 1) * scale, rot:e.rot ? Math.random()*360 : 0, flip:!!flip, force:true
         });
       });
-      if(big){ // the ultimate adds two extra neutral hits on top
-        playAfter(160, 'hit', { x:c.x - 18, y:c.y - 10, s:1.1, rot:-25, force:true });
-        playAfter(300, 'hit', { x:c.x + 16, y:c.y + 12, s:1.3, rot:30,  force:true });
+      if(big){ // the ultimate adds three extra neutral hits on top
+        playAfter(140, 'hit', { x:c.x - 22, y:c.y - 14, s:1.2, rot:-25, force:true });
+        playAfter(280, 'hit', { x:c.x + 20, y:c.y + 14, s:1.45, rot:30,  force:true });
+        playAfter(430, 'hit', { x:c.x, y:c.y - 4, s:1.7, rot:-8, force:true });
+      } else if(slot === 2){ // skill 2 gets one echo impact
+        playAfter(240, 'hit', { x:c.x + 12, y:c.y + 8, s:1.0, rot:24, flip:!!flip, force:true });
       }
     }
+    function skill(el, slot, big){ skillAt(el, slot, big, monsterCenter(), false); }
     // plain attack impact on the monster
     function hit(strong){
       const c = monsterCenter();
@@ -12684,7 +12898,7 @@
       burn = play('dfire', { x:c.x, y:c.bottom - 4, anchorBottom:true, s:s, cls:'burn',
                              loop:function(){ return monsterBurnTurnsLeft > 0 && !fightOver; } });
     }
-    return { skill:skill, hit:hit, heroHit:heroHit, syncBurn:syncBurn, play:play, monsterCenter:monsterCenter, heroCenter:heroCenter };
+    return { skill:skill, skillAt:skillAt, hit:hit, heroHit:heroHit, syncBurn:syncBurn, play:play, monsterCenter:monsterCenter, heroCenter:heroCenter };
   })();
 
   // the full skill-cast visual: colored screen flash, an icon burst over the
@@ -12699,7 +12913,7 @@
     el.classList.toggle('ult', !!ult);
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   }
-  function playSkillCastAnimation(elementKey, icon, slot){
+  function playSkillCastAnimation(elementKey, icon, slot, onHero){
     const color = ELEMENT_SKILL_COLORS[elementKey] || 'rgba(255,255,255,0.9)';
     combatArena.style.setProperty('--skill-color', color);
 
@@ -12711,13 +12925,14 @@
     // than the raw box's center — this corrects for that.
     const spriteScale = 0.62;
     const arenaRect = combatArena.getBoundingClientRect();
-    const monsterRect = arenaMonster.getBoundingClientRect();
+    const monsterRect = (onHero ? arenaHero : arenaMonster).getBoundingClientRect();
     // rects are post-transform screen px (the whole game is CSS-scaled to fit
     // the window); convert back to the arena's own px before positioning
     const kx = (combatArena.offsetWidth  ? arenaRect.width  / combatArena.offsetWidth  : 1) || 1;
     const ky = (combatArena.offsetHeight ? arenaRect.height / combatArena.offsetHeight : 1) || 1;
     const centerX = ((monsterRect.left + monsterRect.width / 2) - arenaRect.left) / kx;
-    const centerY = ((monsterRect.bottom - (monsterRect.height * spriteScale) / 2) - arenaRect.top) / ky;
+    const centerY = onHero ? ((monsterRect.top + monsterRect.height * 0.45) - arenaRect.top) / ky
+      : ((monsterRect.bottom - (monsterRect.height * spriteScale) / 2) - arenaRect.top) / ky;
     skillBurstWrap.style.left = centerX + 'px';
     skillBurstWrap.style.top = centerY + 'px';
 
@@ -12725,29 +12940,62 @@
     // (Vfx.skill below); the colored flash and ring stay as the shockwave
     skillFlash.classList.remove('show'); void skillFlash.offsetWidth; skillFlash.classList.add('show');
     skillRing.classList.remove('show'); void skillRing.offsetWidth; skillRing.classList.add('show');
-    Vfx.skill(elementKey, slot, slot === 'ult');
+    const ring2 = document.getElementById('skillRing2');
+    if(ring2){ ring2.classList.remove('show'); void ring2.offsetWidth; ring2.classList.add('show'); }
+    const rays = document.getElementById('skillRays');
+    if(rays){ rays.classList.remove('show'); void rays.offsetWidth; rays.classList.add('show'); }
+    if(onHero) Vfx.skillAt(elementKey, 2, false, Vfx.heroCenter(), true);
+    else Vfx.skill(elementKey, slot, slot === 'ult');
+    SFX.skill(elementKey, slot === 'ult' ? 'ult' : slot);
+
+    // diagonal slash arcs sweeping through the target, staggered
+    const slashWrap = document.getElementById('skillSlashes');
+    if(slashWrap){
+      slashWrap.innerHTML = '';
+      const nSlash = slot === 'ult' ? 5 : (slot === 2 ? 3 : 2);
+      for(let i=0;i<nSlash;i++){
+        const sl = document.createElement('div');
+        sl.className = 'skill-slash';
+        sl.style.setProperty('--srot', ((onHero ? 32 : -32) + (i - (nSlash-1)/2) * 17) + 'deg');
+        sl.style.top = ((i - (nSlash-1)/2) * 26) + 'px';
+        sl.style.animationDelay = (i * 85) + 'ms';
+        slashWrap.appendChild(sl);
+        void sl.offsetWidth;
+        sl.classList.add('show');
+      }
+    }
 
     // scatter a ring of small particles outward from the same point, each
     // flying a slightly different direction/distance for a less mechanical look
     skillParticles.innerHTML = '';
-    const particleCount = 10;
+    const particleCount = slot === 'ult' ? 44 : (slot === 2 ? 30 : 22);
     for(let i=0; i<particleCount; i++){
-      const angle = (Math.PI*2/particleCount)*i + (Math.random()*0.4 - 0.2);
-      const dist = 46 + Math.random()*34;
-      const dx = (Math.cos(angle)*dist).toFixed(1) + 'px';
-      const dy = (Math.sin(angle)*dist).toFixed(1) + 'px';
+      const angle = (Math.PI*2/particleCount)*i + (Math.random()*0.5 - 0.25);
+      const dist = (slot === 'ult' ? 70 : 52) + Math.random()*58;
+      let dxv = Math.cos(angle)*dist, dyv = Math.sin(angle)*dist;
+      // element-flavoured drift: embers rise, droplets fall, chunks drop, wisps swirl
+      if(elementKey === 'fire') dyv -= 34 + Math.random()*30;
+      else if(elementKey === 'water') dyv += 30 + Math.random()*26;
+      else if(elementKey === 'earth') dyv += 22 + Math.random()*20;
+      else if(elementKey === 'dark'){ dxv *= 0.75; dyv = dyv*0.75 - 18; }
+      else if(elementKey === 'wind') dxv += (onHero ? -46 : 46) * (0.5 + Math.random()*0.7);
       const p = document.createElement('div');
-      p.className = 'skill-particle';
-      p.style.setProperty('--dx', dx);
-      p.style.setProperty('--dy', dy);
+      p.className = 'skill-particle' + (elementKey ? ' p-' + elementKey : '');
+      p.style.setProperty('--dx', dxv.toFixed(1) + 'px');
+      p.style.setProperty('--dy', dyv.toFixed(1) + 'px');
+      p.style.setProperty('--rot', (elementKey === 'wind' ? (onHero ? 180 : 0) : Math.random()*180).toFixed(0) + 'deg');
+      p.style.animationDelay = (Math.random()*130) + 'ms';
+      const ps = 0.7 + Math.random()*0.9;
+      p.style.width = p.style.height = '';
+      p.style.transform = 'scale(' + ps + ')';
       skillParticles.appendChild(p);
       void p.offsetWidth;
       p.classList.add('show');
     }
 
-    arenaHero.classList.remove('cast-skill'); void arenaHero.offsetWidth; arenaHero.classList.add('cast-skill');
-
-    arenaMonster.classList.remove('flash-skill'); void arenaMonster.offsetWidth; arenaMonster.classList.add('flash-skill');
+    if(!onHero){ arenaHero.classList.remove('cast-skill'); void arenaHero.offsetWidth; arenaHero.classList.add('cast-skill'); }
+    const flashTarget = onHero ? arenaHero : arenaMonster;
+    flashTarget.classList.remove('flash-skill'); void flashTarget.offsetWidth; flashTarget.classList.add('flash-skill');
 
     combatArena.classList.remove('arena-shake', 'arena-shake-heavy', 'arena-shake-skill');
     camPunch(slot === 'ult'); // zoom-in on the fighters + small impact shake
@@ -13361,22 +13609,24 @@
     const it = best.item;
     let detail;
     if(best.canCraft){
-      detail = '<small>✅ All materials ready — open Craft to make it!</small>';
+      detail = ' <small>✅ ready to craft!</small>';
     } else {
       const missing = best.reqs.filter(r => r.have < r.need).map(r => (r.need - r.have) + '× ' + r.name);
-      let txt = 'Missing: ' + missing.slice(0, 3).join(', ') + (missing.length > 3 ? ' +' + (missing.length - 3) + ' more' : '');
-      if(!missing.length && !best.goldOk) txt = 'Missing gold: ' + (best.recipe.gold - playerGold);
-      detail = '<small>' + txt + '</small>';
+      let txt = 'need ' + missing.slice(0, 2).join(', ') + (missing.length > 2 ? ' +' + (missing.length - 2) : '');
+      if(!missing.length && !best.goldOk) txt = 'need ' + (best.recipe.gold - playerGold) + ' gold';
+      detail = ' <small>· ' + txt + '</small>';
     }
     return '<div class="reward-row reward-next"><div class="rarity-bar r-' + it.rarity + '"></div>'
       + '<span class="icon icon-img" style="background-image:url(\'' + it.img + '\')"></span>'
-      + '<span class="name">Craft goal: ' + it.name + detail + '</span>'
+      + '<span class="name">🔨 ' + it.name + detail + '</span>'
       + '<span class="amount">' + Math.round(best.progress * 100) + '%</span></div>';
   }
 
   function renderReward(monsterKey, loot, xpResult, newAchievements, newDailies){
     const mm = MONSTERS[monsterKey] || MONSTERS.grubling;
-    document.getElementById('rewardTitle').textContent = mm.name + ' DEFEATED';
+    document.getElementById('rewardTitle').textContent = 'VICTORY!';
+    const subEl = document.getElementById('rewardSub');
+    if(subEl) subEl.textContent = mm.name + ' defeated' + (loot.boss ? ' · 👹 Boss bonus' : '') + (loot.bounty ? ' · 🏆 Bounty bonus' : '');
     const rewardMonsterEl = document.getElementById('rewardMonster');
     if(mm.icon){
       rewardMonsterEl.textContent = '';
@@ -13387,60 +13637,87 @@
       rewardMonsterEl.style.backgroundImage = '';
       rewardMonsterEl.textContent = mm.emojiFallback || '❓';
     }
-
-    let html = '<div class="reward-row"><div class="rarity-bar r-common"></div><span class="icon icon-img" style="background-image:url(\'assets/gold_coin.webp\')"></span><span class="name">Gold' + (loot.bounty ? ' <span style="color:var(--amber);">🏆 Bounty +' + BOUNTY_GOLD_BONUS_PCT + '%</span>' : '') + (loot.boss ? ' <span style="color:var(--blood);">👹 Boss +' + BOSS_REWARD_BONUS_PCT + '%</span>' : '') + '</span><span class="amount">+' + loot.gold + '</span></div>';
-    if(loot.crystal){
-      html += '<div class="reward-row"><div class="rarity-bar r-epic"></div><span class="icon icon-img" style="background-image:url(\'assets/gem_premium.webp\')"></span><span class="name">Crystal</span><span class="amount">+' + loot.crystal + '</span></div>';
-    }
-    loot.drops.forEach(d => {
-      const item = ITEMS.material.find(i => i.key === d.key);
-      if(!item) return;
-      html += '<div class="reward-row"><div class="rarity-bar r-' + item.rarity + '"></div><span class="icon icon-img" style="background-image:url(\'' + item.img + '\')"></span><span class="name">' + item.name + '</span><span class="amount">x' + d.qty + '</span></div>';
+    // restart celebration animations
+    const scr = document.getElementById('screen-reward');
+    scr.querySelectorAll('.reward-stars,.reward-title,.reward-monster').forEach(el => {
+      el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     });
-    // drops that couldn't fit because the bag was already full — shown
-    // greyed-out/red so it's clear they were rolled but not collected,
-    // instead of silently vanishing
+
+    const RC = { common:'#9a8f7a', uncommon:'#5ec46a', rare:'#4aa8ff', epic:'#b57bff', legendary:'#ffc23c' };
+    let delay = 0;
+    const dly = () => 'animation-delay:' + (delay += 70) + 'ms';
+
+    // ---- big totals: gold / XP / crystal, counting up ----
+    let html = '<div class="reward-totals">'
+      + '<div class="reward-total" style="' + dly() + '"><span class="rt-icon" style="background-image:url(\'assets/top_gold.webp\')"></span>'
+      + '<span><span class="rt-val">+<span data-count="' + loot.gold + '">0</span></span><br><span class="rt-lab">Gold</span></span></div>';
+    if(xpResult){
+      html += '<div class="reward-total xp" style="' + dly() + '"><span class="rt-icon" style="font-size:23px;text-align:center">⭐</span>'
+        + '<span><span class="rt-val">+<span data-count="' + xpResult.gained + '">0</span></span><br><span class="rt-lab">XP · Lv ' + xpResult.newLevel + '</span></span></div>';
+    }
+    if(loot.crystal){
+      html += '<div class="reward-total crystal" style="' + dly() + '"><span class="rt-icon" style="background-image:url(\'assets/top_crystal.webp\')"></span>'
+        + '<span><span class="rt-val">+' + loot.crystal + '</span><br><span class="rt-lab">Crystal</span></span></div>';
+    }
+    html += '</div>';
+    const bonusBits = [];
+    if(loot.bounty) bonusBits.push('🏆 Bounty +' + BOUNTY_GOLD_BONUS_PCT + '% gold · +' + BOUNTY_XP_BONUS_PCT + '% XP');
+    if(loot.boss) bonusBits.push('👹 Boss +' + BOSS_REWARD_BONUS_PCT + '%');
+    if(bonusBits.length) html += '<div class="reward-bonus">' + bonusBits.join(' &nbsp;·&nbsp; ') + '</div>';
+
+    // ---- drops: compact icon grid, rarest first so the good stuff pops ----
+    const rank = { legendary:5, epic:4, rare:3, uncommon:2, common:1 };
+    const tiles = [];
+    (loot.drops || []).forEach(d => {
+      const item = ITEMS.material.find(i => i.key === d.key);
+      if(item) tiles.push({ item:item, qty:d.qty, lost:false });
+    });
     (loot.lostDrops || []).forEach(d => {
       const item = ITEMS.material.find(i => i.key === d.key);
-      if(!item) return;
-      html += '<div class="reward-row lost"><div class="rarity-bar r-' + item.rarity + '"></div><span class="icon icon-img" style="background-image:url(\'' + item.img + '\')"></span><span class="name">' + item.name + '<small>Bag full — not collected</small></span><span class="amount">x' + d.qty + '</span></div>';
+      if(item) tiles.push({ item:item, qty:d.qty, lost:true });
     });
-    if(xpResult){
-      html += '<div class="reward-row"><div class="rarity-bar r-uncommon"></div><span class="icon">⭐</span><span class="name">XP'
-        + (loot.bounty ? ' <span style="color:var(--amber);">🏆 Bounty +' + BOUNTY_XP_BONUS_PCT + '%</span>' : '')
-        + (xpResult.boss ? ' <span style="color:var(--blood);">👹 Boss +' + BOSS_REWARD_BONUS_PCT + '%</span>' : '')
-        + '<small>' + (xpResult.atMax ? 'Max level reached' : ('Lv ' + xpResult.newLevel + ' · ' + xpResult.xpNow + ' / ' + xpResult.xpNeed)) + '</small></span>'
-        + '<span class="amount">+' + xpResult.gained + '</span></div>';
-      if(xpResult.leveledUp){
-        html += '<div class="reward-row levelup"><div class="rarity-bar r-legendary"></div><span class="icon">🆙</span><span class="name">LEVEL UP!'
-          + '<small>' + xpResult.gainText + '</small></span><span class="amount">Lv ' + xpResult.newLevel + '</span></div>';
-      }
+    tiles.sort((a,b) => (a.lost - b.lost) || ((rank[b.item.rarity]||0) - (rank[a.item.rarity]||0)));
+    if(tiles.length){
+      html += '<div class="reward-drops-label">🎁 Drops</div><div class="reward-drops">';
+      tiles.forEach(t => {
+        const rarePlus = (rank[t.item.rarity] || 0) >= 3 && !t.lost;
+        html += '<div class="drop-tile' + (rarePlus ? ' rare-plus' : '') + (t.lost ? ' lost' : '') + '" style="--dc:' + (RC[t.item.rarity] || RC.common) + ';' + dly() + '" title="' + t.item.name + '">'
+          + (rarePlus ? '<span class="dt-spark">✦</span>' : '')
+          + '<span class="dt-qty">' + (t.lost ? '✕' : '×' + t.qty) + '</span>'
+          + '<span class="dt-icon" style="background-image:url(\'' + t.item.img + '\')"></span>'
+          + '<span class="dt-name">' + t.item.name + (t.lost ? ' (bag full)' : '') + '</span></div>';
+      });
+      html += '</div>';
+    }
+
+    // ---- one-line celebration notes ----
+    if(xpResult && xpResult.leveledUp){
+      html += '<div class="reward-note" style="' + dly() + '">🆙 LEVEL UP! <small>' + xpResult.gainText + ' · Lv ' + xpResult.newLevel + '</small></div>';
+    } else if(xpResult && !xpResult.atMax){
+      html += '<div class="reward-note" style="' + dly() + '">⭐ <small>Lv ' + xpResult.newLevel + ' · ' + xpResult.xpNow + ' / ' + xpResult.xpNeed + ' XP</small></div>';
     }
     (newDailies || []).forEach(q => {
-      html += '<div class="reward-row levelup"><div class="rarity-bar r-legendary"></div><span class="icon">' + q.icon + '</span>'
-        + '<span class="name">DAILY QUEST DONE<small>' + q.text + ' — claim it in Daily Quests</small></span>'
-        + '<span class="amount">🌅</span></div>';
+      html += '<div class="reward-note" style="' + dly() + '">' + q.icon + ' Daily done <small>' + q.text + '</small></div>';
     });
     (newAchievements || []).forEach(def => {
-      html += '<div class="reward-row levelup"><div class="rarity-bar r-legendary"></div><span class="icon">' + def.icon + '</span>'
-        + '<span class="name">ACHIEVEMENT: ' + def.name + '<small>Reward sent to your inbox</small></span>'
-        + '<span class="amount">🏆</span></div>';
+      html += '<div class="reward-note" style="' + dly() + '">🏆 ' + def.name + ' <small>reward in inbox</small></div>';
     });
-    // ---- hunt summary: how the fight went + what to craft next ----
+
+    // ---- hunt summary chips + craft goal (one line) ----
     try {
       const turnsUsed = huntTurnCount;
       const hpPct = Math.max(0, Math.round(playerHp / playerMaxHp * 100));
       html += '<div class="reward-sum">'
         + '<span class="reward-chip">⏱ ' + turnsUsed + ' turns</span>'
-        + '<span class="reward-chip">❤ ' + hpPct + '% HP left</span>'
+        + '<span class="reward-chip">❤ ' + hpPct + '% HP</span>'
         + (!fightTookDamage ? '<span class="reward-chip">✨ Flawless</span>' : '')
         + (modAppliesTo(currentMonster) ? '<span class="reward-chip">' + getDailyModifier().title + '</span>' : '')
-        + (huntDifficulty !== 'normal' ? '<span class="reward-chip">🔥 ' + difficultyDefs()[huntDifficulty].label + ' · streak ' + huntStreak + ' (+' + Math.min(40, 5 * huntStreak) + '% next win)' + '</span>' : '')
+        + (huntDifficulty !== 'normal' ? '<span class="reward-chip">🔥 ' + difficultyDefs()[huntDifficulty].label + ' · streak ' + huntStreak + '</span>' : '')
         + (lastRankResult ? '<span class="reward-chip">🎖 +' + lastRankResult.gain + ' RP' + (lastRankResult.after > lastRankResult.before ? ' · RANK ' + lastRankResult.after + '!' : '') + '</span>' : '')
         + huntAffixes.map(a => '<span class="reward-chip">' + affixDefs()[a].icon + ' ' + affixDefs()[a].name + '</span>').join('')
         + '</div>';
       if(eventFight){
-        html += '<div class="reward-sum"><span class="reward-chip">👑 Event boss defeated · ' + eventState.kills + ' this week</span></div>';
+        html += '<div class="reward-sum"><span class="reward-chip">👑 Event boss · ' + eventState.kills + ' this week</span></div>';
       }
       if(towerRun){
         const rl = towerRelicDefs();
@@ -13452,6 +13729,18 @@
     } catch(e){ /* summary is a bonus — never block the reward screen */ }
     document.getElementById('rewardList').innerHTML = html;
     updateRewardActions();
+
+    // count gold/XP up
+    document.querySelectorAll('#rewardList [data-count]').forEach(el => {
+      const target = parseInt(el.getAttribute('data-count'), 10) || 0;
+      const t0 = performance.now(), dur = 750;
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+        if(k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
   }
 
   function setButtonsEnabled(enabled){
@@ -13846,7 +14135,7 @@
     showSkillCutin('icon_ult.webp', 'ULTIMATE', 'DRAGON FINISHER', '#ffd166', true);
     setTimeout(()=>{ monsterKnockback(); flashMonsterHit(true); hitstop(monsterHp <= 0 ? 200 : 160); spawnDamage(total, anyCrit, superEffective); }, sp(320));
     consumeTiredBonus();
-    SFX.swing(); SFX.crit();
+    if(!el) SFX.skill(null, 'ult');
     logMsg('💥 ULTIMATE! ' + (superEffective ? 'Super effective! ' : '') + '-' + total + ' HP');
 
     // finisher perks: heal 15% max HP and +30 stamina
@@ -14150,7 +14439,6 @@
     showSkillCutin('icon_skill_' + elementKey + '_' + slot + '.webp', skill.name, slot === 2 ? 'SKILL 2' : 'SKILL', ELEMENT_SKILL_COLORS[elementKey], false);
     setTimeout(()=>{ monsterKnockback(); hitstop(monsterHp <= 0 ? 200 : (anyCrit ? 140 : 120)); spawnDamage(totalDmg, anyCrit, superEffective); }, sp(320));
     consumeTiredBonus();
-    SFX.swing(); SFX.crit();
     logMsg(skill.icon + ' ' + skill.name + '! ' + (comboPrimed ? 'COMBO! ' : '') + (superEffective ? 'Super effective! ' : '') + '-' + totalDmg + ' HP');
     if(detonated) logMsg('The burning flames detonate! (+' + detonated + ')');
 
@@ -14367,9 +14655,7 @@
     if(empowered){
       const mel = currentMonster.element || 'dark';
       showSkillCutin('icon_skill_' + mel + '_2.webp', currentMonster.name.toUpperCase() + ' SKILL', 'MONSTER SKILL', ELEMENT_SKILL_COLORS[mel], false);
-      const hc = Vfx.heroCenter();
-      const mset = (VFX_SKILLS[mel] && VFX_SKILLS[mel][2]) || [];
-      mset.forEach(function(e){ Vfx.play(e.k, { x:hc.x, y:hc.y, s:(e.s || 1) * 1.1, flip:true, force:true }); });
+      playSkillCastAnimation(mel, '💥', 2, true); // elemental burst + slash + layered SFX on the hero
     }
     combatArena.classList.remove('arena-shake', 'arena-shake-heavy'); void combatArena.offsetWidth;
     if(empowered) camPunch(false); else combatArena.classList.add('arena-shake');
