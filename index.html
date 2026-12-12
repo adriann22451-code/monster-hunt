@@ -3056,8 +3056,8 @@
   #screen-bestiary .filter-chip[data-filter="dark"].active{ border-color:#a56fe0; color:#d3b3f5; background:rgba(130,70,220,0.2); }
   #screen-bestiary .filter-chip[data-filter="light"].active{ border-color:#ffe27a; color:#fff3b3; background:rgba(255,220,90,0.18); }
   #screen-bestiary .bestiary-list.codex-grid{ display:grid; grid-template-columns:1fr 1fr;
-    gap:12px; padding:14px 14px 90px; align-content:start; }
-  #screen-bestiary .codex-card{ position:relative; border-radius:18px; overflow:hidden; cursor:pointer;
+    gap:12px; padding:14px 14px 90px; align-content:start; grid-auto-rows:min-content; }
+  #screen-bestiary .codex-card{ display:block; min-height:212px; position:relative; border-radius:18px; overflow:hidden; cursor:pointer;
     border:1.5px solid rgba(242,201,120,0.32);
     background:linear-gradient(165deg,rgba(255,255,255,0.08),rgba(0,0,0,0.38)),var(--panel);
     box-shadow:0 8px 20px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.1);
@@ -3645,7 +3645,7 @@
       "assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp","assets/fx_worm_dark.webp","assets/fx_wheel.webp",
       "assets/fx_explode2_light.webp","assets/fx_hit.webp","assets/fx_dfire.webp",
       "assets/hero_walk_sheet.webp","assets/gem_premium.webp","assets/gold_coin.webp","assets/grubling.webp","assets/grubling_idle.webp","assets/grubling_attack.webp","assets/grubling_hit.webp","assets/grubling_defeat.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_idle_sheet.webp","assets/hero_attack_sheet.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/hero_real_idle_sheet.webp","assets/hero_real_walk_sheet.webp","assets/hero_real_attack_sheet.webp","assets/hero_real_hit_sheet.webp","assets/hero_real_defeat_sheet.webp","assets/hero_real_victory_sheet.webp","assets/hero2_hunter_portrait.webp","assets/hero2_hunter_idle_sheet.webp","assets/hero2_hunter_walk_sheet.webp","assets/hero2_hunter_attack_sheet.webp","assets/hero2_hunter_hit_sheet.webp","assets/hero2_hunter_defeat_sheet.webp","assets/hero2_hunter_victory_sheet.webp","assets/hero2_huntress_portrait.webp","assets/hero2_huntress_idle_sheet.webp","assets/hero2_huntress_walk_sheet.webp","assets/hero2_huntress_attack_sheet.webp","assets/hero2_huntress_hit_sheet.webp","assets/hero2_huntress_defeat_sheet.webp","assets/hero2_huntress_victory_sheet.webp","assets/hero2_barbarian_portrait.webp","assets/hero2_barbarian_idle_sheet.webp","assets/hero2_barbarian_walk_sheet.webp","assets/hero2_barbarian_attack_sheet.webp","assets/hero2_barbarian_hit_sheet.webp","assets/hero2_barbarian_defeat_sheet.webp","assets/hero2_barbarian_victory_sheet.webp","assets/emberfang_real_idle_sheet.webp","assets/emberfang_real_attack_sheet.webp","assets/emberfang_real_hit_sheet.webp","assets/emberfang_real_defeat_sheet.webp","assets/grubling_real_idle_sheet.webp","assets/grubling_real_attack_sheet.webp","assets/grubling_real_hit_sheet.webp","assets/grubling_real_defeat_sheet.webp","assets/mudwisp_real_idle_sheet.webp","assets/mudwisp_real_attack_sheet.webp","assets/mudwisp_real_hit_sheet.webp","assets/mudwisp_real_defeat_sheet.webp","assets/lumenmoth_real_idle_sheet.webp","assets/lumenmoth_real_attack_sheet.webp","assets/lumenmoth_real_hit_sheet.webp","assets/lumenmoth_real_defeat_sheet.webp","assets/thornmaw_real_idle_sheet.webp","assets/thornmaw_real_attack_sheet.webp","assets/thornmaw_real_hit_sheet.webp","assets/thornmaw_real_defeat_sheet.webp","assets/seraph_real_idle_sheet.webp","assets/seraph_real_attack_sheet.webp","assets/seraph_real_hit_sheet.webp","assets/seraph_real_defeat_sheet.webp","assets/voidfang_real_idle_sheet.webp","assets/voidfang_real_attack_sheet.webp","assets/voidfang_real_hit_sheet.webp","assets/voidfang_real_defeat_sheet.webp","assets/sparkmite_real_idle_sheet.webp","assets/sparkmite_real_attack_sheet.webp","assets/sparkmite_real_hit_sheet.webp","assets/sparkmite_real_defeat_sheet.webp","assets/gravemole_real_idle_sheet.webp","assets/gravemole_real_attack_sheet.webp","assets/gravemole_real_hit_sheet.webp","assets/gravemole_real_defeat_sheet.webp","assets/ripfin_real_idle_sheet.webp","assets/ripfin_real_attack_sheet.webp","assets/ripfin_real_hit_sheet.webp","assets/ripfin_real_defeat_sheet.webp","assets/duskhowl_real_idle_sheet.webp","assets/duskhowl_real_attack_sheet.webp","assets/duskhowl_real_hit_sheet.webp","assets/duskhowl_real_defeat_sheet.webp","assets/flareclaw_real_idle_sheet.webp","assets/flareclaw_real_attack_sheet.webp","assets/flareclaw_real_hit_sheet.webp","assets/flareclaw_real_defeat_sheet.webp","assets/rockhide_real_idle_sheet.webp","assets/rockhide_real_attack_sheet.webp","assets/rockhide_real_hit_sheet.webp","assets/rockhide_real_defeat_sheet.webp","assets/stormwing_real_idle_sheet.webp","assets/stormwing_real_attack_sheet.webp","assets/stormwing_real_hit_sheet.webp","assets/stormwing_real_defeat_sheet.webp","assets/brinefang_real_idle_sheet.webp","assets/brinefang_real_attack_sheet.webp","assets/brinefang_real_hit_sheet.webp","assets/brinefang_real_defeat_sheet.webp","assets/skyrender_real_idle_sheet.webp","assets/skyrender_real_attack_sheet.webp","assets/skyrender_real_hit_sheet.webp","assets/skyrender_real_defeat_sheet.webp","assets/aquafin_real_idle_sheet.webp","assets/aquafin_real_attack_sheet.webp","assets/aquafin_real_hit_sheet.webp","assets/aquafin_real_defeat_sheet.webp","assets/galehorn_real_idle_sheet.webp","assets/galehorn_real_attack_sheet.webp","assets/galehorn_real_hit_sheet.webp","assets/galehorn_real_defeat_sheet.webp","assets/deepmaw_real_idle_sheet.webp","assets/deepmaw_real_attack_sheet.webp","assets/deepmaw_real_hit_sheet.webp","assets/deepmaw_real_defeat_sheet.webp","assets/titanback_real_idle_sheet.webp","assets/titanback_real_attack_sheet.webp","assets/titanback_real_hit_sheet.webp","assets/titanback_real_defeat_sheet.webp","assets/icon_armor.webp",
-      "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/menu_codex.webp","assets/menu_inventory.webp","assets/menu_shop.webp","assets/menu_gear.webp","assets/menu_daily.webp","assets/shopkeeper.webp","assets/shop_bg.webp","assets/nav_camp.webp","assets/nav_hunt.webp","assets/nav_items.webp","assets/nav_craft.webp","assets/nav_hero.webp","assets/material_aquafin_membrane.webp",
+      "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/cinderpup.webp","assets/cinderpup_real_idle_sheet.webp","assets/cinderpup_real_attack_sheet.webp","assets/cinderpup_real_hit_sheet.webp","assets/cinderpup_real_defeat_sheet.webp","assets/puddlehop.webp","assets/puddlehop_real_idle_sheet.webp","assets/puddlehop_real_attack_sheet.webp","assets/puddlehop_real_hit_sheet.webp","assets/puddlehop_real_defeat_sheet.webp","assets/glimkit.webp","assets/glimkit_real_idle_sheet.webp","assets/glimkit_real_attack_sheet.webp","assets/glimkit_real_hit_sheet.webp","assets/glimkit_real_defeat_sheet.webp","assets/gloomrat.webp","assets/gloomrat_real_idle_sheet.webp","assets/gloomrat_real_attack_sheet.webp","assets/gloomrat_real_hit_sheet.webp","assets/gloomrat_real_defeat_sheet.webp","assets/reedserpent.webp","assets/reedserpent_real_idle_sheet.webp","assets/reedserpent_real_attack_sheet.webp","assets/reedserpent_real_hit_sheet.webp","assets/reedserpent_real_defeat_sheet.webp","assets/briarboar.webp","assets/briarboar_real_idle_sheet.webp","assets/briarboar_real_attack_sheet.webp","assets/briarboar_real_hit_sheet.webp","assets/briarboar_real_defeat_sheet.webp","assets/material_junk_cracked_fang.webp","assets/material_junk_torn_hide.webp","assets/material_junk_dull_scale.webp","assets/material_junk_broken_claw.webp","assets/menu_codex.webp","assets/menu_inventory.webp","assets/menu_shop.webp","assets/menu_gear.webp","assets/menu_daily.webp","assets/shopkeeper.webp","assets/shop_bg.webp","assets/nav_camp.webp","assets/nav_hunt.webp","assets/nav_items.webp","assets/nav_craft.webp","assets/nav_hero.webp","assets/material_aquafin_membrane.webp",
       "assets/material_aquafin_scale.webp","assets/material_beast_hide.webp","assets/material_claw.webp","assets/material_ember_core.webp",
       "assets/material_grubling_shell.webp","assets/material_monster_bone.webp","assets/material_rockhide_core.webp",
       "assets/material_rockhide_plating.webp","assets/material_scale.webp","assets/material_singularity_shard.webp",
@@ -4187,7 +4187,7 @@
       <div class="filter-chip" data-filter="light">Light</div>
     </div>
     <div class="codex-progress" id="codexProgress">
-      <div class="codex-progress-top"><span class="codex-progress-title">MONSTERS DISCOVERED</span><span class="codex-progress-count" id="codexProgressCount">0 / 25</span></div>
+      <div class="codex-progress-top"><span class="codex-progress-title">MONSTERS DISCOVERED</span><span class="codex-progress-count" id="codexProgressCount">0 / 31</span></div>
       <div class="codex-progress-track"><div class="codex-progress-fill" id="codexProgressFill" style="width:0%"></div></div>
     </div>
     <div class="filter-row" id="codexTierFilters" style="display:none;">
@@ -5258,6 +5258,10 @@
       { key:'accessory_earth_legendary', name:'Heartstone of the Deep Earth', sub:'Amulet', icon:'🪨', img:'assets/accessory_earth_legendary.webp', rarity:'legendary', atk:'—', elem:'Earth Res +28 · HP +20', desc:"Matches the Titanroot Carapace. Said to be a fragment of the root's very heart, still growing. Craft it from hunted materials.", locked:true }
     ],
     material: [
+      { key:'material_junk_cracked_fang', name:'Cracked Fang', sub:'Junk · Sell for Gold', icon:'🦷', img:'assets/material_junk_cracked_fang.webp', rarity:'common', atk:'—', elem:'JUNK · SELL', qty:0, junk:true, sellValue:6, desc:'A cracked, worthless fang. No smith wants it, but Mira pays a few coins for junk. Sell it.', locked:false },
+      { key:'material_junk_torn_hide', name:'Torn Hide', sub:'Junk · Sell for Gold', icon:'🟤', img:'assets/material_junk_torn_hide.webp', rarity:'common', atk:'—', elem:'JUNK · SELL', qty:0, junk:true, sellValue:8, desc:'A shredded hide, useless for crafting. Sell it to Mira for gold.', locked:false },
+      { key:'material_junk_dull_scale', name:'Dull Scale', sub:'Junk · Sell for Gold', icon:'🐟', img:'assets/material_junk_dull_scale.webp', rarity:'common', atk:'—', elem:'JUNK · SELL', qty:0, junk:true, sellValue:10, desc:'A faded, cracked scale with no magic left. Sell it to Mira for gold.', locked:false },
+      { key:'material_junk_broken_claw', name:'Broken Claw', sub:'Junk · Sell for Gold', icon:'🦴', img:'assets/material_junk_broken_claw.webp', rarity:'common', atk:'—', elem:'JUNK · SELL', qty:0, junk:true, sellValue:12, desc:'A snapped claw, too damaged to forge with. Sell it to Mira for gold.', locked:false },
       { key:'material_claw',       name:'Flareclaw Claw',  sub:'Monster Material', icon:'🦴', img:'assets/material_claw.webp',       rarity:'common', atk:'—', elem:'—', qty:0, desc:'A sharp claw shed by a Flareclaw. Used to forge fire-aligned weapons.', locked:false },
       { key:'material_scale',      name:'Pure Fire Scale', sub:'Rare Material',    icon:'🔥', img:'assets/material_scale.webp',      rarity:'rare',   atk:'—', elem:'—', qty:0,  crystalPrice:3, desc:'A scale that never cools. Only the toughest Flareclaws carry these.', locked:false },
       { key:'material_ember_core', name:'Ember Core',      sub:'Epic Material',    icon:'💠', img:'assets/material_ember_core.webp', rarity:'epic',   atk:'—', elem:'—', qty:0,  crystalPrice:6, desc:"A Flareclaw's inner core, still glowing faintly with heat.", locked:false },
@@ -8506,7 +8510,7 @@
           + artHtml
           + '<div class="tcg-info">Undiscovered Monster · Tier ' + (entry.tier || '?') + '</div>'
           + '<div class="tcg-flavor">No hunter has brought this beast down yet. Find it in the wild, defeat it once, and its card will be recorded here.</div>'
-          + '<div class="tcg-foot"><span>' + dexNo + ' / 025</span><span class="tcg-stars">' + stars + '</span><span>🔒</span></div>'
+          + '<div class="tcg-foot"><span>' + dexNo + ' / 031</span><span class="tcg-stars">' + stars + '</span><span>🔒</span></div>'
           + '</div>';
         descEl.textContent = '';
       } else {
@@ -8542,7 +8546,7 @@
           + '<div><b>RESISTANCE</b>' + (resist || '—') + '</div></div>'
           + (lootNames ? '<div class="tcg-loot">◆ Drops: ' + lootNames + '</div>' : '')
           + '<div class="tcg-flavor">' + ((mm && mm.desc) ? mm.desc : buildMonsterDesc(entry.key)) + '</div>'
-          + '<div class="tcg-foot"><span>' + dexNo + ' / 025</span><span class="tcg-stars">' + stars + '</span>'
+          + '<div class="tcg-foot"><span>' + dexNo + ' / 031</span><span class="tcg-stars">' + stars + '</span>'
           + '<span>⚔ ×' + entry.kills + '</span></div>'
           + '</div>';
         descEl.textContent = '';
@@ -8747,6 +8751,7 @@
   function sellUnitValue(item){
     const gearTable  = { common:20, uncommon:50, rare:120, epic:300, legendary:800 };
     const stackTable = { common:4,  uncommon:10, rare:25,  epic:70,  legendary:180 };
+    if(item.sellValue) return item.sellValue;
     if(item.shopPrice) return Math.max(1, Math.floor(item.shopPrice * 0.4));
     return (isStackItem(item) ? stackTable : gearTable)[item.rarity] || 5;
   }
@@ -9228,6 +9233,36 @@
     if(category === 'food'){ renderFoodInventory(); return; }
     if(category === 'rune'){ renderRuneInventory(); return; }
     const grid = document.getElementById('inventoryGrid');
+    // junk bar: quality materials are for crafting and never sold here;
+    // only junk (labelled JUNK · SELL) goes to Mira for gold
+    let junkBar = document.getElementById('sellJunkBar');
+    if(!junkBar){
+      junkBar = document.createElement('div');
+      junkBar.id = 'sellJunkBar';
+      junkBar.style.cssText = 'margin:0 14px 10px;padding:11px 14px;border-radius:14px;text-align:center;cursor:pointer;font-family:Press Start 2P,monospace;font-size:9px;color:#2a1a08;background:linear-gradient(180deg,#f2c978,#c98f2e);box-shadow:0 6px 16px rgba(0,0,0,0.4);';
+      grid.parentNode.insertBefore(junkBar, grid);
+      junkBar.addEventListener('click', function(){
+        let total = 0, count = 0;
+        (ITEMS.material || []).forEach(function(it){
+          if(it.junk && it.qty > 0 && !it.favorite){ total += it.qty * (it.sellValue || 5); count += it.qty; it.qty = 0; }
+        });
+        if(count > 0){
+          playerGold += total;
+          if(typeof updateGoldDisplays === 'function') updateGoldDisplays();
+          if(typeof saveGame === 'function') saveGame();
+          showSellToast('JUNK SOLD', 'Mira bought ' + count + ' junk for +' + total + ' gold.', 'assets/gold_coin.webp');
+          renderInventory('material');
+        }
+      });
+    }
+    if(category === 'material'){
+      let jt = 0, jc = 0;
+      (ITEMS.material || []).forEach(function(it){ if(it.junk && it.qty > 0 && !it.favorite){ jt += it.qty * (it.sellValue || 5); jc += it.qty; } });
+      junkBar.style.display = jc > 0 ? '' : 'none';
+      junkBar.textContent = 'SELL ALL JUNK (' + jc + ') · +' + jt + ' GOLD';
+    } else {
+      junkBar.style.display = 'none';
+    }
     const allItems = ITEMS[category] || [];
     const items = allItems.filter(it => matchesFilter(it, currentFilter));
     // owned items always show first; not-yet-owned (locked/empty) placeholders trail behind
@@ -9265,6 +9300,7 @@
         + '" data-desc="' + it.desc.replace(/"/g, '&quot;') + '">'
         + duraHtml
         + (category === 'weapon' ? affinityBadgeHtml(it, true) : '')
+        + (it.junk ? '<span class="new-badge" style="background:#8a6d3b;">JUNK · SELL</span>' : '')
         + (it.isNew ? '<span class="new-badge">NEW</span>' : '')
         + (it.equipped ? '<span class="equip-badge">E</span>' : '')
         + (it.favorite ? '<span class="fav-badge">⭐</span>' : '')
@@ -9852,6 +9888,120 @@
         hit: { url: 'assets/dawnstag_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
         defeat: { url: 'assets/dawnstag_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
       }
+    },
+    cinderpup: {
+      name: 'CINDERPUP', part: '🔥 Ember tail intact', emojiFallback: '🐺', icon: 'assets/cinderpup.webp',
+      tier: 'E',
+      desc: "A charcoal-furred wolf pup whose tail never stops smouldering. Cinderpups chase sparks for sport and yelp fire when startled — cute, until your cloak catches.",
+      hp: 400, atk: { min:6, max:12 }, def: 4, element: 'fire',
+      resist: { fire:25 },
+      goldMin: 42, goldMax: 68,
+      loot: [
+        { key:'material_ember_core', chance:0.08, min:1, max:1 },
+        { key:'material_beast_hide', chance:0.5, min:1, max:2 },
+        { key:'material_monster_bone', chance:0.4, min:1, max:1 }
+      ],
+      anims: {
+        idle: { url: 'assets/cinderpup_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/cinderpup_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/cinderpup_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/cinderpup_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    puddlehop: {
+      name: 'PUDDLEHOP', part: '🪷 Lotus intact', emojiFallback: '🐸', icon: 'assets/puddlehop.webp',
+      tier: 'E',
+      desc: "A moss-backed marsh frog the size of a hound, crowned with a living lotus. It ambushes from still ponds, spitting jets of bog-water strong enough to knock a hunter flat.",
+      hp: 430, atk: { min:6, max:13 }, def: 5, element: 'water',
+      resist: { water:25 },
+      goldMin: 42, goldMax: 68,
+      loot: [
+        { key:'material_aquafin_scale', chance:0.4, min:1, max:2 },
+        { key:'material_beast_hide', chance:0.4, min:1, max:1 },
+        { key:'material_monster_bone', chance:0.5, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/puddlehop_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/puddlehop_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/puddlehop_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/puddlehop_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    glimkit: {
+      name: 'GLIMKIT', part: '✨ Glow-mark intact', emojiFallback: '🦊', icon: 'assets/glimkit.webp',
+      tier: 'E',
+      desc: "A golden fox kit with enormous ears and a shining mark on its brow. Glimkits dart through dawn meadows trailing light, and blink away in a burst of glare when cornered.",
+      hp: 390, atk: { min:7, max:13 }, def: 4, element: 'light',
+      resist: { light:25 },
+      goldMin: 44, goldMax: 70,
+      loot: [
+        { key:'material_lumen_dust', chance:0.35, min:1, max:1 },
+        { key:'material_beast_hide', chance:0.5, min:1, max:2 },
+        { key:'material_monster_bone', chance:0.4, min:1, max:1 }
+      ],
+      anims: {
+        idle: { url: 'assets/glimkit_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/glimkit_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/glimkit_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/glimkit_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    gloomrat: {
+      name: 'GLOOMRAT', part: '🌑 Gloom pelt intact', emojiFallback: '🐀', icon: 'assets/gloomrat.webp',
+      tier: 'D',
+      desc: "A hulking sewer rat wrapped in tattered shadow-fur, eyes burning violet in the dark. Gloomrats hunt in the ruins below Emberfall and fear nothing smaller than a torch.",
+      hp: 740, atk: { min:12, max:19 }, def: 7, element: 'dark',
+      resist: { dark:25 },
+      goldMin: 95, goldMax: 140,
+      loot: [
+        { key:'material_shadow_pelt', chance:0.6, min:1, max:2 },
+        { key:'material_monster_bone', chance:1, min:1, max:2 },
+        { key:'material_void_ichor', chance:0.1, min:1, max:1 }
+      ],
+      anims: {
+        idle: { url: 'assets/gloomrat_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/gloomrat_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/gloomrat_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/gloomrat_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    reedserpent: {
+      name: 'REEDSERPENT', part: '🌿 Reed fins intact', emojiFallback: '🐍', icon: 'assets/reedserpent.webp',
+      tier: 'D',
+      desc: "A marsh serpent crested with living reeds, scales slick as wet glass. It coils in the shallows for hours, then strikes faster than a blink, jaws wide enough to swallow a shield.",
+      hp: 720, atk: { min:12, max:20 }, def: 6, element: 'water',
+      resist: { water:25 },
+      goldMin: 95, goldMax: 140,
+      loot: [
+        { key:'material_aquafin_scale', chance:0.6, min:1, max:2 },
+        { key:'material_aquafin_membrane', chance:0.25, min:1, max:1 },
+        { key:'material_monster_bone', chance:0.8, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/reedserpent_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/reedserpent_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/reedserpent_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/reedserpent_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
+    },
+    briarboar: {
+      name: 'BRIARBOAR', part: '🌰 Briar hide intact', emojiFallback: '🐗', icon: 'assets/briarboar.webp',
+      tier: 'D',
+      desc: "A mossy boar armoured in living thorn-briar, tusks curved like scythes. Briarboars root up whole clearings and charge anything that startles them — which is everything.",
+      hp: 800, atk: { min:11, max:18 }, def: 10, element: 'earth',
+      resist: { earth:25 },
+      goldMin: 100, goldMax: 145,
+      loot: [
+        { key:'material_beast_hide', chance:0.8, min:1, max:2 },
+        { key:'material_thornmaw_thorn', chance:0.4, min:1, max:2 },
+        { key:'material_monster_bone', chance:0.8, min:1, max:2 }
+      ],
+      anims: {
+        idle: { url: 'assets/briarboar_real_idle_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 6, loop: true, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        attack: { url: 'assets/briarboar_real_attack_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 18, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] },
+        hit: { url: 'assets/briarboar_real_hit_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 512px', total: 8, fps: 16, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256]] },
+        defeat: { url: 'assets/briarboar_real_defeat_sheet.webp', frameW: 256, frameH: 256, bgSize: '1024px 768px', total: 12, fps: 8, loop: false, positions: [[0,0],[256,0],[512,0],[768,0],[0,256],[256,256],[512,256],[768,256],[0,512],[256,512],[512,512],[768,512]] }
+      }
     }
   };
 
@@ -9940,12 +10090,30 @@
   const animator = new SpriteAnimator(arenaSprite, arenaMonsterEmoji);
   // body size per monster: small critters stay small, S-tier behemoths tower
   // over the hero (hero sprite is ~150px tall on screen)
+  // junk drops at every tier: quality materials are for crafting, junk is
+  // only for selling to Mira — higher tiers drop more and better junk
+  (function(){
+    const junkByTier = {
+      E:[['material_junk_cracked_fang',0.55,1,2],['material_junk_torn_hide',0.35,1,1]],
+      D:[['material_junk_torn_hide',0.55,1,2],['material_junk_dull_scale',0.35,1,1]],
+      C:[['material_junk_dull_scale',0.55,1,2],['material_junk_broken_claw',0.35,1,1]],
+      B:[['material_junk_broken_claw',0.6,1,2],['material_junk_dull_scale',0.4,1,2]],
+      A:[['material_junk_broken_claw',0.7,2,3],['material_junk_cracked_fang',0.4,1,2]],
+      S:[['material_junk_broken_claw',0.8,2,4],['material_junk_dull_scale',0.5,2,3]]
+    };
+    Object.keys(MONSTERS).forEach(function(k){
+      const m = MONSTERS[k], j = junkByTier[m.tier];
+      if(!j || !m.loot) return;
+      j.forEach(function(e){ m.loot.push({ key:e[0], chance:e[1], min:e[2], max:e[3] }); });
+    });
+  })();
   const MONSTER_SCALE = {
     grubling:0.78, mudwisp:0.82, sparkmite:0.76, aquafin:0.9, emberfang:1.0,
     lumenmoth:0.96, ripfin:1.0, thornmaw:1.06, gravemole:1.1, duskhowl:1.06,
     stormwing:1.06, galehorn:1.12, brinefang:1.12, rockhide:1.16, deepmaw:1.16,
     seraph:1.34, voidfang:1.18, flareclaw:1.24, skyrender:1.28, titanback:1.38,
-    ashviper:1.05, coralhulk:1.2, zephyrbat:0.95, graveknight:1.15, dawnstag:0.98
+    ashviper:1.05, coralhulk:1.2, zephyrbat:0.95, graveknight:1.15, dawnstag:0.98,
+    cinderpup:0.8, puddlehop:0.82, glimkit:0.78, gloomrat:0.92, reedserpent:0.95, briarboar:1.0
   };
   function monsterScale(){ return MONSTER_SCALE[currentMonsterKey] || 1; }
   let currentMonster = MONSTERS.grubling;
