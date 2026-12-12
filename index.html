@@ -3125,6 +3125,90 @@
   #screen-bestiary .elem-chart.open .elem-chart-title::after{ content:' ▴'; }
   #screen-bestiary .elem-chart:not(.open) #codexElementChartBody,
   #screen-bestiary .elem-chart:not(.open) .elem-chart-note{ display:none; }
+
+  /* ---------- RANDOM HUNT: searching cinematic (Carter 2026-12-12) ----------
+     START HUNTING no longer opens the Quest Board: the hero walks the
+     element arena, tracks/fireflies build suspense, glowing eyes appear,
+     then the rolled monster bursts in with a name banner before battle. */
+  #searchOverlay{ position:absolute; inset:0; z-index:80; display:none; overflow:hidden;
+    background:#060a08; cursor:pointer; }
+  #searchOverlay.open{ display:block; }
+  #searchBg{ position:absolute; inset:-4%; background-size:cover; background-position:center;
+    filter:brightness(0.72) saturate(1.05); animation:searchPan 3.2s ease-out forwards; }
+  @keyframes searchPan{ from{ transform:scale(1.12) translateX(2.5%); } to{ transform:scale(1.04) translateX(-1.5%); } }
+  #searchOverlay::after{ content:''; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,0.55),transparent 30%,transparent 58%,rgba(0,0,0,0.72)),
+               radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,0.55)); }
+  .search-firefly{ position:absolute; width:5px; height:5px; border-radius:50%; z-index:3;
+    background:#ffe9a3; box-shadow:0 0 10px 3px rgba(255,220,120,0.75);
+    animation:searchFly 2.6s ease-in-out infinite alternate; }
+  @keyframes searchFly{ from{ transform:translate(0,0); opacity:0.25; }
+    50%{ opacity:1; } to{ transform:translate(26px,-34px); opacity:0.35; } }
+  .search-bush{ position:absolute; bottom:16%; z-index:4; font-size:64px; line-height:1;
+    filter:brightness(0.55) drop-shadow(0 10px 14px rgba(0,0,0,0.7));
+    animation:searchRustle 0.5s ease-in-out infinite alternate; }
+  .search-bush.b1{ left:-14px; } .search-bush.b2{ right:-10px; animation-delay:0.22s; }
+  @keyframes searchRustle{ from{ transform:rotate(-2.5deg) translateY(0); }
+    to{ transform:rotate(2.5deg) translateY(-3px); } }
+  .search-track{ position:absolute; z-index:3; font-size:20px; opacity:0;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,0.8)); animation:searchTrack 0.45s ease-out forwards; }
+  @keyframes searchTrack{ from{ opacity:0; transform:scale(1.5) rotate(-14deg); }
+    to{ opacity:0.85; transform:scale(1) rotate(-14deg); } }
+  #searchHero{ position:absolute; left:8%; bottom:19%; width:150px; height:150px; z-index:5;
+    animation:searchWalkAcross 2.1s ease-in-out forwards;
+    filter:drop-shadow(0 14px 14px rgba(0,0,0,0.65)); }
+  @keyframes searchWalkAcross{ from{ transform:translateX(-70px); }
+    to{ transform:translateX(52px); } }
+  #searchHeroSprite{ width:150px; height:150px; background-image:var(--hero-walk-sheet);
+    background-size:600px 300px; background-repeat:no-repeat;
+    animation:heroWalkSheet 0.8s steps(1,end) infinite; }
+  #searchOverlay.found #searchHero{ animation-play-state:paused; }
+  #searchOverlay.found #searchHeroSprite{ background-image:var(--hero-idle-sheet);
+    animation:heroIdleSheet 1.6s steps(1,end) infinite; }
+  #searchEyes{ position:absolute; right:21%; bottom:47%; z-index:4; display:flex; gap:26px;
+    opacity:0; transform:scale(0.7); transition:opacity 0.35s ease, transform 0.35s ease; }
+  #searchEyes i{ width:11px; height:11px; border-radius:50%; background:#ffd166;
+    box-shadow:0 0 16px 6px rgba(255,170,40,0.85); animation:searchBlink 0.9s steps(2) infinite; }
+  @keyframes searchBlink{ 50%{ opacity:0.35; } }
+  #searchOverlay.eyes #searchEyes{ opacity:1; transform:scale(1); }
+  #searchOverlay.found #searchEyes{ opacity:0; }
+  #searchMonster{ position:absolute; right:2%; bottom:17%; width:230px; height:230px; z-index:6;
+    background-size:contain; background-position:center bottom; background-repeat:no-repeat;
+    opacity:0; transform:translate(90px,-70px) scale(0.72);
+    filter:drop-shadow(0 20px 22px rgba(0,0,0,0.75)); pointer-events:none; }
+  #searchOverlay.found #searchMonster{ opacity:1; transform:translate(0,0) scale(1);
+    transition:transform 0.42s cubic-bezier(0.16,1.35,0.3,1), opacity 0.18s ease; }
+  #searchText{ position:absolute; left:0; right:0; top:15%; z-index:7; text-align:center;
+    font-family:'Press Start 2P',monospace; font-size:13px; letter-spacing:1px; color:#fff3d6;
+    text-shadow:0 3px 0 rgba(0,0,0,0.75), 0 0 22px rgba(242,169,59,0.55); padding:0 24px; }
+  #searchText .dots::after{ content:''; animation:searchDots 0.9s steps(4) infinite; }
+  @keyframes searchDots{ 0%{ content:''; } 25%{ content:'.'; }
+    50%{ content:'..'; } 75%{ content:'...'; } }
+  #searchBanner{ position:absolute; left:50%; top:24%; z-index:8; width:max-content; max-width:92%;
+    transform:translate(-50%,-18px) scale(0.9); opacity:0; text-align:center;
+    padding:14px 26px 12px; border-radius:18px; pointer-events:none;
+    border:1.5px solid rgba(242,201,120,0.75);
+    background:linear-gradient(165deg,rgba(255,255,255,0.12),rgba(0,0,0,0.35)),rgba(18,12,26,0.88);
+    box-shadow:0 16px 36px rgba(0,0,0,0.6), 0 0 30px rgba(242,169,59,0.35);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  #searchOverlay.found #searchBanner{ opacity:1; transform:translate(-50%,0) scale(1);
+    transition:opacity 0.25s ease 0.12s, transform 0.38s cubic-bezier(0.16,1.4,0.3,1) 0.12s; }
+  #searchBannerTag{ font-family:'Press Start 2P',monospace; font-size:8px; letter-spacing:2px; color:#ffd166; }
+  #searchBannerName{ font-family:'Press Start 2P',monospace; font-size:19px; color:#fff3d6;
+    margin-top:9px; text-shadow:0 3px 0 rgba(0,0,0,0.7); white-space:nowrap; }
+  #searchBannerMeta{ margin-top:8px; font-size:15px; color:#e8dcc0; }
+  #searchBannerMeta b{ color:#ffd166; font-weight:normal; }
+  #searchSkip{ position:absolute; left:0; right:0; bottom:6.5%; z-index:7; text-align:center;
+    font-size:13px; letter-spacing:2px; color:rgba(255,243,214,0.75);
+    text-shadow:0 2px 6px rgba(0,0,0,0.9); animation:searchSkipPulse 1.4s ease-in-out infinite; }
+  @keyframes searchSkipPulse{ 50%{ opacity:0.45; } }
+  /* Quest Board locks: silhouette + reason, still tappable for preview */
+  #screen-quest .quest-card.locked{ opacity:0.62; cursor:pointer; }
+  #screen-quest .quest-card.locked .quest-icon.monster-art{ filter:brightness(0) opacity(0.55); }
+  #screen-quest .quest-card.locked .quest-name{ color:var(--bone-dim); }
+  #screen-quest .quest-lock-reason{ color:#ffb38a; font-size:12.5px; }
+  #screen-quest .tab .tab-lock{ font-size:9px; margin-left:3px; }
+  #screen-quest .featured-monster.locked-art{ filter:brightness(0) opacity(0.55); }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -3541,11 +3625,11 @@
     </div>
 
     <div class="menu">
-      <div class="btn primary" data-goto="screen-quest">
+      <div class="btn primary" id="startHuntingBtn" role="button" aria-label="Start a random hunt">
         <span class="icon icon-img" style="background-image:url('assets/icon_quest.webp')"></span>
         <div>
           <div class="label">START HUNTING</div>
-          <div class="sub">Rank 3 — Flareclaw awaits</div>
+          <div class="sub">Random monster near your level</div>
         </div>
         <span class="arrow">▶</span>
       </div>
@@ -4457,6 +4541,25 @@
     </div>
   </div>
 
+  <!-- ---------- RANDOM HUNT: SEARCHING CINEMATIC ---------- -->
+  <div id="searchOverlay" role="button" aria-label="Searching for a monster, tap to skip">
+    <div id="searchBg"></div>
+    <div id="searchFireflies"></div>
+    <div class="search-bush b1">🌿</div>
+    <div class="search-bush b2">🌿</div>
+    <div id="searchTracks"></div>
+    <div id="searchEyes"><i></i><i></i></div>
+    <div id="searchHero"><div id="searchHeroSprite"></div></div>
+    <div id="searchMonster"></div>
+    <div id="searchText">Searching for monster<span class="dots"></span></div>
+    <div id="searchBanner">
+      <div id="searchBannerTag">⚔ MONSTER FOUND!</div>
+      <div id="searchBannerName">GRUBLING</div>
+      <div id="searchBannerMeta">Tier <b>E</b> · Earth</div>
+    </div>
+    <div id="searchSkip">TAP TO SKIP</div>
+  </div>
+
   <!-- ---------- BOTTOM NAV ---------- -->
   <div class="bottom-nav" id="bottomNav">
     <div class="nav-item active" data-goto="screen-menu">
@@ -4501,6 +4604,7 @@
     if(id === 'screen-inventory') renderInventory(currentCategory);
     if(id === 'screen-craft') renderCraftList();
     if(id === 'screen-quest' && typeof renderModBanner === 'function') renderModBanner();
+    if(id === 'screen-quest' && typeof renderQuestBoard === 'function') renderQuestBoard(currentTier); // refresh unlocks after kills/level-ups
     if(typeof updateCraftBadge === 'function') updateCraftBadge();
     // swap the soundtrack the instant a hunt starts or ends — screen-reward
     // (the loot screen right after a win) still counts as "not combat" so
@@ -9630,7 +9734,7 @@
 
   // click a quest card / "hunt" button -> load the monster from data-monster
   document.querySelectorAll('[data-goto="screen-combat"]').forEach(el=>{
-    el.addEventListener('click', ()=> loadMonster(el.dataset.monster || 'grubling'));
+    el.addEventListener('click', ()=>{ randomHuntBountyKey = null; loadMonster(el.dataset.monster || 'grubling'); });
   });
   loadMonster('grubling'); // default before the user clicks any quest
   renderBestiary();
@@ -9755,9 +9859,163 @@
   // true if this monster is the currently-featured bounty for its own tier —
   // checked straight off the data model (not whichever tab happens to be
   // open), so the gold bonus always matches what the player actually fought
+  // a rare random-hunt encounter pays like a bounty for that one fight
+  let randomHuntBountyKey = null;
   function isBountyMonster(monsterKey){
-    return !!monsterKey && !!MONSTERS[monsterKey] && monsterKey === getBountyKey();
+    return !!monsterKey && !!MONSTERS[monsterKey]
+      && (monsterKey === getBountyKey() || monsterKey === randomHuntBountyKey);
   }
+
+  // ---------- quest board unlocks (Carter 2026-12-12) ----------
+  // A tier opens when the hero reaches its level AND has defeated a monster
+  // from the tier below. Anything already defeated (saved kill data) stays
+  // open forever, so old saves never lose monsters they have beaten — and
+  // beating a monster of a tier (e.g. via a rare random hunt) opens that
+  // whole tier for grinding.
+  const TIER_UNLOCK_LEVEL = { E:1, D:3, C:6, B:9, A:13, S:17 };
+  function monsterKillCount(key){
+    return (typeof achStats !== 'undefined' && achStats.killsByMonster)
+      ? (achStats.killsByMonster[key] || 0) : 0;
+  }
+  function defeatedTierAtLeast(tier){
+    const idx = TIER_ORDER.indexOf(tier);
+    return Object.keys(MONSTERS).some(k =>
+      TIER_ORDER.indexOf(MONSTERS[k].tier) >= idx && monsterKillCount(k) > 0);
+  }
+  function questTierUnlocked(tier){
+    if(tier === 'E') return true;
+    if(defeatedTierAtLeast(tier)) return true;
+    const prev = TIER_ORDER[TIER_ORDER.indexOf(tier) - 1];
+    return heroLevel >= (TIER_UNLOCK_LEVEL[tier] || 1) && defeatedTierAtLeast(prev);
+  }
+  function questMonsterUnlocked(key){
+    const m = MONSTERS[key];
+    if(!m) return false;
+    return monsterKillCount(key) > 0 || questTierUnlocked(m.tier);
+  }
+  function questLockReason(key){
+    const m = MONSTERS[key];
+    if(!m || questMonsterUnlocked(key)) return '';
+    const prev = TIER_ORDER[TIER_ORDER.indexOf(m.tier) - 1];
+    const parts = [];
+    if(heroLevel < TIER_UNLOCK_LEVEL[m.tier]) parts.push('Reach LV ' + TIER_UNLOCK_LEVEL[m.tier]);
+    if(prev && !defeatedTierAtLeast(prev)) parts.push('defeat a Tier ' + prev + ' monster');
+    return '🔒 ' + (parts.length ? parts.join(' · ') : 'Locked');
+  }
+
+  // ---------- random hunt (START HUNTING) ----------
+  // Pool centres on a tier matched to hero level, weighted toward that tier,
+  // with the neighbouring tiers mixed in. ~10% of hunts roll a rare bounty
+  // one tier above the pool, paying +50% gold/XP like the daily bounty.
+  function randomHuntCenterTier(){
+    if(heroLevel <= 4) return 0;        // E
+    if(heroLevel <= 8) return 1;        // D
+    if(heroLevel <= 12) return 2;       // C
+    if(heroLevel <= 17) return 3;       // B
+    if(heroLevel <= 23) return 4;       // A
+    return 5;                           // S
+  }
+  function pickRandomHuntMonster(){
+    const center = randomHuntCenterTier();
+    const rare = Math.random() < 0.10;
+    let tierIdx;
+    if(rare){
+      tierIdx = Math.min(TIER_ORDER.length - 1, center + 2);
+    } else {
+      const weights = [[center - 1, 2], [center, 6], [center + 1, 3]]
+        .filter(w => w[0] >= 0 && w[0] < TIER_ORDER.length);
+      let total = 0; weights.forEach(w => { total += w[1]; });
+      let roll = Math.random() * total;
+      tierIdx = center;
+      for(let i = 0; i < weights.length; i++){
+        roll -= weights[i][1];
+        if(roll <= 0){ tierIdx = weights[i][0]; break; }
+      }
+    }
+    const tier = TIER_ORDER[tierIdx];
+    const keys = Object.keys(MONSTERS).filter(k => MONSTERS[k].tier === tier);
+    const key = keys[Math.floor(Math.random() * keys.length)] || 'grubling';
+    return { key: key, rare: rare };
+  }
+
+  let searchTimers = [], searchPending = null;
+  function finishSearch(){
+    if(!searchPending) return;
+    const pending = searchPending;
+    searchPending = null;
+    searchTimers.forEach(clearTimeout); searchTimers = [];
+    document.getElementById('searchOverlay').classList.remove('open', 'eyes', 'found');
+    randomHuntBountyKey = pending.rare ? pending.key : null;
+    goTo('screen-combat');
+    loadMonster(pending.key);
+    resetCombat();
+  }
+  function startRandomHunt(){
+    if(searchPending) return;
+    // same gates as a quest hunt: broken gear first, then the ticket
+    if(hasBrokenEquippedGear()){
+      gearBrokenSheetOverlay.classList.add('open');
+      return;
+    }
+    refreshDailyTickets();
+    if(playerTickets <= 0){
+      pendingHuntTarget = document.getElementById('startHuntingBtn');
+      document.getElementById('ticketBuyPrice').textContent = TICKET_CRYSTAL_PRICE;
+      document.getElementById('ticketBuyBtn').classList.toggle('disabled', playerCrystal < TICKET_CRYSTAL_PRICE);
+      ticketSheetOverlay.classList.add('open');
+      return;
+    }
+    playerTickets -= 1;
+    updateTicketChip();
+    wearEquippedGear();
+    saveGame();
+
+    const picked = pickRandomHuntMonster();
+    const m = MONSTERS[picked.key];
+    searchPending = picked;
+    const overlay = document.getElementById('searchOverlay');
+    overlay.classList.remove('eyes', 'found');
+    document.getElementById('searchBg').style.backgroundImage =
+      "url('" + (ELEMENT_ARENA_BG[m.element] || ELEMENT_ARENA_BG.earth) + "')";
+    const icon = m.icon || (m.anims && m.anims.idle && m.anims.idle.url);
+    document.getElementById('searchMonster').style.backgroundImage =
+      icon ? ("url('" + icon + "')") : '';
+    document.getElementById('searchBannerTag').textContent =
+      picked.rare ? '🏆 RARE BOUNTY FOUND!' : '⚔ MONSTER FOUND!';
+    document.getElementById('searchBannerName').textContent = m.name;
+    const elem = ELEM_INFO[m.element];
+    document.getElementById('searchBannerMeta').innerHTML =
+      'Tier <b>' + m.tier + '</b>' + (elem ? ' · ' + elem.emoji + ' ' + elem.label : '')
+      + (picked.rare ? ' · <b>+50% GOLD · +50% XP</b>' : '');
+    document.getElementById('searchText').innerHTML =
+      'Searching for monster<span class="dots"></span>';
+    // fireflies + a trail of tracks appearing as the hero walks
+    let flies = '';
+    for(let i = 0; i < 14; i++){
+      flies += '<span class="search-firefly" style="left:' + (4 + Math.random() * 90).toFixed(1)
+        + '%;top:' + (18 + Math.random() * 55).toFixed(1) + '%;animation-delay:-'
+        + (Math.random() * 2.6).toFixed(2) + 's"></span>';
+    }
+    document.getElementById('searchFireflies').innerHTML = flies;
+    let tracks = '';
+    for(let i = 0; i < 5; i++){
+      tracks += '<span class="search-track" style="left:' + (16 + i * 11) + '%;bottom:'
+        + (17.5 - i * 0.7) + '%;animation-delay:' + (0.35 + i * 0.38).toFixed(2) + 's">👣</span>';
+    }
+    document.getElementById('searchTracks').innerHTML = tracks;
+    overlay.classList.add('open');
+    searchTimers = [
+      setTimeout(() => overlay.classList.add('eyes'), 1500),
+      setTimeout(() => {
+        overlay.classList.add('found');
+        document.getElementById('searchText').textContent =
+          picked.rare ? 'Something rare is coming…!' : 'It found you first!';
+      }, 2050),
+      setTimeout(finishSearch, 2950)
+    ];
+  }
+  document.getElementById('startHuntingBtn').addEventListener('click', startRandomHunt);
+  document.getElementById('searchOverlay').addEventListener('click', finishSearch);
 
   // the board is built once at load; if the calendar day changed since then
   // (tab left open overnight) rebuild it so the new day's bounty shows up
@@ -9849,9 +10107,10 @@
     updateMenuProfile();
 
     // the hunt button's sub-text describes the target of the tier being viewed
-    const featuredIsBounty = !!fMonster && data.featured.monster === bKey;
+    // START HUNTING is a random hunt now — its sub-text no longer names a
+    // quest target, it just promises a fair fight for the hero's level
     const sub = document.querySelector('#screen-menu .btn.primary .sub');
-    if(sub) sub.textContent = 'Tier ' + tier + ' — ' + (featuredIsBounty ? 'Bounty: ' : 'Target: ') + titleCase(fName) + (featuredIsBounty ? ' (+Gold)' : '');
+    if(sub) sub.textContent = 'Random monster near your level';
   }
 
   // Fills the featured panel (icon/name/element/desc/stats + the HUNT NOW
@@ -9890,13 +10149,17 @@
     document.getElementById('featuredElem').textContent = fElem ? (fElem.emoji + ' ' + fElem.label + ' Element') : (fallback.elemLabel || 'Secret');
     document.getElementById('featuredStars').innerHTML = fMonster ? 'TIER ' + fMonster.tier : '???';
 
-    document.getElementById('featuredDesc').textContent = fMonster ? (fMonster.desc || 'No records of this beast exist yet.') : 'A mystery lurks beyond the mist. Return once this event unlocks.';
+    const questLocked = !!fMonster && !questMonsterUnlocked(monsterKey);
+    featuredIconEl.classList.toggle('locked-art', questLocked);
+    document.getElementById('featuredDesc').textContent = questLocked
+      ? (questLockReason(monsterKey) + ' to unlock this hunt. Random hunts from CAMP can also reveal it.')
+      : (fMonster ? (fMonster.desc || 'No records of this beast exist yet.') : 'A mystery lurks beyond the mist. Return once this event unlocks.');
     document.getElementById('featuredHp').textContent = fMonster ? fMonster.hp : '—';
     document.getElementById('featuredAtk').textContent = (fMonster && fMonster.atk) ? (fMonster.atk.min + '-' + fMonster.atk.max) : '—';
     document.getElementById('featuredDef').textContent = (fMonster && typeof fMonster.def === 'number') ? fMonster.def : '—';
 
     const goBtn = document.getElementById('featuredGoBtn');
-    if(fallback.locked || !fMonster){
+    if(fallback.locked || !fMonster || questLocked){
       goBtn.textContent = 'LOCKED';
       goBtn.style.opacity = '0.4';
       goBtn.style.pointerEvents = 'none';
@@ -9922,6 +10185,8 @@
 
     document.querySelectorAll('#screen-quest .tab').forEach(t=>{
       t.classList.toggle('active', t.dataset.tier === tier);
+      const locked = !questTierUnlocked(t.dataset.tier);
+      t.innerHTML = 'TIER ' + t.dataset.tier + (locked ? '<span class="tab-lock">🔒</span>' : '');
     });
 
     document.getElementById('questListLabel').textContent = 'ALL QUESTS — TIER ' + tier;
@@ -9932,14 +10197,18 @@
       const mm = q.monster ? MONSTERS[q.monster] : null;
       const elem = mm ? ELEM_INFO[mm.element] : null;
       const metaLabel = elem ? (elem.emoji + ' ' + elem.label) : (q.elemLabel || 'Secret');
+      // unlocks: level + previous-tier kills, anything already defeated
+      // stays open (see questMonsterUnlocked)
+      const locked = q.locked || (q.monster && !questMonsterUnlocked(q.monster));
+      const reason = locked && q.monster ? questLockReason(q.monster) : '';
       // no data-goto here anymore — tapping a card only previews it up top
       // in the featured panel; it no longer jumps straight into battle.
-      const selectAttr = (!q.locked && q.monster) ? (' data-monster="' + q.monster + '"') : '';
-      return '<div class="quest-card' + (q.locked ? ' locked' : '') + (q.bounty ? ' bounty' : '') + '"' + selectAttr + '>'
+      const selectAttr = q.monster ? (' data-monster="' + q.monster + '"') : '';
+      return '<div class="quest-card' + (locked ? ' locked' : '') + (q.bounty && !locked ? ' bounty' : '') + '"' + selectAttr + '>'
         + questIconHtml(q)
-        + '<div class="quest-mid"><div class="quest-name">' + q.name + (q.bounty ? ' <span title="Featured bounty — bonus gold">🏆</span>' : '') + '</div>'
-        + '<div class="quest-meta">' + metaLabel + '</div></div>'
-        + (q.locked ? '<div class="lock-icon">🔒</div>' : '<div class="quest-reward"><span class="icon-img" style="width:14px; height:14px; background-image:url(\'assets/gold_coin.webp\')"></span>' + q.reward + '</div>')
+        + '<div class="quest-mid"><div class="quest-name">' + q.name + (q.bounty && !locked ? ' <span title="Featured bounty — bonus gold">🏆</span>' : '') + '</div>'
+        + '<div class="quest-meta">' + (reason ? '<span class="quest-lock-reason">' + reason + '</span>' : metaLabel) + '</div></div>'
+        + (locked ? '<div class="lock-icon">🔒</div>' : '<div class="quest-reward"><span class="icon-img" style="width:14px; height:14px; background-image:url(\'assets/gold_coin.webp\')"></span>' + q.reward + '</div>')
         + '</div>';
     }).join('');
 
@@ -10867,6 +11136,7 @@
     // get it, since the player can jump straight into any hunt they like.
     let gold = Math.round(rollQty(mm.goldMin || 15, mm.goldMax || 30) * fx.gold);
     const bounty = isBountyMonster(monsterKey);
+    if(randomHuntBountyKey === monsterKey) randomHuntBountyKey = null; // one-fight bonus, spent
     if(bounty) gold = Math.round(gold * (1 + BOUNTY_GOLD_BONUS_PCT / 100));
     const boss = !!bossConfig(mm) && BOSS_REWARD_BONUS_PCT > 0;
     if(boss) gold = Math.round(gold * (1 + BOSS_REWARD_BONUS_PCT / 100));
