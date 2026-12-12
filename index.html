@@ -1107,7 +1107,7 @@
   }
 
   /* hero winds up with a colored glow the instant a skill fires */
-  .arena-hero.cast-skill{ animation: heroCastGlow calc(0.4s * var(--spd, 1)) ease; }
+  .arena-hero.cast-skill:not(.attack-light):not(.attack-heavy){ animation: heroCastGlow calc(0.4s * var(--spd, 1)) ease; }
   .arena-hero.cast-skill .arena-hero-sprite{ filter: drop-shadow(0 0 22px var(--skill-color, #fff)) brightness(1.3); }
   @keyframes heroCastGlow{
     0%{ transform: scale(1); }
@@ -6302,27 +6302,33 @@
       if(!AC) return false;
       ctx = new AC();
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -16; comp.knee.value = 18;
-      comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.24;
-      master = ctx.createGain(); master.gain.value = 0.92;
-      master.connect(comp); comp.connect(ctx.destination);
+      comp.threshold.value = -21; comp.knee.value = 30;
+      comp.ratio.value = 3; comp.attack.value = 0.012; comp.release.value = 0.38;
+      // Warm master lowpass: phone speakers turn synthesized harmonics
+      // above ~6kHz into harsh fizz, so roll that band off gently.
+      const warm = ctx.createBiquadFilter();
+      warm.type = 'lowpass'; warm.frequency.value = 6200; warm.Q.value = 0.4;
+      master = ctx.createGain(); master.gain.value = 0.66;
+      master.connect(warm); warm.connect(comp); comp.connect(ctx.destination);
 
-      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.88;
+      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.6;
       sfxBus.connect(master);
 
       // Small stone-hall reverb generated from decaying stereo noise.
       reverb = ctx.createConvolver();
-      const len = Math.floor(ctx.sampleRate * 2.7);
+      const len = Math.floor(ctx.sampleRate * 3.4);
       const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
       for(let ch = 0; ch < 2; ch++){
         const d = impulse.getChannelData(ch);
         for(let i = 0; i < len; i++){
-          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4);
         }
       }
       reverb.buffer = impulse; impulseBuffer = impulse;
-      const reverbGain = ctx.createGain(); reverbGain.gain.value = 0.34;
-      reverb.connect(reverbGain); reverbGain.connect(master);
+      const reverbGain = ctx.createGain(); reverbGain.gain.value = 0.2;
+      const reverbTone = ctx.createBiquadFilter();
+      reverbTone.type = 'lowpass'; reverbTone.frequency.value = 2400; reverbTone.Q.value = 0.4;
+      reverb.connect(reverbTone); reverbTone.connect(reverbGain); reverbGain.connect(master);
       return true;
     }
     function resume(){
@@ -6347,10 +6353,14 @@
       return out;
     }
     function envelope(gain, t, dur, vel, attack){
-      const a = Math.min(attack == null ? 0.012 : attack, Math.max(0.004, dur * 0.45));
+      // Soft attack floor + two-stage release: instant attacks and a single
+      // exponential dive to silence are what made notes click / sound harsh.
+      const a = Math.min(Math.max(attack == null ? 0.03 : attack, 0.011), Math.max(0.011, dur * 0.45));
+      const peak = Math.max(0.0002, vel);
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vel), t + a);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a + 0.03, dur));
+      gain.gain.exponentialRampToValueAtTime(peak, t + a);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * 0.42), t + Math.max(a + 0.04, dur * 0.68));
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.16);
     }
     function osc(freq, t, dur, vel, opts){
       opts = opts || {};
@@ -6360,11 +6370,14 @@
       if(opts.endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(20, opts.endFreq), t + dur);
       if(opts.detune) o.detune.value = opts.detune;
       let node = o;
-      if(opts.cutoff){
+      {
+        // Every voice is lowpassed (sawtooth hardest): raw synthesized
+        // harmonics are the main source of the harsh, buzzy edge.
+        const cap = o.type === 'sawtooth' ? 1900 : o.type === 'square' ? 1500 : 4200;
         const f = ctx.createBiquadFilter();
-        f.type = opts.filterType || 'lowpass'; f.Q.value = opts.q == null ? 0.7 : opts.q;
-        f.frequency.setValueAtTime(opts.cutoff, t);
-        if(opts.cutoffEnd) f.frequency.exponentialRampToValueAtTime(Math.max(40, opts.cutoffEnd), t + dur);
+        f.type = opts.filterType || 'lowpass'; f.Q.value = opts.q == null ? 0.45 : opts.q;
+        f.frequency.setValueAtTime(Math.min(cap, opts.cutoff || cap), t);
+        if(opts.cutoffEnd) f.frequency.exponentialRampToValueAtTime(Math.max(40, Math.min(cap, opts.cutoffEnd)), t + dur);
         o.connect(f); node = f;
       }
       if(opts.vibrato){
@@ -6377,7 +6390,7 @@
       }
       envelope(g, t, dur, vel, opts.attack);
       node.connect(g); g.connect(destination(opts.bus, opts.pan, opts.wet == null ? 0.16 : opts.wet));
-      o.start(t); o.stop(t + dur + 0.08);
+      o.start(t); o.stop(t + dur + 0.24);
       return o;
     }
     function noise(t, dur, vel, opts){
@@ -6388,92 +6401,98 @@
         let last = 0;
         for(let i = 0; i < d.length; i++){
           const white = Math.random() * 2 - 1;
-          last = last * 0.72 + white * 0.28; // soften the hiss
-          d[i] = last * 1.7;
+          last = last * 0.84 + white * 0.16; // soften the hiss
+          d[i] = last * 1.35;
         }
       }
       const src = ctx.createBufferSource(); src.buffer = noiseBuffer; src.loop = true;
       src.playbackRate.value = opts.rate || 1;
       const f = ctx.createBiquadFilter();
-      f.type = opts.filterType || 'lowpass'; f.Q.value = opts.q == null ? 0.7 : opts.q;
-      f.frequency.setValueAtTime(opts.from || 1200, t);
-      f.frequency.exponentialRampToValueAtTime(Math.max(35, opts.to || opts.from || 1200), t + dur);
+      f.type = opts.filterType || 'lowpass'; f.Q.value = opts.q == null ? 0.45 : opts.q;
+      f.frequency.setValueAtTime(Math.min(5200, opts.from || 1100), t);
+      f.frequency.exponentialRampToValueAtTime(Math.max(35, Math.min(5200, opts.to || opts.from || 1100)), t + dur);
       const g = ctx.createGain();
-      envelope(g, t, dur, vel, opts.attack == null ? Math.min(0.025, dur * 0.25) : opts.attack);
+      envelope(g, t, dur, vel, opts.attack == null ? Math.max(0.014, Math.min(0.045, dur * 0.3)) : Math.max(0.011, opts.attack));
       src.connect(f); f.connect(g);
       g.connect(destination(opts.bus, opts.pan, opts.wet == null ? 0.12 : opts.wet));
-      src.start(t, Math.random() * 0.7); src.stop(t + dur + 0.05);
+      src.start(t, Math.random() * 0.7); src.stop(t + dur + 0.24);
     }
 
     // ---- instruments (all synthesized, voiced like an orchestra) ----
     function pluck(freq, t, dur, vel, bus, pan){
-      osc(freq, t, dur, vel, { type:'triangle', cutoff:3400, attack:0.004, bus:bus, pan:pan, wet:0.28 });
-      osc(freq * 2, t, dur * 0.55, vel * 0.34, { type:'sine', attack:0.003, bus:bus, pan:pan, wet:0.22 });
-      osc(freq * 3.01, t, dur * 0.3, vel * 0.12, { type:'sine', attack:0.002, bus:bus, pan:pan, wet:0.18 });
+      osc(freq, t, dur, vel * 0.9, { type:'triangle', cutoff:2100, attack:0.014, bus:bus, pan:pan, wet:0.24 });
+      osc(freq * 2, t, dur * 0.55, vel * 0.2, { type:'sine', cutoff:2600, attack:0.012, bus:bus, pan:pan, wet:0.2 });
+      osc(freq * 3.01, t, dur * 0.3, vel * 0.05, { type:'sine', cutoff:3000, attack:0.011, bus:bus, pan:pan, wet:0.16 });
     }
     function bell(freq, t, dur, vel, bus, pan){
-      [[1,1],[2.02,0.42],[2.94,0.22],[4.18,0.1]].forEach(function(p){
+      [[1,0.9],[2.02,0.26],[2.94,0.11],[4.18,0.04]].forEach(function(p){
         osc(freq * p[0], t, dur * (p[0] === 1 ? 1 : 0.62), vel * p[1],
-          { type:'sine', attack:0.003, bus:bus, pan:pan, wet:0.42 });
+          { type:'sine', cutoff:3400, attack:0.012, bus:bus, pan:pan, wet:0.34 });
       });
     }
     function strings(freq, t, dur, vel, bus, pan, voices){
-      (voices === 2 ? [-6, 6] : [-7, 0, 7]).forEach(function(det){
-        osc(freq, t, dur, vel * 0.42, {
-          type:'sawtooth', detune:det, cutoff:Math.min(3200, freq * 5 + 750),
-          attack:Math.min(0.28, dur * 0.32), vibrato:5, bus:bus, pan:pan, wet:0.34
+      (voices === 2 ? [-4, 4] : [-5, 0, 5]).forEach(function(det){
+        osc(freq, t, dur, vel * 0.34, {
+          type:'sawtooth', detune:det, cutoff:Math.min(1650, freq * 3 + 520),
+          attack:Math.max(0.05, Math.min(0.38, dur * 0.42)), vibrato:4, bus:bus, pan:pan, wet:0.3
         });
       });
+      osc(freq, t, dur, vel * 0.3, { type:'triangle', cutoff:1500,
+        attack:Math.max(0.05, Math.min(0.38, dur * 0.42)), bus:bus, pan:pan, wet:0.3 });
     }
     function brass(freq, t, dur, vel, bus, pan){
-      osc(freq, t, dur, vel, {
-        type:'sawtooth', cutoff:620, cutoffEnd:Math.min(2600, freq * 4 + 700),
-        attack:Math.min(0.09, dur * 0.25), vibrato:4, bus:bus, pan:pan, wet:0.3
+      osc(freq, t, dur, vel * 0.62, {
+        type:'triangle', cutoff:1500, cutoffEnd:Math.min(1750, freq * 2.6 + 520),
+        attack:Math.max(0.045, Math.min(0.16, dur * 0.38)), vibrato:3, bus:bus, pan:pan, wet:0.28
       });
-      osc(freq / 2, t, dur, vel * 0.34, {
-        type:'triangle', cutoff:700, attack:Math.min(0.07, dur * 0.2), bus:bus, pan:pan, wet:0.2
+      osc(freq, t, dur, vel * 0.24, {
+        type:'sawtooth', cutoff:520, cutoffEnd:Math.min(1250, freq * 2 + 420),
+        attack:Math.max(0.05, Math.min(0.17, dur * 0.4)), bus:bus, pan:pan, wet:0.24
+      });
+      osc(freq / 2, t, dur, vel * 0.3, {
+        type:'triangle', cutoff:560, attack:Math.max(0.04, Math.min(0.12, dur * 0.32)), bus:bus, pan:pan, wet:0.18
       });
     }
     function choir(freq, t, dur, vel, bus, pan){
       osc(freq, t, dur, vel, {
-        type:'triangle', cutoff:1500, attack:Math.min(0.45, dur * 0.4),
+        type:'triangle', cutoff:1050, attack:Math.max(0.08, Math.min(0.55, dur * 0.48)),
         vibrato:7, vibratoRate:4.6, bus:bus, pan:pan, wet:0.5
       });
-      osc(freq * 2, t, dur, vel * 0.28, {
-        type:'sine', attack:Math.min(0.5, dur * 0.42), vibrato:6, bus:bus, pan:pan, wet:0.5
+      osc(freq * 2, t, dur, vel * 0.17, {
+        type:'sine', cutoff:1800, attack:Math.max(0.08, Math.min(0.6, dur * 0.5)), vibrato:5, bus:bus, pan:pan, wet:0.44
       });
     }
     function flute(freq, t, dur, vel, bus, pan){
-      osc(freq, t, dur, vel, {
-        type:'sine', attack:Math.min(0.12, dur * 0.3), vibrato:9, vibratoRate:5.4,
-        bus:bus, pan:pan, wet:0.38
+      osc(freq, t, dur, vel * 0.9, {
+        type:'sine', cutoff:2800, attack:Math.max(0.05, Math.min(0.18, dur * 0.4)), vibrato:7, vibratoRate:5,
+        bus:bus, pan:pan, wet:0.34
       });
-      osc(freq * 2, t, dur, vel * 0.16, { type:'triangle', attack:0.08, bus:bus, pan:pan, wet:0.3 });
-      noise(t, Math.min(dur, 0.5), vel * 0.16,
-        { filterType:'bandpass', from:freq * 2, to:freq * 2.4, q:2.2, attack:0.08, bus:bus, pan:pan, wet:0.2 });
+      osc(freq * 2, t, dur, vel * 0.08, { type:'triangle', cutoff:2400, attack:0.09, bus:bus, pan:pan, wet:0.26 });
+      noise(t, Math.min(dur, 0.5), vel * 0.07,
+        { filterType:'bandpass', from:freq * 1.6, to:freq * 1.9, q:1.1, attack:0.1, bus:bus, pan:pan, wet:0.18 });
     }
     function bass(freq, t, dur, vel, bus){
-      osc(freq, t, dur, vel, { type:'sine', attack:0.015, bus:bus, wet:0.08 });
-      osc(freq, t, dur, vel * 0.5, { type:'sawtooth', cutoff:430, attack:0.02, bus:bus, wet:0.1 });
+      osc(freq, t, dur, vel * 0.92, { type:'sine', cutoff:700, attack:0.03, bus:bus, wet:0.07 });
+      osc(freq, t, dur, vel * 0.28, { type:'sawtooth', cutoff:300, attack:0.04, bus:bus, wet:0.08 });
     }
     function drum(t, vel, deep, bus){
-      osc(deep ? 118 : 148, t, 0.34, vel, {
-        type:'sine', endFreq:deep ? 40 : 52, attack:0.004, bus:bus, wet:0.14
+      osc(deep ? 112 : 140, t, 0.4, vel * 0.88, {
+        type:'sine', cutoff:650, endFreq:deep ? 42 : 54, attack:0.012, bus:bus, wet:0.12
       });
-      noise(t, 0.11, vel * 0.42, { filterType:'lowpass', from:950, to:220, attack:0.003, bus:bus, wet:0.08 });
+      noise(t, 0.13, vel * 0.24, { filterType:'lowpass', from:620, to:180, attack:0.011, bus:bus, wet:0.07 });
     }
     function shaker(t, vel, bus){
-      noise(t, 0.055, vel, { filterType:'highpass', from:6200, to:7600, attack:0.006, bus:bus, wet:0.05 });
+      noise(t, 0.07, vel * 0.55, { filterType:'bandpass', from:3400, to:4300, q:0.7, attack:0.016, bus:bus, wet:0.05 });
     }
     function cymbal(t, vel, bus){
-      noise(t, 1.15, vel, { filterType:'highpass', from:5200, to:8600, attack:0.004, bus:bus, wet:0.36 });
-      bell(3136, t, 0.8, vel * 0.35, bus, 0.18);
+      noise(t, 1.25, vel * 0.55, { filterType:'bandpass', from:2900, to:3900, q:0.55, attack:0.018, bus:bus, wet:0.3 });
+      bell(2349, t, 0.85, vel * 0.22, bus, 0.18);
     }
 
     // ---- compositions: one heroic D-centred theme, four moods ----
     const MODES = {
       menu: {
-        bpm:84, vol:0.34,
+        bpm:84, vol:0.23,
         chords:[
           { bass:38, notes:[50,54,57,62] }, { bass:35, notes:[47,50,54,59] },
           { bass:43, notes:[55,59,62,67] }, { bass:33, notes:[45,49,52,57] }
@@ -6482,7 +6501,7 @@
                 32:[74,6],40:[71,4],44:[69,4],48:[69,6],56:[73,4],60:[76,4]}
       },
       battle: {
-        bpm:132, vol:0.42,
+        bpm:132, vol:0.29,
         chords:[
           { bass:38, notes:[50,53,57,62] }, { bass:34, notes:[46,50,53,58] },
           { bass:41, notes:[53,57,60,65] }, { bass:33, notes:[45,49,52,57] }
@@ -6491,7 +6510,7 @@
                 32:[77,5],38:[81,4],44:[79,4],48:[69,5],54:[73,4],60:[76,4]}
       },
       boss: {
-        bpm:148, vol:0.46,
+        bpm:148, vol:0.32,
         chords:[
           { bass:38, notes:[50,53,57,62] }, { bass:39, notes:[51,55,58,63] },
           { bass:34, notes:[46,50,53,58] }, { bass:33, notes:[45,49,52,57] }
@@ -6500,7 +6519,7 @@
                 32:[70,4],36:[74,4],40:[77,4],44:[75,4],48:[69,4],52:[73,4],56:[76,4],60:[81,4]}
       },
       victory: {
-        bpm:96, vol:0.38,
+        bpm:96, vol:0.26,
         chords:[
           { bass:38, notes:[50,54,57,62] }, { bass:43, notes:[55,59,62,67] },
           { bass:38, notes:[50,54,57,62] }, { bass:33, notes:[45,49,52,57] }
@@ -6509,7 +6528,7 @@
                 32:[81,4],36:[79,4],40:[78,4],44:[76,4],48:[78,4],52:[76,4],56:[74,8]}
       },
       defeat: {
-        bpm:66, vol:0.3,
+        bpm:66, vol:0.21,
         chords:[
           { bass:38, notes:[50,53,57,62] }, { bass:34, notes:[46,50,53,58] },
           { bass:36, notes:[48,51,55,60] }, { bass:33, notes:[45,49,52,57] }
@@ -6550,29 +6569,29 @@
         chord.notes.forEach(function(n, i){
           const pan = [-0.32,-0.12,0.12,0.32][i];
           if(musicMode === 'menu' || musicMode === 'victory' || musicMode === 'defeat')
-            strings(midiHz(n), t, stepDur * 16.5, musicMode === 'defeat' ? 0.038 : 0.03, 'music', pan);
+            strings(midiHz(n), t, stepDur * 16.5, musicMode === 'defeat' ? 0.03 : 0.024, 'music', pan);
           if(musicMode !== 'menu')
-            choir(midiHz(n + 12), t, stepDur * 16.5, musicMode === 'boss' ? 0.034 : 0.024, 'music', pan);
+            choir(midiHz(n + 12), t, stepDur * 16.5, musicMode === 'boss' ? 0.026 : 0.019, 'music', pan);
         });
-        if(musicMode === 'victory' && bar === 0) cymbal(t, 0.035, 'music');
-        if(musicMode === 'boss' && (bar === 0 || bar === 2)) bell(midiHz(86), t, 1.5, 0.035, 'music', 0.2);
+        if(musicMode === 'victory' && bar === 0) cymbal(t, 0.026, 'music');
+        if(musicMode === 'boss' && (bar === 0 || bar === 2)) bell(midiHz(82), t, 1.6, 0.024, 'music', 0.2);
       }
       if(st === 0 || st === 8) bass(midiHz(chord.bass), t, stepDur * 7.2,
-        musicMode === 'menu' ? 0.11 : 0.16, 'music');
+        musicMode === 'menu' ? 0.09 : 0.125, 'music');
 
       if(musicMode === 'menu' || musicMode === 'victory'){
         if(st % 2 === 0){
           const arp = [0,1,2,3,2,1,2,3][st / 2];
-          pluck(midiHz(chord.notes[arp] + 12), t, stepDur * 3.4, 0.052, 'music', arp % 2 ? 0.18 : -0.18);
+          pluck(midiHz(chord.notes[arp] + 12), t, stepDur * 3.4, 0.04, 'music', arp % 2 ? 0.18 : -0.18);
         }
         if(musicMode === 'menu'){
-          if(st === 0 || st === 8) drum(t, 0.16, true, 'music');
+          if(st === 0 || st === 8) drum(t, 0.12, true, 'music');
           if(st === 4 || st === 12) shaker(t, 0.018, 'music');
-          if(mel) flute(midiHz(mel[0]), t, stepDur * mel[1] * 1.08, 0.075, 'music', 0.08);
+          if(mel) flute(midiHz(mel[0]), t, stepDur * mel[1] * 1.08, 0.058, 'music', 0.08);
         } else {
-          if(st % 4 === 0) drum(t, st === 0 ? 0.34 : 0.22, st === 0, 'music');
+          if(st % 4 === 0) drum(t, st === 0 ? 0.25 : 0.16, st === 0, 'music');
           if(st === 4 || st === 12) shaker(t, 0.026, 'music');
-          if(mel) brass(midiHz(mel[0]), t, stepDur * mel[1] * 1.05, 0.07, 'music', 0);
+          if(mel) brass(midiHz(mel[0]), t, stepDur * mel[1] * 1.05, 0.052, 'music', 0);
         }
       } else if(musicMode === 'defeat'){
         if(st === 0) drum(t, 0.22, true, 'music');
@@ -6584,33 +6603,35 @@
         if(dense || st % 2 === 0){
           const pattern = [0,0,2,0,1,0,2,1,0,0,2,0,1,2,1,2];
           strings(midiHz(chord.notes[pattern[st]] - 12), t, stepDur * 0.96,
-            dense ? 0.052 : 0.07, 'music', st % 4 === 0 ? -0.14 : 0.1, 2);
+            dense ? 0.04 : 0.055, 'music', st % 4 === 0 ? -0.14 : 0.1, 2);
         }
-        if(st === 0) drum(t, musicMode === 'boss' ? 0.62 : 0.52, true, 'music');
-        if(st === 8) drum(t, 0.44, true, 'music');
-        if(inten >= 1 && (st === 6 || st === 14)) drum(t, 0.3, false, 'music');
-        if(musicMode === 'boss' && (st === 3 || st === 11)) drum(t, 0.34, false, 'music');
-        if(st % 2 === 0) shaker(t, inten >= 1 ? 0.032 : 0.022, 'music');
+        if(st === 0) drum(t, musicMode === 'boss' ? 0.44 : 0.38, true, 'music');
+        if(st === 8) drum(t, 0.32, true, 'music');
+        if(inten >= 1 && (st === 6 || st === 14)) drum(t, 0.21, false, 'music');
+        if(musicMode === 'boss' && (st === 3 || st === 11)) drum(t, 0.24, false, 'music');
+        if(st % 2 === 0) shaker(t, inten >= 1 ? 0.022 : 0.015, 'music');
         if(inten >= 2 && st % 2 === 1) shaker(t, 0.018, 'music');
         if(inten >= 1 && (st === 4 || st === 12)){
           chord.notes.slice(0, 3).forEach(function(n, i){
-            brass(midiHz(n), t, stepDur * 2.8, 0.034, 'music', [-0.2,0,0.2][i]);
+            brass(midiHz(n), t, stepDur * 2.8, 0.026, 'music', [-0.2,0,0.2][i]);
           });
         }
         if(musicMode === 'boss' && [0,3,6,8,11,14].indexOf(st) > -1)
-          brass(midiHz(chord.bass + 12), t, stepDur * 1.7, 0.055, 'music', -0.08);
+          brass(midiHz(chord.bass + 12), t, stepDur * 1.7, 0.04, 'music', -0.08);
         if(mel) brass(midiHz(mel[0]), t, stepDur * mel[1] * 1.04,
-          musicMode === 'boss' ? 0.068 : 0.055, 'music', 0.06);
+          musicMode === 'boss' ? 0.05 : 0.042, 'music', 0.06);
       }
     }
     function newMusicVoice(vol){
       const input = ctx.createGain(); input.gain.value = 0.0001;
       input.connect(master);
       const verb = ctx.createConvolver(); verb.buffer = impulseBuffer;
-      const wet = ctx.createGain(); wet.gain.value = 0.3;
-      input.connect(wet); wet.connect(verb); verb.connect(master);
+      const wet = ctx.createGain(); wet.gain.value = 0.2;
+      const verbTone = ctx.createBiquadFilter();
+      verbTone.type = 'lowpass'; verbTone.frequency.value = 2300; verbTone.Q.value = 0.4;
+      input.connect(wet); wet.connect(verb); verb.connect(verbTone); verbTone.connect(master);
       input.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), ctx.currentTime + 0.35);
-      return { input:input, wet:wet, verb:verb };
+      return { input:input, wet:wet, verb:verb, verbTone:verbTone };
     }
     function silenceMusicVoice(voice){
       if(!voice) return;
@@ -6623,6 +6644,7 @@
         try{ voice.input.disconnect(); }catch(e){}
         try{ voice.wet.disconnect(); }catch(e){}
         try{ voice.verb.disconnect(); }catch(e){}
+        try{ if(voice.verbTone) voice.verbTone.disconnect(); }catch(e){}
       }, 420);
     }
     function switchMode(want){
@@ -6681,24 +6703,28 @@
       // SFX primitives, routed through the warm hall.
       tone:function(freq, dur, type, t, peak){
         if(!resume()) return;
+        peak *= 0.72;
         if(type === 'square'){
-          osc(freq, t, dur, peak, { type:'triangle', cutoff:2200, attack:0.005, wet:0.2 });
-          osc(freq * 3, t, dur * 0.55, peak * 0.16, { type:'sine', attack:0.004, wet:0.16 });
+          osc(freq, t, dur, peak, { type:'triangle', cutoff:1600, attack:0.018, wet:0.18 });
+          osc(freq * 3, t, dur * 0.55, peak * 0.08, { type:'sine', cutoff:2400, attack:0.016, wet:0.14 });
         } else if(type === 'sawtooth'){
-          osc(freq, t, dur, peak, { type:'sawtooth', cutoff:1500, attack:0.008, wet:0.22 });
+          osc(freq, t, dur, peak * 0.8, { type:'triangle', cutoff:1250, attack:0.024, wet:0.2 });
+          osc(freq, t, dur, peak * 0.3, { type:'sawtooth', cutoff:760, attack:0.028, wet:0.18 });
         } else {
-          osc(freq, t, dur, peak, { type:type || 'triangle', cutoff:3600, attack:0.006, wet:0.24 });
+          osc(freq, t, dur, peak, { type:type || 'triangle', cutoff:2500, attack:0.02, wet:0.22 });
         }
       },
       noise:function(dur, filterType, from, to, t, peak){
         if(!resume()) return;
-        noise(t, dur, peak, { filterType:filterType, from:from, to:to,
-          q:filterType === 'bandpass' ? 0.9 : 0.6, wet:0.16 });
+        const tame = filterType === 'highpass' ? 0.42 : (from > 3000 ? 0.62 : 0.8);
+        noise(t, dur, peak * tame, { filterType:filterType === 'highpass' ? 'bandpass' : filterType,
+          from:Math.min(4200, from), to:Math.min(4600, to),
+          q:filterType === 'bandpass' ? 0.65 : 0.45, attack:0.018, wet:0.14 });
       },
       sweep:function(from, to, dur, type, t, peak){
         if(!resume()) return;
-        osc(from, t, dur, peak, { type:type === 'square' ? 'triangle' : (type || 'sine'),
-          endFreq:to, cutoff:type === 'sawtooth' ? 1700 : 3800, attack:0.018, wet:0.24 });
+        osc(from, t, dur, peak * 0.7, { type:'triangle',
+          endFreq:to, cutoff:type === 'sawtooth' ? 1050 : 2300, attack:0.035, wet:0.22 });
       },
       pluck:function(freq,t,dur,vel){ if(resume()) pluck(freq,t,dur,vel,'sfx',0); },
       bell:function(freq,t,dur,vel){ if(resume()) bell(freq,t,dur,vel,'sfx',0); },
@@ -6709,28 +6735,32 @@
       cymbal:function(t,vel){ if(resume()) cymbal(t,vel,'sfx'); },
       coin:function(t){
         if(!resume()) return;
-        [2093,2637,3136].forEach(function(f,i){ bell(f, t + i * 0.045, 0.34, 0.055, 'sfx', i % 2 ? 0.16 : -0.12); });
-        noise(t, 0.09, 0.035, { filterType:'bandpass', from:3600, to:5200, q:1.4, attack:0.004, wet:0.1 });
+        [1568,2093,2637].forEach(function(f,i){ bell(f, t + i * 0.05, 0.38, 0.04, 'sfx', i % 2 ? 0.16 : -0.12); });
+        noise(t, 0.1, 0.02, { filterType:'bandpass', from:2600, to:3400, q:0.9, attack:0.014, wet:0.1 });
       },
       anvil:function(t, step){
         if(!resume()) return;
-        const base = 1046 * Math.pow(1.059, Math.min(6, step || 0));
+        const base = 880 * Math.pow(1.059, Math.min(6, step || 0));
         [1,1.51,2.09,2.94].forEach(function(p,i){
-          osc(base * p, t, 0.5 - i * 0.07, 0.11 / (i + 1), { type:'sine', attack:0.002, wet:0.34 });
+          osc(base * p, t, 0.55 - i * 0.07, 0.075 / (i + 1), { type:'sine', cutoff:3000, attack:0.012, wet:0.3 });
         });
-        noise(t, 0.07, 0.11, { filterType:'bandpass', from:2800, to:900, q:1.1, attack:0.002, wet:0.14 });
-        drum(t, 0.16, false, 'sfx');
+        noise(t, 0.09, 0.06, { filterType:'bandpass', from:2000, to:800, q:0.8, attack:0.012, wet:0.13 });
+        drum(t, 0.12, false, 'sfx');
       },
       roar:function(t){
         if(!resume()) return;
         [58,87,116].forEach(function(f,i){
-          osc(f, t + i * 0.035, 0.78, 0.13 - i * 0.025, {
-            type:'sawtooth', endFreq:f * 0.72, cutoff:520, cutoffEnd:260,
-            attack:0.07, vibrato:18, vibratoRate:11, wet:0.3
+          osc(f, t + i * 0.035, 0.85, 0.09 - i * 0.018, {
+            type:'triangle', endFreq:f * 0.72, cutoff:620, cutoffEnd:300,
+            attack:0.11, vibrato:12, vibratoRate:9, wet:0.28
+          });
+          osc(f, t + i * 0.035, 0.85, 0.035 - i * 0.008, {
+            type:'sawtooth', endFreq:f * 0.72, cutoff:380, cutoffEnd:220,
+            attack:0.12, vibrato:12, vibratoRate:9, wet:0.24
           });
         });
-        noise(t + 0.03, 0.72, 0.09, { filterType:'bandpass', from:430, to:180, q:1.3, attack:0.09, wet:0.26 });
-        drum(t + 0.08, 0.2, true, 'sfx');
+        noise(t + 0.03, 0.78, 0.06, { filterType:'bandpass', from:390, to:170, q:0.9, attack:0.12, wet:0.24 });
+        drum(t + 0.08, 0.15, true, 'sfx');
       }
     };
   })();
@@ -15142,6 +15172,25 @@
   // hero swing with a random movement pattern; classes are dropped on
   // animationend, with a timeout fallback so a pose can never stick
   let heroAtkToken = 0, heroDodgeToken = 0, monAtkToken = 0;
+  // Return the hero to a clean idle: drop every action pose class, clear a
+  // stuck hitstop/ghost, and (forced) restart the idle sheet so a finished
+  // attack/ultimate can never leave a frozen final frame on screen.
+  function clearHeroActionPose(token, force){
+    if(token && heroAtkToken !== token) return;
+    const wasPosed = arenaHero.classList.contains('attack-light') || arenaHero.classList.contains('attack-heavy')
+      || arenaHero.classList.contains('cast-skill');
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', ...HERO_ATK_PATTERNS);
+    if(force || wasPosed){
+      combatArena.classList.remove('hitstop'); hitstopUntil = 0;
+      if(typeof LifeMotion !== 'undefined' && LifeMotion.resetGhosts) LifeMotion.resetGhosts();
+      if(force && !fightOver && !arenaHero.classList.contains('hero-victory')
+        && !arenaHero.classList.contains('hero-defeated') && !arenaHero.classList.contains('hero-hit')
+        && !arenaHero.classList.contains('hero-dodge') && !arenaHero.classList.contains('walking')){
+        const spr = arenaHero.querySelector('.arena-hero-sprite');
+        if(spr){ spr.style.animation = 'none'; void spr.offsetWidth; spr.style.animation = ''; }
+      }
+    }
+  }
   function heroAttackAnim(heavy, forcePattern){
     const atkToken = ++heroAtkToken;
     const pat = (!heavy && !forcePattern) ? LifeMotion.lightCombo()
@@ -15155,7 +15204,11 @@
     const holdMs = pat === 'atk-throw'
       ? (heroId === 'barbarian' ? (heavy ? 980 : 820) : heroId === 'huntress' ? (heavy ? 760 : 620) : (heavy ? 860 : 700))
       : (heroId === 'barbarian' ? (heavy ? 950 : 800) : heroId === 'huntress' ? (heavy ? 680 : 540) : (heavy ? 780 : 620));
-    setTimeout(() => { if(heroAtkToken === atkToken) arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', ...HERO_ATK_PATTERNS); }, sp(holdMs));
+    setTimeout(() => clearHeroActionPose(atkToken), sp(holdMs));
+    // Watchdog: even if animationend/timers race (ultimate + hitstop +
+    // cast glow), the pose is force-cleared back to idle shortly after.
+    setTimeout(() => clearHeroActionPose(atkToken, true), sp(holdMs + 450));
+    return atkToken;
   }
   // monster swing with a random pattern; removing the classes afterwards is
   // what lets a flying monster's hover loop resume
@@ -15663,7 +15716,7 @@
 
     fightOver = true; turn = 'over';
     setButtonsEnabled(false);
-    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'attack-light', 'attack-heavy', 'show-slash');
+    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint');
     void arenaHero.offsetWidth;
     arenaHero.classList.add('hero-defeated');
     logHunt('loss'); saveGame();
@@ -15745,7 +15798,7 @@
   function triggerVictory(){
     fightOver = true; turn = 'over';
     setButtonsEnabled(false);
-    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash');
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint');
     void arenaHero.offsetWidth;
     arenaHero.classList.add('hero-victory');
     animator.play('defeat', { onComplete: ()=>{} }); // stop on the last frame, don't return to idle
@@ -15869,8 +15922,12 @@
     monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
     monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
 
-    heroAttackAnim(true, true);
+    const ultAtkToken = heroAttackAnim(true, true);
     if(el) playSkillCastAnimation(el, '💥', 'ult'); else camPunch(true);
+    // Ultimate freeze guard (Carter: Barbarian froze after ultimate):
+    // whatever the cinematic/hitstop/cast-glow race did, force the hero
+    // back to a clean idle once the finisher has played out.
+    setTimeout(() => clearHeroActionPose(ultAtkToken, true), sp(1300));
     showSkillCutin('icon_ult.webp', 'ULTIMATE', 'DRAGON FINISHER', '#ffd166', true);
     setTimeout(()=>{ monsterKnockback(); flashMonsterHit(true); hitstop(monsterHp <= 0 ? 200 : 160); spawnDamage(total, anyCrit, superEffective); }, sp(320));
     consumeTiredBonus();
