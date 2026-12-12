@@ -3117,6 +3117,70 @@
   #codexSheetOverlay .codex-loot-chip{ padding:5px 11px; border-radius:999px; font-size:12.5px; color:var(--bone);
     border:1px solid rgba(242,201,120,0.45); background:rgba(242,169,59,0.12); }
 
+
+  /* ---------- CODEX monster detail: collectible trading card (Carter) ---------- */
+  #codexSheetOverlay.tcg-mode .sheet{ background:transparent; border-top:none; box-shadow:none; padding:10px 14px 18px; }
+  #codexSheetOverlay.tcg-mode .sheet-top, #codexSheetOverlay.tcg-mode .sheet-desc{ display:none; }
+  #codexSheetOverlay.tcg-mode .sheet-stats{ display:block; }
+  .tcg-card{ --elem:#f2c978; --elem2:#8a5a1d; position:relative; width:min(332px,100%); margin:2px auto 4px;
+    border-radius:20px; padding:12px 14px 13px; overflow:hidden; color:#2a1c0e;
+    background:linear-gradient(160deg, color-mix(in srgb,var(--elem) 55%, #fff8e6), color-mix(in srgb,var(--elem) 78%, #6b4a12) 55%, color-mix(in srgb,var(--elem2) 80%, #2a1c0e));
+    border:3px solid color-mix(in srgb,var(--elem) 65%, #fff3cf);
+    box-shadow:0 18px 44px rgba(0,0,0,.65), 0 0 26px color-mix(in srgb,var(--elem) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.75), inset 0 -3px 8px rgba(0,0,0,.35);
+    animation:tcgIn .45s cubic-bezier(.2,1.4,.4,1) both; }
+  .tcg-card[data-elem="fire"]{ --elem:#ff8a3c; --elem2:#8f2d08; }
+  .tcg-card[data-elem="water"]{ --elem:#4ab3ff; --elem2:#0d4d8f; }
+  .tcg-card[data-elem="wind"]{ --elem:#3ee6c4; --elem2:#0c6b58; }
+  .tcg-card[data-elem="earth"]{ --elem:#e0aa4e; --elem2:#6e4a10; }
+  .tcg-card[data-elem="dark"]{ --elem:#a56fe0; --elem2:#38145e; }
+  .tcg-card[data-elem="light"]{ --elem:#ffe27a; --elem2:#9a7414; }
+  .tcg-card::after{ content:''; position:absolute; inset:-40% -70%; pointer-events:none;
+    background:linear-gradient(105deg, transparent 42%, rgba(255,255,255,.5) 50%, rgba(255,255,255,.08) 56%, transparent 64%);
+    animation:tcgShine 1.6s ease .25s both; }
+  @keyframes tcgIn{ from{ transform:translateY(26px) rotate(-2deg) scale(.94); opacity:0; } to{ transform:none; opacity:1; } }
+  @keyframes tcgShine{ from{ transform:translateX(-55%); } to{ transform:translateX(55%); } }
+  .tcg-head{ display:flex; align-items:center; gap:8px; }
+  .tcg-stage{ font-size:9px; font-weight:800; letter-spacing:1px; padding:3px 7px; border-radius:6px;
+    background:rgba(255,250,230,.75); border:1px solid rgba(90,60,10,.45); white-space:nowrap; }
+  .tcg-name{ flex:1; min-width:0; font-family:'Press Start 2P',monospace; font-size:13px; line-height:1.35;
+    color:#241505; text-shadow:0 1px 0 rgba(255,255,255,.55); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tcg-hp{ font-family:'Press Start 2P',monospace; font-size:11px; color:#8f1d08; white-space:nowrap; }
+  .tcg-hp small{ font-size:8px; }
+  .tcg-elem-orb{ width:30px; height:30px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:16px; background:radial-gradient(circle at 35% 30%, #fffbe9, var(--elem) 55%, var(--elem2));
+    border:2px solid rgba(255,250,220,.9); box-shadow:0 3px 8px rgba(0,0,0,.4), inset 0 -3px 6px rgba(0,0,0,.3); }
+  .tcg-art{ position:relative; height:196px; margin-top:9px; border-radius:12px; overflow:hidden;
+    border:3px solid rgba(255,246,210,.85); box-shadow:inset 0 0 0 2px rgba(70,45,5,.55), 0 4px 12px rgba(0,0,0,.35);
+    background-size:cover; background-position:center 72%; }
+  .tcg-art-mon{ position:absolute; inset:8px 4px 0; background-size:contain; background-position:center bottom;
+    background-repeat:no-repeat; filter:drop-shadow(0 10px 12px rgba(0,0,0,.55)); }
+  .tcg-art.locked .tcg-art-mon{ filter:brightness(0) opacity(.62) drop-shadow(0 0 18px rgba(0,0,0,.8)); }
+  .tcg-kills{ position:absolute; top:7px; right:7px; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800;
+    color:#ffe9b0; background:rgba(10,6,2,.62); border:1px solid rgba(255,226,150,.65); }
+  .tcg-info{ margin-top:8px; padding:5px 10px; border-radius:8px; text-align:center; font-size:11.5px; font-weight:700;
+    background:linear-gradient(90deg, rgba(255,250,230,.25), rgba(255,250,230,.8), rgba(255,250,230,.25));
+    border:1px solid rgba(90,60,10,.4); }
+  .tcg-atk{ display:flex; align-items:center; gap:9px; margin-top:9px; padding-bottom:8px;
+    border-bottom:1.5px solid rgba(80,52,8,.35); }
+  .tcg-energy{ display:flex; gap:2px; flex:none; }
+  .tcg-energy i{ width:19px; height:19px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-style:normal; font-size:11px; background:radial-gradient(circle at 35% 30%, #fffbe9, var(--elem) 55%, var(--elem2));
+    border:1.5px solid rgba(255,250,220,.9); box-shadow:0 2px 5px rgba(0,0,0,.35); }
+  .tcg-atk-body{ flex:1; min-width:0; }
+  .tcg-atk-name{ font-family:'Press Start 2P',monospace; font-size:10px; color:#2a1a04; }
+  .tcg-atk-desc{ font-size:11.5px; line-height:1.35; color:#4d3510; margin-top:3px; }
+  .tcg-dmg{ font-family:'Press Start 2P',monospace; font-size:15px; color:#241505; white-space:nowrap; }
+  .tcg-weak{ display:flex; gap:8px; margin-top:9px; font-size:11px; font-weight:700; }
+  .tcg-weak div{ flex:1; text-align:center; padding:5px 4px; border-radius:8px;
+    background:rgba(255,250,230,.55); border:1px solid rgba(90,60,10,.35); }
+  .tcg-weak b{ display:block; font-size:9px; letter-spacing:1px; color:#6b4a12; margin-bottom:2px; }
+  .tcg-loot{ margin-top:8px; font-size:11.5px; font-weight:700; color:#4d3510; }
+  .tcg-flavor{ margin-top:9px; padding:8px 10px; border-radius:8px; font-size:12px; font-style:italic; line-height:1.45;
+    color:#43300f; background:rgba(255,250,230,.6); border:1px solid rgba(90,60,10,.35); }
+  .tcg-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:9px;
+    font-size:11px; font-weight:800; color:#3a2808; }
+  .tcg-stars{ color:#7a5205; letter-spacing:2px; text-shadow:0 1px 0 rgba(255,255,255,.6); }
+
   #screen-bestiary .elem-chart{ border-radius:16px; border:1.5px solid rgba(242,201,120,0.3);
     background:linear-gradient(165deg,rgba(255,255,255,0.06),rgba(0,0,0,0.35)),rgba(20,15,28,0.85); }
   #screen-bestiary .elem-chart-title{ cursor:pointer; margin-bottom:0; }
@@ -8395,50 +8459,72 @@
     const statsEl = document.getElementById('codexSheetStats');
     const descEl = document.getElementById('codexSheetDesc');
 
+    codexSheetOverlay.classList.toggle('tcg-mode', category === 'monster');
     if(category === 'monster'){
       const mm = MONSTERS[entry.key];
       codexSheetRarityBar.className = 'rarity-bar';
       codexSheetIconEl.className = 'sheet-icon' + (monsterLocked ? ' locked-art' : '');
+      const elemKey = (mm && mm.element) || entry.element || 'earth';
+      const elemLabel = ELEMENT_LABELS[elemKey] || elemKey;
+      const elemIcon = elemLabel.split(' ')[0];
+      const dexNo = '#' + String(Object.keys(MONSTERS).indexOf(entry.key) + 1).padStart(3, '0');
+      const tierStars = { E:1, D:2, C:3, B:4, A:5, S:6 }[entry.tier] || 1;
+      const stars = '★'.repeat(tierStars) + '☆'.repeat(6 - tierStars);
+      const arenaBg = 'assets/arena5_' + elemKey + '.webp';
+      const artHtml = '<div class="tcg-art' + (monsterLocked ? ' locked' : '') + '" style="background-image:url(\'' + arenaBg + '\')">'
+        + (entry.img ? '<div class="tcg-art-mon" style="background-image:url(\'' + entry.img + '\')"></div>' : '')
+        + (!monsterLocked && entry.kills ? '<span class="tcg-kills">⚔ ×' + entry.kills + '</span>' : '')
+        + '</div>';
       if(monsterLocked){
         document.getElementById('codexSheetType').textContent = 'Tier ' + (entry.tier || '?') + ' · Undiscovered';
         codexSheetRarityText.textContent = '🔒 NOT YET HUNTED';
-        statsEl.innerHTML = '';
-        descEl.textContent = 'No hunter has brought this beast down yet. Find it on the Quest Board, defeat it once, and its lore, stats and loot will be recorded here.';
+        statsEl.innerHTML = '<div class="tcg-card" data-elem="' + elemKey + '">'
+          + '<div class="tcg-head"><span class="tcg-stage">TIER ' + (entry.tier || '?') + '</span>'
+          + '<div class="tcg-name">???</div><div class="tcg-hp"><small>HP</small> ???</div>'
+          + '<span class="tcg-elem-orb">🌑</span></div>'
+          + artHtml
+          + '<div class="tcg-info">Undiscovered Monster · Tier ' + (entry.tier || '?') + '</div>'
+          + '<div class="tcg-flavor">No hunter has brought this beast down yet. Find it in the wild, defeat it once, and its card will be recorded here.</div>'
+          + '<div class="tcg-foot"><span>' + dexNo + ' / 025</span><span class="tcg-stars">' + stars + '</span><span>🔒</span></div>'
+          + '</div>';
+        descEl.textContent = '';
       } else {
         document.getElementById('codexSheetType').textContent = entry.sub || '';
         codexSheetRarityText.textContent = 'TIER ' + (entry.tier || '?') + ' · ⚔ ×' + entry.kills;
-        let statsHtml = '';
-        if(mm){
-          statsHtml += '<div class="stat-row"><span>HP</span><b>' + mm.hp + '</b></div>';
-          statsHtml += '<div class="stat-row"><span>Attack</span><b>' + mm.atk.min + '-' + mm.atk.max + '</b></div>';
-          statsHtml += '<div class="stat-row"><span>Defense</span><b>' + mm.def + '</b></div>';
-          if(mm.element){
-            statsHtml += '<div class="stat-row"><span>Element</span><b>' + (ELEMENT_LABELS[mm.element] || mm.element) + '</b></div>';
-          }
-          if(typeof mm.goldMin === 'number'){
-            statsHtml += '<div class="stat-row"><span>Gold</span><b>' + mm.goldMin + '-' + mm.goldMax + '</b></div>';
-          }
-          statsHtml += '<div class="stat-row"><span>Defeated</span><b>×' + entry.kills + '</b></div>';
-          if(mm.resist){
-            const resistText = Object.keys(mm.resist).map(function(el){
-              return (ELEMENT_LABELS[el] || el) + ' +' + mm.resist[el] + '%';
-            }).join(', ');
-            if(resistText) statsHtml += '<div class="stat-row"><span>Resist</span><b>' + resistText + '</b></div>';
-          }
-        }
-        statsEl.innerHTML = statsHtml;
-        const lore = (mm && mm.desc) ? mm.desc + ' ' : '';
-        let lootHtml = '';
-        if(mm && mm.loot && mm.loot.length){
-          const chips = mm.loot.map(function(l){
-            const mat = (ITEMS.material || []).find(function(x){ return x.key === l.key; });
-            return '<span class="codex-loot-chip">◆ ' + (mat ? mat.name : l.key) + '</span>';
-          }).join('');
-          lootHtml = '<div class="codex-loot"><div class="codex-loot-title">LOOT DROPS</div><div class="codex-loot-chips">' + chips + '</div></div>';
-        }
-        descEl.innerHTML = '';
-        descEl.textContent = lore + buildMonsterDesc(entry.key);
-        descEl.insertAdjacentHTML('beforeend', lootHtml);
+        const weak = Object.keys(ELEMENT_LABELS).filter(function(el){ return elementAdvantage(el, elemKey) === 1; })
+          .map(function(el){ return ELEMENT_LABELS[el]; }).join(' / ') || '—';
+        const resist = (mm && mm.resist) ? Object.keys(mm.resist).map(function(el){
+          return (ELEMENT_LABELS[el] || el) + ' +' + mm.resist[el] + '%'; }).join(', ') : '';
+        const lootNames = (mm && mm.loot) ? mm.loot.map(function(l){
+          const mat = (ITEMS.material || []).find(function(x){ return x.key === l.key; });
+          return mat ? mat.name : l.key; }).join(' · ') : '';
+        const basicDmg = mm ? (mm.atk.min + '–' + mm.atk.max) : '?';
+        const empDmg = mm ? (Math.round(mm.atk.min * 1.7) + '–' + Math.round(mm.atk.max * 1.7)) : '?';
+        const poisonNote = (mm && mm.poisonChance) ? ' May poison (' + Math.round(mm.poisonChance * 100) + '%).' : '';
+        statsEl.innerHTML = '<div class="tcg-card" data-elem="' + elemKey + '">'
+          + '<div class="tcg-head"><span class="tcg-stage">TIER ' + (entry.tier || '?') + '</span>'
+          + '<div class="tcg-name">' + entry.name + '</div>'
+          + '<div class="tcg-hp"><small>HP</small> ' + (mm ? mm.hp : '?') + '</div>'
+          + '<span class="tcg-elem-orb">' + elemIcon + '</span></div>'
+          + artHtml
+          + '<div class="tcg-info">' + elemLabel + ' Monster · DEF ' + (mm ? mm.def : '?')
+          + (mm && typeof mm.goldMin === 'number' ? ' · 🪙 ' + mm.goldMin + '–' + mm.goldMax : '') + '</div>'
+          + '<div class="tcg-atk"><span class="tcg-energy"><i>' + elemIcon + '</i></span>'
+          + '<div class="tcg-atk-body"><div class="tcg-atk-name">Wild Strike</div>'
+          + '<div class="tcg-atk-desc">A savage ' + elemKey + ' attack.' + poisonNote + '</div></div>'
+          + '<div class="tcg-dmg">' + basicDmg + '</div></div>'
+          + '<div class="tcg-atk"><span class="tcg-energy"><i>' + elemIcon + '</i><i>' + elemIcon + '</i><i>' + elemIcon + '</i></span>'
+          + '<div class="tcg-atk-body"><div class="tcg-atk-name">Empowered Strike</div>'
+          + '<div class="tcg-atk-desc">Charges one turn, then unleashes ×1.7 damage. Dodge it, then strike back while it is tired (×1.5).</div></div>'
+          + '<div class="tcg-dmg">' + empDmg + '</div></div>'
+          + '<div class="tcg-weak"><div><b>WEAKNESS</b>' + weak + '</div>'
+          + '<div><b>RESISTANCE</b>' + (resist || '—') + '</div></div>'
+          + (lootNames ? '<div class="tcg-loot">◆ Drops: ' + lootNames + '</div>' : '')
+          + '<div class="tcg-flavor">' + ((mm && mm.desc) ? mm.desc : buildMonsterDesc(entry.key)) + '</div>'
+          + '<div class="tcg-foot"><span>' + dexNo + ' / 025</span><span class="tcg-stars">' + stars + '</span>'
+          + '<span>⚔ ×' + entry.kills + '</span></div>'
+          + '</div>';
+        descEl.textContent = '';
       }
     } else {
       document.getElementById('codexSheetType').textContent = entry.sub || '';
