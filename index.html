@@ -3012,6 +3012,96 @@
 
   /* wind arena platform sits high in its art: push scene down so fighters stand on it */
   .a3-mid{ background-position:var(--arena-pos, center 58%); }
+
+  /* ---------- arena variations: time of day, weather, special arenas ---------- */
+  .a3-weather{ inset:0; overflow:hidden; }
+  .arena3d.tod-dawn .a3-mid{ filter:saturate(1.18) contrast(1.05) brightness(1.03) sepia(0.28) hue-rotate(-10deg); }
+  .arena3d.tod-dusk .a3-mid{ filter:saturate(1.22) contrast(1.06) brightness(0.92) sepia(0.38) hue-rotate(-20deg); }
+  .arena3d.tod-night .a3-mid{ filter:saturate(0.85) contrast(1.06) brightness(0.60) hue-rotate(14deg); }
+  .arena3d.tod-dawn .a3-weather{ background:linear-gradient(180deg, rgba(255,170,80,0.20), transparent 42%); }
+  .arena3d.tod-dusk .a3-weather{ background:linear-gradient(180deg, rgba(150,70,200,0.22), rgba(255,110,60,0.12) 45%, transparent 70%); }
+  .arena3d.tod-night .a3-weather{
+    background:
+      radial-gradient(1.5px 1.5px at 12% 8%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 32% 16%, #cfe4ff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 58% 6%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 76% 14%, #ffe9b8 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 90% 9%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 45% 22%, #fff 50%, transparent 51%),
+      linear-gradient(180deg, rgba(20,30,90,0.28), transparent 55%);
+  }
+  .arena3d.wx-fog .a3-weather::before, .arena3d.wx-fog .a3-weather::after{
+    content:''; position:absolute; left:-30%; right:-30%; height:22%;
+    background:radial-gradient(ellipse at center, rgba(220,228,240,0.34), transparent 70%);
+    animation:a3FogDrift 11s ease-in-out infinite alternate; will-change:transform;
+  }
+  .arena3d.wx-fog .a3-weather::before{ bottom:24%; }
+  .arena3d.wx-fog .a3-weather::after{ bottom:6%; animation-duration:15s; animation-direction:alternate-reverse; }
+  @keyframes a3FogDrift{ from{ transform:translate3d(-4%,0,0);} to{ transform:translate3d(4%,0,0);} }
+  .arena3d.wx-rain .a3-weather{ background:linear-gradient(180deg, rgba(70,110,170,0.16), transparent 60%); }
+  .arena3d.wx-rain .a3-particles i{
+    border-radius:2px; background:linear-gradient(180deg, transparent, rgba(180,220,255,0.9));
+    animation-name:a3Rain; bottom:auto; top:-4%;
+  }
+  @keyframes a3Rain{
+    0%{ transform:translate3d(0,0,0) rotate(12deg); opacity:0; }
+    10%{ opacity:0.85; }
+    100%{ transform:translate3d(-14vw,104vh,0) rotate(12deg); opacity:0.5; }
+  }
+  .arena3d.wx-embers .a3-particles i{
+    background:radial-gradient(circle, #fff2cc 0%, #ff8a2a 45%, transparent 72%);
+  }
+  .arena3d.wx-petals .a3-particles i{
+    border-radius:80% 0 80% 0; background:radial-gradient(circle at 30% 30%, #ffe3ef, #ff9ec4 70%, transparent);
+    animation-name:a3Petal; bottom:auto; top:-4%;
+  }
+  @keyframes a3Petal{
+    0%{ transform:translate3d(0,0,0) rotate(0deg); opacity:0; }
+    12%{ opacity:0.95; }
+    50%{ transform:translate3d(9vw,52vh,0) rotate(200deg); opacity:0.9; }
+    100%{ transform:translate3d(-4vw,104vh,0) rotate(420deg); opacity:0.4; }
+  }
+  .arena3d.wx-bubbles .a3-particles i{
+    background:radial-gradient(circle at 32% 30%, rgba(255,255,255,0.95), rgba(140,220,255,0.25) 55%, transparent 72%);
+    border:1px solid rgba(170,230,255,0.5);
+  }
+  /* special arena drama */
+  .arena3d.arena-special .a3-mid{ filter:saturate(1.14) contrast(1.08); }
+  .arena3d.arena-special .a3-glow{ opacity:0.85; }
+  .arena3d.fx-storm .a3-weather{ animation:a3Lightning 7s linear infinite; background:rgba(210,225,255,0); }
+  @keyframes a3Lightning{
+    0%,91%,94.5%,100%{ background:rgba(210,225,255,0); }
+    92%,93.5%{ background:rgba(210,225,255,0.30); }
+  }
+  .arena3d.fx-rays .a3-weather{
+    background:repeating-conic-gradient(from -18deg at 50% -12%, rgba(255,220,140,0.16) 0deg 5deg, transparent 5deg 14deg);
+    animation:a3Rays 9s ease-in-out infinite alternate; will-change:opacity;
+  }
+  @keyframes a3Rays{ from{ opacity:0.45;} to{ opacity:1;} }
+  .arena3d.fx-lava .a3-weather{
+    background:radial-gradient(ellipse at 50% 108%, rgba(255,90,20,0.42), transparent 55%);
+    animation:a3LavaPulse 2.6s ease-in-out infinite alternate; will-change:opacity;
+  }
+  @keyframes a3LavaPulse{ from{ opacity:0.55;} to{ opacity:1;} }
+  .arena-name{
+    position:absolute; top:118px; left:50%; transform:translateX(-50%); z-index:10;
+    pointer-events:none; white-space:nowrap; max-width:94%;
+    padding:7px 16px; border-radius:999px;
+    background:rgba(14,10,18,0.62); border:1.5px solid rgba(242,201,120,0.55);
+    color:#ffe9b8; font-family:'Press Start 2P', monospace; font-size:9px; letter-spacing:1px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.5); opacity:0;
+  }
+  .arena-name.show{ animation:arenaNameIn 3.4s ease forwards; }
+  .arena-name.special{
+    font-size:10px; color:#fff; border-color:#ffd166;
+    background:linear-gradient(160deg, rgba(120,40,10,0.78), rgba(40,14,50,0.82));
+    box-shadow:0 0 22px rgba(255,170,60,0.55), 0 4px 16px rgba(0,0,0,0.5);
+  }
+  @keyframes arenaNameIn{
+    0%{ opacity:0; transform:translateX(-50%) translateY(-8px) scale(0.94); }
+    12%,82%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+    100%{ opacity:0; transform:translateX(-50%) translateY(-6px) scale(0.97); }
+  }
   /* monster intent text: above the buttons, not behind them */
   .intent-chip{ top:238px !important; bottom:auto !important; z-index:9; background:rgba(10,7,16,0.72); border:1.5px solid rgba(242,201,120,0.4);
     border-radius:999px; padding:5px 14px; backdrop-filter:blur(6px); }
@@ -5480,7 +5570,9 @@
       <div class="tile-scene" id="tileScene" style="display:none"></div>
       <div class="tile-floor" id="tileFloor" style="display:none"></div>
       <div class="a3-glow"></div>
+      <div class="a3-weather"></div>
       <div class="a3-particles" id="a3Particles"></div>
+      <div class="arena-name" id="arenaName"></div>
       <div class="a3-vignette"></div>
     </div>
     <div class="combat-bg-hills"></div>
@@ -12932,6 +13024,61 @@
     light: '28.5%'
   };
 
+
+  // ---------- arena variations ----------
+  // Normal hunts rotate time-of-day + weather over the element arena;
+  // high-tier fights (tier A/S boss, weekly event boss, tower floor 10+)
+  // get a dramatic special arena instead.
+  const ARENA_NAMES = {
+    fire:'Emberfall Caldera', water:'Tidepool Shore', wind:'Skyreach Meadow',
+    earth:'Elderwood Hollow', dark:'Umbral Grove', light:'Radiant Marbleway'
+  };
+  const SPECIAL_ARENAS = {
+    dragon:    { img:'assets/arena_special_dragon.webp',    name:'🐉 DRAGON THRONE',    ground:'26.5%', fx:'fx-lava',   wx:'wx-embers' },
+    celestial: { img:'assets/arena_special_celestial.webp', name:'☀️ CELESTIAL TEMPLE', ground:'20%',   fx:'fx-rays',   wx:'wx-motes' },
+    abyss:     { img:'assets/arena_special_abyss.webp',     name:'🌊 ABYSSAL TEMPLE',   ground:'34%',   fx:'',          wx:'wx-bubbles' },
+    storm:     { img:'assets/arena_special_storm.webp',     name:'⛈️ STORM PEAK',       ground:'30.5%', fx:'fx-storm',  wx:'wx-rain' }
+  };
+  const SPECIAL_BY_ELEMENT = { fire:'dragon', dark:'dragon', water:'abyss', light:'celestial', wind:'storm', earth:'storm' };
+  const ARENA_TOD = [
+    { key:'tod-dawn',  label:'🌅 Dawn' }, { key:'tod-day', label:'☀️ Day' },
+    { key:'tod-day',   label:'☀️ Day' },  { key:'tod-dusk', label:'🌇 Dusk' },
+    { key:'tod-night', label:'🌙 Night' }
+  ];
+  const ARENA_WEATHER = {
+    fire:  ['wx-embers','wx-embers','wx-clear','wx-fog'],
+    water: ['wx-rain','wx-rain','wx-clear','wx-fog'],
+    wind:  ['wx-petals','wx-clear','wx-rain','wx-petals'],
+    earth: ['wx-petals','wx-clear','wx-fog','wx-petals'],
+    dark:  ['wx-fog','wx-clear','wx-motes','wx-fog'],
+    light: ['wx-motes','wx-clear','wx-petals','wx-motes']
+  };
+  const WEATHER_LABEL = { 'wx-clear':'', 'wx-rain':' · 🌧️ Rain', 'wx-embers':' · 🔥 Embers',
+    'wx-petals':' · 🌸 Petals', 'wx-fog':' · 🌫️ Fog', 'wx-motes':' · ✨ Motes', 'wx-bubbles':' · 🫧 Bubbles' };
+  let currentArena = null;
+  function pickArena(m){
+    const tier = (m && m.tier) || 'E';
+    const towerFloor = towerRun ? towerRun.floor : 0;
+    const special = eventFight || tier === 'A' || tier === 'S' || towerFloor >= 10;
+    if(special){
+      let key = SPECIAL_BY_ELEMENT[m.element] || 'dragon';
+      if(towerFloor >= 15){ // deep tower rotates through every special arena
+        const keys = Object.keys(SPECIAL_ARENAS);
+        key = keys[towerFloor % keys.length];
+      }
+      const sp = SPECIAL_ARENAS[key];
+      return { img:sp.img, ground:sp.ground, classes:'arena-special ' + sp.fx + ' ' + sp.wx,
+               wx:sp.wx, special:true, label:'⚔ SPECIAL ARENA — ' + sp.name };
+    }
+    const tod = ARENA_TOD[Math.floor(Math.random() * ARENA_TOD.length)];
+    const pool = ARENA_WEATHER[m.element] || ARENA_WEATHER.earth;
+    const wx = pool[Math.floor(Math.random() * pool.length)];
+    return { img:ELEMENT_ARENA_BG[m.element] || ELEMENT_ARENA_BG.earth,
+             ground:ELEMENT_ARENA_GROUND[m.element] || ELEMENT_ARENA_GROUND.default,
+             classes:tod.key + ' ' + wx, wx:wx, special:false,
+             label:tod.label + ' · ' + (ARENA_NAMES[m.element] || 'Wilds') + (WEATHER_LABEL[wx] || '') };
+  }
+
   // one entry per rank tab. "featured" is the highlighted event at the top;
   // "quests" are the cards in the list below. locked entries have no
   // `monster` key (nothing to hunt yet) and just render a lock icon.
@@ -14853,10 +15000,10 @@
     playerMaxStamina = heroStats.maxStamina;
     monsterMaxHp = Math.max(1, Math.round((currentMonster.hp || 100) * modEffects(currentMonster).hp));
 
+    currentArena = pickArena(currentMonster);
     const arenaBgEl = document.getElementById('combatArenaBg');
     if(arenaBgEl){
-      const bg = ELEMENT_ARENA_BG[currentMonster.element];
-      arenaBgEl.style.backgroundImage = bg ? "url('" + bg + "')" : '';
+      arenaBgEl.style.backgroundImage = currentArena.img ? "url('" + currentArena.img + "')" : '';
     }
     // 3D arena: element-tinted light/fog/particles over the painted backdrop
     const ELEM_GLOW = {
@@ -14866,8 +15013,16 @@
     };
     const scrCombat = document.getElementById('screen-combat');
     if(scrCombat){
-      const bg = ELEMENT_ARENA_BG[currentMonster.element];
-      scrCombat.style.setProperty('--arena-img', bg ? "url('" + bg + "')" : 'none');
+      scrCombat.style.setProperty('--arena-img', currentArena.img ? "url('" + currentArena.img + "')" : 'none');
+      const arena3dEl = document.getElementById('arena3d');
+      if(arena3dEl) arena3dEl.className = 'arena3d ' + currentArena.classes;
+      const arenaNameEl = document.getElementById('arenaName');
+      if(arenaNameEl){
+        arenaNameEl.textContent = currentArena.label;
+        arenaNameEl.classList.toggle('special', !!currentArena.special);
+        arenaNameEl.classList.remove('show'); void arenaNameEl.offsetWidth;
+        arenaNameEl.classList.add('show');
+      }
       scrCombat.style.setProperty('--arena-pos', 'center');
       var mid=document.querySelector('.a3-mid');
       var ts=document.getElementById('tileScene');
@@ -14899,17 +15054,23 @@
       scrCombat.style.setProperty('--elem-soft', glow[1]);
       const pWrap = document.getElementById('a3Particles');
       if(pWrap){
+        const wx = currentArena.wx;
+        const count = wx === 'wx-rain' ? 26 : (wx === 'wx-fog' ? 6 : 16);
         let ph = '';
-        for(let i = 0; i < 14; i++){
-          const sz = (2 + Math.random() * 3.5).toFixed(1);
-          ph += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + sz + 'px;height:' + sz
-              + 'px;animation-duration:' + (5 + Math.random() * 7).toFixed(1) + 's;animation-delay:-'
+        for(let i = 0; i < count; i++){
+          let w, h, dur;
+          if(wx === 'wx-rain'){ w = 2; h = 13 + Math.random() * 9; dur = 0.55 + Math.random() * 0.4; }
+          else if(wx === 'wx-petals'){ w = h = 6 + Math.random() * 6; dur = 6 + Math.random() * 5; }
+          else if(wx === 'wx-bubbles'){ w = h = 4 + Math.random() * 8; dur = 4 + Math.random() * 5; }
+          else { w = h = 2 + Math.random() * 3.5; dur = 5 + Math.random() * 7; }
+          ph += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1)
+              + 'px;animation-duration:' + dur.toFixed(2) + 's;animation-delay:-'
               + (Math.random() * 9).toFixed(1) + 's"></i>';
         }
         pWrap.innerHTML = ph;
       }
     }
-    combatArena.style.setProperty('--ground', ELEMENT_ARENA_GROUND[currentMonster.element] || ELEMENT_ARENA_GROUND.default);
+    combatArena.style.setProperty('--ground', currentArena.ground || ELEMENT_ARENA_GROUND.default);
 
     // hero card in the top HUD
     const hudLv = document.getElementById('playerHudLv');
