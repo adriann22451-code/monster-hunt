@@ -3836,9 +3836,57 @@
     animation:searchTracksScroll 2.05s linear forwards; }
   @keyframes searchTracksScroll{ from{ transform:translateX(30px); }
     to{ transform:translateX(-88px); } }
-  #searchOverlay.found #searchHero{ animation-play-state:paused; }
-  #searchOverlay.found #searchHeroSprite{ background-image:var(--hero-idle-sheet);
+  /* encounter: hero stops, hops back and takes a ready stance (full body).
+     Idle sheet is 4x2 so background-size MUST shrink to 600x300 here —
+     leaving the walk sheet's 600x600 stretched each frame to 300px tall
+     inside the 150px box and cut the hero in half (Carter 2026-12-12). */
+  #searchOverlay.encounter #searchHero, #searchOverlay.found #searchHero{
+    animation:searchHeroRetreat 0.55s cubic-bezier(0.16,1.2,0.3,1) forwards; }
+  @keyframes searchHeroRetreat{
+    0%{ transform:translateX(42px) translateY(0); }
+    45%{ transform:translateX(8px) translateY(-14px); }
+    100%{ transform:translateX(-4px) translateY(0); } }
+  #searchOverlay.encounter #searchHeroSprite, #searchOverlay.found #searchHeroSprite{
+    background-image:var(--hero-idle-sheet); background-size:600px 300px;
     animation:heroIdleSheet 1.6s steps(1,end) infinite; }
+  /* Pokemon-style encounter: double screen flash + black bars wipe,
+     exclamation over the hero, monster silhouette then colour reveal */
+  #searchFlash{ position:absolute; inset:0; z-index:9; background:#fff; opacity:0;
+    pointer-events:none; }
+  #searchOverlay.encounter #searchFlash{ animation:searchFlash 0.62s steps(1,end) forwards; }
+  @keyframes searchFlash{ 0%{opacity:0} 12%{opacity:0.95} 26%{opacity:0}
+    42%{opacity:0.9} 58%{opacity:0} 100%{opacity:0} }
+  #searchBars{ position:absolute; inset:0; z-index:9; pointer-events:none;
+    display:flex; flex-direction:column; }
+  #searchBars i{ flex:1; background:#05060a; transform:scaleX(0); }
+  #searchBars i:nth-child(odd){ transform-origin:left; }
+  #searchBars i:nth-child(even){ transform-origin:right; }
+  #searchOverlay.encounter #searchBars i{ animation:searchBarWipe 0.85s cubic-bezier(0.7,0,0.3,1) forwards; }
+  #searchBars i:nth-child(2){ animation-delay:0.04s !important; }
+  #searchBars i:nth-child(3){ animation-delay:0.08s !important; }
+  #searchBars i:nth-child(4){ animation-delay:0.12s !important; }
+  #searchBars i:nth-child(5){ animation-delay:0.16s !important; }
+  #searchBars i:nth-child(6){ animation-delay:0.20s !important; }
+  @keyframes searchBarWipe{ 0%{transform:scaleX(0)} 38%{transform:scaleX(1)}
+    58%{transform:scaleX(1)} 100%{transform:scaleX(0)} }
+  #searchAlert{ position:absolute; left:19%; bottom:43%; z-index:8; font-size:44px;
+    font-weight:bold; color:#ffd166; opacity:0; transform:scale(0.4) rotate(-10deg);
+    text-shadow:0 3px 0 rgba(0,0,0,0.8), 0 0 22px rgba(255,170,40,0.9);
+    pointer-events:none; }
+  #searchOverlay.encounter #searchAlert{ animation:searchAlertPop 0.9s cubic-bezier(0.16,1.6,0.3,1) forwards; }
+  @keyframes searchAlertPop{ 0%{opacity:0; transform:scale(0.4) rotate(-10deg)}
+    25%{opacity:1; transform:scale(1.25) rotate(4deg)}
+    45%{transform:scale(1) rotate(0)} 80%{opacity:1} 100%{opacity:0; transform:translateY(-16px)} }
+  #searchOverlay.encounter #searchBg{ animation:searchEncounterZoom 1.6s ease-out forwards; }
+  @keyframes searchEncounterZoom{ from{ transform:scale(1.08) translateX(-40px); }
+    to{ transform:scale(1.22) translateX(-58px); filter:brightness(0.85) saturate(1.2); } }
+  #searchBurst{ position:absolute; right:9%; bottom:24%; width:170px; height:170px;
+    z-index:5; border-radius:50%; pointer-events:none; opacity:0;
+    border:4px solid rgba(255,209,102,0.9);
+    box-shadow:0 0 34px rgba(242,169,59,0.75), inset 0 0 34px rgba(242,169,59,0.45); }
+  #searchOverlay.revealed #searchBurst{ animation:searchBurst 0.65s ease-out forwards; }
+  @keyframes searchBurst{ 0%{opacity:0.95; transform:scale(0.35)}
+    100%{opacity:0; transform:scale(1.9)} }
   #searchEyes{ position:absolute; right:21%; bottom:47%; z-index:4; display:flex; gap:26px;
     opacity:0; transform:scale(0.7); transition:opacity 0.35s ease, transform 0.35s ease; }
   #searchEyes i{ width:11px; height:11px; border-radius:50%; background:#ffd166;
@@ -3850,8 +3898,11 @@
     background-size:contain; background-position:center bottom; background-repeat:no-repeat;
     opacity:0; transform:translate(90px,-70px) scale(0.72);
     filter:drop-shadow(0 20px 22px rgba(0,0,0,0.75)); pointer-events:none; }
-  #searchOverlay.found #searchMonster{ opacity:1; transform:translate(0,0) scale(1);
-    transition:transform 0.42s cubic-bezier(0.16,1.35,0.3,1), opacity 0.18s ease; }
+  #searchOverlay.found #searchMonster{ opacity:1; transform:translate(0,0) scale(1.04);
+    filter:brightness(0) drop-shadow(0 0 18px rgba(255,209,102,0.65));
+    transition:transform 0.42s cubic-bezier(0.16,1.35,0.3,1), opacity 0.18s ease, filter 0.35s ease; }
+  #searchOverlay.revealed #searchMonster{ transform:translate(0,0) scale(1);
+    filter:drop-shadow(0 20px 22px rgba(0,0,0,0.75)); }
   #searchText{ position:absolute; left:0; right:0; top:15%; z-index:7; text-align:center;
     font-family:'Press Start 2P',monospace; font-size:13px; letter-spacing:1px; color:#fff3d6;
     text-shadow:0 3px 0 rgba(0,0,0,0.75), 0 0 22px rgba(242,169,59,0.55); padding:0 24px; }
@@ -3866,7 +3917,7 @@
     box-shadow:0 16px 36px rgba(0,0,0,0.6), 0 0 30px rgba(242,169,59,0.35);
     backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
   #searchOverlay.found #searchBanner{ opacity:1; transform:translate(-50%,0) scale(1);
-    transition:opacity 0.25s ease 0.12s, transform 0.38s cubic-bezier(0.16,1.4,0.3,1) 0.12s; }
+    transition:opacity 0.25s ease 0.42s, transform 0.38s cubic-bezier(0.16,1.4,0.3,1) 0.42s; }
   #searchBannerTag{ font-family:'Press Start 2P',monospace; font-size:8px; letter-spacing:2px; color:#ffd166; }
   #searchBannerName{ font-family:'Press Start 2P',monospace; font-size:19px; color:#fff3d6;
     margin-top:9px; text-shadow:0 3px 0 rgba(0,0,0,0.7); white-space:nowrap; }
@@ -6136,7 +6187,11 @@
     <div id="searchEyes"><i></i><i></i></div>
     <div id="searchHero"><div id="searchHeroShadow"></div><span class="search-dust d1"></span><span class="search-dust d2"></span><div id="searchHeroSprite"></div></div>
     <div id="searchFore"></div>
+    <div id="searchBurst"></div>
     <div id="searchMonster"></div>
+    <div id="searchAlert">!</div>
+    <div id="searchBars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="searchFlash"></div>
     <div id="searchText">Searching for monster<span class="dots"></span></div>
     <div id="searchBanner">
       <div id="searchBannerTag">⚔ MONSTER FOUND!</div>
@@ -6606,6 +6661,7 @@
     hurt(){ this._play(t => playTone(220, 0.12, 'sawtooth', t, 0.16)); },
     victory(){ this._play(t => [523,659,784,1047].forEach((f,i)=> playTone(f, 0.14, 'square', t+i*0.09, 0.14))); },
     defeat(){ this._play(t => [392,330,262].forEach((f,i)=> playTone(f, 0.2, 'triangle', t+i*0.13, 0.14))); },
+    encounter(rare){ this._play(t => { playTone(988, 0.09, 'square', t, 0.16); playTone(988, 0.09, 'square', t+0.14, 0.16); playSweep(300, 1400, 0.42, 'sawtooth', t+0.22, 0.05); playNoise(0.4, 'bandpass', 600, 3600, t+0.24, 0.10); playSweep(150, 40, 0.55, 'sine', t+0.66, 0.28); playNoise(0.45, 'lowpass', 1000, 90, t+0.66, 0.20); [659,784,988,1319].forEach((f,i)=> playTone(f, 0.22, 'triangle', t+0.78+i*0.09, 0.13)); if(rare) [1568,2093,2637].forEach((f,i)=> playTone(f, 0.4, 'sine', t+1.15+i*0.1, 0.10)); }); },
     roar(){ this._play(t => { playTone(110, 0.22, 'sawtooth', t, 0.2); playTone(82, 0.3, 'sawtooth', t+0.1, 0.2); playTone(55, 0.4, 'square', t+0.25, 0.16); }); },
     achieve(){ this._play(t => { playTone(784, 0.09, 'square', t, 0.12); playTone(1175, 0.16, 'square', t+0.09, 0.12); }); },
     levelUp(){ this._play(t => [659,784,988,1319,1568].forEach((f,i)=> playTone(f, 0.12, 'square', t+i*0.07, 0.14))); }
@@ -13217,7 +13273,7 @@
     const pending = searchPending;
     searchPending = null;
     searchTimers.forEach(clearTimeout); searchTimers = [];
-    document.getElementById('searchOverlay').classList.remove('open', 'eyes', 'found');
+    document.getElementById('searchOverlay').classList.remove('open', 'eyes', 'found', 'encounter', 'revealed');
     randomHuntBountyKey = pending.rare ? pending.key : null;
     goTo('screen-combat');
     loadMonster(pending.key);
@@ -13246,14 +13302,14 @@
     const m = MONSTERS[picked.key];
     searchPending = picked;
     const overlay = document.getElementById('searchOverlay');
-    overlay.classList.remove('eyes', 'found');
+    overlay.classList.remove('eyes', 'found', 'encounter', 'revealed');
     document.getElementById('searchBg').style.backgroundImage =
       "url('" + (ELEMENT_ARENA_BG[m.element] || ELEMENT_ARENA_BG.earth) + "')";
     const icon = m.icon || (m.anims && m.anims.idle && m.anims.idle.url);
     document.getElementById('searchMonster').style.backgroundImage =
       icon ? ("url('" + icon + "')") : '';
     document.getElementById('searchBannerTag').textContent =
-      picked.rare ? '🏆 RARE BOUNTY FOUND!' : '⚔ MONSTER FOUND!';
+      picked.rare ? '🏆 A RARE MONSTER APPEARED!' : '⚔ A WILD MONSTER APPEARED!';
     document.getElementById('searchBannerName').textContent = m.name;
     const elem = ELEM_INFO[m.element];
     document.getElementById('searchBannerMeta').innerHTML =
@@ -13279,13 +13335,15 @@
     document.getElementById('searchTracks').innerHTML = tracks;
     overlay.classList.add('open');
     searchTimers = [
-      setTimeout(() => overlay.classList.add('eyes'), 1500),
+      setTimeout(() => overlay.classList.add('eyes'), 1350),
+      setTimeout(() => { overlay.classList.add('encounter'); SFX.encounter(picked.rare); }, 1750),
       setTimeout(() => {
         overlay.classList.add('found');
         document.getElementById('searchText').textContent =
           picked.rare ? 'Something rare is coming…!' : 'It found you first!';
       }, 2050),
-      setTimeout(finishSearch, 2950)
+      setTimeout(() => { overlay.classList.add('revealed'); SFX.roar(); }, 2550),
+      setTimeout(finishSearch, 3650)
     ];
   }
 
