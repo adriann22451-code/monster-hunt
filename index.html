@@ -3448,8 +3448,6 @@
   #screen-inventory .item-empty{ min-height:96px; border:1.5px dashed rgba(242,201,120,0.22) !important;
     background:rgba(255,255,255,0.025) !important; box-shadow:inset 0 0 18px rgba(0,0,0,0.35) !important; }
   #screen-inventory .item-empty::before{ display:none; }
-  #screen-inventory .item-locked-slot{ display:flex; align-items:center; justify-content:center; }
-  #screen-inventory .slot-lock{ font-size:20px; opacity:0.5; filter:grayscale(0.35) drop-shadow(0 2px 4px rgba(0,0,0,0.7)); }
   #screen-inventory .item .fav-badge{ bottom:auto; top:7px; left:6px; z-index:3; font-size:13px;
     background:rgba(10,6,2,0.78); border:1.5px solid #ffd166; border-radius:999px; padding:2px 5px;
     box-shadow:0 0 10px rgba(255,209,102,0.55); }
@@ -9346,7 +9344,7 @@
       // not-yet-owned gear, or a potion/material whose qty has run out:
       // just an empty slot box, no icon/name/"???" shown
       if(isItemUnowned(it)){
-        html += '<div class="item item-empty item-locked-slot"><span class="slot-lock">🔒</span></div>';
+        html += '<div class="item item-empty"></div>';
         continue;
       }
 
