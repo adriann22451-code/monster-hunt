@@ -875,6 +875,17 @@
   html[data-hero="barbarian"] .arena-hero.attack-heavy .arena-hero-sprite{ animation-duration:calc(0.78s * var(--spd, 1)); }
   html[data-hero="barbarian"] .arena-hero.hero-hit .arena-hero-sprite{ animation-duration:calc(0.68s * var(--spd, 1)), calc(0.68s * var(--spd, 1)); }
   html[data-hero="barbarian"] .arena-hero.walking .arena-hero-sprite{ animation-duration:0.9s; }
+  /* Barbarian idle must read as a living stance (axe sway + weight shift),
+     not a still picture bobbing up/down between turns. Attack/hit/walk/
+     victory rules below replace this animation list while they play. */
+  html[data-hero="barbarian"] .arena-hero-sprite{
+    animation: heroIdleSheet 1.45s steps(1,end) infinite,
+               barbarianIdleSway 2.9s ease-in-out infinite;
+  }
+  @keyframes barbarianIdleSway{
+    0%,100%{ transform:scale(var(--sq-x,1),var(--sq-y,1)) rotate(-1.1deg) translateX(-1px); }
+    50%{ transform:scale(var(--sq-x,1),var(--sq-y,1)) rotate(1.1deg) translateX(1px); }
+  }
   /* Huntress: twin daggers, quicker sheets + idle so she reads light/fast */
   html[data-hero="huntress"] .arena-hero-sprite{ animation-duration:1.35s; }
   html[data-hero="huntress"] .arena-hero.walking .arena-hero-sprite{ animation-duration:0.62s; }
@@ -14535,10 +14546,11 @@
       { el: document.getElementById('arenaPetSprite'), ghost: document.getElementById('arenaPetGhost'), last: null, token: 0 }
     ];
     let fadeLive = false;
+    function hideGhosts(){ fadePairs.forEach(f => { f.token++; f.since = 0; f.last = null; if(f.ghost){ f.ghost.style.transition = 'none'; f.ghost.style.opacity = '0'; } }); }
     function fadeFrame(){
       requestAnimationFrame(fadeFrame);
       const live = scrEl && scrEl.classList.contains('active');
-      if(!live){ fadeLive = false; fadePairs.forEach(f => f.last = null); return; }
+      if(!live){ if(fadeLive) hideGhosts(); fadeLive = false; return; }
       fadePairs.forEach(f => {
         if(!f.el || !f.ghost) return;
         const cs = getComputedStyle(f.el);
@@ -14550,7 +14562,7 @@
           g.style.backgroundPosition = f.last.pos;
           g.style.filter = f.last.filter;
           if(f.el.offsetWidth) { g.style.width = f.el.offsetWidth + 'px'; g.style.height = f.el.offsetHeight + 'px'; }
-          g.style.transition = 'none'; g.style.opacity = '1';
+          g.style.transition = 'none'; g.style.opacity = '1'; f.since = performance.now();
           void g.offsetWidth;
           // Hold the outgoing sprite fully opaque until the incoming sheet
           // is decoded. Fading after a fixed 125ms exposed a blank box
@@ -14565,6 +14577,15 @@
           if(url) Promise.race([sheetReady(url),
             new Promise(r => setTimeout(r, 1000))]).then(fadeOut);
           else fadeOut();
+        }
+        // Watchdog: a ghost is a STATIC snapshot covering the animated
+        // sprite. If it ever stays opaque (sheet swap racing battle
+        // transitions), the fighter reads as a still picture only bobbing
+        // up/down (Carter: Barbarian after several battles). Force it out.
+        if(f.ghost.style.opacity === '1' && f.since && performance.now() - f.since > 1150){
+          f.since = 0;
+          f.ghost.style.transition = 'opacity ' + sp(125) + 'ms ease-out';
+          f.ghost.style.opacity = '0';
         }
         f.last = { img: img, size: cs.backgroundSize, pos: cs.backgroundPosition, filter: cs.filter };
       });
@@ -14590,6 +14611,7 @@
       return chosen;
     }
     return {
+      resetGhosts: hideGhosts,
       lightCombo: function(){
         const now = performance.now();
         if(now - comboAt > 9000) comboStep = 0;
@@ -14825,7 +14847,9 @@
 
   // hero swing with a random movement pattern; classes are dropped on
   // animationend, with a timeout fallback so a pose can never stick
+  let heroAtkToken = 0, heroDodgeToken = 0, monAtkToken = 0;
   function heroAttackAnim(heavy, forcePattern){
+    const atkToken = ++heroAtkToken;
     const pat = (!heavy && !forcePattern) ? LifeMotion.lightCombo()
       : (LifeMotion.resetCombo(), LifeMotion.heroPattern(forcePattern));
     arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', ...HERO_ATK_PATTERNS);
@@ -14837,11 +14861,12 @@
     const holdMs = pat === 'atk-throw'
       ? (heroId === 'barbarian' ? (heavy ? 980 : 820) : heroId === 'huntress' ? (heavy ? 760 : 620) : (heavy ? 860 : 700))
       : (heroId === 'barbarian' ? (heavy ? 950 : 800) : heroId === 'huntress' ? (heavy ? 680 : 540) : (heavy ? 780 : 620));
-    setTimeout(() => arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', ...HERO_ATK_PATTERNS), sp(holdMs));
+    setTimeout(() => { if(heroAtkToken === atkToken) arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', ...HERO_ATK_PATTERNS); }, sp(holdMs));
   }
   // monster swing with a random pattern; removing the classes afterwards is
   // what lets a flying monster's hover loop resume
   function monsterAttackAnim(empowered){
+    const atkToken = ++monAtkToken;
     const pat = LifeMotion.monsterPattern(empowered);
     arenaMonster.classList.remove('monster-dive', ...MON_ATK_PATTERNS);
     void arenaMonster.offsetWidth;
@@ -14850,16 +14875,17 @@
     if(pat === 'mon-spit') monsterSpitProjectile(empowered);
     if(!arenaMonster.classList.contains('flying-monster') && pat !== 'mon-spit')
       setTimeout(() => spawnDust(arenaMonster), sp(520)); // landing dust (ground monsters only)
-    setTimeout(() => arenaMonster.classList.remove('monster-dive', ...MON_ATK_PATTERNS), sp(pat === 'mon-charge' ? 1040 : 960));
+    setTimeout(() => { if(monAtkToken === atkToken) arenaMonster.classList.remove('monster-dive', ...MON_ATK_PATTERNS); }, sp(pat === 'mon-charge' ? 1040 : 960));
   }
   function heroDodgeAnim(){
+    const dodgeToken = ++heroDodgeToken;
     const pat = LifeMotion.dodgePattern();
     arenaHero.classList.remove('hero-dodge', ...DODGE_PATTERNS);
     void arenaHero.offsetWidth;
     arenaHero.classList.add('hero-dodge');
     if(pat) arenaHero.classList.add(pat);
     spawnDust(arenaHero); // dust kicked up by the dodge (sprite goes semi-transparent in the keyframes)
-    setTimeout(() => arenaHero.classList.remove('hero-dodge', ...DODGE_PATTERNS), sp(heroId === 'barbarian' ? 680 : 560));
+    setTimeout(() => { if(heroDodgeToken === dodgeToken) arenaHero.classList.remove('hero-dodge', ...DODGE_PATTERNS); }, sp(heroId === 'barbarian' ? 680 : 560));
   }
   // knockback flinch, fired at the contact moment (not at swing start);
   // .hit is removed when done so flying monsters get their hover back
@@ -15252,7 +15278,9 @@
     monsterDefDownTurnsLeft = 0; monsterDefDownAmount = 0;
     monsterAtkDownTurnsLeft = 0; monsterAtkDownAmount = 0;
     monsterTiredTurns = 0; hitstopUntil = 0;
+    clearTimeout(hitstopTimer);
     combatArena.classList.remove('hitstop');
+    if(typeof LifeMotion !== 'undefined' && LifeMotion.resetGhosts) LifeMotion.resetGhosts();
     arenaMonster.classList.remove('mon-charging', 'mon-tired', 'enrage-fast', 'mon-windup');
     const dz = document.getElementById('dangerZone'); if(dz) dz.classList.remove('show');
     renderBossMarkers();
@@ -15281,11 +15309,14 @@
     playerHpNumber.textContent = playerMaxHp + '/' + playerMaxHp;
     victoryOverlay.classList.remove('show');
     defeatOverlay.classList.remove('show');
-    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'dodge-up', 'dodge-down', 'dodge-roll', 'dodge-zigzag', 'dodge-slide');
+    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'walking', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'dodge-up', 'dodge-down', 'dodge-roll', 'dodge-zigzag', 'dodge-slide');
     arenaMonster.classList.remove('hit', 'monster-dive', ...MON_ATK_PATTERNS);
     combatArena.classList.remove('cam-punch', 'cam-punch-big');
     arenaHero.style.transform = '';
     arenaHero.style.opacity = '';
+    arenaHero.style.removeProperty('--idle-x'); arenaHero.style.removeProperty('--idle-y');
+    const heroSpriteEl = arenaHero.querySelector('.arena-hero-sprite');
+    if(heroSpriteEl){ heroSpriteEl.style.filter = ''; heroSpriteEl.style.removeProperty('--sq-x'); heroSpriteEl.style.removeProperty('--sq-y'); }
     turnBanner.textContent = 'YOUR TURN';
     turnBanner.classList.remove('monster-turn');
     setButtonsEnabled(true);
