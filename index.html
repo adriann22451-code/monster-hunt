@@ -2489,6 +2489,8 @@
      sheet so idle/attack/hit/defeat swaps never pop */
   .arena-hero-sprite-ghost{ position:absolute; left:-25px; top:0; width:150px; height:150px;
     background-repeat:no-repeat; pointer-events:none; opacity:0; clip-path:inset(2px); }
+  .arena-pet-sprite-ghost{ position:absolute; inset:0; background-repeat:no-repeat;
+    pointer-events:none; opacity:0; clip-path:inset(2px); }
   .arena-monster-sprite-ghost{ position:absolute; bottom:0; left:50%; background-repeat:no-repeat;
     pointer-events:none; opacity:0; clip-path:inset(2px);
     transform:translateX(-50%) scale(calc(0.62 * var(--mscale, 1))); transform-origin:bottom center; }
@@ -3749,15 +3751,19 @@
      element arena, tracks/fireflies build suspense, glowing eyes appear,
      then the rolled monster bursts in with a name banner before battle. */
   #searchOverlay{ position:absolute; inset:0; z-index:80; display:none; overflow:hidden;
-    background:#060a08; cursor:pointer; }
-  #searchOverlay.open{ display:block; }
+    background:radial-gradient(circle at 50% 30%, #2c4632, #16241c 58%, #0d1712);
+    cursor:pointer; }
+  #searchOverlay.open{ display:block; animation:searchOverlayIn 0.28s ease; }
+  @keyframes searchOverlayIn{ from{ opacity:0; } to{ opacity:1; } }
   /* walk cycle, ground scroll and bob share --walk-dur so feet, ground and
      body stay in sync (no foot-sliding); values differ per hero weight */
   #searchOverlay{ --walk-dur:0.72s; --ground-scroll:65px; --bob:3px; }
   html[data-hero="huntress"] #searchOverlay{ --walk-dur:0.62s; --ground-scroll:76px; --bob:3.5px; }
   html[data-hero="barbarian"] #searchOverlay{ --walk-dur:0.9s; --ground-scroll:90px; --bob:2px; }
   #searchBg{ position:absolute; inset:-6% -16%; background-size:cover; background-position:center;
+    opacity:0; transition:opacity 0.35s ease;
     filter:brightness(0.72) saturate(1.05); animation:searchPan 2.05s linear forwards; }
+  #searchBg.bg-ready{ opacity:1; }
   @keyframes searchPan{ from{ transform:scale(1.08) translateX(36px); } to{ transform:scale(1.08) translateX(-48px); } }
   /* ground texture scrolling left at stride speed = hero really walks */
   #searchGround{ position:absolute; left:0; right:0; bottom:0; height:27%; z-index:2; pointer-events:none;
@@ -3851,14 +3857,22 @@
     animation:heroIdleSheet 1.6s steps(1,end) infinite; }
   /* Pokemon-style encounter: double screen flash + black bars wipe,
      exclamation over the hero, monster silhouette then colour reveal */
-  #searchFlash{ position:absolute; inset:0; z-index:9; background:#fff; opacity:0;
+  /* soft warm glow pulse, never a full white/black screen flash
+     (Carter 2026-12-12: kilatan hitam di layar) */
+  #searchFlash{ position:absolute; inset:0; z-index:9; opacity:0;
+    background:radial-gradient(circle at 62% 42%, rgba(255,225,160,0.85), rgba(255,180,80,0.25) 45%, transparent 72%);
     pointer-events:none; }
-  #searchOverlay.encounter #searchFlash{ animation:searchFlash 0.62s steps(1,end) forwards; }
-  @keyframes searchFlash{ 0%{opacity:0} 12%{opacity:0.95} 26%{opacity:0}
-    42%{opacity:0.9} 58%{opacity:0} 100%{opacity:0} }
+  #searchOverlay.encounter #searchFlash{ animation:searchFlash 0.7s ease-in-out forwards; }
+  @keyframes searchFlash{ 0%{opacity:0} 30%{opacity:0.55} 55%{opacity:0.18}
+    78%{opacity:0.42} 100%{opacity:0} }
   #searchBars{ position:absolute; inset:0; z-index:9; pointer-events:none;
     display:flex; flex-direction:column; }
-  #searchBars i{ flex:1; background:#05060a; transform:scaleX(0); }
+  /* thin gold speed streaks from the edges, not solid black bars wiping
+     the whole screen black */
+  #searchBars i{ flex:1; transform:scaleX(0); opacity:0.5;
+    background:linear-gradient(90deg, rgba(255,209,102,0.55), rgba(255,209,102,0.06)); }
+  #searchBars i:nth-child(even){
+    background:linear-gradient(270deg, rgba(255,209,102,0.55), rgba(255,209,102,0.06)); }
   #searchBars i:nth-child(odd){ transform-origin:left; }
   #searchBars i:nth-child(even){ transform-origin:right; }
   #searchOverlay.encounter #searchBars i{ animation:searchBarWipe 0.85s cubic-bezier(0.7,0,0.3,1) forwards; }
@@ -3867,8 +3881,8 @@
   #searchBars i:nth-child(4){ animation-delay:0.12s !important; }
   #searchBars i:nth-child(5){ animation-delay:0.16s !important; }
   #searchBars i:nth-child(6){ animation-delay:0.20s !important; }
-  @keyframes searchBarWipe{ 0%{transform:scaleX(0)} 38%{transform:scaleX(1)}
-    58%{transform:scaleX(1)} 100%{transform:scaleX(0)} }
+  @keyframes searchBarWipe{ 0%{transform:scaleX(0)} 42%{transform:scaleX(0.24)}
+    62%{transform:scaleX(0.24)} 100%{transform:scaleX(0)} }
   #searchAlert{ position:absolute; left:19%; bottom:43%; z-index:8; font-size:44px;
     font-weight:bold; color:#ffd166; opacity:0; transform:scale(0.4) rotate(-10deg);
     text-shadow:0 3px 0 rgba(0,0,0,0.8), 0 0 22px rgba(255,170,40,0.9);
@@ -5139,14 +5153,17 @@
         setTimeout(function(){
           var hero='hunter';
           try{ var d=JSON.parse(localStorage.getItem('pixelhunt_save_v2')||'{}'); if(['hunter','huntress','barbarian'].indexOf(d.heroId)>-1) hero=d.heroId; }catch(e){}
-          var queue=['assets/arena5_fire.webp','assets/arena5_water.webp','assets/arena5_wind.webp',
-            'assets/arena5_earth.webp','assets/arena5_dark.webp','assets/arena5_light.webp',
-            'assets/hero2_'+hero+'_attack_sheet.webp','assets/hero2_'+hero+'_hit_sheet.webp',
+          // hero battle sheets first: a fast first hunt must not swap to an
+          // attack/hit sheet that is still downloading (blank sprite)
+          var queue=['assets/hero2_'+hero+'_attack_sheet.webp','assets/hero2_'+hero+'_hit_sheet.webp',
             'assets/hero2_'+hero+'_defeat_sheet.webp','assets/hero2_'+hero+'_victory_sheet.webp',
+            'assets/arena5_fire.webp','assets/arena5_water.webp','assets/arena5_wind.webp',
+            'assets/arena5_earth.webp','assets/arena5_dark.webp','assets/arena5_light.webp',
             'assets/quest_board.webp','assets/world_map.webp','assets/tower_art.webp'];
           (function next(){
             var src=queue.shift(); if(!src) return;
-            var im=new Image(); im.onload=im.onerror=function(){ setTimeout(next,120); }; im.src=src;
+            var im=new Image(); im.onload=im.onerror=function(){ setTimeout(next,60); }; im.src=src;
+            if(im.decode) im.decode().catch(function(){});
           })();
         }, 1500);
         setTimeout(function(){ if(screenEl) screenEl.remove(); }, 650);
@@ -5656,7 +5673,7 @@
         <div class="arena-hero-sprite"></div><div class="arena-hero-sprite-ghost" id="arenaHeroGhost"></div>
         <div class="arena-hero-slash">⚔</div>
       </div>
-      <div class="arena-pet" id="arenaPet"><div class="arena-pet-sprite" id="arenaPetSprite"></div><div class="arena-pet-fx" id="arenaPetFx"></div></div>
+      <div class="arena-pet" id="arenaPet"><div class="arena-pet-sprite" id="arenaPetSprite"></div><div class="arena-pet-sprite-ghost" id="arenaPetGhost"></div><div class="arena-pet-fx" id="arenaPetFx"></div></div>
       <div class="arena-monster" id="arenaMonster"><div class="arena-monster-sprite" id="arenaMonsterSprite"></div><div class="arena-monster-sprite-ghost" id="arenaMonsterGhost"></div><span id="arenaMonsterEmoji" style="display:none;"></span></div>
       <div class="skill-flash" id="skillFlash"></div>
       <div class="ult-cinematic" id="ultCinematic"><img alt=""><img alt=""><img class="ult-cine-hero" id="ultCineHero" alt=""><div class="ult-cine-title">ULTIMATE</div><div class="ult-cine-skip">TAP TO SKIP</div></div>
@@ -12879,6 +12896,32 @@
     }
   };
 
+  // Sheet decode cache: a sprite swap must never show a blank frame while
+  // the next sheet is still downloading/decoding (Carter 2026-12-12:
+  // transisi sprite nge-blank). Resolves true once decoded, false on error.
+  const sheetReadyCache = new Map(), sheetReadyDone = new Set();
+  function sheetReady(url){
+    if(!url) return Promise.resolve(false);
+    if(!sheetReadyCache.has(url)){
+      sheetReadyCache.set(url, new Promise(resolve => {
+        const im = new Image();
+        const done = ok => { if(ok) sheetReadyDone.add(url); resolve(ok); };
+        im.onload = () => { if(im.decode) im.decode().then(() => done(true), () => done(true)); else done(true); };
+        im.onerror = () => done(false);
+        im.src = url;
+      }));
+    }
+    return sheetReadyCache.get(url);
+  }
+  function sheetUrlFromBg(bg){
+    const m = /url\(["']?([^"')]+)["']?\)/.exec(bg || '');
+    if(!m) return null;
+    // computed style gives an absolute URL; normalize to the relative
+    // assets/... form so it hits the same decode cache as the warmers
+    const i = m[1].indexOf('/assets/');
+    return i >= 0 ? m[1].slice(i + 1) : m[1];
+  }
+
   // ================= SPRITE ANIMATOR (generic, dipakai semua monster) =================
   let hitstopUntil = 0, hitstopTimer = null; // Relic Hunt hitstop: brief freeze on impact
   class SpriteAnimator {
@@ -12892,19 +12935,46 @@
       this.state = null;
     }
     setMonster(monster){
+      const prev = this.monster;
       this.monster = monster;
       this.state = null; // force play('idle') to swap the sheet, else the previous monster stays on screen
       // decode every sheet up front so switching idle/attack/hit never
       // flashes a blank or half-decoded frame mid-fight
-      Object.values(monster.anims || {}).forEach(a => {
-        if(a && a.url){ const im = new Image(); im.src = a.url; if(im.decode) im.decode().catch(()=>{}); }
-      });
-      this.play('idle');
+      Object.values(monster.anims || {}).forEach(a => { if(a && a.url) sheetReady(a.url); });
+      const idle = monster.anims && monster.anims.idle;
+      if(prev && prev !== monster && idle && idle.url && this.el.style.backgroundImage){
+        // keep the outgoing sprite on screen until the new idle sheet is
+        // decoded, instead of swapping to a blank box that pops in later.
+        // Guard state===null so a battle action started meanwhile wins.
+        sheetReady(idle.url).then(() => {
+          if(this.monster === monster && this.state === null) this.play('idle');
+        });
+        // safety: never hold the old monster forever on a slow network
+        setTimeout(() => {
+          if(this.monster === monster && this.state === null) this.play('idle');
+        }, 1200);
+      } else {
+        this.play('idle');
+      }
     }
     play(state, { onComplete } = {}){
       if(!this.monster) return;
       if(state === this.state && !onComplete) return; // already playing it
       const anim = this.monster.anims[state] || this.monster.anims.idle;
+      // Idle swap to a sheet that is not decoded yet would blank the
+      // monster (resetCombat calls play('idle') right after loadMonster).
+      // Keep the current sprite up until ready; actions (attack/hit) are
+      // timing-sensitive and rely on the ghost layer instead.
+      if(state === 'idle' && anim && anim.url && this.el.style.backgroundImage
+         && sheetUrlFromBg(this.el.style.backgroundImage) !== anim.url
+         && !sheetReadyDone.has(anim.url)){
+        const monster = this.monster;
+        this.state = null;
+        const go = () => { if(this.monster === monster && this.state === null) this.play('idle'); };
+        sheetReady(anim.url).then(go);
+        setTimeout(go, 1200); // never hold the old sprite forever
+        return;
+      }
       if(this.raf) cancelAnimationFrame(this.raf);
       this.raf = null;
       this.state = state;
@@ -13326,8 +13396,19 @@
     searchPending = picked;
     const overlay = document.getElementById('searchOverlay');
     overlay.classList.remove('eyes', 'found', 'encounter', 'revealed');
-    document.getElementById('searchBg').style.backgroundImage =
-      "url('" + (ELEMENT_ARENA_BG[m.element] || ELEMENT_ARENA_BG.earth) + "')";
+    // swap the search background only once decoded: setting it instantly
+    // showed the near-black overlay until the arena arrived (black flash).
+    // The previous arena / gradient stays visible meanwhile.
+    const searchBgEl = document.getElementById('searchBg');
+    const searchBgUrl = ELEMENT_ARENA_BG[m.element] || ELEMENT_ARENA_BG.earth;
+    sheetReady(searchBgUrl).then(() => {
+      if(searchPending !== picked) return;
+      searchBgEl.style.backgroundImage = "url('" + searchBgUrl + "')";
+      searchBgEl.classList.add('bg-ready');
+    });
+    // warm every battle sheet during the searching cinematic so the first
+    // idle/attack/hit swap in combat is already decoded, never blank
+    Object.values(m.anims || {}).forEach(a => { if(a && a.url) sheetReady(a.url); });
     // Transparent idle sprite (crossfaded frames), not m.icon: several card
     // icons have a baked dark background that silhouettes as a black box.
     const monsterEl = document.getElementById('searchMonster');
@@ -13355,14 +13436,22 @@
       let frameIdx = 0, activeLayer = 0;
       startMonsterFrames = function(){
         if(searchMonsterTimer) return;
+        // next frame fades in ON TOP while the current frame stays fully
+        // opaque underneath, then the old layer turns off. Fading both at
+        // once dipped total opacity mid-crossfade (sprite looked blank).
+        const stepMs = Math.max(120, Math.round(1000 / (idle.fps || 6)));
         searchMonsterTimer = setInterval(function(){
           frameIdx = (frameIdx + 1) % idle.positions.length;
-          const nextLayer = 1 - activeLayer;
+          const prevLayer = activeLayer, nextLayer = 1 - activeLayer;
           monFrames[nextLayer].style.backgroundPosition = posPct(idle.positions[frameIdx]);
+          monFrames[nextLayer].style.zIndex = '2';
+          monFrames[prevLayer].style.zIndex = '1';
           monFrames[nextLayer].classList.add('on');
-          monFrames[activeLayer].classList.remove('on');
+          setTimeout(function(){
+            if(activeLayer === nextLayer) monFrames[prevLayer].classList.remove('on');
+          }, 180);
           activeLayer = nextLayer;
-        }, Math.max(120, Math.round(1000 / (idle.fps || 6))));
+        }, stepMs);
       };
     } else {
       monFrames.forEach(function(layer, i){
@@ -14459,8 +14548,9 @@
     // then fades out over the new sheet. Tracking via rAF keeps both the
     // CSS-driven hero and the JS SpriteAnimator monster untouched.
     const fadePairs = [
-      { el: arenaHero.querySelector('.arena-hero-sprite'), ghost: document.getElementById('arenaHeroGhost'), last: null },
-      { el: document.getElementById('arenaMonsterSprite'), ghost: document.getElementById('arenaMonsterGhost'), last: null }
+      { el: arenaHero.querySelector('.arena-hero-sprite'), ghost: document.getElementById('arenaHeroGhost'), last: null, token: 0 },
+      { el: document.getElementById('arenaMonsterSprite'), ghost: document.getElementById('arenaMonsterGhost'), last: null, token: 0 },
+      { el: document.getElementById('arenaPetSprite'), ghost: document.getElementById('arenaPetGhost'), last: null, token: 0 }
     ];
     let fadeLive = false;
     function fadeFrame(){
@@ -14480,8 +14570,19 @@
           if(f.el.offsetWidth) { g.style.width = f.el.offsetWidth + 'px'; g.style.height = f.el.offsetHeight + 'px'; }
           g.style.transition = 'none'; g.style.opacity = '1';
           void g.offsetWidth;
-          g.style.transition = 'opacity ' + sp(125) + 'ms ease-out';
-          g.style.opacity = '0';
+          // Hold the outgoing sprite fully opaque until the incoming sheet
+          // is decoded. Fading after a fixed 125ms exposed a blank box
+          // whenever the new sheet was still downloading (nge-blank).
+          const token = ++f.token;
+          const fadeOut = () => {
+            if(f.token !== token) return;
+            g.style.transition = 'opacity ' + sp(125) + 'ms ease-out';
+            g.style.opacity = '0';
+          };
+          const url = sheetUrlFromBg(img);
+          if(url) Promise.race([sheetReady(url),
+            new Promise(r => setTimeout(r, 1000))]).then(fadeOut);
+          else fadeOut();
         }
         f.last = { img: img, size: cs.backgroundSize, pos: cs.backgroundPosition, filter: cs.filter };
       });
