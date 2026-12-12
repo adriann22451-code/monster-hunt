@@ -1938,6 +1938,34 @@
   }
   .nav-item .nav-icon{ font-size:28px; line-height:1; }
   .nav-item .nav-icon.icon-img{ width:36px; height:36px; image-rendering:auto; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.55)); }
+
+  /* painted menu icons (codex / inventory / shop) */
+  .row2 .btn .icon.icon-img{ width:46px; height:46px; image-rendering:auto; filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55)); }
+  /* ---------- shopkeeper scene (modern RPG shop) ---------- */
+  .shop-scene{ position:relative; height:196px; flex-shrink:0; overflow:hidden;
+    background:url('assets/shop_bg.webp') center 38%/cover no-repeat;
+    border-bottom:1.5px solid rgba(242,201,120,0.45); }
+  .shop-scene::after{ content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(10,6,16,0.12), rgba(10,6,16,0) 40%, rgba(10,6,16,0.45)); pointer-events:none; }
+  .shopkeeper-img{ position:absolute; left:2px; bottom:-14px; height:212px; z-index:2;
+    filter:drop-shadow(0 6px 10px rgba(0,0,0,0.6)); animation:keeperBob 3.2s ease-in-out infinite; pointer-events:none; }
+  @keyframes keeperBob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
+  .shop-dialog{ position:absolute; z-index:3; left:128px; right:14px; top:34px;
+    background:rgba(24,16,10,0.88); border:1.5px solid rgba(242,201,120,0.75); border-radius:16px;
+    padding:10px 13px; box-shadow:0 8px 20px rgba(0,0,0,0.55); backdrop-filter:blur(4px); }
+  .shop-dialog::before{ content:''; position:absolute; left:-9px; top:26px; width:14px; height:14px;
+    background:rgba(24,16,10,0.88); border-left:1.5px solid rgba(242,201,120,0.75);
+    border-bottom:1.5px solid rgba(242,201,120,0.75); transform:rotate(45deg); }
+  .shop-dialog-name{ font-family:'Press Start 2P', monospace; font-size:8px; color:var(--amber); letter-spacing:0.5px; margin-bottom:5px; }
+  .shop-dialog-text{ font-size:14px; line-height:1.35; color:#ffe9bb; min-height:38px; }
+  .shop-dialog.pop{ animation:dialogPop 0.35s ease; }
+  @keyframes dialogPop{ 0%{ transform:scale(0.94); } 55%{ transform:scale(1.03); } 100%{ transform:scale(1); } }
+  /* shop cards: clearer modern rows */
+  #screen-shop .shop-card{ border-radius:16px; padding:10px 12px; }
+  #screen-shop .shop-icon{ width:56px; height:56px; image-rendering:auto; border-radius:12px;
+    background-color:rgba(0,0,0,0.4); border:1.5px solid rgba(242,201,120,0.3); }
+  #screen-shop .shop-buy-btn{ min-width:64px; padding:9px 10px; font-family:'Press Start 2P', monospace; font-size:9px; }
+  #screen-shop .shop-buy-btn:active{ transform:scale(0.94); }
   .nav-item .nav-label{ font-family:'Press Start 2P', monospace; font-size:9px; letter-spacing:0.5px; }
   .nav-item.active{ color: var(--amber); background:linear-gradient(180deg, rgba(242,169,59,0.20), rgba(242,169,59,0.05)); box-shadow:inset 0 3px 0 var(--amber); }
   .nav-item.active .nav-icon{ filter: drop-shadow(0 0 5px rgba(242,169,59,0.7)); }
@@ -2854,7 +2882,7 @@
       "assets/fx_puff_earth.webp","assets/fx_explode2_earth.webp","assets/fx_blood.webp","assets/fx_worm_dark.webp","assets/fx_wheel.webp",
       "assets/fx_explode2_light.webp","assets/fx_hit.webp","assets/fx_dfire.webp",
       "assets/hero_walk_sheet.webp","assets/gem_premium.webp","assets/gold_coin.webp","assets/grubling.webp","assets/grubling_idle.webp","assets/grubling_attack.webp","assets/grubling_hit.webp","assets/grubling_defeat.webp","assets/hero_avatar.webp","assets/hero_idle.webp","assets/hero_idle_sheet.webp","assets/hero_attack_sheet.webp","assets/hero_attack.webp","assets/hero_hit.webp","assets/hero_real_idle_sheet.webp","assets/hero_real_walk_sheet.webp","assets/hero_real_attack_sheet.webp","assets/hero_real_hit_sheet.webp","assets/hero_real_defeat_sheet.webp","assets/hero_real_victory_sheet.webp","assets/hero2_hunter_portrait.webp","assets/hero2_hunter_idle_sheet.webp","assets/hero2_hunter_walk_sheet.webp","assets/hero2_hunter_attack_sheet.webp","assets/hero2_hunter_hit_sheet.webp","assets/hero2_hunter_defeat_sheet.webp","assets/hero2_hunter_victory_sheet.webp","assets/hero2_huntress_portrait.webp","assets/hero2_huntress_idle_sheet.webp","assets/hero2_huntress_walk_sheet.webp","assets/hero2_huntress_attack_sheet.webp","assets/hero2_huntress_hit_sheet.webp","assets/hero2_huntress_defeat_sheet.webp","assets/hero2_huntress_victory_sheet.webp","assets/hero2_barbarian_portrait.webp","assets/hero2_barbarian_idle_sheet.webp","assets/hero2_barbarian_walk_sheet.webp","assets/hero2_barbarian_attack_sheet.webp","assets/hero2_barbarian_hit_sheet.webp","assets/hero2_barbarian_defeat_sheet.webp","assets/hero2_barbarian_victory_sheet.webp","assets/emberfang_real_idle_sheet.webp","assets/emberfang_real_attack_sheet.webp","assets/emberfang_real_hit_sheet.webp","assets/emberfang_real_defeat_sheet.webp","assets/grubling_real_idle_sheet.webp","assets/grubling_real_attack_sheet.webp","assets/grubling_real_hit_sheet.webp","assets/grubling_real_defeat_sheet.webp","assets/mudwisp_real_idle_sheet.webp","assets/mudwisp_real_attack_sheet.webp","assets/mudwisp_real_hit_sheet.webp","assets/mudwisp_real_defeat_sheet.webp","assets/lumenmoth_real_idle_sheet.webp","assets/lumenmoth_real_attack_sheet.webp","assets/lumenmoth_real_hit_sheet.webp","assets/lumenmoth_real_defeat_sheet.webp","assets/thornmaw_real_idle_sheet.webp","assets/thornmaw_real_attack_sheet.webp","assets/thornmaw_real_hit_sheet.webp","assets/thornmaw_real_defeat_sheet.webp","assets/seraph_real_idle_sheet.webp","assets/seraph_real_attack_sheet.webp","assets/seraph_real_hit_sheet.webp","assets/seraph_real_defeat_sheet.webp","assets/voidfang_real_idle_sheet.webp","assets/voidfang_real_attack_sheet.webp","assets/voidfang_real_hit_sheet.webp","assets/voidfang_real_defeat_sheet.webp","assets/sparkmite_real_idle_sheet.webp","assets/sparkmite_real_attack_sheet.webp","assets/sparkmite_real_hit_sheet.webp","assets/sparkmite_real_defeat_sheet.webp","assets/gravemole_real_idle_sheet.webp","assets/gravemole_real_attack_sheet.webp","assets/gravemole_real_hit_sheet.webp","assets/gravemole_real_defeat_sheet.webp","assets/ripfin_real_idle_sheet.webp","assets/ripfin_real_attack_sheet.webp","assets/ripfin_real_hit_sheet.webp","assets/ripfin_real_defeat_sheet.webp","assets/duskhowl_real_idle_sheet.webp","assets/duskhowl_real_attack_sheet.webp","assets/duskhowl_real_hit_sheet.webp","assets/duskhowl_real_defeat_sheet.webp","assets/flareclaw_real_idle_sheet.webp","assets/flareclaw_real_attack_sheet.webp","assets/flareclaw_real_hit_sheet.webp","assets/flareclaw_real_defeat_sheet.webp","assets/rockhide_real_idle_sheet.webp","assets/rockhide_real_attack_sheet.webp","assets/rockhide_real_hit_sheet.webp","assets/rockhide_real_defeat_sheet.webp","assets/stormwing_real_idle_sheet.webp","assets/stormwing_real_attack_sheet.webp","assets/stormwing_real_hit_sheet.webp","assets/stormwing_real_defeat_sheet.webp","assets/brinefang_real_idle_sheet.webp","assets/brinefang_real_attack_sheet.webp","assets/brinefang_real_hit_sheet.webp","assets/brinefang_real_defeat_sheet.webp","assets/skyrender_real_idle_sheet.webp","assets/skyrender_real_attack_sheet.webp","assets/skyrender_real_hit_sheet.webp","assets/skyrender_real_defeat_sheet.webp","assets/aquafin_real_idle_sheet.webp","assets/aquafin_real_attack_sheet.webp","assets/aquafin_real_hit_sheet.webp","assets/aquafin_real_defeat_sheet.webp","assets/galehorn_real_idle_sheet.webp","assets/galehorn_real_attack_sheet.webp","assets/galehorn_real_hit_sheet.webp","assets/galehorn_real_defeat_sheet.webp","assets/deepmaw_real_idle_sheet.webp","assets/deepmaw_real_attack_sheet.webp","assets/deepmaw_real_hit_sheet.webp","assets/deepmaw_real_defeat_sheet.webp","assets/titanback_real_idle_sheet.webp","assets/titanback_real_attack_sheet.webp","assets/titanback_real_hit_sheet.webp","assets/titanback_real_defeat_sheet.webp","assets/icon_armor.webp",
-      "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/nav_camp.webp","assets/nav_hunt.webp","assets/nav_items.webp","assets/nav_craft.webp","assets/nav_hero.webp","assets/material_aquafin_membrane.webp",
+      "assets/icon_bestiary.webp","assets/icon_inventory.webp","assets/icon_quest.webp","assets/menu_codex.webp","assets/menu_inventory.webp","assets/menu_shop.webp","assets/shopkeeper.webp","assets/shop_bg.webp","assets/nav_camp.webp","assets/nav_hunt.webp","assets/nav_items.webp","assets/nav_craft.webp","assets/nav_hero.webp","assets/material_aquafin_membrane.webp",
       "assets/material_aquafin_scale.webp","assets/material_beast_hide.webp","assets/material_claw.webp","assets/material_ember_core.webp",
       "assets/material_grubling_shell.webp","assets/material_monster_bone.webp","assets/material_rockhide_core.webp",
       "assets/material_rockhide_plating.webp","assets/material_scale.webp","assets/material_singularity_shard.webp",
@@ -3078,17 +3106,17 @@
       <div class="row2">
         <div class="btn pixel-frame" data-goto="screen-bestiary">
           <span class="nail tl"></span><span class="nail br"></span>
-          <span class="icon icon-img" style="background-image:url('assets/icon_bestiary.webp')"></span>
+          <span class="icon icon-img" style="background-image:url('assets/menu_codex.webp')"></span>
           <div class="label">CODEX</div>
         </div>
         <div class="btn pixel-frame" data-goto="screen-inventory">
           <span class="nail tl"></span><span class="nail br"></span>
-          <span class="icon icon-img" style="background-image:url('assets/icon_inventory.webp')"></span>
+          <span class="icon icon-img" style="background-image:url('assets/menu_inventory.webp')"></span>
           <div class="label">INVENTORY</div>
         </div>
         <div class="btn pixel-frame" data-goto="screen-shop">
           <span class="nail tl"></span><span class="nail br"></span>
-          <span class="icon">🛒</span>
+          <span class="icon icon-img" style="background-image:url('assets/menu_shop.webp')"></span>
           <div class="label">SHOP</div>
         </div>
       </div>
@@ -3666,6 +3694,14 @@
       </div>
       <div class="chip"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="shopGoldAmount">0</span></div>
       <div class="chip"><span class="icon icon-img" style="background-image:url('assets/gem_premium.webp')"></span><span id="shopCrystalAmount">0</span></div>
+    </div>
+
+    <div class="shop-scene" id="shopScene">
+      <img class="shopkeeper-img" src="assets/shopkeeper.webp" alt="Shopkeeper">
+      <div class="shop-dialog" id="shopDialog">
+        <div class="shop-dialog-name">MIRA · EMBERFALL TRADING POST</div>
+        <div class="shop-dialog-text" id="shopDialogText">Welcome, hunter! Finest gear in the village.</div>
+      </div>
     </div>
 
     <div class="shop-buy-toast" id="shopBuyToast">
@@ -12622,6 +12658,32 @@
   // ---------- shop: buy potions freely (qty+=1), unlock common weapon/armor once ----------
   let currentShopCategory = 'potion';
 
+  // shopkeeper dialogue bubble (Mira) — reacts to greetings, buys, and
+  // empty pockets; purely cosmetic, never touches prices or stock
+  const SHOP_LINES = {
+    greet: ['Welcome, hunter! Finest gear in the village.',
+            'Back again? The monsters won\u2019t know what hit them.',
+            'Fresh potions on the shelf, hunter. Take a look!'],
+    bought: ['Pleasure doing business!',
+             'Excellent choice, hunter!',
+             'That\u2019ll keep you alive out there.'],
+    poor: ['Not enough gold, friend...',
+           'Hmm, your pouch is a little light for that one.'],
+    poorCrystal: ['That one trades in crystal, hunter...'],
+    bagFull: ['Your bag is bursting, hunter! Free a slot first.']
+  };
+  let shopGreetIdx = 0, shopBoughtIdx = 0, shopPoorIdx = 0;
+  function shopkeeperSay(text){
+    const el = document.getElementById('shopDialogText');
+    const box = document.getElementById('shopDialog');
+    if(!el || !box) return;
+    el.textContent = text;
+    box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+  }
+  function shopkeeperGreet(){
+    shopkeeperSay(SHOP_LINES.greet[shopGreetIdx++ % SHOP_LINES.greet.length]);
+  }
+
   function renderShop(category){
     if(category) currentShopCategory = category;
     const goldEl = document.getElementById('shopGoldAmount');
@@ -12677,7 +12739,7 @@
 
     list.innerHTML = html || '<div class="shop-sub" style="padding:20px; text-align:center;">Nothing here yet.</div>';
 
-    list.querySelectorAll('[data-shop-key]:not(.disabled)').forEach(btn=>{
+    list.querySelectorAll('[data-shop-key]').forEach(btn=>{
       btn.addEventListener('click', ()=> buyShopItem(btn.dataset.shopKey));
     });
   }
@@ -12726,7 +12788,11 @@
     const isCrystalItem = typeof item.crystalPrice === 'number';
     const price = isCrystalItem ? item.crystalPrice : item.shopPrice;
     if(typeof price !== 'number') return;
-    if(isCrystalItem ? (playerCrystal < price) : (playerGold < price)) return;
+    if(isCrystalItem ? (playerCrystal < price) : (playerGold < price)){
+      shopkeeperSay(isCrystalItem ? SHOP_LINES.poorCrystal[0]
+        : SHOP_LINES.poor[shopPoorIdx++ % SHOP_LINES.poor.length]);
+      return;
+    }
 
     const isGear = typeof item.qty !== 'number';
     // owned accessories are a one-time unlock; owned weapon/armor can be bought
@@ -12740,6 +12806,7 @@
     // silently letting the slot count creep past capacity
     const needsNewSlot = isItemUnowned(item);
     if(needsNewSlot && countUsedSlots() >= inventoryCapacity){
+      shopkeeperSay(SHOP_LINES.bagFull[0]);
       showBagFullToast(item);
       return;
     }
@@ -12752,6 +12819,7 @@
       item.qty = (item.qty || 0) + 1;
     }
     SFX.buy();
+    shopkeeperSay(SHOP_LINES.bought[shopBoughtIdx++ % SHOP_LINES.bought.length]);
     showShopBuyToast(item, isGear, isSpare);
 
     updateGoldChip();
@@ -12779,7 +12847,7 @@
   });
 
   document.querySelectorAll('[data-goto="screen-shop"]').forEach(el=>{
-    el.addEventListener('click', ()=> renderShop());
+    el.addEventListener('click', ()=>{ renderShop(); shopkeeperGreet(); });
   });
 
   // ---------- currency chip info toast (gold / crystal / ticket) ----------
