@@ -1822,57 +1822,84 @@
   .enchant-stat-row b{ font-weight:normal; color:var(--bone); text-align:right; }
   .enchant-stat-row b.up{ color:var(--moss); }
 
-  /* ================= CRAFTING ANIMATION ================= */
+  /* ================= CRAFTING ANIMATION (cinematic) ================= */
   .craft-overlay{
-    position:absolute; inset:0; z-index:60;
-    background: rgba(6,4,3,0.92);
+    position:absolute; inset:0; z-index:60; overflow:hidden;
+    background: radial-gradient(ellipse 90% 60% at 50% 42%, rgba(40,26,12,0.88), rgba(3,2,2,0.97) 70%);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    opacity:0; pointer-events:none; transition:opacity 0.25s;
+    opacity:0; pointer-events:none; transition:opacity 0.3s;
+    --cg:#f2a93b;
   }
   .craft-overlay.show{ opacity:1; pointer-events:auto; }
-  .craft-anim-icon-wrap{ position:relative; width:110px; height:110px; margin-bottom:6px; }
-  .craft-anim-icon{
-    width:100%; height:100%; background-size:contain; background-repeat:no-repeat; background-position:center;
-    image-rendering:pixelated; filter: brightness(1) drop-shadow(0 0 0 rgba(242,169,59,0));
-  }
-  .craft-anim-icon.strike{ animation: craftStrike 0.18s ease; }
-  @keyframes craftStrike{
-    0%{ transform: translateY(0) rotate(0deg); }
-    30%{ transform: translateY(3px) rotate(-3deg); }
-    60%{ transform: translateY(-2px) rotate(2deg); }
-    100%{ transform: translateY(0) rotate(0deg); }
-  }
-  .craft-anim-icon.done{ animation: craftDoneGlow 0.7s ease; }
-  @keyframes craftDoneGlow{
-    0%{ filter: brightness(1) drop-shadow(0 0 0 rgba(242,169,59,0)); }
-    40%{ filter: brightness(2.3) drop-shadow(0 0 20px rgba(242,169,59,0.9)); }
-    100%{ filter: brightness(1) drop-shadow(0 0 10px rgba(242,169,59,0.55)); }
-  }
-  .craft-anim-hammer{
-    position:absolute; top:-20px; right:-16px; font-size:30px; transform-origin:80% 85%;
-  }
-  .craft-anim-hammer.swing{ animation: craftHammerSwing 0.18s ease; }
-  @keyframes craftHammerSwing{
-    0%{ transform: rotate(0deg); } 40%{ transform: rotate(-48deg); } 70%{ transform: rotate(8deg); } 100%{ transform: rotate(0deg); }
-  }
-  .craft-anim-spark{ position:absolute; font-size:18px; opacity:0; pointer-events:none; }
-  .craft-anim-spark.pop{ animation: craftSparkPop 0.4s ease; }
-  @keyframes craftSparkPop{
-    0%{ opacity:0; transform: translate(0,0) scale(0.4); }
-    30%{ opacity:1; }
-    100%{ opacity:0; transform: translate(var(--sx,14px), var(--sy,-18px)) scale(1); }
-  }
-  .craft-anim-name{ margin-top:14px; font-family:'Press Start 2P', monospace; font-size:13px; color:var(--amber); text-shadow:2px 2px 0 #000; text-align:center; padding:0 20px; }
-  .craft-anim-status{ margin-top:8px; font-size:15px; color:var(--bone-dim); letter-spacing:1px; }
-  .craft-anim-bar-wrap{ width:200px; margin-top:20px; }
-  .craft-anim-bar-track{ height:14px; background:#000; border:2px solid var(--line); overflow:hidden; }
-  .craft-anim-bar-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--ember), var(--amber)); box-shadow:0 0 8px rgba(242,169,59,0.5); transition: width 0.18s ease; }
-  .craft-anim-done-badge{
-    margin-top:16px; font-family:'Press Start 2P', monospace; font-size:14px; color:var(--moss);
-    opacity:0; transform:scale(0.5);
-  }
-  .craft-anim-done-badge.show{ animation: craftBadgePop 0.4s ease forwards; }
-  @keyframes craftBadgePop{ 0%{ opacity:0; transform:scale(0.4);} 60%{ opacity:1; transform:scale(1.15);} 100%{ opacity:1; transform:scale(1);} }
+  .craft-overlay.rar-common{ --cg:#e8e2d4; } .craft-overlay.rar-uncommon{ --cg:#7fae5c; }
+  .craft-overlay.rar-rare{ --cg:#6fb3c9; } .craft-overlay.rar-epic{ --cg:#b07de0; }
+  .craft-overlay.rar-legendary{ --cg:#f2a93b; }
+  .craft-spotlight{ position:absolute; left:50%; top:42%; width:340px; height:340px; transform:translate(-50%,-50%);
+    background:radial-gradient(circle, color-mix(in srgb, var(--cg) 34%, transparent), transparent 65%);
+    border-radius:50%; pointer-events:none; animation:craftSpotPulse 1.6s ease-in-out infinite; }
+  @keyframes craftSpotPulse{ 0%,100%{ opacity:.75; transform:translate(-50%,-50%) scale(1);} 50%{ opacity:1; transform:translate(-50%,-50%) scale(1.08);} }
+  .craft-rays{ position:absolute; left:50%; top:42%; width:520px; height:520px; transform:translate(-50%,-50%);
+    background:repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--cg) 26%, transparent) 0deg 7deg, transparent 7deg 18deg);
+    border-radius:50%; opacity:0; pointer-events:none;
+    -webkit-mask-image:radial-gradient(circle, #000 0%, transparent 68%); mask-image:radial-gradient(circle, #000 0%, transparent 68%); }
+  .craft-overlay.revealed .craft-rays{ opacity:1; animation:craftRaysSpin 14s linear infinite; }
+  @keyframes craftRaysSpin{ from{ transform:translate(-50%,-50%) rotate(0deg);} to{ transform:translate(-50%,-50%) rotate(360deg);} }
+  .craft-flash{ position:absolute; inset:0; background:radial-gradient(circle at 50% 42%, #fff, color-mix(in srgb, var(--cg) 70%, #fff) 45%, transparent 78%);
+    opacity:0; pointer-events:none; }
+  .craft-flash.boom{ animation:craftFlashBoom .55s ease-out; }
+  @keyframes craftFlashBoom{ 0%{ opacity:0;} 12%{ opacity:.95;} 100%{ opacity:0;} }
+  .craft-ring{ position:absolute; left:50%; top:42%; width:60px; height:60px; border:3px solid var(--cg); border-radius:50%;
+    transform:translate(-50%,-50%) scale(.4); opacity:0; pointer-events:none; box-shadow:0 0 24px var(--cg), inset 0 0 24px var(--cg); }
+  .craft-ring.boom{ animation:craftRingBoom .8s cubic-bezier(.16,1,.3,1); }
+  @keyframes craftRingBoom{ 0%{ opacity:.95; transform:translate(-50%,-50%) scale(.4);} 100%{ opacity:0; transform:translate(-50%,-50%) scale(6.2);} }
+  .craft-stage{ position:relative; width:210px; height:210px; display:flex; align-items:center; justify-content:center; }
+  .craft-stage.shake{ animation:craftStageShake .22s ease; }
+  @keyframes craftStageShake{ 0%{ transform:translate(0,0);} 25%{ transform:translate(-3px,2px);} 55%{ transform:translate(3px,-2px);} 80%{ transform:translate(-2px,-1px);} 100%{ transform:translate(0,0);} }
+  .craft-anim-icon-wrap{ position:relative; width:170px; height:170px; }
+  .craft-anim-icon{ width:100%; height:100%; background-size:contain; background-repeat:no-repeat; background-position:center;
+    filter:brightness(0) drop-shadow(0 0 14px var(--cg)); transition:filter .3s ease; }
+  .craft-overlay.forging .craft-anim-icon{ animation:craftSilPulse .5s ease-in-out infinite alternate; }
+  @keyframes craftSilPulse{ from{ transform:scale(.97);} to{ transform:scale(1.03);} }
+  .craft-anim-icon.strike{ animation:craftStrike .2s ease; }
+  @keyframes craftStrike{ 0%{ transform:translateY(0) rotate(0deg) scale(1.03);} 35%{ transform:translateY(5px) rotate(-2.5deg) scale(.96);} 70%{ transform:translateY(-3px) rotate(1.5deg) scale(1.02);} 100%{ transform:translateY(0) rotate(0deg) scale(1);} }
+  .craft-overlay.revealed .craft-anim-icon{ animation:craftRevealFloat 2.4s ease-in-out infinite; }
+  @keyframes craftRevealFloat{ 0%,100%{ transform:translateY(0) rotate(-2deg) scale(1.06);} 50%{ transform:translateY(-12px) rotate(2deg) scale(1.1);} }
+  .craft-anim-hammer{ position:absolute; top:-34px; right:-22px; font-size:46px; transform-origin:82% 88%; opacity:0; transition:opacity .25s; filter:drop-shadow(0 4px 6px rgba(0,0,0,.7)); }
+  .craft-overlay.forging .craft-anim-hammer{ opacity:1; }
+  .craft-anim-hammer.swing{ animation:craftHammerSwing .22s ease; }
+  @keyframes craftHammerSwing{ 0%{ transform:rotate(24deg);} 45%{ transform:rotate(-52deg);} 75%{ transform:rotate(6deg);} 100%{ transform:rotate(0deg);} }
+  .craft-mat-fly{ position:absolute; left:50%; top:42%; width:54px; height:54px; margin:-27px 0 0 -27px;
+    background-size:contain; background-repeat:no-repeat; background-position:center; pointer-events:none; z-index:3;
+    filter:drop-shadow(0 0 10px var(--cg)) drop-shadow(0 0 22px color-mix(in srgb, var(--cg) 60%, transparent));
+    transition:transform .55s cubic-bezier(.5,-0.1,.3,1), opacity .55s ease; }
+  .craft-particle{ position:absolute; left:50%; top:42%; width:5px; height:5px; border-radius:50%; pointer-events:none; z-index:4;
+    background:var(--cg); box-shadow:0 0 8px var(--cg), 0 0 16px #fff3; }
+  .craft-star{ position:absolute; top:-4%; pointer-events:none; z-index:4; color:var(--cg); text-shadow:0 0 10px var(--cg);
+    animation:craftStarFall linear forwards; }
+  @keyframes craftStarFall{ 0%{ transform:translateY(0) rotate(0deg); opacity:0;} 12%{ opacity:1;} 88%{ opacity:1;} 100%{ transform:translateY(112vh) rotate(320deg); opacity:0;} }
+  .craft-anim-name{ margin-top:22px; font-family:'Press Start 2P', monospace; font-size:15px; line-height:1.5; color:#fff;
+    text-shadow:0 0 14px var(--cg), 2px 2px 0 #000; text-align:center; padding:0 24px; opacity:0; transform:translateY(14px) scale(.92); }
+  .craft-anim-rarity{ margin-top:8px; font-family:'Press Start 2P', monospace; font-size:10px; letter-spacing:3px; color:var(--cg);
+    text-transform:uppercase; text-shadow:0 0 10px var(--cg); opacity:0; transform:translateY(10px); }
+  .craft-anim-stats{ margin-top:8px; font-size:15px; color:var(--bone); letter-spacing:.5px; opacity:0; transform:translateY(10px); }
+  .craft-overlay.revealed .craft-anim-name{ animation:craftTextIn .45s cubic-bezier(.16,1,.3,1) .05s forwards; }
+  .craft-overlay.revealed .craft-anim-rarity{ animation:craftTextIn .45s cubic-bezier(.16,1,.3,1) .28s forwards; }
+  .craft-overlay.revealed .craft-anim-stats{ animation:craftTextIn .45s cubic-bezier(.16,1,.3,1) .5s forwards; }
+  @keyframes craftTextIn{ to{ opacity:1; transform:translateY(0) scale(1);} }
+  .craft-anim-status{ margin-top:14px; font-size:15px; color:var(--bone-dim); letter-spacing:2px; text-transform:uppercase; }
+  .craft-overlay.revealed .craft-anim-status{ opacity:0; }
+  .craft-anim-bar-wrap{ width:210px; margin-top:14px; transition:opacity .3s; }
+  .craft-overlay.revealed .craft-anim-bar-wrap{ opacity:0; }
+  .craft-anim-bar-track{ height:8px; background:rgba(255,255,255,.08); border:1px solid color-mix(in srgb, var(--cg) 55%, transparent); border-radius:99px; overflow:hidden; }
+  .craft-anim-bar-fill{ height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg, var(--ember), var(--cg), #fff);
+    box-shadow:0 0 12px var(--cg); transition:width .22s ease; }
+  .craft-anim-done-badge{ margin-top:16px; font-family:'Press Start 2P', monospace; font-size:14px; color:var(--cg);
+    text-shadow:0 0 14px var(--cg); opacity:0; transform:scale(.5); }
+  .craft-anim-done-badge.show{ animation:craftBadgePop .45s cubic-bezier(.16,1,.3,1) forwards; }
+  @keyframes craftBadgePop{ 0%{ opacity:0; transform:scale(.4);} 60%{ opacity:1; transform:scale(1.18);} 100%{ opacity:1; transform:scale(1);} }
+  .craft-tap-hint{ position:absolute; bottom:34px; left:0; right:0; text-align:center; font-size:13px; letter-spacing:2px;
+    color:rgba(255,255,255,.55); opacity:0; transition:opacity .4s; pointer-events:none; }
+  .craft-overlay.revealed .craft-tap-hint{ opacity:1; animation:craftSpotPulse 1.4s ease-in-out infinite; }
 
   /* ---------- BOTTOM NAV ---------- */
   .bottom-nav{
@@ -3190,6 +3217,98 @@
     <div class="craft-sheet" id="craftSheet"></div>
 
     <div class="craft-overlay" id="craftOverlay">
+      <div class="craft-spotlight"></div>
+      <div class="craft-rays"></div>
+      <div class="craft-ring" id="craftRing"></div>
+      <div class="craft-stage" id="craftStage">
+        <div class="craft-anim-icon-wrap">
+          <div class="craft-anim-icon" id="craftAnimIcon"></div>
+          <div class="craft-anim-hammer" id="craftAnimHammer">🔨</div>
+        </div>
+      </div>
+      <div class="craft-anim-name" id="craftAnimName">Item</div>
+      <div class="craft-anim-rarity" id="craftAnimRarity"></div>
+      <div class="craft-anim-stats" id="craftAnimStats"></div>
+      <div class="craft-anim-status" id="craftAnimStatus">Forging...</div>
+      <div class="craft-anim-bar-wrap">
+        <div class="craft-anim-bar-track"><div class="craft-anim-bar-fill" id="craftAnimBarFill"></div></div>
+      </div>
+      <div class="craft-anim-done-badge" id="craftAnimDoneBadge">✓ CRAFTED!</div>
+      <div class="craft-flash" id="craftFlash"></div>
+      <div class="craft-tap-hint">TAP TO CONTINUE</div>
+    </div>
+
+    <div style="height:64px; flex-shrink:0;"></div>
+  </div>
+
+  <!-- ================= SCREEN: INVENTORY ================= -->
+  <div class="screen" id="screen-inventory">
+    <div class="header">
+      <div class="back-btn" data-goto="screen-menu">◀</div>
+      <div>
+        <div class="header-title">INVENTORY</div>
+        <div class="header-sub">Hunter's Lodge</div>
+      </div>
+      <div class="slots-chip" id="inventorySlotsChip">60 / 60</div>
+    </div>
+
+    <div class="loadout" id="loadoutPanel"></div>
+
+    <div class="tabs" id="inventoryTabs">
+      <div class="tab active" data-category="weapon">WEAPONS</div>
+      <div class="tab" data-category="armor">ARMOR</div>
+      <div class="tab" data-category="accessory">ACCESSORIES</div>
+      <div class="tab" data-category="material">MATERIALS</div>
+      <div class="tab" data-category="scroll">SCROLLS</div>
+      <div class="tab" data-category="potion">POTIONS</div>
+      <div class="tab" data-category="food">FOOD</div>
+      <div class="tab" data-category="rune">RUNES</div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-chip active" data-filter="all">All</div>
+      <div class="filter-chip" data-filter="equipped">Equipped</div>
+      <div class="filter-chip" data-filter="wind">Wind</div>
+      <div class="filter-chip" data-filter="fire">Fire</div>
+      <div class="filter-chip" data-filter="water">Water</div>
+      <div class="filter-chip" data-filter="earth">Earth</div>
+      <div class="filter-chip" data-filter="dark">Dark</div>
+      <div class="filter-chip" data-filter="light">Light</div>
+    </div>
+
+    <div class="grid-wrap">
+      <div class="grid" id="inventoryGrid"></div>
+    </div>
+
+    <div style="height:64px; flex-shrink:0;"></div>
+  </div>
+
+  <!-- ================= SCREEN: CRAFT GEAR ================= -->
+  <div class="screen" id="screen-craft">
+    <div class="header">
+      <div class="back-btn" data-goto="screen-menu">◀</div>
+      <div>
+        <div class="header-title">CRAFT GEAR</div>
+        <div class="header-sub">Blacksmith's Bench</div>
+      </div>
+      <div class="chip" id="craftGoldChip"><span class="icon icon-img" style="background-image:url('assets/gold_coin.webp')"></span><span id="craftGoldAmount">0</span></div>
+    </div>
+
+    <div class="tabs" id="craftTabs">
+      <div class="tab active" data-category="all">ALL</div>
+      <div class="tab" data-category="weapon">WEAPON</div>
+      <div class="tab" data-category="armor">ARMOR</div>
+      <div class="tab" data-category="accessory">ACCESSORY</div>
+      <div class="tab" data-category="enchant">ENCHANT</div>
+      <div class="tab" data-category="food">FOOD</div>
+      <div class="tab" data-category="rune">RUNE</div>
+    </div>
+
+    <div class="craft-list" id="craftList"></div>
+    <div class="craft-sheet-backdrop" id="craftSheetBackdrop"></div>
+    <div class="craft-sheet" id="craftSheet"></div>
+
+    <div class="craft-overlay" id="craftOverlay">
       <div class="craft-anim-icon-wrap">
         <div class="craft-anim-icon" id="craftAnimIcon"></div>
         <div class="craft-anim-hammer" id="craftAnimHammer">🔨</div>
@@ -4125,6 +4244,8 @@
     buy(){ this._play(t => { playTone(660, 0.06, 'square', t, 0.12); playTone(880, 0.1, 'square', t+0.06, 0.12); }); },
     error(){ this._play(t => playTone(160, 0.1, 'square', t, 0.12)); },
     swing(){ this._play(t => playTone(180, 0.08, 'sawtooth', t, 0.1)); },
+    forgeClang(step){ this._play(t => { const base = 1180 + (step||0) * 90; playTone(base, 0.22, 'triangle', t, 0.16); playTone(base * 1.51, 0.14, 'sine', t, 0.1); playTone(196, 0.1, 'square', t, 0.14); }); },
+    craftReveal(tier){ this._play(t => { const notes = [523,659,784,1047,1319,1568].slice(0, 3 + Math.min(3, tier||0)); notes.forEach((f,i)=> playTone(f, 0.34, 'triangle', t + i*0.09, 0.15)); playTone(1047, 0.7, 'sine', t + notes.length*0.09, 0.1); }); },
     hit(){ this._play(t => playTone(140, 0.09, 'square', t, 0.18)); },
     crit(){ this._play(t => { playTone(180, 0.05, 'square', t, 0.2); playTone(90, 0.12, 'square', t+0.05, 0.2); }); },
     hurt(){ this._play(t => playTone(220, 0.12, 'sawtooth', t, 0.16)); },
@@ -12033,6 +12154,7 @@
   // actually met (checked again here, not just trusted from the disabled-button
   // state, in case anything changed)
   function craftItem(key){
+    if(craftAnimBusy) return;
     const recipe = RECIPES[key];
     if(!recipe) return;
     const item = (ITEMS[recipe.category] || []).find(i => i.key === key);
@@ -12067,7 +12189,7 @@
       // refresh whichever inventory tab is open so consumed materials / the new item show up right away
       renderInventory(currentCategory);
       saveGame();
-    });
+    }, { materials: recipe.materials.map(m => { const mi = ITEMS.material.find(x => x.key === m.key); return mi ? mi.img : ''; }).concat(scrollItem ? [scrollItem.img] : []) });
   }
 
   // ---------- enchant tab (inside the Craft screen) ----------
@@ -12146,6 +12268,7 @@
   // spends the spare copies + gold and raises the piece by one step. Every
   // requirement is re-checked here rather than trusted from the button state.
   function enchantItem(category, key){
+    if(craftAnimBusy) return;
     const it = (ITEMS[category] || []).find(i => i.key === key);
     if(!isEnchantable(it) || it.locked) return;
     const cost = enchantCost(it);
@@ -12166,63 +12289,147 @@
       renderHeroStats();
       renderInventory(currentCategory);
       saveGame();
-    }, { name: gearName(it) + ' → +' + cost.level, status: 'Enchanting...', badge: '✓ ENCHANTED!' });
+    }, { name: gearName(it) + ' → +' + cost.level, status: 'Enchanting...', badge: '✓ ENCHANTED!', materials: [it.img, it.img] });
   }
 
-  // plays a short hammer-forging animation (icon shakes, sparks pop, a progress
-  // bar fills over a few strikes), then fires onComplete — which is where the
-  // actual gold/material spend and item unlock happen, so the visible "craft"
-  // moment and the state change land together.
+  // Cinematic crafting: materials fly in and gather, the item is forged from
+  // a pulsing silhouette under hammer strikes (sparks, shake, clang), then a
+  // rarity-scaled reveal — light burst, shockwave ring, rotating rays, the
+  // item floating big while name/rarity/stats land in sequence. onComplete
+  // (the actual spend + unlock) fires at the reveal moment. Tap after the
+  // reveal skips the hold. No failure chance exists in crafting, so every
+  // run is a success; grandeur scales with rarity instead.
+  let craftAnimBusy = false;
   function runCraftAnimation(item, onComplete, opts){
+    if(craftAnimBusy) return;
+    craftAnimBusy = true;
     opts = opts || {};
     const overlay = document.getElementById('craftOverlay');
+    const stage = document.getElementById('craftStage');
     const iconEl = document.getElementById('craftAnimIcon');
     const hammerEl = document.getElementById('craftAnimHammer');
     const nameEl = document.getElementById('craftAnimName');
+    const rarityEl = document.getElementById('craftAnimRarity');
+    const statsEl = document.getElementById('craftAnimStats');
     const statusEl = document.getElementById('craftAnimStatus');
     const barFill = document.getElementById('craftAnimBarFill');
     const doneBadge = document.getElementById('craftAnimDoneBadge');
-    const sparks = [document.getElementById('craftAnimSpark1'), document.getElementById('craftAnimSpark2')];
+    const flash = document.getElementById('craftFlash');
+    const ring = document.getElementById('craftRing');
 
+    const tier = { common:0, uncommon:1, rare:2, epic:3, legendary:4 }[item.rarity] || 0;
+    const STRIKES = 3 + tier;                       // 3 common .. 7 legendary
+    const gatherMs = 420 + tier * 90;
+    const strikeMs = 215 + tier * 12;
+    const revealHoldMs = 950 + tier * 420;          // tap can skip this
+
+    overlay.className = 'craft-overlay rar-' + (item.rarity || 'common');
     iconEl.style.backgroundImage = "url('" + item.img + "')";
-    iconEl.classList.remove('done', 'strike');
+    iconEl.style.filter = 'brightness(0) drop-shadow(0 0 14px var(--cg))';
+    iconEl.classList.remove('strike');
     nameEl.textContent = opts.name || item.name;
+    rarityEl.textContent = '✦ ' + (item.rarity || '') + (item.sub ? ' · ' + item.sub : '') + ' ✦';
+    const statLine = (typeof item.atk === 'number' ? 'ATK ' + item.atk + (item.elem ? ' · ' : '') : '') + (item.elem && item.elem !== '?' ? item.elem : '');
+    statsEl.textContent = statLine;
     statusEl.textContent = opts.status || 'Forging...';
     barFill.style.width = '0%';
     doneBadge.textContent = opts.badge || '✓ CRAFTED!';
     doneBadge.classList.remove('show');
-
+    overlay.querySelectorAll('.craft-mat-fly,.craft-particle,.craft-star').forEach(el => el.remove());
+    void overlay.offsetWidth;
     overlay.classList.add('show');
 
-    const STRIKES = 4;
-    let strikeCount = 0;
+    let finished = false, revealed = false, holdTimer = null;
+    function finish(){
+      if(finished) return;
+      finished = true;
+      clearTimeout(holdTimer);
+      overlay.classList.remove('show', 'forging', 'revealed');
+      overlay.querySelectorAll('.craft-mat-fly,.craft-particle,.craft-star').forEach(el => el.remove());
+      craftAnimBusy = false;
+    }
+    overlay.onclick = () => { if(revealed) finish(); };
 
-    function doStrike(){
-      strikeCount++;
-      iconEl.classList.remove('strike'); void iconEl.offsetWidth; iconEl.classList.add('strike');
-      hammerEl.classList.remove('swing'); void hammerEl.offsetWidth; hammerEl.classList.add('swing');
-      sparks.forEach((s, idx) => {
-        s.style.setProperty('--sx', (idx === 0 ? -1 : 1) * (12 + Math.random() * 10) + 'px');
-        s.style.setProperty('--sy', -(14 + Math.random() * 10) + 'px');
-        s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop');
-      });
-      barFill.style.width = Math.round((strikeCount / STRIKES) * 100) + '%';
-      SFX.swing();
-
-      if(strikeCount < STRIKES){
-        setTimeout(doStrike, 260);
-      } else {
-        setTimeout(() => {
-          statusEl.textContent = 'Complete!';
-          iconEl.classList.add('done');
-          doneBadge.classList.add('show');
-          onComplete();
-          setTimeout(() => overlay.classList.remove('show'), 750);
-        }, 180);
+    function burst(count, speed){
+      for(let i = 0; i < count; i++){
+        const p = document.createElement('div');
+        p.className = 'craft-particle';
+        const ang = Math.random() * Math.PI * 2, dist = (0.5 + Math.random()) * speed;
+        p.style.transition = 'transform ' + (0.45 + Math.random() * 0.4) + 's cubic-bezier(.16,1,.3,1), opacity .7s ease';
+        overlay.appendChild(p);
+        requestAnimationFrame(() => {
+          p.style.transform = 'translate(' + Math.cos(ang) * dist + 'px,' + (Math.sin(ang) * dist + 46) + 'px) scale(' + (0.4 + Math.random()) + ')';
+          p.style.opacity = '0';
+        });
+        setTimeout(() => p.remove(), 950);
+      }
+    }
+    function starRain(count){
+      for(let i = 0; i < count; i++){
+        const st = document.createElement('div');
+        st.className = 'craft-star';
+        st.textContent = Math.random() < 0.5 ? '✦' : '✧';
+        st.style.left = (Math.random() * 96) + '%';
+        st.style.fontSize = (11 + Math.random() * 16) + 'px';
+        st.style.animationDuration = (1.1 + Math.random() * 1.3) + 's';
+        st.style.animationDelay = (Math.random() * 0.7) + 's';
+        overlay.appendChild(st);
+        setTimeout(() => st.remove(), 3400);
       }
     }
 
-    setTimeout(doStrike, 150);
+    // phase 1: recipe materials fly in from the edges and gather at center
+    const mats = (opts.materials || []).filter(Boolean).slice(0, 6);
+    mats.forEach((img, i) => {
+      const el = document.createElement('div');
+      el.className = 'craft-mat-fly';
+      el.style.backgroundImage = "url('" + img + "')";
+      const ang = (i / Math.max(1, mats.length)) * Math.PI * 2 + 0.5;
+      const fromX = Math.cos(ang) * 240, fromY = Math.sin(ang) * 330;
+      el.style.transform = 'translate(' + fromX + 'px,' + fromY + 'px) scale(1.15) rotate(' + (Math.random() * 40 - 20) + 'deg)';
+      overlay.appendChild(el);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        el.style.transform = 'translate(0,0) scale(0.22) rotate(0deg)';
+        el.style.opacity = '0';
+      }));
+      setTimeout(() => el.remove(), gatherMs + 250);
+    });
+    if(!mats.length) burst(14, 90);
+
+    // phase 2: forging strikes — silhouette brightens toward the real item
+    let strikeCount = 0;
+    function doStrike(){
+      strikeCount++;
+      overlay.classList.add('forging');
+      iconEl.classList.remove('strike'); void iconEl.offsetWidth; iconEl.classList.add('strike');
+      hammerEl.classList.remove('swing'); void hammerEl.offsetWidth; hammerEl.classList.add('swing');
+      stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
+      const reveal01 = strikeCount / (STRIKES + 1);
+      iconEl.style.filter = 'brightness(' + (reveal01 * 0.85).toFixed(2) + ') saturate(' + (0.4 + reveal01 * 0.6).toFixed(2) + ') drop-shadow(0 0 ' + Math.round(14 + reveal01 * 26) + 'px var(--cg))';
+      burst(9 + tier * 4, 105 + tier * 16);
+      barFill.style.width = Math.round((strikeCount / STRIKES) * 100) + '%';
+      SFX.forgeClang(strikeCount);
+      if(strikeCount < STRIKES) setTimeout(doStrike, strikeMs);
+      else setTimeout(reveal, strikeMs + 130);
+    }
+
+    // phase 3: the reveal
+    function reveal(){
+      revealed = true;
+      overlay.classList.remove('forging');
+      overlay.classList.add('revealed');
+      iconEl.style.filter = 'brightness(1.12) drop-shadow(0 0 34px var(--cg)) drop-shadow(0 14px 22px rgba(0,0,0,.65))';
+      flash.classList.remove('boom'); void flash.offsetWidth; flash.classList.add('boom');
+      ring.classList.remove('boom'); void ring.offsetWidth; ring.classList.add('boom');
+      burst(26 + tier * 14, 165 + tier * 22);
+      starRain(14 + tier * 9);
+      doneBadge.classList.add('show');
+      SFX.craftReveal(tier);
+      onComplete();
+      holdTimer = setTimeout(finish, revealHoldMs);
+    }
+
+    setTimeout(doStrike, gatherMs);
   }
 
   document.querySelectorAll('#craftTabs .tab').forEach(function(tab){
