@@ -303,15 +303,15 @@
   .title .accent{ color:var(--blood); -webkit-text-stroke:1px #000; }
   .tagline{ margin-top:8px; font-size:19px; color:var(--bone-dim); letter-spacing:1px; }
 
-  #screen-menu{ --menu-bg:url('assets/village3d_default.webp'); position:relative; overflow:hidden; background:#120c08; }
-  #screen-menu.bg-camp{ --menu-bg:url('assets/village3d_default.webp'); }
-  #screen-menu.bg-dragon{ --menu-bg:url('assets/village3d_dragon.webp'); }
-  #screen-menu.bg-fire{ --menu-bg:url('assets/village3d_fire.webp'); }
-  #screen-menu.bg-water{ --menu-bg:url('assets/village3d_water.webp'); }
-  #screen-menu.bg-wind{ --menu-bg:url('assets/village3d_wind.webp'); }
-  #screen-menu.bg-earth{ --menu-bg:url('assets/village3d_earth.webp'); }
-  #screen-menu.bg-dark{ --menu-bg:url('assets/village3d_dark.webp'); }
-  #screen-menu.bg-light{ --menu-bg:url('assets/village3d_light.webp'); }
+  #screen-menu{ --menu-bg:url('assets/wall_camp.webp'); position:relative; overflow:hidden; background:#120c08; }
+  #screen-menu.bg-camp{ --menu-bg:url('assets/wall_camp.webp'); }
+  #screen-menu.bg-dragon{ --menu-bg:url('assets/wall_dragon.webp'); }
+  #screen-menu.bg-fire{ --menu-bg:url('assets/wall_fire.webp'); }
+  #screen-menu.bg-water{ --menu-bg:url('assets/wall_water.webp'); }
+  #screen-menu.bg-wind{ --menu-bg:url('assets/wall_wind.webp'); }
+  #screen-menu.bg-earth{ --menu-bg:url('assets/wall_earth.webp'); }
+  #screen-menu.bg-dark{ --menu-bg:url('assets/wall_dark.webp'); }
+  #screen-menu.bg-light{ --menu-bg:url('assets/wall_light.webp'); }
   /* living wallpaper: the diorama slowly pushes in and drifts, like a
      camera floating through the village (transform-only, GPU cheap) */
   #screen-menu::before{
@@ -2432,6 +2432,18 @@
     animation:ultCineZoom 0.46s ease-out forwards;
   }
   @keyframes ultCineZoom{ from{ transform:scale(1.09) translateX(-1.5%); filter:brightness(1.3);} to{ transform:scale(1.02) translateX(0); filter:brightness(1);} }
+  .ult-cinematic img.ult-cine-hero{
+    inset:auto; left:-4%; bottom:9%; width:62%; height:72%; object-fit:contain; object-position:bottom left;
+    z-index:1; opacity:0; pointer-events:none;
+    filter:drop-shadow(0 0 26px var(--ult-glow,rgba(255,190,60,0.85))) drop-shadow(0 18px 18px rgba(0,0,0,0.8));
+  }
+  .ult-cinematic.show img.ult-cine-hero{ animation:ultHeroSummon 3.4s ease-out forwards; }
+  @keyframes ultHeroSummon{
+    0%{ opacity:0; transform:translateY(46px) scale(0.94); }
+    14%{ opacity:1; transform:translateY(0) scale(1); }
+    70%{ opacity:1; transform:translateY(-8px) scale(1.035); }
+    100%{ opacity:0.92; transform:translateY(-12px) scale(1.05); }
+  }
   .ult-cinematic::before,.ult-cinematic::after{
     content:''; position:absolute; left:0; right:0; height:11%; background:#000; z-index:2;
   }
@@ -2983,6 +2995,28 @@
     font-size:6.5px; letter-spacing:0; white-space:nowrap; text-align:center; }
   #screen-menu .menu-row2 .daily-btn .sub{ display:none; }
   #screen-menu .menu-row2 .daily-dot{ top:1px; right:7px; }
+
+  /* ---------- HOME V6: monster wallpapers, round dock, floating tooltip ----------
+     Carter: wallpaper theme still looked unchanged (the masked key-art
+     ::after layer covered most of the themed backdrop), GEAR/DAILY sat in
+     rounded-square cards unlike the round CODEX/INVENTORY/SHOP, and the
+     ticket info bar pushed the top icons down. Causes: #screen-menu .btn
+     (1,1,0) beat .menu-row2 .btn (0,2,0) so GEAR/DAILY kept the glass
+     card; #screen-menu > *{position:relative} (1,0,0) beat
+     .currency-toast{position:absolute} (0,1,0) so the toast sat in flow.
+     Now: themed monster wallpaper IS the backdrop (key-art layer off),
+     dock buttons get #screen-menu specificity, toast floats absolute. */
+  #screen-menu::after{ content:none; display:none; }
+  #screen-menu::before{ animation:homeKenBurns 22s ease-in-out infinite alternate; }
+  #screen-menu .menu-row2 .btn, #screen-menu .row2 .btn{
+    background:none; border:none; box-shadow:none; border-radius:0;
+    backdrop-filter:none; -webkit-backdrop-filter:none; padding:0; }
+  #screen-menu .menu-row2 .btn .icon, #screen-menu .row2 .btn .icon{
+    border-radius:50%; overflow:hidden; }
+  #screen-menu .currency-toast{
+    position:absolute; top:94px; left:auto; right:12px; width:258px;
+    max-width:calc(100% - 24px); box-sizing:border-box; z-index:60;
+    border-radius:14px; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -3222,9 +3256,9 @@
       "assets/material_deepmaw_plate.webp","assets/material_abyssal_pearl.webp","assets/material_tidal_core.webp",
       "assets/material_skyrender_scale.webp","assets/material_thunderglass_shard.webp","assets/material_eye_of_the_storm.webp",
       "assets/talisman_dark.webp","assets/talisman_earth.webp","assets/talisman_fire.webp","assets/talisman_lightning.webp","assets/talisman_water.webp",
-      "assets/talisman_wind.webp","assets/village3d_default.webp","assets/village3d_dark.webp","assets/village3d_dragon.webp",
-      "assets/village3d_earth.webp","assets/village3d_fire.webp","assets/village3d_light.webp","assets/village3d_water.webp",
-      "assets/village3d_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/icon_ult.webp","assets/ult_frame1.webp","assets/ult_frame2.webp","assets/ult_frame3.webp","assets/ult_frame4.webp","assets/ult_fire_frame1.webp","assets/ult_fire_frame2.webp","assets/ult_fire_frame3.webp","assets/ult_fire_frame4.webp","assets/ult_water_frame1.webp","assets/ult_water_frame2.webp","assets/ult_water_frame3.webp","assets/ult_water_frame4.webp","assets/ult_wind_frame1.webp","assets/ult_wind_frame2.webp","assets/ult_wind_frame3.webp","assets/ult_wind_frame4.webp","assets/ult_earth_frame1.webp","assets/ult_earth_frame2.webp","assets/ult_earth_frame3.webp","assets/ult_earth_frame4.webp","assets/ult_dark_frame1.webp","assets/ult_dark_frame2.webp","assets/ult_dark_frame3.webp","assets/ult_dark_frame4.webp","assets/ult_light_frame1.webp","assets/ult_light_frame2.webp","assets/ult_light_frame3.webp","assets/ult_light_frame4.webp","assets/ult_frame5.webp","assets/ult_frame6.webp","assets/ult_frame7.webp","assets/ult_frame8.webp","assets/ult_fire_frame5.webp","assets/ult_fire_frame6.webp","assets/ult_fire_frame7.webp","assets/ult_fire_frame8.webp","assets/ult_water_frame5.webp","assets/ult_water_frame6.webp","assets/ult_water_frame7.webp","assets/ult_water_frame8.webp","assets/ult_wind_frame5.webp","assets/ult_wind_frame6.webp","assets/ult_wind_frame7.webp","assets/ult_wind_frame8.webp","assets/ult_earth_frame5.webp","assets/ult_earth_frame6.webp","assets/ult_earth_frame7.webp","assets/ult_earth_frame8.webp","assets/ult_dark_frame5.webp","assets/ult_dark_frame6.webp","assets/ult_dark_frame7.webp","assets/ult_dark_frame8.webp","assets/ult_light_frame5.webp","assets/ult_light_frame6.webp","assets/ult_light_frame7.webp","assets/ult_light_frame8.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp","assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp","assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp","assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp","assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
+      "assets/talisman_wind.webp","assets/wall_camp.webp","assets/wall_dark.webp","assets/wall_dragon.webp",
+      "assets/wall_earth.webp","assets/wall_fire.webp","assets/wall_light.webp","assets/wall_water.webp",
+      "assets/wall_wind.webp","assets/pet_ember_idle_sheet.webp","assets/pet_ember_attack_sheet.webp","assets/pet_tide_idle_sheet.webp","assets/pet_tide_attack_sheet.webp","assets/pet_gale_idle_sheet.webp","assets/pet_gale_attack_sheet.webp","assets/pet_stone_idle_sheet.webp","assets/pet_stone_attack_sheet.webp","assets/pet_shade_idle_sheet.webp","assets/pet_shade_attack_sheet.webp","assets/pet_lumen_idle_sheet.webp","assets/pet_lumen_attack_sheet.webp","assets/icon_ult.webp","assets/ult_frame1.webp","assets/ult_frame2.webp","assets/ult_frame3.webp","assets/ult_frame4.webp","assets/ult_fire_frame1.webp","assets/ult_fire_frame2.webp","assets/ult_fire_frame3.webp","assets/ult_fire_frame4.webp","assets/ult_water_frame1.webp","assets/ult_water_frame2.webp","assets/ult_water_frame3.webp","assets/ult_water_frame4.webp","assets/ult_wind_frame1.webp","assets/ult_wind_frame2.webp","assets/ult_wind_frame3.webp","assets/ult_wind_frame4.webp","assets/ult_earth_frame1.webp","assets/ult_earth_frame2.webp","assets/ult_earth_frame3.webp","assets/ult_earth_frame4.webp","assets/ult_dark_frame1.webp","assets/ult_dark_frame2.webp","assets/ult_dark_frame3.webp","assets/ult_dark_frame4.webp","assets/ult_light_frame1.webp","assets/ult_light_frame2.webp","assets/ult_light_frame3.webp","assets/ult_light_frame4.webp","assets/ult_frame5.webp","assets/ult_frame6.webp","assets/ult_frame7.webp","assets/ult_frame8.webp","assets/ult_fire_frame5.webp","assets/ult_fire_frame6.webp","assets/ult_fire_frame7.webp","assets/ult_fire_frame8.webp","assets/ult_water_frame5.webp","assets/ult_water_frame6.webp","assets/ult_water_frame7.webp","assets/ult_water_frame8.webp","assets/ult_wind_frame5.webp","assets/ult_wind_frame6.webp","assets/ult_wind_frame7.webp","assets/ult_wind_frame8.webp","assets/ult_earth_frame5.webp","assets/ult_earth_frame6.webp","assets/ult_earth_frame7.webp","assets/ult_earth_frame8.webp","assets/ult_dark_frame5.webp","assets/ult_dark_frame6.webp","assets/ult_dark_frame7.webp","assets/ult_dark_frame8.webp","assets/ult_light_frame5.webp","assets/ult_light_frame6.webp","assets/ult_light_frame7.webp","assets/ult_light_frame8.webp","assets/ult_hero_hunter.webp","assets/ult_hero_huntress.webp","assets/ult_hero_barbarian.webp","assets/icon_light.webp","assets/icon_heavy.webp","assets/icon_dodge.webp","assets/icon_item.webp","assets/icon_flee.webp","assets/icon_locked.webp","assets/icon_skill_generic.webp","assets/icon_skill_fire_1.webp","assets/icon_skill_fire_2.webp","assets/icon_skill_water_1.webp","assets/icon_skill_water_2.webp","assets/icon_skill_wind_1.webp","assets/icon_skill_wind_2.webp","assets/icon_skill_earth_1.webp","assets/icon_skill_earth_2.webp","assets/icon_skill_dark_1.webp","assets/icon_skill_dark_2.webp","assets/icon_skill_light_1.webp","assets/icon_skill_light_2.webp","assets/weapon_dark_common.webp","assets/weapon_dark_epic.webp",
       "assets/weapon_dark_legendary.webp","assets/weapon_dark_rare.webp","assets/weapon_dark_uncommon.webp","assets/weapon_earth_common.webp",
       "assets/weapon_earth_epic.webp","assets/weapon_earth_legendary.webp","assets/weapon_earth_rare.webp","assets/weapon_earth_uncommon.webp",
       "assets/weapon_fire_common.webp","assets/weapon_fire_epic.webp","assets/weapon_fire_legendary.webp","assets/weapon_fire_rare.webp",
@@ -3836,7 +3870,7 @@
       <div class="arena-pet" id="arenaPet"><div class="arena-pet-sprite" id="arenaPetSprite"></div><div class="arena-pet-fx" id="arenaPetFx"></div></div>
       <div class="arena-monster" id="arenaMonster"><div class="arena-monster-sprite" id="arenaMonsterSprite"></div><div class="arena-monster-sprite-ghost" id="arenaMonsterGhost"></div><span id="arenaMonsterEmoji" style="display:none;"></span></div>
       <div class="skill-flash" id="skillFlash"></div>
-      <div class="ult-cinematic" id="ultCinematic"><img alt=""><img alt=""><div class="ult-cine-title">ULTIMATE</div><div class="ult-cine-skip">TAP TO SKIP</div></div>
+      <div class="ult-cinematic" id="ultCinematic"><img alt=""><img alt=""><img class="ult-cine-hero" id="ultCineHero" alt=""><div class="ult-cine-title">ULTIMATE</div><div class="ult-cine-skip">TAP TO SKIP</div></div>
       <div class="skill-cutin" id="skillCutin"><div class="cutin-icon"></div><div class="cutin-text"><div class="cutin-name"></div><div class="cutin-sub"></div></div></div>
       <div class="skill-burst-wrap" id="skillBurstWrap">
         <div class="skill-burst-rays" id="skillRays"></div>
@@ -4580,14 +4614,14 @@
   // data-driven so adding another wallpaper later is just one more entry here
   // (matching #screen-menu.bg-<key> CSS rule + assets/village_bg_<key>.webp)
   const BG_OPTIONS = [
-    { key:'camp',   label:'Camp',              file:'assets/village3d_default.webp' },
-    { key:'dragon', label:'Dragon Ridge',       file:'assets/village3d_dragon.webp' },
-    { key:'fire',   label:'Volcanic Outpost',   file:'assets/village3d_fire.webp' },
-    { key:'water',  label:'Sunken Harbor',      file:'assets/village3d_water.webp' },
-    { key:'wind',   label:'Cliffside Aerie',    file:'assets/village3d_wind.webp' },
-    { key:'earth',  label:'Canyon Ruins',       file:'assets/village3d_earth.webp' },
-    { key:'dark',   label:'Cursed Hollow',      file:'assets/village3d_dark.webp' },
-    { key:'light',  label:'Radiant Sanctuary',  file:'assets/village3d_light.webp' }
+    { key:'camp',   label:'Monster Forest',              file:'assets/wall_camp.webp' },
+    { key:'dragon', label:'Dragon Ridge',       file:'assets/wall_dragon.webp' },
+    { key:'fire',   label:'Volcano Titan',   file:'assets/wall_fire.webp' },
+    { key:'water',  label:'Lake Leviathan',      file:'assets/wall_water.webp' },
+    { key:'wind',   label:'Stormwing Peak',    file:'assets/wall_wind.webp' },
+    { key:'earth',  label:'Earth Titan',       file:'assets/wall_earth.webp' },
+    { key:'dark',   label:'Shadow Hollow',      file:'assets/wall_dark.webp' },
+    { key:'light',  label:'Radiant Sanctuary',  file:'assets/wall_light.webp' }
   ];
   let menuBg = localStorage.getItem('pixelhunt_bg') || 'camp';
   const screenMenuEl = document.getElementById('screen-menu');
@@ -11113,7 +11147,11 @@
   function playUltCinematic(done){
     const el = document.getElementById('ultCinematic');
     if(!el){ done(); return; }
-    const imgs = el.querySelectorAll('img');
+    const imgs = el.querySelectorAll('img:not(.ult-cine-hero)');
+    const heroImg = document.getElementById('ultCineHero');
+    const ultGlow = {fire:'rgba(255,110,40,0.9)',water:'rgba(60,180,255,0.9)',wind:'rgba(150,130,255,0.9)',earth:'rgba(255,180,80,0.9)',dark:'rgba(190,90,255,0.9)',light:'rgba(255,220,120,0.95)'}[heroStats.weaponElement] || 'rgba(255,190,60,0.85)';
+    el.style.setProperty('--ult-glow', ultGlow);
+    if(heroImg) heroImg.src = 'assets/ult_hero_' + (HEROES[heroId] ? heroId : 'hunter') + '.webp';
     let frame = 0, finished = false, front = 0;
     imgs.forEach(im => { im.style.opacity = '0'; });
     el.classList.add('show');
@@ -13263,6 +13301,12 @@
       ? '<span class="icon-img" style="background-image:url(\'' + info.img + '\')"></span>'
       : '<span class="ct-icon-emoji">' + info.emoji + '</span>';
 
+    if(toast.classList.contains('show') && toast.dataset.currency === key){
+      toast.classList.remove('show');
+      clearTimeout(currencyToastTimer);
+      return;
+    }
+    toast.dataset.currency = key;
     toast.classList.add('show');
     clearTimeout(currencyToastTimer);
     currencyToastTimer = setTimeout(()=> toast.classList.remove('show'), 3200);
