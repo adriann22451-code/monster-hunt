@@ -865,6 +865,16 @@
   html[data-hero="barbarian"] .arena-hero.attack-heavy .arena-hero-sprite{ animation-duration:calc(0.78s * var(--spd, 1)); }
   html[data-hero="barbarian"] .arena-hero.hero-hit .arena-hero-sprite{ animation-duration:calc(0.68s * var(--spd, 1)), calc(0.68s * var(--spd, 1)); }
   html[data-hero="barbarian"] .arena-hero.walking .arena-hero-sprite{ animation-duration:0.95s; }
+  /* Huntress: twin daggers, quicker sheets + idle so she reads light/fast */
+  html[data-hero="huntress"] .arena-hero-sprite{ animation-duration:1.35s; }
+  html[data-hero="huntress"] .arena-hero.walking .arena-hero-sprite{ animation-duration:0.68s; }
+  html[data-hero="huntress"] .arena-hero.attack-light .arena-hero-sprite{ animation-duration:calc(0.42s * var(--spd, 1)); }
+  html[data-hero="huntress"] .arena-hero.attack-heavy .arena-hero-sprite{ animation-duration:calc(0.58s * var(--spd, 1)); }
+  html[data-hero="huntress"] .arena-hero.hero-hit .arena-hero-sprite{ animation-duration:calc(0.48s * var(--spd, 1)), calc(0.48s * var(--spd, 1)); }
+  html[data-hero="huntress"] .arena-hero.attack-light{ animation-duration:calc(0.42s * var(--spd, 1)); }
+  html[data-hero="huntress"] .arena-hero.attack-heavy{ animation-duration:calc(0.58s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.attack-light{ animation-duration:calc(0.60s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.attack-heavy{ animation-duration:calc(0.78s * var(--spd, 1)); }
   .arena-hero-slash{
     position:absolute; left:100%; top:28%; transform:translate(0,-50%) scale(0.5) rotate(-20deg);
     font-size:32px; opacity:0; pointer-events:none;
@@ -879,12 +889,16 @@
   .arena-hero.attack-heavy{ animation: heroLungeHeavy calc(0.65s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
   @keyframes heroLunge{
     0%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
-    40%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 46px),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(-6deg); }
+    16%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) - 9px),calc(calc(var(--py,0px) + var(--idle-y,0px)) + 3px),0) rotate(3deg); }
+    46%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 48px),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(-6deg); }
+    60%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 45px),calc(calc(var(--py,0px) + var(--idle-y,0px)) + 2px),0) rotate(-4deg); }
     100%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
   }
   @keyframes heroLungeHeavy{
     0%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
-    35%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 60px),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1.08) rotate(-10deg); }
+    20%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) - 13px),calc(calc(var(--py,0px) + var(--idle-y,0px)) + 5px),0) scale(0.97) rotate(4deg); }
+    48%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 62px),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1.08) rotate(-10deg); }
+    62%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 57px),calc(calc(var(--py,0px) + var(--idle-y,0px)) + 3px),0) scale(1.05) rotate(-7deg); }
     100%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
   }
   .arena-hero.hero-hit{ animation: heroHit calc(0.55s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
@@ -2506,6 +2520,38 @@
     80%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 26px),calc(var(--py,0px) + var(--idle-y,0px) + 10px),0) scale(1.02) rotate(0deg); }
     100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
   }
+  /* per-hero signature patterns: Huntress zigzag dash, Barbarian overhead
+     chop, Hunter feint. All: wind-up back, fast ease-out in, brief contact
+     hold near 50%, slower smooth return. No 360 spin. */
+  .arena-hero.attack-light.atk-zigzag{ animation:heroAtkZigzag calc(0.42s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  .arena-hero.attack-heavy.atk-zigzag{ animation:heroAtkZigzag calc(0.58s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes heroAtkZigzag{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+    22%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 16px),calc(var(--py,0px) + var(--idle-y,0px) - 34px),0) scale(0.94) rotate(-7deg); }
+    48%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 56px),calc(var(--py,0px) + var(--idle-y,0px) + 20px),0) scale(1.05) rotate(6deg); }
+    62%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 50px),calc(var(--py,0px) + var(--idle-y,0px) + 12px),0) scale(1.03) rotate(3deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+  }
+  .arena-hero.attack-light.atk-overhead{ animation:heroAtkOverhead calc(0.68s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1); }
+  .arena-hero.attack-heavy.atk-overhead{ animation:heroAtkOverhead calc(0.85s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1); }
+  @keyframes heroAtkOverhead{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+    24%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 14px),calc(var(--py,0px) + var(--idle-y,0px) + 6px),0) scale(0.96) rotate(5deg); }
+    44%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 26px),calc(var(--py,0px) + var(--idle-y,0px) - 44px),0) scale(1.04) rotate(-8deg); }
+    56%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 58px),calc(var(--py,0px) + var(--idle-y,0px) + 8px),0) scale(1.09) rotate(7deg); }
+    70%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 52px),calc(var(--py,0px) + var(--idle-y,0px) + 6px),0) scale(1.06) rotate(4deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+  }
+  .arena-hero.attack-light.atk-feint{ animation:heroAtkFeint calc(0.5s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  .arena-hero.attack-heavy.atk-feint{ animation:heroAtkFeint calc(0.68s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes heroAtkFeint{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
+    20%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 20px),calc(var(--py,0px) + var(--idle-y,0px) - 16px),0) scale(0.96) rotate(-5deg); }
+    36%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 6px),calc(var(--py,0px) + var(--idle-y,0px) + 14px),0) scale(1.03) rotate(4deg); }
+    54%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 56px),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(-7deg); }
+    66%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 50px),calc(var(--py,0px) + var(--idle-y,0px) + 2px),0) rotate(-4deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
+  }
   /* monster attack patterns (monster-dive stays the straight lunge) */
   .arena-monster.monster-dive.mon-jump{ animation:monsterAtkJump calc(0.85s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1); }
   @keyframes monsterAtkJump{
@@ -2553,6 +2599,20 @@
   @keyframes heroDodgeRoll{
     0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); opacity:1; }
     45%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 32px),calc(var(--py,0px) + var(--idle-y,0px) + 8px),0) rotate(-10deg) scale(1.04,0.94); opacity:0.6; }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); opacity:1; }
+  }
+  .arena-hero.hero-dodge.dodge-zigzag{ animation:heroDodgeZigzag calc(0.42s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes heroDodgeZigzag{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); opacity:1; }
+    30%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 20px),calc(var(--py,0px) + var(--idle-y,0px) - 36px),0) scale(0.93) rotate(-7deg); opacity:0.55; }
+    58%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 26px),calc(var(--py,0px) + var(--idle-y,0px) + 22px),0) scale(1.05) rotate(6deg); opacity:0.7; }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); opacity:1; }
+  }
+  .arena-hero.hero-dodge.dodge-slide{ animation:heroDodgeSlide calc(0.55s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes heroDodgeSlide{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); opacity:1; }
+    42%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 36px),calc(var(--py,0px) + var(--idle-y,0px) + 12px),0) rotate(-8deg) scale(1.06,0.92); opacity:0.65; }
+    72%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 14px),calc(var(--py,0px) + var(--idle-y,0px) + 4px),0) rotate(-3deg) scale(1.02,0.97); opacity:0.9; }
     100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); opacity:1; }
   }
   /* camera punch for skills/ultimate: gentle zoom-in on the fighters with a
@@ -13358,7 +13418,7 @@
   // when the lunge finishes, drop the attack pose so the idle loop takes over again
   arenaHero.addEventListener('animationend', function(e){
     if(e.target === arenaHero && (e.animationName.indexOf('heroLunge') === 0 || e.animationName.indexOf('heroAtk') === 0)){
-      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'cast-skill');
+      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'cast-skill');
     }
     // same for taking a hit / dodging: the class used to stay on until the fight reset,
     // which froze the hero on the hit pose and blocked the idle loop
@@ -13366,7 +13426,7 @@
       arenaHero.classList.remove('hero-hit');
     }
     if(e.target === arenaHero && e.animationName.indexOf('heroDodge') === 0){
-      arenaHero.classList.remove('hero-dodge', 'dodge-up', 'dodge-down', 'dodge-roll');
+      arenaHero.classList.remove('hero-dodge', 'dodge-up', 'dodge-down', 'dodge-roll', 'dodge-zigzag', 'dodge-slide');
     }
     // cast-skill was never removed, so its animation (declared later in the CSS) kept
     // overriding heroLunge/heroHit; those never ran, their animationend never fired and
@@ -14006,9 +14066,13 @@
       if(now < hitstopUntil) return; // hitstop: fighters freeze, timers keep running
       zeroed = false;
       const t = (now - t0) / 1000;
-      // hero: gentle side sway + upward-only breathing bob
-      const hx = Math.sin(t * 0.9 + ph.h) * 2.2 * amp;
-      const hy = -(0.5 + 0.5 * Math.sin(t * 1.8 + ph.h * 2)) * 3 * amp;
+      // hero idle profile per class: huntress light/quick, hunter balanced,
+      // barbarian slow/heavy with smaller sway (feet stay planted)
+      const hp = heroId === 'huntress' ? { f:1.25, x:2.8, y:3.6, br:2.3 }
+        : heroId === 'barbarian' ? { f:0.62, x:1.5, y:2.0, br:1.25 }
+        : { f:0.9, x:2.2, y:3.0, br:1.8 };
+      const hx = Math.sin(t * hp.f + ph.h) * hp.x * amp;
+      const hy = -(0.5 + 0.5 * Math.sin(t * hp.br + ph.h * 2)) * hp.y * amp;
       setIdle(arenaHero, hx, hy);
       // monster: slower, heavier sway; enraged / low HP = faster, tired =
       // slow heavy breathing, charging = trembling in place; flying = wide drift
@@ -14036,7 +14100,7 @@
       // --- squash-and-stretch (Relic Hunt, small amplitudes) ---
       // idle breathing scaleY +-1.5%; attack swells, hit squashes, monster
       // wind-up/charging swells ~6% leaning back, tired breathes deep
-      const hBreath = Math.sin(t * 1.8 + ph.h * 2) * 0.015;
+      const hBreath = Math.sin(t * hp.br + ph.h * 2) * (heroId === 'barbarian' ? 0.02 : 0.015);
       let thx = 1 - hBreath * 0.6, thy = 1 + hBreath;
       if(arenaHero.classList.contains('attack-light') || arenaHero.classList.contains('attack-heavy')){ thx = 0.985; thy = 1.045; }
       else if(arenaHero.classList.contains('hero-hit')){ thx = 1.05; thy = 0.94; }
@@ -14112,24 +14176,30 @@
         const now = performance.now();
         if(now - comboAt > 9000) comboStep = 0;
         comboAt = now;
-        const seq = ['', 'atk-jump', comboLaneUp ? 'atk-lane-up' : 'atk-lane-down'];
-        const pat = seq[comboStep % 3];
+        const lane = comboLaneUp ? 'atk-lane-up' : 'atk-lane-down';
+        const seq = heroId === 'huntress' ? ['atk-zigzag', lane, 'atk-jump', 'atk-zigzag']
+          : heroId === 'barbarian' ? ['atk-overhead', '', lane]
+          : ['', 'atk-feint', 'atk-jump', lane];
+        const pat = seq[comboStep % seq.length];
         comboStep++;
-        if(comboStep % 3 === 0) comboLaneUp = !comboLaneUp;
+        if(comboStep % seq.length === 0) comboLaneUp = !comboLaneUp;
         last.hero = pat;
         return pat;
       },
       resetCombo: function(){ comboStep = 0; },
       // '' = straight lunge; force=true (skill/ult) always picks a fancy one
       heroPattern: function(force){
+        const sig = heroId === 'huntress' ? 'atk-zigzag' : heroId === 'barbarian' ? 'atk-overhead' : 'atk-feint';
         return pick('hero', force
-          ? [['atk-jump', 4], ['atk-lane-up', 3], ['atk-lane-down', 3]]
-          : [['', 4], ['atk-jump', 3], ['atk-lane-up', 2.5], ['atk-lane-down', 2.5]]);
+          ? [[sig, 4], ['atk-jump', 3], ['atk-lane-up', 2.5], ['atk-lane-down', 2.5]]
+          : [['', 3.5], [sig, 3.5], ['atk-jump', 2.5], ['atk-lane-up', 2], ['atk-lane-down', 2]]);
       },
       monsterPattern: function(){
         return pick('monster', [['', 4], ['mon-jump', 3], ['mon-lane-up', 2], ['mon-lane-down', 2]]);
       },
       dodgePattern: function(){
+        if(heroId === 'huntress') return pick('dodge', [['dodge-zigzag', 4], ['dodge-up', 3], ['dodge-down', 2], ['', 1.5]]);
+        if(heroId === 'barbarian') return pick('dodge', [['dodge-slide', 4], ['dodge-down', 3], ['dodge-roll', 2], ['', 1.5]]);
         return pick('dodge', [['dodge-up', 3], ['dodge-down', 3], ['dodge-roll', 2], ['', 2]]);
       }
     };
@@ -14171,9 +14241,9 @@
     updateIntentChip();
   }
 
-  const HERO_ATK_PATTERNS = ['atk-jump', 'atk-lane-up', 'atk-lane-down'];
+  const HERO_ATK_PATTERNS = ['atk-jump', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint'];
   const MON_ATK_PATTERNS = ['mon-jump', 'mon-lane-up', 'mon-lane-down'];
-  const DODGE_PATTERNS = ['dodge-up', 'dodge-down', 'dodge-roll'];
+  const DODGE_PATTERNS = ['dodge-up', 'dodge-down', 'dodge-roll', 'dodge-zigzag', 'dodge-slide'];
 
   // hero swing with a random movement pattern; classes are dropped on
   // animationend, with a timeout fallback so a pose can never stick
@@ -14185,7 +14255,7 @@
     arenaHero.classList.add(heavy ? 'attack-heavy' : 'attack-light', 'show-slash');
     if(pat) arenaHero.classList.add(pat);
     setTimeout(() => spawnDust(arenaHero), sp(heavy ? 400 : 300)); // landing dust
-    setTimeout(() => arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', ...HERO_ATK_PATTERNS), sp(heavy ? 780 : 580));
+    setTimeout(() => arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', ...HERO_ATK_PATTERNS), sp(heroId === 'barbarian' ? (heavy ? 950 : 800) : heroId === 'huntress' ? (heavy ? 680 : 540) : (heavy ? 780 : 620)));
   }
   // monster swing with a random pattern; removing the classes afterwards is
   // what lets a flying monster's hover loop resume
@@ -14206,7 +14276,7 @@
     arenaHero.classList.add('hero-dodge');
     if(pat) arenaHero.classList.add(pat);
     spawnDust(arenaHero); // dust kicked up by the dodge (sprite goes semi-transparent in the keyframes)
-    setTimeout(() => arenaHero.classList.remove('hero-dodge', ...DODGE_PATTERNS), sp(580));
+    setTimeout(() => arenaHero.classList.remove('hero-dodge', ...DODGE_PATTERNS), sp(heroId === 'barbarian' ? 680 : 560));
   }
   // knockback flinch, fired at the contact moment (not at swing start);
   // .hit is removed when done so flying monsters get their hover back
@@ -14608,7 +14678,7 @@
     playerHpNumber.textContent = playerMaxHp + '/' + playerMaxHp;
     victoryOverlay.classList.remove('show');
     defeatOverlay.classList.remove('show');
-    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'dodge-up', 'dodge-down', 'dodge-roll');
+    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'dodge-up', 'dodge-down', 'dodge-roll', 'dodge-zigzag', 'dodge-slide');
     arenaMonster.classList.remove('hit', 'monster-dive', 'mon-jump', 'mon-lane-up', 'mon-lane-down');
     combatArena.classList.remove('cam-punch', 'cam-punch-big');
     arenaHero.style.transform = '';
@@ -15724,7 +15794,7 @@
       const cost = heavy ? 30 : 15;
       if(stamina < cost) return;
       stamina -= cost; atkCd = heavy ? 0.8 : 0.4;
-      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-jump', 'atk-lane-up', 'atk-lane-down'); void arenaHero.offsetWidth;
+      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint'); void arenaHero.offsetWidth;
       arenaHero.classList.add(heavy ? 'attack-heavy' : 'attack-light', 'show-slash');
       SFX.swing();
       const dx = (mx + arenaMonster.offsetWidth / 2) - (hx + 50), dy = my - hy;
