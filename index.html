@@ -5898,7 +5898,7 @@
   let eventState = { week:'', kills:0 };                 // weekly event boss: kills this week
   let eventFight = false, eventStartPending = false;   // is the current fight the event boss?
   let petState = { owned:{}, active:null }; // adopted pets { key: {lvl, xp} } and the one fighting with you
-  let petShield = 0, petLastTurn = -1;      // Stonepup's shield, and the last enemy turn a pet acted on
+  let petShield = 0, petLastTurn = -1;      // Pebbleshell's shield, and the last enemy turn a pet acted on
   let runeStock = {};      // 'might:1' -> how many of that rune you hold (tier 1-3)
   let socketPick = null;   // which socket of the open item sheet is being filled
   let talents = [null, null, null, null, null, null]; // chosen talent (0-2) for each tier, null = not chosen yet
@@ -7738,7 +7738,7 @@
       ember: { name:'Emberfox',  icon:'🦊', img:'assets/pet_ember_icon.webp', flip:true, element:'fire',  mat:'material_emberfang_fang',    blurb:'Strikes the enemy', desc:'A fox kit born in campfire ash. Its tail never stops smoldering, and it loves chasing sparks.' },
       tide:  { name:'Mistotter', icon:'🦦', img:'assets/pet_tide_icon.webp', element:'water', mat:'material_aquafin_scale',     blurb:'Heals you', desc:'A gentle river otter that carries a bubble of healing spring water wherever it goes.' },
       gale:  { name:'Galehawk',  icon:'🦅', img:'assets/pet_gale_icon.webp', element:'wind',  mat:'material_stormwing_feather', blurb:'Restores your stamina', desc:'A swift hawk that rides storm winds and fans its hunter back to full strength.' },
-      stone: { name:'Stonepup',  icon:'🐢', img:'assets/pet_stone_icon.webp', flip:true, element:'earth', mat:'material_rockhide_plating',  blurb:'Shields you from damage', desc:'A loyal pup with a mossy stone shell. It would rather take the hit than let you.' },
+      stone: { name:'Pebbleshell', icon:'🐢', img:'assets/pet_stone_icon.webp', element:'earth', mat:'material_rockhide_plating',  blurb:'Shields you from damage', desc:'A baby stone turtle with a mossy crystal shell. It would rather take the hit than let you.' },
       shade: { name:'Shadowcat', icon:'🐈', img:'assets/pet_shade_icon.webp', element:'dark',  mat:'material_shadow_pelt',       blurb:'Bites and drains HP', desc:'A shadow cat that slips between darkness and bites where it hurts most.' },
       lumen: { name:'Lumiowl',   icon:'🦉', img:'assets/pet_lumen_icon.webp', flip:true, element:'light', mat:'material_lumen_dust',        blurb:'Charges your ULT and cures poison', desc:'A radiant owl whose golden light charges your ultimate and burns away poison.' }
     };
@@ -12056,7 +12056,7 @@
   // ending the fight — that's the item's whole point, so it doesn't need
   // to be selected manually from the item menu.
   function applyDamageToPlayer(amount){
-    if(amount > 0 && petShield > 0){ // Stonepup's shield soaks the hit first
+    if(amount > 0 && petShield > 0){ // Pebbleshell's shield soaks the hit first
       const soaked = Math.min(petShield, amount);
       petShield -= soaked; amount -= soaked;
       logMsg('🛡 Your companion absorbs ' + soaked + ' damage!');
