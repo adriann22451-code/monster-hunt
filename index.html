@@ -9948,8 +9948,7 @@
     if(el) playSkillCastAnimation(el, '💥', 'ult');
     showSkillCutin('icon_ult.webp', 'ULTIMATE', 'DRAGON FINISHER', '#ffd166', true);
     combatArena.classList.remove('ult-darken'); void combatArena.offsetWidth; combatArena.classList.add('ult-darken');
-    flashMonsterHit(true);
-    spawnDamage(total, anyCrit, superEffective);
+    setTimeout(()=>{ flashMonsterHit(true); spawnDamage(total, anyCrit, superEffective); }, sp(320));
     SFX.swing(); SFX.crit();
     logMsg('💥 ULTIMATE! ' + (superEffective ? 'Super effective! ' : '') + '-' + total + ' HP');
 
@@ -9969,7 +9968,7 @@
     if(monsterHp <= 0 && !fightOver){
       triggerVictory();
     } else {
-      animator.play('hit');
+      setTimeout(()=>{ if(!fightOver) animator.play('hit'); }, sp(300));
       endPlayerTurn();
     }
   }
@@ -10048,9 +10047,7 @@
     arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
     arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
     arenaHero.classList.add(isHeavyBtn ? 'attack-heavy' : 'attack-light', 'show-slash');
-    flashMonsterHit(crit || isHeavyBtn);
-    Vfx.hit(crit || isHeavyBtn);
-    spawnDamage(finalDmg, crit, superEffective);
+    setTimeout(()=>{ flashMonsterHit(crit || isHeavyBtn); Vfx.hit(crit || isHeavyBtn); spawnDamage(finalDmg, crit, superEffective); }, sp(isHeavyBtn ? 320 : 240));
     SFX.swing();
     crit ? SFX.crit() : SFX.hit();
     logMsg((crit ? 'CRITICAL! ' : 'Hit! ') + (superEffective ? 'Super effective! ' : '') + '-' + finalDmg + ' HP');
@@ -10079,7 +10076,7 @@
     if(monsterHp <= 0 && !fightOver){
       triggerVictory();
     } else {
-      animator.play('hit'); // automatically returns to idle when finished
+      setTimeout(()=>{ if(!fightOver) animator.play('hit'); }, sp(260)); // reaksi saat ayunan sampai
       endPlayerTurn();
     }
   }
@@ -10257,7 +10254,7 @@
     arenaHero.classList.add('attack-heavy', 'show-slash');
     playSkillCastAnimation(elementKey, skill.icon, slot);
     showSkillCutin('icon_skill_' + elementKey + '_' + slot + '.webp', skill.name, slot === 2 ? 'SKILL 2' : 'SKILL', ELEMENT_SKILL_COLORS[elementKey], false);
-    spawnDamage(totalDmg, anyCrit, superEffective);
+    setTimeout(()=> spawnDamage(totalDmg, anyCrit, superEffective), sp(320));
     SFX.swing(); SFX.crit();
     logMsg(skill.icon + ' ' + skill.name + '! ' + (comboPrimed ? 'COMBO! ' : '') + (superEffective ? 'Super effective! ' : '') + '-' + totalDmg + ' HP');
     if(detonated) logMsg('The burning flames detonate! (+' + detonated + ')');
@@ -10278,7 +10275,7 @@
     if(monsterHp <= 0 && !fightOver){
       triggerVictory();
     } else {
-      animator.play('hit');
+      setTimeout(()=>{ if(!fightOver) animator.play('hit'); }, sp(300));
       endPlayerTurn();
     }
   }
@@ -10357,7 +10354,7 @@
     setButtonsEnabled(false);
     turnBanner.textContent = currentMonster.name + "'S TURN";
     turnBanner.classList.add('monster-turn');
-    setTimeout(monsterTurn, sp(850));
+    setTimeout(monsterTurn, sp(1400)); // jeda: animasi hero + reaksi kena pukul monster selesai dulu
   }
 
   // The monster always swings back on its turn — no more random chance.
@@ -10573,8 +10570,8 @@
         logMsg('💚 ' + currentMonster.name + ' regenerates ' + mend + ' HP.');
       }
 
-      animator.play('idle');
-      setTimeout(startPlayerTurn, sp(550));
+      setTimeout(()=>{ if(!fightOver) animator.play('idle'); }, sp(320));
+      setTimeout(startPlayerTurn, sp(800));
     }, sp(500));
   }
 
@@ -10624,7 +10621,7 @@
   function scheduleAuto(){
     clearTimeout(autoTimer);
     if(!autoMode || fightOver) return;
-    autoTimer = setTimeout(autoStep, sp(750));
+    autoTimer = setTimeout(autoStep, sp(1100));
   }
   function autoStep(){
     if(!autoMode || fightOver || turn !== 'player') return;
