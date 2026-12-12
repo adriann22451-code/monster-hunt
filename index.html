@@ -651,14 +651,15 @@
     position:absolute; right:6%; bottom:14%; z-index:3;
     font-size:110px;
     filter: drop-shadow(0 0 24px rgba(224,105,42,0.35));
-    transform:translate3d(var(--px,0px),calc(var(--py,0px) - var(--lift,0px) - var(--hover,0px)),0);
+    transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px)),0);
     will-change:transform;
     user-select:none;
     display:flex; align-items:flex-end; justify-content:center;
     overflow:visible;
   }
-  .arena-monster.hit{ animation: monsterHit calc(0.25s * var(--spd, 1)) ease; }
-  @keyframes monsterHit{ 0%{ transform: translate3d(var(--px,0px),calc(var(--py,0px) - var(--lift,0px) - var(--hover,0px)),0) scale(1);} 30%{ transform: translate3d(calc(var(--px,0px) - 6px),calc(var(--py,0px) - var(--lift,0px) - var(--hover,0px)),0) scale(0.97);} 60%{ transform: translate3d(calc(var(--px,0px) + 4px),calc(var(--py,0px) - var(--lift,0px) - var(--hover,0px)),0);} 100%{ transform: translate3d(var(--px,0px),calc(var(--py,0px) - var(--lift,0px) - var(--hover,0px)),0) scale(1);} }
+  .arena-monster.hit{ animation: monsterHit calc(0.4s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  /* knocked back away from the hero (+x, lifted a little), then settles home */
+  @keyframes monsterHit{ 0%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px)),0) scale(1) rotate(0deg);} 28%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 17px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px) - 9px),0) scale(0.97) rotate(3deg);} 55%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 7px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px) - 2px),0) rotate(1deg);} 78%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 2px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px)),0);} 100%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px)),0) scale(1) rotate(0deg);} }
 
   .arena-monster-sprite{
     background-repeat: no-repeat;
@@ -701,8 +702,8 @@
 
   .arena-shake{ animation: arenaShake calc(0.25s * var(--spd, 1)) ease; }
   .arena-shake-heavy{ animation: arenaShakeHeavy calc(0.35s * var(--spd, 1)) ease; }
-  @keyframes arenaShake{ 0%,100%{ transform: translateX(0);} 25%{ transform: translateX(-4px);} 75%{ transform: translateX(4px);} }
-  @keyframes arenaShakeHeavy{ 0%,100%{ transform: translate(0,0);} 20%{ transform: translate(-8px,2px);} 40%{ transform: translate(7px,-2px);} 60%{ transform: translate(-6px,1px);} 80%{ transform: translate(5px,-1px);} }
+  @keyframes arenaShake{ 0%,100%{ transform: translateX(0);} 18%{ transform: translateX(-5px);} 42%{ transform: translateX(4px);} 66%{ transform: translateX(-2px);} 85%{ transform: translateX(1px);} }
+  @keyframes arenaShakeHeavy{ 0%,100%{ transform: translate(0,0);} 16%{ transform: translate(-9px,2px);} 36%{ transform: translate(7px,-2px);} 56%{ transform: translate(-5px,1px);} 74%{ transform: translate(3px,-1px);} 90%{ transform: translate(-1px,0);} }
 
   .arena-monster.flash-hit .arena-monster-sprite,
   .arena-monster.flash-hit span{ animation: flashWhite calc(0.25s * var(--spd, 1)) ease; }
@@ -712,7 +713,7 @@
   .arena-hero{
     position:absolute; left:8%; bottom:14%; z-index:2;
     width:100px; height:150px;
-    transform:translate3d(var(--px,0px),var(--py,0px),0);
+    transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0);
     will-change:transform;
     filter: drop-shadow(0 0 14px rgba(111,179,201,0.35));
     user-select:none;
@@ -845,31 +846,31 @@
     30%{ opacity:1; transform:translate(14px,-50%) scale(1.15) rotate(-8deg); }
     100%{ opacity:0; transform:translate(34px,-50%) scale(1.3) rotate(12deg); }
   }
-  .arena-hero.attack-light{ animation: heroLunge calc(0.45s * var(--spd, 1)) ease; }
-  .arena-hero.attack-heavy{ animation: heroLungeHeavy calc(0.65s * var(--spd, 1)) ease; }
+  .arena-hero.attack-light{ animation: heroLunge calc(0.45s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  .arena-hero.attack-heavy{ animation: heroLungeHeavy calc(0.65s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
   @keyframes heroLunge{
-    0%{ transform: translate3d(var(--px,0px),var(--py,0px),0) rotate(0deg); }
-    40%{ transform: translate3d(calc(var(--px,0px) + 46px),var(--py,0px),0) rotate(-6deg); }
-    100%{ transform: translate3d(var(--px,0px),var(--py,0px),0) rotate(0deg); }
+    0%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
+    40%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 46px),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(-6deg); }
+    100%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
   }
   @keyframes heroLungeHeavy{
-    0%{ transform: translate3d(var(--px,0px),var(--py,0px),0) scale(1) rotate(0deg); }
-    35%{ transform: translate3d(calc(var(--px,0px) + 60px),var(--py,0px),0) scale(1.08) rotate(-10deg); }
-    100%{ transform: translate3d(var(--px,0px),var(--py,0px),0) scale(1) rotate(0deg); }
+    0%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+    35%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 60px),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1.08) rotate(-10deg); }
+    100%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
   }
-  .arena-hero.hero-hit{ animation: heroHit calc(0.55s * var(--spd, 1)) ease; }
+  .arena-hero.hero-hit{ animation: heroHit calc(0.55s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
   @keyframes heroHit{
-    0%{ transform: translate3d(var(--px,0px),var(--py,0px),0); }
-    30%{ transform: translate3d(calc(var(--px,0px) + 8px),var(--py,0px),0) rotate(4deg); }
-    60%{ transform: translate3d(calc(var(--px,0px) - 5px),var(--py,0px),0) rotate(-2deg); }
-    100%{ transform: translate3d(var(--px,0px),var(--py,0px),0) rotate(0deg); }
+    0%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
+    28%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) - 17px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - 7px),0) rotate(-4deg); }
+    58%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) - 6px),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(-1deg); }
+    100%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
   }
-  .arena-hero.hero-dodge{ animation: heroDodge calc(0.4s * var(--spd, 1)) ease; }
+  .arena-hero.hero-dodge{ animation: heroDodge calc(0.4s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
   @keyframes heroDodge{
-    0%{ transform: translate3d(var(--px,0px),var(--py,0px),0); opacity:1; }
-    40%{ transform: translate3d(calc(var(--px,0px) - 18px),calc(var(--py,0px) - 6px),0); opacity:0.5; }
-    70%{ transform: translate3d(calc(var(--px,0px) + 6px),var(--py,0px),0); opacity:0.85; }
-    100%{ transform: translate3d(var(--px,0px),var(--py,0px),0); opacity:1; }
+    0%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0); opacity:1; }
+    40%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) - 18px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - 6px),0); opacity:0.5; }
+    70%{ transform: translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 6px),calc(var(--py,0px) + var(--idle-y,0px)),0); opacity:0.85; }
+    100%{ transform: translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0); opacity:1; }
   }
   .arena-hero.hero-defeated{ animation: heroDefeat 1.2s ease forwards; }
   @keyframes heroDefeat{
@@ -1452,7 +1453,7 @@
   .beast-part-stats{ font-size:12px; color:var(--bone-dim); margin-top:2px; }
 
   /* ---------- companion in the battle arena ---------- */
-  .arena-pet{ position:absolute; left:2%; bottom:5%; width:76px; height:76px; z-index:4; display:none; pointer-events:none; will-change:transform; }
+  .arena-pet{ position:absolute; left:2%; bottom:5%; width:76px; height:76px; z-index:4; display:none; pointer-events:none; will-change:transform; transform:translate3d(var(--idle-x,0px),var(--idle-y,0px),0); }
   .arena-pet.show{ display:block; }
   .arena-pet-sprite{
     width:100%; height:100%; background-repeat:no-repeat;
@@ -1476,8 +1477,8 @@
   .arena-pet.pt4 .arena-pet-sprite{ filter:drop-shadow(0 0 5px rgba(255,209,102,1)) drop-shadow(0 0 10px rgba(255,170,60,0.9)); }
   .arena-pet.act-strike{ animation:petDash 0.6s ease; }
   .arena-pet.act-support{ animation:petHop 0.6s ease; }
-  @keyframes petDash{ 0%{ transform:translate3d(var(--petx,0px),var(--pety,0px),0) scale(1); } 40%{ transform:translate3d(calc(var(--petx,0px) + 170px),var(--pety,0px),0) scale(1.25); } 100%{ transform:translate3d(var(--petx,0px),var(--pety,0px),0) scale(1); } }
-  @keyframes petHop{ 0%,100%{ transform:translate3d(var(--petx,0px),var(--pety,0px),0) scale(1); } 40%{ transform:translate3d(var(--petx,0px),calc(var(--pety,0px) - 22px),0) scale(1.2); } }
+  @keyframes petDash{ 0%{ transform:translate3d(calc(var(--petx,0px) + var(--idle-x,0px)),calc(var(--pety,0px) + var(--idle-y,0px)),0) scale(1); } 40%{ transform:translate3d(calc(calc(var(--petx,0px) + var(--idle-x,0px)) + 170px),calc(var(--pety,0px) + var(--idle-y,0px)),0) scale(1.25); } 100%{ transform:translate3d(calc(var(--petx,0px) + var(--idle-x,0px)),calc(var(--pety,0px) + var(--idle-y,0px)),0) scale(1); } }
+  @keyframes petHop{ 0%,100%{ transform:translate3d(calc(var(--petx,0px) + var(--idle-x,0px)),calc(var(--pety,0px) + var(--idle-y,0px)),0) scale(1); } 40%{ transform:translate3d(calc(var(--petx,0px) + var(--idle-x,0px)),calc(calc(var(--pety,0px) + var(--idle-y,0px)) - 22px),0) scale(1.2); } }
   /* flying pets hover above the hero instead of walking at his feet */
   .arena-pet.flying{ bottom:calc(var(--ground, 28.5%) + 96px); }
   .arena-pet.flying::before{ display:none; }
@@ -2162,19 +2163,149 @@
   /* flying monsters: no ground shadow glued to the hovering body */
   .arena-monster.flying-monster::after,.arena-monster.flying-monster::before{ display:none; }
   @keyframes monsterHover{
-    0%,100%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - var(--hover,34px)), 0); }
-    50%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - var(--hover,34px) - 18px), 0); }
+    0%,100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)), calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--hover,34px)), 0); }
+    50%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)), calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--hover,34px) - 18px), 0); }
   }
-  .arena-monster.flying-monster.monster-dive{ animation:monsterDive 0.85s cubic-bezier(0.22,1,0.36,1); }
+  .arena-monster.monster-dive{ animation:monsterDive calc(0.85s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
   @keyframes monsterDive{
-    0%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - var(--hover,34px) - 10px), 0); }
-    45%{ transform:translate3d(calc(var(--px,0px) - 78px), calc(var(--py,0px) - var(--hover,34px) + 28px), 0); }
-    100%{ transform:translate3d(var(--px,0px), calc(var(--py,0px) - var(--hover,34px) - 6px), 0); }
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)), calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--hover,34px) - 10px), 0); }
+    55%{ transform:translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) - 78px), calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--hover,34px) + 28px), 0); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)), calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--hover,34px) - 6px), 0); }
   }
 
   /* clip 2px inside sprite boxes so neighbouring sheet frames never bleed
      in as a dark edge line when the game canvas is scaled non-uniformly */
   .arena-monster-sprite,.arena-hero-sprite,.arena-pet-sprite{ clip-path:inset(2px); }
+
+  /* sprite crossfade ghosts (Shardfall-style): LifeMotion snapshots the
+     outgoing sheet frame into the ghost layer, which fades out over the new
+     sheet so idle/attack/hit/defeat swaps never pop */
+  .arena-hero-sprite-ghost{ position:absolute; left:-25px; top:0; width:150px; height:150px;
+    background-repeat:no-repeat; pointer-events:none; opacity:0; clip-path:inset(2px); }
+  .arena-monster-sprite-ghost{ position:absolute; bottom:0; left:50%; background-repeat:no-repeat;
+    pointer-events:none; opacity:0; clip-path:inset(2px);
+    transform:translateX(-50%) scale(calc(0.62 * var(--mscale, 1))); transform-origin:bottom center; }
+  /* monster wind-up: crouch + step back + flash before the lunge lands */
+  .arena-monster.mon-windup{ animation:monsterWindup calc(0.28s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes monsterWindup{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px)),0) scale(1) rotate(0deg); filter:brightness(1); }
+    55%{ transform:translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 15px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px) + 6px),0) scale(0.96) rotate(2deg); filter:brightness(1.7) saturate(1.4); }
+    100%{ transform:translate3d(calc(calc(var(--px,0px) + var(--idle-x,0px)) + 3px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px) + 1px),0) scale(0.99) rotate(0deg); filter:brightness(1.25); }
+  }
+
+  /* ---------- lively turn-based motion ----------
+     Idle bob is driven by JS (LifeMotion) through --idle-x/--idle-y, which are
+     baked into every fighter transform above, so attacks start from wherever
+     the idle sway currently is instead of snapping. Attack/dodge pattern
+     classes are picked at random per swing; every pattern ends back at the
+     home position. Contact peaks sit at ~50-55% to match the damage timing. */
+  .arena-hero.attack-light.atk-jump{ animation:heroAtkJump calc(0.45s * var(--spd, 1)) ease; }
+  .arena-hero.attack-heavy.atk-jump{ animation:heroAtkJump calc(0.65s * var(--spd, 1)) ease; }
+  @keyframes heroAtkJump{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
+    32%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 30px),calc(var(--py,0px) + var(--idle-y,0px) - 62px),0) rotate(-9deg); }
+    55%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 58px),calc(var(--py,0px) + var(--idle-y,0px) - 8px),0) rotate(5deg); }
+    78%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 34px),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
+  }
+  .arena-hero.attack-light.atk-lane-up{ animation:heroAtkLaneUp calc(0.45s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  .arena-hero.attack-heavy.atk-lane-up{ animation:heroAtkLaneUp calc(0.65s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes heroAtkLaneUp{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+    30%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 14px),calc(var(--py,0px) + var(--idle-y,0px) - 30px),0) scale(0.94) rotate(-4deg); }
+    55%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 54px),calc(var(--py,0px) + var(--idle-y,0px) - 36px),0) scale(0.94) rotate(-7deg); }
+    80%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 26px),calc(var(--py,0px) + var(--idle-y,0px) - 12px),0) scale(0.98) rotate(0deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+  }
+  .arena-hero.attack-light.atk-lane-down{ animation:heroAtkLaneDown calc(0.45s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  .arena-hero.attack-heavy.atk-lane-down{ animation:heroAtkLaneDown calc(0.65s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes heroAtkLaneDown{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+    30%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 14px),calc(var(--py,0px) + var(--idle-y,0px) + 24px),0) scale(1.06) rotate(3deg); }
+    55%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 54px),calc(var(--py,0px) + var(--idle-y,0px) + 28px),0) scale(1.06) rotate(6deg); }
+    80%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 26px),calc(var(--py,0px) + var(--idle-y,0px) + 10px),0) scale(1.02) rotate(0deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+  }
+  .arena-hero.attack-light.atk-spin{ animation:heroAtkSpin calc(0.45s * var(--spd, 1)) ease; }
+  .arena-hero.attack-heavy.atk-spin{ animation:heroAtkSpin calc(0.65s * var(--spd, 1)) ease; }
+  @keyframes heroAtkSpin{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); }
+    25%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 8px),calc(var(--py,0px) + var(--idle-y,0px) - 14px),0) rotate(-70deg); }
+    55%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 56px),calc(var(--py,0px) + var(--idle-y,0px) - 22px),0) rotate(-330deg); }
+    75%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 40px),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(-360deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(-360deg); }
+  }
+  /* monster attack patterns (monster-dive stays the straight lunge) */
+  .arena-monster.monster-dive.mon-jump{ animation:monsterAtkJump calc(0.85s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1); }
+  @keyframes monsterAtkJump{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px)),0) rotate(0deg); }
+    32%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 34px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px) - 66px),0) rotate(6deg); }
+    55%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 74px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px) + 6px),0) rotate(-4deg); }
+    80%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 30px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px)),0) rotate(0deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px)),0) rotate(0deg); }
+  }
+  .arena-monster.monster-dive.mon-lane-up{ animation:monsterAtkLaneUp calc(0.85s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes monsterAtkLaneUp{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px)),0) scale(1); }
+    30%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 16px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px) - 34px),0) scale(0.94); }
+    55%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 72px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px) - 38px),0) scale(0.94); }
+    80%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 28px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px) - 12px),0) scale(0.98); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px)),0) scale(1); }
+  }
+  .arena-monster.monster-dive.mon-lane-down{ animation:monsterAtkLaneDown calc(0.85s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes monsterAtkLaneDown{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px)),0) scale(1); }
+    30%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 16px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px) + 26px),0) scale(1.06); }
+    55%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 72px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px) + 30px),0) scale(1.06); }
+    80%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 28px),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px) + 10px),0) scale(1.02); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(calc(var(--py,0px) + var(--idle-y,0px)) - var(--lift,0px) - var(--hover,0px)),0) scale(1); }
+  }
+  /* knockback must also play on flying monsters (their hover loop is declared
+     above and would otherwise win); JS removes .hit when it ends so hover resumes */
+  .arena-monster.hit{ animation:monsterHit calc(0.4s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  /* dodge variations: leap to the upper/lower lane or roll away */
+  .arena-hero.hero-dodge.dodge-up{ animation:heroDodgeUp calc(0.45s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes heroDodgeUp{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); opacity:1; }
+    40%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 16px),calc(var(--py,0px) + var(--idle-y,0px) - 42px),0) scale(0.93) rotate(-6deg); opacity:0.65; }
+    72%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 6px),calc(var(--py,0px) + var(--idle-y,0px) - 18px),0) scale(0.97) rotate(-2deg); opacity:0.9; }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); opacity:1; }
+  }
+  .arena-hero.hero-dodge.dodge-down{ animation:heroDodgeDown calc(0.45s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes heroDodgeDown{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); opacity:1; }
+    40%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 14px),calc(var(--py,0px) + var(--idle-y,0px) + 34px),0) scale(1.07) rotate(5deg); opacity:0.65; }
+    72%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 5px),calc(var(--py,0px) + var(--idle-y,0px) + 14px),0) scale(1.03) rotate(2deg); opacity:0.9; }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); opacity:1; }
+  }
+  .arena-hero.hero-dodge.dodge-roll{ animation:heroDodgeRoll calc(0.45s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes heroDodgeRoll{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); opacity:1; }
+    45%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 30px),calc(var(--py,0px) + var(--idle-y,0px) - 20px),0) rotate(200deg); opacity:0.7; }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(360deg); opacity:1; }
+  }
+  /* camera punch for skills/ultimate: gentle zoom-in on the fighters with a
+     small impact shake; the big version also carries the ult arena darkening */
+  .combat-arena{ transform-origin:50% 62%; }
+  .combat-arena.cam-punch{ animation:camPunch calc(0.7s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes camPunch{
+    0%{ transform:scale(1) translate(0,0); }
+    26%{ transform:scale(1.06) translate(-5px,-3px); }
+    44%{ transform:scale(1.055) translate(4px,1px); }
+    60%{ transform:scale(1.04) translate(-2px,0); }
+    76%{ transform:scale(1.02) translate(1px,0); }
+    100%{ transform:scale(1) translate(0,0); }
+  }
+  .combat-arena.cam-punch-big{ animation:camPunchBig calc(0.85s * var(--spd, 1)) cubic-bezier(0.16,1,0.3,1); }
+  @keyframes camPunchBig{
+    0%{ transform:scale(1) translate(0,0); filter:none; }
+    22%{ transform:scale(1.09) translate(0,-4px); filter:brightness(0.6) saturate(1.3); }
+    42%{ transform:scale(1.1) translate(-7px,2px); filter:brightness(0.7) saturate(1.25); }
+    58%{ transform:scale(1.085) translate(5px,-2px); filter:brightness(0.85) saturate(1.15); }
+    74%{ transform:scale(1.05) translate(-3px,1px); filter:brightness(0.95); }
+    88%{ transform:scale(1.02) translate(1px,0); filter:none; }
+    100%{ transform:scale(1) translate(0,0); filter:none; }
+  }
   .ult-cinematic{
     position:absolute; inset:0; z-index:40; background:#000; display:none;
     overflow:hidden; cursor:pointer;
@@ -3153,11 +3284,11 @@
       <div class="telegraph-badge" id="telegraphBadge">⚡ HEAVY ATTACK INCOMING!</div>
       <div class="phase-banner" id="phaseBanner"></div>
       <div class="arena-hero" id="arenaHero">
-        <div class="arena-hero-sprite"></div>
+        <div class="arena-hero-sprite"></div><div class="arena-hero-sprite-ghost" id="arenaHeroGhost"></div>
         <div class="arena-hero-slash">⚔</div>
       </div>
       <div class="arena-pet" id="arenaPet"><div class="arena-pet-sprite" id="arenaPetSprite"></div><div class="arena-pet-fx" id="arenaPetFx"></div></div>
-      <div class="arena-monster" id="arenaMonster"><div class="arena-monster-sprite" id="arenaMonsterSprite"></div><span id="arenaMonsterEmoji" style="display:none;"></span></div>
+      <div class="arena-monster" id="arenaMonster"><div class="arena-monster-sprite" id="arenaMonsterSprite"></div><div class="arena-monster-sprite-ghost" id="arenaMonsterGhost"></div><span id="arenaMonsterEmoji" style="display:none;"></span></div>
       <div class="skill-flash" id="skillFlash"></div>
       <div class="ult-cinematic" id="ultCinematic"><img alt=""><img alt=""><div class="ult-cine-title">ULTIMATE</div><div class="ult-cine-skip">TAP TO SKIP</div></div>
       <div class="skill-cutin" id="skillCutin"><div class="cutin-icon"></div><div class="cutin-text"><div class="cutin-name"></div><div class="cutin-sub"></div></div></div>
@@ -6507,6 +6638,7 @@
       const dmg = computeAttackDamage(lo * m, hi * m);
       monsterHp = Math.max(0, monsterHp - barrierAbsorb(dmg, false));
       refreshMonster();
+      monsterKnockback();
       flashMonsterHit(false);
       spawnDamage(dmg, false, false);
       return dmg;
@@ -8967,16 +9099,16 @@
   const arenaHero = document.getElementById('arenaHero');
   // when the lunge finishes, drop the attack pose so the idle loop takes over again
   arenaHero.addEventListener('animationend', function(e){
-    if(e.target === arenaHero && (e.animationName === 'heroLunge' || e.animationName === 'heroLungeHeavy')){
-      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash');
+    if(e.target === arenaHero && (e.animationName.indexOf('heroLunge') === 0 || e.animationName.indexOf('heroAtk') === 0)){
+      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'atk-spin', 'cast-skill');
     }
     // same for taking a hit / dodging: the class used to stay on until the fight reset,
     // which froze the hero on the hit pose and blocked the idle loop
     if(e.target === arenaHero && e.animationName === 'heroHit'){
       arenaHero.classList.remove('hero-hit');
     }
-    if(e.target === arenaHero && e.animationName === 'heroDodge'){
-      arenaHero.classList.remove('hero-dodge');
+    if(e.target === arenaHero && e.animationName.indexOf('heroDodge') === 0){
+      arenaHero.classList.remove('hero-dodge', 'dodge-up', 'dodge-down', 'dodge-roll');
     }
     // cast-skill was never removed, so its animation (declared later in the CSS) kept
     // overriding heroLunge/heroHit; those never ran, their animationend never fired and
@@ -9310,8 +9442,7 @@
     arenaMonster.classList.remove('flash-skill'); void arenaMonster.offsetWidth; arenaMonster.classList.add('flash-skill');
 
     combatArena.classList.remove('arena-shake', 'arena-shake-heavy', 'arena-shake-skill');
-    void combatArena.offsetWidth;
-    combatArena.classList.add('arena-shake-skill');
+    camPunch(slot === 'ult'); // zoom-in on the fighters + small impact shake
   }
 
   // redraws the little buff/debuff chips over the player HUD from current state
@@ -9500,6 +9631,188 @@
   // ---------- 2x speed toggle for grinding ----------
   let fastMode = false;
   function sp(ms){ return fastMode ? Math.round(ms * 0.45) : ms; } // scales a delay down when fast mode is on
+
+  // ---------- lively turn-based motion ----------
+  // Idle life: hero, monster and pet sway/breathe on unsynced phases through
+  // the --idle-x/--idle-y vars baked into their transforms (see the CSS), so
+  // nobody stands frozen between turns and attacks start from the sway
+  // position instead of snapping. Ground fighters only bob upward a couple of
+  // px so their feet never sink or float; flying monsters sway wider.
+  // Attack/dodge pattern pickers randomize each swing (never the same twice
+  // in a row) so the fight stops reading as robot maju-mundur.
+  const LifeMotion = (function(){
+    const petEl = document.getElementById('arenaPet');
+    const scrEl = document.getElementById('screen-combat');
+    const ph = { h: Math.random() * 6.28, m: Math.random() * 6.28, p: Math.random() * 6.28 };
+    const t0 = performance.now();
+    let amp = 0, zeroed = true;
+    function setIdle(el, x, y){
+      el.style.setProperty('--idle-x', x.toFixed(2) + 'px');
+      el.style.setProperty('--idle-y', y.toFixed(2) + 'px');
+    }
+    function frame(now){
+      requestAnimationFrame(frame);
+      const live = scrEl && scrEl.classList.contains('active') && !scrEl.classList.contains('act-on') && !fightOver;
+      amp += ((live ? 1 : 0) - amp) * 0.05;
+      if(amp < 0.01){
+        if(!zeroed){ zeroed = true; setIdle(arenaHero, 0, 0); setIdle(arenaMonster, 0, 0); if(petEl) setIdle(petEl, 0, 0); }
+        return;
+      }
+      zeroed = false;
+      const t = (now - t0) / 1000;
+      // hero: gentle side sway + upward-only breathing bob
+      const hx = Math.sin(t * 0.9 + ph.h) * 2.2 * amp;
+      const hy = -(0.5 + 0.5 * Math.sin(t * 1.8 + ph.h * 2)) * 3 * amp;
+      setIdle(arenaHero, hx, hy);
+      // monster: slower, heavier sway; enraged = faster; flying = wide drift
+      const flying = arenaMonster.classList.contains('flying-monster');
+      const fr = arenaMonster.classList.contains('enraged') ? 1.6 : 1;
+      // circular strafe: ellipse path (x sin / y cos, quarter phase apart) so
+      // the monster prowls up/down lanes while waiting instead of bobbing in
+      // place; ground monsters only lift upward so feet stay planted-ish
+      const mx = Math.sin(t * 0.55 * fr + ph.m) * (flying ? 15 : 7.5) * amp;
+      const my = flying
+        ? Math.cos(t * 0.55 * fr + ph.m) * 11 * amp + Math.sin(t * 1.35 * fr + ph.m * 2) * 4 * amp
+        : -(0.5 + 0.5 * Math.cos(t * 0.55 * fr + ph.m)) * 5.5 * amp
+          - (0.5 + 0.5 * Math.sin(t * 1.5 * fr + ph.m * 2)) * 2 * amp;
+      setIdle(arenaMonster, mx, my);
+      // pet trails the hero's bob with its own quicker bounce on top
+      if(petEl){
+        const petFlying = petEl.classList.contains('flying');
+        const px = hx * 0.6 + Math.sin(t * 1.3 + ph.p) * 1.6 * amp;
+        const py = hy * 0.4 - (0.5 + 0.5 * Math.sin(t * 2.4 + ph.p)) * (petFlying ? 7 : 2.6) * amp;
+        setIdle(petEl, px, py);
+      }
+    }
+    requestAnimationFrame(frame);
+
+    // --- sprite crossfade (Shardfall-style) ---
+    // A ghost layer per fighter snapshots the outgoing sheet frame whenever
+    // the background image changes (idle<->attack<->hit<->defeat/victory),
+    // then fades out over the new sheet. Tracking via rAF keeps both the
+    // CSS-driven hero and the JS SpriteAnimator monster untouched.
+    const fadePairs = [
+      { el: arenaHero.querySelector('.arena-hero-sprite'), ghost: document.getElementById('arenaHeroGhost'), last: null },
+      { el: document.getElementById('arenaMonsterSprite'), ghost: document.getElementById('arenaMonsterGhost'), last: null }
+    ];
+    let fadeLive = false;
+    function fadeFrame(){
+      requestAnimationFrame(fadeFrame);
+      const live = scrEl && scrEl.classList.contains('active');
+      if(!live){ fadeLive = false; fadePairs.forEach(f => f.last = null); return; }
+      fadePairs.forEach(f => {
+        if(!f.el || !f.ghost) return;
+        const cs = getComputedStyle(f.el);
+        const img = cs.backgroundImage;
+        if(fadeLive && f.last && img !== f.last.img && img !== 'none' && f.last.img !== 'none'){
+          const g = f.ghost;
+          g.style.backgroundImage = f.last.img;
+          g.style.backgroundSize = f.last.size;
+          g.style.backgroundPosition = f.last.pos;
+          g.style.filter = f.last.filter;
+          if(f.el.offsetWidth) { g.style.width = f.el.offsetWidth + 'px'; g.style.height = f.el.offsetHeight + 'px'; }
+          g.style.transition = 'none'; g.style.opacity = '1';
+          void g.offsetWidth;
+          g.style.transition = 'opacity ' + sp(125) + 'ms ease-out';
+          g.style.opacity = '0';
+        }
+        f.last = { img: img, size: cs.backgroundSize, pos: cs.backgroundPosition, filter: cs.filter };
+      });
+      fadeLive = true;
+    }
+    requestAnimationFrame(fadeFrame);
+
+    const last = { hero: '', monster: '', dodge: '' };
+    // Light combo chain (Shardfall-style): straight slash -> jump chop ->
+    // diagonal lane dash (lane alternates each cycle); resets after a long
+    // pause or when a heavy/skill breaks the chain
+    let comboStep = 0, comboAt = 0, comboLaneUp = true;
+    function pick(kind, table){
+      let total = 0;
+      table.forEach(e => total += e[1]);
+      let r = Math.random() * total, chosen = table[0][0];
+      for(const e of table){ r -= e[1]; if(r <= 0){ chosen = e[0]; break; } }
+      if(chosen === last[kind] && table.length > 1){
+        const others = table.filter(e => e[0] !== chosen);
+        chosen = others[Math.floor(Math.random() * others.length)][0];
+      }
+      last[kind] = chosen;
+      return chosen;
+    }
+    return {
+      lightCombo: function(){
+        const now = performance.now();
+        if(now - comboAt > 9000) comboStep = 0;
+        comboAt = now;
+        const seq = ['', 'atk-jump', comboLaneUp ? 'atk-lane-up' : 'atk-lane-down'];
+        const pat = seq[comboStep % 3];
+        comboStep++;
+        if(comboStep % 3 === 0) comboLaneUp = !comboLaneUp;
+        last.hero = pat;
+        return pat;
+      },
+      resetCombo: function(){ comboStep = 0; },
+      // '' = straight lunge; force=true (skill/ult) always picks a fancy one
+      heroPattern: function(force){
+        return pick('hero', force
+          ? [['atk-jump', 4], ['atk-spin', 3], ['atk-lane-up', 2], ['atk-lane-down', 2]]
+          : [['', 4], ['atk-jump', 3], ['atk-lane-up', 2], ['atk-lane-down', 2], ['atk-spin', 1.5]]);
+      },
+      monsterPattern: function(){
+        return pick('monster', [['', 4], ['mon-jump', 3], ['mon-lane-up', 2], ['mon-lane-down', 2]]);
+      },
+      dodgePattern: function(){
+        return pick('dodge', [['dodge-up', 3], ['dodge-down', 3], ['dodge-roll', 2], ['', 2]]);
+      }
+    };
+  })();
+
+  const HERO_ATK_PATTERNS = ['atk-jump', 'atk-lane-up', 'atk-lane-down', 'atk-spin'];
+  const MON_ATK_PATTERNS = ['mon-jump', 'mon-lane-up', 'mon-lane-down'];
+  const DODGE_PATTERNS = ['dodge-up', 'dodge-down', 'dodge-roll'];
+
+  // hero swing with a random movement pattern; classes are dropped on
+  // animationend, with a timeout fallback so a pose can never stick
+  function heroAttackAnim(heavy, forcePattern){
+    const pat = (!heavy && !forcePattern) ? LifeMotion.lightCombo()
+      : (LifeMotion.resetCombo(), LifeMotion.heroPattern(forcePattern));
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', ...HERO_ATK_PATTERNS);
+    void arenaHero.offsetWidth;
+    arenaHero.classList.add(heavy ? 'attack-heavy' : 'attack-light', 'show-slash');
+    if(pat) arenaHero.classList.add(pat);
+    setTimeout(() => arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', ...HERO_ATK_PATTERNS), sp(heavy ? 780 : 580));
+  }
+  // monster swing with a random pattern; removing the classes afterwards is
+  // what lets a flying monster's hover loop resume
+  function monsterAttackAnim(){
+    const pat = LifeMotion.monsterPattern();
+    arenaMonster.classList.remove('monster-dive', ...MON_ATK_PATTERNS);
+    void arenaMonster.offsetWidth;
+    arenaMonster.classList.add('monster-dive');
+    if(pat) arenaMonster.classList.add(pat);
+    setTimeout(() => arenaMonster.classList.remove('monster-dive', ...MON_ATK_PATTERNS), sp(960));
+  }
+  function heroDodgeAnim(){
+    const pat = LifeMotion.dodgePattern();
+    arenaHero.classList.remove('hero-dodge', ...DODGE_PATTERNS);
+    void arenaHero.offsetWidth;
+    arenaHero.classList.add('hero-dodge');
+    if(pat) arenaHero.classList.add(pat);
+    setTimeout(() => arenaHero.classList.remove('hero-dodge', ...DODGE_PATTERNS), sp(580));
+  }
+  // knockback flinch, fired at the contact moment (not at swing start);
+  // .hit is removed when done so flying monsters get their hover back
+  function monsterKnockback(){
+    arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
+    setTimeout(() => arenaMonster.classList.remove('hit'), sp(500));
+  }
+  // gentle camera zoom-in + impact shake for skills (big = ultimate, with darkening)
+  function camPunch(big){
+    combatArena.classList.remove('cam-punch', 'cam-punch-big');
+    void combatArena.offsetWidth;
+    combatArena.classList.add(big ? 'cam-punch-big' : 'cam-punch');
+    setTimeout(() => combatArena.classList.remove('cam-punch', 'cam-punch-big', 'arena-shake', 'arena-shake-heavy', 'arena-shake-skill', 'ult-darken'), sp(big ? 980 : 820));
+  }
 
   // ---------- loot / hunt rewards (rolled fresh per monster, per kill) ----------
   let playerGold = parseInt((document.getElementById('goldAmount') || {}).textContent, 10) || 0;
@@ -9840,7 +10153,9 @@
     playerHpNumber.textContent = playerMaxHp + '/' + playerMaxHp;
     victoryOverlay.classList.remove('show');
     defeatOverlay.classList.remove('show');
-    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill');
+    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'atk-spin', 'dodge-up', 'dodge-down', 'dodge-roll');
+    arenaMonster.classList.remove('hit', 'monster-dive', 'mon-jump', 'mon-lane-up', 'mon-lane-down');
+    combatArena.classList.remove('cam-punch', 'cam-punch-big');
     arenaHero.style.transform = '';
     arenaHero.style.opacity = '';
     turnBanner.textContent = 'YOUR TURN';
@@ -10084,13 +10399,10 @@
     monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
     monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
 
-    arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
-    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
-    arenaHero.classList.add('attack-heavy', 'show-slash');
-    if(el) playSkillCastAnimation(el, '💥', 'ult');
+    heroAttackAnim(true, true);
+    if(el) playSkillCastAnimation(el, '💥', 'ult'); else camPunch(true);
     showSkillCutin('icon_ult.webp', 'ULTIMATE', 'DRAGON FINISHER', '#ffd166', true);
-    combatArena.classList.remove('ult-darken'); void combatArena.offsetWidth; combatArena.classList.add('ult-darken');
-    setTimeout(()=>{ flashMonsterHit(true); spawnDamage(total, anyCrit, superEffective); }, sp(320));
+    setTimeout(()=>{ monsterKnockback(); flashMonsterHit(true); spawnDamage(total, anyCrit, superEffective); }, sp(320));
     SFX.swing(); SFX.crit();
     logMsg('💥 ULTIMATE! ' + (superEffective ? 'Super effective! ' : '') + '-' + total + ' HP');
 
@@ -10186,10 +10498,8 @@
     monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
     monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
 
-    arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
-    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
-    arenaHero.classList.add(isHeavyBtn ? 'attack-heavy' : 'attack-light', 'show-slash');
-    setTimeout(()=>{ flashMonsterHit(crit || isHeavyBtn); Vfx.hit(crit || isHeavyBtn); spawnDamage(finalDmg, crit, superEffective); }, sp(isHeavyBtn ? 320 : 240));
+    heroAttackAnim(isHeavyBtn, false);
+    setTimeout(()=>{ monsterKnockback(); flashMonsterHit(crit || isHeavyBtn); Vfx.hit(crit || isHeavyBtn); spawnDamage(finalDmg, crit, superEffective); }, sp(isHeavyBtn ? 320 : 240));
     SFX.swing();
     crit ? SFX.crit() : SFX.hit();
     logMsg((crit ? 'CRITICAL! ' : 'Hit! ') + (superEffective ? 'Super effective! ' : '') + '-' + finalDmg + ' HP');
@@ -10391,12 +10701,10 @@
     monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
     monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
 
-    arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
-    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
-    arenaHero.classList.add('attack-heavy', 'show-slash');
+    heroAttackAnim(true, true);
     playSkillCastAnimation(elementKey, skill.icon, slot);
     showSkillCutin('icon_skill_' + elementKey + '_' + slot + '.webp', skill.name, slot === 2 ? 'SKILL 2' : 'SKILL', ELEMENT_SKILL_COLORS[elementKey], false);
-    setTimeout(()=> spawnDamage(totalDmg, anyCrit, superEffective), sp(320));
+    setTimeout(()=>{ monsterKnockback(); spawnDamage(totalDmg, anyCrit, superEffective); }, sp(320));
     SFX.swing(); SFX.crit();
     logMsg(skill.icon + ' ' + skill.name + '! ' + (comboPrimed ? 'COMBO! ' : '') + (superEffective ? 'Super effective! ' : '') + '-' + totalDmg + ' HP');
     if(detonated) logMsg('The burning flames detonate! (+' + detonated + ')');
@@ -10553,6 +10861,9 @@
     // dodge/heal before the empowered strike lands next.
     if(!telegraphPending && monsterTurnCount % telegraphEvery() === 0){
       telegraphPending = true;
+      arenaMonster.classList.remove('mon-windup'); void arenaMonster.offsetWidth;
+      arenaMonster.classList.add('mon-windup');
+      setTimeout(() => arenaMonster.classList.remove('mon-windup'), sp(300));
       turnBanner.textContent = currentMonster.name + ' IS CHARGING...';
       telegraphBadge.classList.add('show');
       logMsg(currentMonster.name + ' braces for a powerful strike!');
@@ -10595,8 +10906,12 @@
     mDmg = mDmg - mDmg * (heroResist / 100);
     mDmg = Math.max(2, Math.round(mDmg * modEffects(currentMonster).mDmg));
 
-    animator.play('attack');
-    arenaMonster.classList.remove('monster-dive'); void arenaMonster.offsetWidth; arenaMonster.classList.add('monster-dive');
+    // wind-up first: crouch/step back/flash, then lunge — damage timing
+    // below is shifted by the same 240ms so contact sync (v47) is preserved
+    arenaMonster.classList.remove('mon-windup'); void arenaMonster.offsetWidth;
+    arenaMonster.classList.add('mon-windup');
+    setTimeout(() => arenaMonster.classList.remove('mon-windup'), sp(300));
+    setTimeout(() => { if(!fightOver){ animator.play('attack'); monsterAttackAnim(); } }, sp(240));
     if(empowered){
       const mel = currentMonster.element || 'dark';
       showSkillCutin('icon_skill_' + mel + '_2.webp', currentMonster.name.toUpperCase() + ' SKILL', 'MONSTER SKILL', ELEMENT_SKILL_COLORS[mel], false);
@@ -10605,7 +10920,7 @@
       mset.forEach(function(e){ Vfx.play(e.k, { x:hc.x, y:hc.y, s:(e.s || 1) * 1.1, flip:true, force:true }); });
     }
     combatArena.classList.remove('arena-shake', 'arena-shake-heavy'); void combatArena.offsetWidth;
-    combatArena.classList.add(empowered ? 'arena-shake-heavy' : 'arena-shake');
+    if(empowered) camPunch(false); else combatArena.classList.add('arena-shake');
 
     setTimeout(()=>{
       if(fightOver) return;
@@ -10652,7 +10967,7 @@
 
       if(fullyDodged){
         trackStat('dodges');
-        arenaHero.classList.remove('hero-dodge'); void arenaHero.offsetWidth; arenaHero.classList.add('hero-dodge');
+        heroDodgeAnim();
         dodgeFlash.classList.add('show');
         setTimeout(()=> dodgeFlash.classList.remove('show'), sp(150));
         logMsg(empowered ? 'You dodge the powerful strike completely!' : 'You dodge the attack completely!');
@@ -10714,7 +11029,7 @@
 
       setTimeout(()=>{ if(!fightOver) animator.play('idle'); }, sp(320));
       setTimeout(startPlayerTurn, sp(800));
-    }, sp(500));
+    }, sp(740));
   }
 
   btnLight.addEventListener('click', ()=> doAttack(0.35, 0.6, 15, btnLight));
@@ -10729,7 +11044,7 @@
     staminaFill.style.width = (stamina / playerMaxStamina * 100) + '%';
     staminaNumber.textContent = stamina + '/' + playerMaxStamina;
     playerDodging = true;
-    arenaHero.classList.remove('hero-dodge'); void arenaHero.offsetWidth; arenaHero.classList.add('hero-dodge');
+    heroDodgeAnim();
     logMsg('You brace to dodge the next attack!');
     endPlayerTurn();
   });
@@ -10919,7 +11234,7 @@
       const cost = heavy ? 30 : 15;
       if(stamina < cost) return;
       stamina -= cost; atkCd = heavy ? 0.8 : 0.4;
-      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash'); void arenaHero.offsetWidth;
+      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-jump', 'atk-lane-up', 'atk-lane-down', 'atk-spin'); void arenaHero.offsetWidth;
       arenaHero.classList.add(heavy ? 'attack-heavy' : 'attack-light', 'show-slash');
       SFX.swing();
       const dx = (mx + arenaMonster.offsetWidth / 2) - (hx + 50), dy = my - hy;
@@ -10930,7 +11245,7 @@
       monsterHp = Math.max(0, monsterHp - fin);
       monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
       monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
-      arenaMonster.classList.remove('hit'); void arenaMonster.offsetWidth; arenaMonster.classList.add('hit');
+      monsterKnockback();
       flashMonsterHit(crit || heavy); Vfx.hit(crit || heavy); spawnDamage(fin, crit, false);
       if(mLunge <= 0) animator.play('hit');
       crit ? SFX.crit() : SFX.hit();
