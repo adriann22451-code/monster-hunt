@@ -453,6 +453,11 @@
   .item .name-bar .rarity-label{ display:block; margin-top:2px; font-size:6px; letter-spacing:0.4px; color:var(--rc, var(--bone-dim)); }
   .item .qty-badge{ position:absolute; bottom:22px; right:3px; font-family:'Press Start 2P', monospace; font-size:7px; color:var(--bone); background:rgba(0,0,0,0.75); border:1px solid var(--line); padding:2px 3px; }
   .item .equip-badge{ position:absolute; top:3px; right:3px; font-family:'Press Start 2P', monospace; font-size:6px; color:#1a1006; background:var(--amber); padding:2px 3px; }
+  .affinity-badge{ display:inline-block; margin-top:3px; padding:2px 7px; border-radius:999px; font-size:9px; font-weight:700; letter-spacing:0.4px; color:#1a1006; background:linear-gradient(180deg,#ffe2a8,#f2a93b); box-shadow:0 0 10px -2px rgba(242,169,59,0.9); white-space:nowrap; }
+  .item .affinity-badge{ position:absolute; top:5px; left:3px; margin:0; padding:2px 3px; font-size:6px; font-family:'Press Start 2P', monospace; max-width:calc(100% - 24px); white-space:normal; line-height:1.5; z-index:3; }
+  .cg-card .affinity-badge{ font-size:8px; padding:2px 5px; }
+  .loadout .affinity-badge{ font-size:7px; padding:1px 5px; }
+  .hs-affinity{ margin-top:6px; font-size:11px; line-height:1.35; color:#ffd166; }
   .item .new-badge{ position:absolute; top:3px; left:3px; font-family:'Press Start 2P', monospace; font-size:6px; color:#1a1006; background:var(--amber); padding:2px 3px; }
   .item .dura-track{ position:absolute; top:0; left:0; right:0; height:3px; background:rgba(0,0,0,0.6); z-index:2; }
   .item .dura-fill{ height:100%; background:var(--moss); }
@@ -5741,15 +5746,25 @@
 
   // ================= HEROES (choose 1 of 3 + character name) =================
   const HEROES = {
-    hunter:   { className:'HUNTER',   desc:'A young tracker with a great dagger. Balanced in every fight.', bonusText:'+5% ATK', bonus:{ atkPct:5 } },
-    huntress: { className:'HUNTRESS', desc:'A swift twin-dagger huntress. Strikes fast, crits often.', bonusText:'+8% Crit chance', bonus:{ crit:8 } },
-    barbarian:{ className:'BARBARIAN', desc:'A huge fur-clad barbarian with a war axe. Hits like a landslide.', bonusText:'+12% Max HP · +5% ATK', bonus:{ hpPct:12, atkPct:5 } }
+    hunter:   { className:'HUNTER',   desc:'A young tracker with a great dagger. Balanced in every fight.', bonusText:'+5% ATK', bonus:{ atkPct:5 }, affinity:['Dagger','Sword & Shield'], affinityText:'★ Affinity: Dagger · Sword & Shield (+10% ATK)' },
+    huntress: { className:'HUNTRESS', desc:'A swift twin-dagger huntress. Strikes fast, crits often.', bonusText:'+8% Crit chance', bonus:{ crit:8 }, affinity:['Bow','Dual Blade'], affinityText:'★ Affinity: Bow · Dual Blade (+10% ATK)' },
+    barbarian:{ className:'BARBARIAN', desc:'A huge fur-clad barbarian with a war axe. Hits like a landslide.', bonusText:'+12% Max HP · +5% ATK', bonus:{ hpPct:12, atkPct:5 }, affinity:['Greatsword','Axe','War Axe','Greataxe'], affinityText:'★ Affinity: Greatsword (+10% ATK)' }
   };
   let heroId = null;    // 'hunter' | 'huntress' | 'barbarian' once chosen
   let heroName = null;  // player-given character name
   let heroPick = 'hunter';
   function heroDef(){ return HEROES[heroId] || HEROES.hunter; }
   function heroDisplayName(){ return heroName || heroDef().className; }
+  // weapon affinity: each hero class masters certain weapon types (item.sub);
+  // an equipped affinity weapon grants +10% ATK. Non-affinity weapons stay usable.
+  function isAffinityWeapon(it){
+    if(!it || !it.sub) return false;
+    const types = heroDef().affinity || [];
+    return types.indexOf(it.sub) !== -1;
+  }
+  function affinityBadgeHtml(it){
+    return isAffinityWeapon(it) ? '<span class="affinity-badge">\u2605 AFFINITY +10% ATK</span>' : '';
+  }
   function applyHeroVisuals(){
     const key = HEROES[heroId] ? heroId : 'hunter';
     const root = document.documentElement.style;
@@ -5771,7 +5786,8 @@
         + '<div class="hs-portrait" style="background-image:url(\'assets/hero2_' + k + '_portrait.webp\')"></div>'
         + '<div class="hs-class">' + h.className + '</div>'
         + '<div class="hs-desc">' + h.desc + '</div>'
-        + '<div class="hs-bonus">' + h.bonusText + '</div></div>';
+        + '<div class="hs-bonus">' + h.bonusText + '</div>'
+        + '<div class="hs-affinity">' + (h.affinityText || '') + '</div></div>';
     }).join('');
     wrap.querySelectorAll('.hs-card').forEach(card => {
       card.addEventListener('click', () => { heroPick = card.dataset.hero; renderHeroSelect(); });
@@ -7177,6 +7193,11 @@
     if(heroBonus.defPct) stats.def = Math.round(stats.def * (1 + heroBonus.defPct / 100));
     if(heroBonus.crit) stats.bonusCrit = (stats.bonusCrit || 0) + heroBonus.crit;
 
+    // ---- weapon affinity: +10% ATK with a weapon type this hero masters ----
+    stats.affinity = isAffinityWeapon(weapon);
+    stats.weaponType = weapon ? weapon.sub : null;
+    if(stats.affinity) stats.atk = Math.round(stats.atk * 1.10);
+
     // base-vs-gear breakdown, shown on the Hero screen so it's clear how much
     // of each total comes from the hunter's own base stats vs equipped gear
     stats.gearAtk = stats.atk - HERO_BASE.atk - lvBonus.atk;
@@ -7300,9 +7321,9 @@
 
     const weaponElemEl = document.getElementById('heroWeaponElem');
     if(weaponElemEl){
-      weaponElemEl.textContent = s.weaponElement
+      weaponElemEl.textContent = (s.weaponElement
         ? (ELEMENT_LABELS[s.weaponElement] + ' +' + s.weaponElementAmount)
-        : '— none equipped —';
+        : '— none equipped —') + (s.affinity ? ' · ★ AFFINITY +10% ATK' : '');
     }
     const bannerElem = document.getElementById('heroBannerElem');
     if(bannerElem) bannerElem.textContent = s.weaponElement ? (ELEMENT_LABELS[s.weaponElement] + ' WEAPON') : 'NO ELEMENT WEAPON';
@@ -8213,7 +8234,7 @@
       const cls = 'slot-cell pos-' + pos + (it ? ' rar-' + it.rarity : ' empty');
       const frame = '<div class="hex-frame"><div class="icon"' + (it ? (' style="background-image:url(\'' + it.img + '\')"') : '') + '>' + (it ? '' : '—') + '</div></div>';
       const cap = it
-        ? ('<div class="name">' + gearName(it) + '</div><div class="rarity-label">' + it.rarity.toUpperCase() + (statText ? ' · ' + statText : '') + '</div>')
+        ? ('<div class="name">' + gearName(it) + '</div><div class="rarity-label">' + it.rarity.toUpperCase() + (statText ? ' · ' + statText : '') + '</div>' + (pos === 'weapon' ? affinityBadgeHtml(it) : ''))
         : '<div class="name">Empty</div>';
       return '<div class="' + cls + '"><div class="slot-label">' + label + '</div>' + frame + cap + '</div>';
     }
@@ -8281,6 +8302,7 @@
         + '" data-icon="' + it.icon + '" data-img="' + it.img + '" data-atk="' + it.atk + '" data-elem="' + it.elem
         + '" data-desc="' + it.desc.replace(/"/g, '&quot;') + '">'
         + duraHtml
+        + (category === 'weapon' ? affinityBadgeHtml(it) : '')
         + (it.isNew ? '<span class="new-badge">NEW</span>' : '')
         + (it.equipped ? '<span class="equip-badge">E</span>' : '')
         + (it.favorite ? '<span class="fav-badge">⭐</span>' : '')
@@ -12081,6 +12103,7 @@
         + badge
         + '<div class="cg-icon" style="background-image:url(\'' + it.img + '\')"></div>'
         + '<div class="cg-name">' + it.name + '</div>'
+        + (info.recipe.category === 'weapon' ? affinityBadgeHtml(it) : '')
         + (info.alreadyCrafted ? '' : '<div class="cg-prog"><i style="width:' + Math.round(info.progress * 100) + '%"></i></div>')
         + '</div>';
     });
@@ -12149,7 +12172,7 @@
     sheet.innerHTML = '<div class="cs-grab"></div>'
       + '<div class="cs-head"><div class="cs-icon" style="background-image:url(\'' + it.img + '\')"></div>'
       + '<div><div class="cs-name">' + it.name + '</div>'
-      + '<div class="cs-pill">' + it.rarity + ' \u00b7 ' + it.sub + (info.owned && info.repeatable ? ' \u00b7 x' + copiesOwned(it) : '') + '</div></div></div>'
+      + '<div class="cs-pill">' + it.rarity + ' \u00b7 ' + it.sub + (info.owned && info.repeatable ? ' \u00b7 x' + copiesOwned(it) : '') + '</div>' + (recipe.category === 'weapon' ? affinityBadgeHtml(it) : '') + '</div></div>'
       + (it.desc ? '<div class="cs-desc">' + it.desc + '</div>' : '')
       + (statsHtml ? '<div class="cs-sec">STATS</div><div class="cs-stats">' + statsHtml + '</div>' + vsHtml : '')
       + '<div class="cs-sec">MATERIALS</div>' + matsHtml + btn;
@@ -12630,7 +12653,7 @@
 
       html += '<div class="shop-card rar-' + it.rarity + '" data-key="' + it.key + '">'
         + '<div class="shop-icon" style="background-image:url(\'' + it.img + '\')"></div>'
-        + '<div class="shop-mid"><div class="shop-name">' + it.name + '</div><div class="shop-sub">' + subText + '</div>' + (qtyText ? '<div class="shop-qty">' + qtyText + '</div>' : '') + '</div>'
+        + '<div class="shop-mid"><div class="shop-name">' + it.name + '</div><div class="shop-sub">' + subText + '</div>' + (currentShopCategory === 'weapon' ? affinityBadgeHtml(it) : '') + (qtyText ? '<div class="shop-qty">' + qtyText + '</div>' : '') + '</div>'
         + btnHtml
         + '</div>';
     });
