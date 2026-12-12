@@ -3422,6 +3422,64 @@
   #screen-quest .lock-icon{ font-size:20px; filter:drop-shadow(0 2px 2px rgba(0,0,0,0.4)); }
 #screen-menu .top-icon{width:32px;height:32px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
 #screen-menu .currency-row .chip .icon-img{width:20px;height:20px;background-size:contain;background-repeat:no-repeat;background-position:center}
+
+  /* ---------- ITEMS V2: modern glass-gold inventory + menu polish ---------- */
+  #screen-inventory{ background:radial-gradient(110% 55% at 50% -8%,rgba(242,169,59,0.20),transparent 60%),radial-gradient(120% 60% at 50% -10%,#2e2145 0%,#171021 48%,#0a0710 100%); }
+  #screen-inventory .header-title{ color:#ffe2a8; text-shadow:0 0 14px rgba(242,169,59,0.45); letter-spacing:1px; }
+  #screen-inventory .slots-chip{ font-weight:700; color:#ffe2a8; background:linear-gradient(180deg,rgba(242,201,120,0.22),rgba(0,0,0,0.5)); box-shadow:inset 0 1px 0 rgba(255,255,255,0.25),0 4px 12px rgba(0,0,0,0.35); }
+  #screen-inventory .loadout{ margin:12px 12px 4px; padding:14px 10px 10px; position:relative; overflow:hidden; }
+  #screen-inventory .loadout::before{ content:''; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(60% 90% at 50% 0%,rgba(255,209,102,0.16),transparent 70%); }
+  #screen-inventory .loadout .hex-frame{ filter:drop-shadow(0 6px 10px rgba(0,0,0,0.55)) drop-shadow(0 0 8px rgba(242,201,120,0.25)); }
+  #screen-inventory .loadout .slot-label{ color:#f2c978; letter-spacing:1px; }
+  #screen-inventory .tabs{ padding-top:12px; }
+  #screen-inventory .tab{ font-size:9px; padding:10px 15px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.12); }
+  #screen-inventory .grid-wrap{ padding:10px 12px 84px; }
+  #screen-inventory .grid{ grid-template-columns:repeat(4,1fr); }
+  #screen-inventory .item{ position:relative; overflow:hidden; min-height:96px;
+    border-color:var(--rc,rgba(242,201,120,0.35));
+    background:radial-gradient(90% 70% at 50% 18%,rgba(255,255,255,0.14),transparent 65%),linear-gradient(165deg,rgba(255,255,255,0.09),rgba(0,0,0,0.42)),var(--panel-2);
+    box-shadow:0 8px 16px rgba(0,0,0,0.42),0 0 14px -4px var(--rc,transparent),inset 0 1px 0 rgba(255,255,255,0.16); }
+  #screen-inventory .item::before{ content:''; position:absolute; top:0; left:0; right:0; height:4px; z-index:2;
+    background:linear-gradient(90deg,transparent,var(--rc,#f2c978),transparent); opacity:0.95; }
+  #screen-inventory .item.equipped{ outline:2px solid #ffd166; outline-offset:-2px; box-shadow:0 0 18px -2px rgba(255,209,102,0.75),0 8px 16px rgba(0,0,0,0.42); }
+  #screen-inventory .item .name-bar{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:14px 4px 5px;
+    background:linear-gradient(180deg,transparent,rgba(5,3,8,0.88) 45%); color:#fff3d6; text-shadow:0 1px 3px #000; }
+  #screen-inventory .item-empty{ min-height:96px; border:1.5px dashed rgba(242,201,120,0.22) !important;
+    background:rgba(255,255,255,0.025) !important; box-shadow:inset 0 0 18px rgba(0,0,0,0.35) !important; }
+  #screen-inventory .item-empty::before{ display:none; }
+  #screen-inventory .item-locked-slot{ display:flex; align-items:center; justify-content:center; }
+  #screen-inventory .slot-lock{ font-size:20px; opacity:0.5; filter:grayscale(0.35) drop-shadow(0 2px 4px rgba(0,0,0,0.7)); }
+  #screen-inventory .item .fav-badge{ bottom:auto; top:7px; left:6px; z-index:3; font-size:13px;
+    background:rgba(10,6,2,0.78); border:1.5px solid #ffd166; border-radius:999px; padding:2px 5px;
+    box-shadow:0 0 10px rgba(255,209,102,0.55); }
+  #screen-inventory .item .qty-badge{ z-index:3; border-radius:999px; }
+  #screen-inventory .item .equip-badge{ z-index:3; }
+  /* item detail sheet: glass-gold, padlock button */
+  .sheet{ border-radius:24px 24px 0 0; border:1.5px solid rgba(242,201,120,0.45); border-bottom:none;
+    background:radial-gradient(100% 60% at 50% 0%,rgba(242,169,59,0.14),transparent 60%),linear-gradient(180deg,#241832,#120c1c);
+    box-shadow:0 -14px 40px rgba(0,0,0,0.65),inset 0 1px 0 rgba(255,255,255,0.14); }
+  .sheet-icon{ border-radius:18px; border:1.5px solid rgba(242,201,120,0.5); background:radial-gradient(80% 80% at 50% 30%,rgba(255,255,255,0.14),rgba(0,0,0,0.5));
+    box-shadow:0 10px 22px rgba(0,0,0,0.5),0 0 16px -4px rgba(242,201,120,0.6); }
+  .sheet-btn{ border-radius:999px; }
+  .sheet-btn.fav{ color:#ffe2a8; border:1.5px solid rgba(255,209,102,0.55); background:rgba(0,0,0,0.45); }
+  .sheet-btn.fav.on{ background:linear-gradient(180deg,#ffd166,#c9781f); color:#1a1006; border-color:#ffe2a8;
+    box-shadow:0 0 16px -2px rgba(255,209,102,0.8); }
+  .sheet .stat-row{ border-radius:12px; }
+  /* polish lagging menus to match: craft/daily/achievements/inbox/shop/hero */
+  #screen-craft .craft-item,#screen-daily .daily-card,#screen-achievements .ach-card,
+  #screen-inbox .mail-card,#screen-shop .shop-item{ position:relative; overflow:hidden;
+    box-shadow:0 8px 18px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12); }
+  #screen-craft .craft-item::before,#screen-daily .daily-card::before,
+  #screen-achievements .ach-card::before,#screen-inbox .mail-card::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg,transparent,rgba(242,201,120,0.85),transparent); }
+  #screen-daily .daily-claim:not(.locked):not(.claimed){ background:linear-gradient(180deg,#f2c978,#c9781f);
+    color:#1a1006; border-color:#ffe2a8; box-shadow:0 4px 14px rgba(242,169,59,0.4); }
+  #screen-achievements .ach-fill{ background:linear-gradient(90deg,#ff7a2a,#ffd166); box-shadow:0 0 10px rgba(255,170,60,0.65); }
+  #screen-inbox .mail-card.unread{ border-color:rgba(255,209,102,0.75); box-shadow:0 0 16px -4px rgba(255,209,102,0.7),0 8px 18px rgba(0,0,0,0.4); }
+  #screen-shop .shop-card{ box-shadow:0 8px 18px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.12); }
+  #screen-hero .hero-stat-card,#screen-hero .resist-row{ box-shadow:0 8px 16px rgba(0,0,0,0.38),inset 0 1px 0 rgba(255,255,255,0.12); }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -4000,7 +4058,7 @@
         <div class="header-title">INVENTORY</div>
         <div class="header-sub">Hunter's Lodge</div>
       </div>
-      <div class="slots-chip" id="inventorySlotsChip">60 / 60</div>
+      <div class="slots-chip" id="inventorySlotsChip">0 / 200</div>
     </div>
 
     <div class="loadout" id="loadoutPanel"></div>
@@ -4092,7 +4150,7 @@
         <div class="header-title">INVENTORY</div>
         <div class="header-sub">Hunter's Lodge</div>
       </div>
-      <div class="slots-chip" id="inventorySlotsChip">60 / 60</div>
+      <div class="slots-chip" id="inventorySlotsChip">0 / 200</div>
     </div>
 
     <div class="loadout" id="loadoutPanel"></div>
@@ -4596,7 +4654,7 @@
         <div class="sheet-btn close" id="sheetClose">CLOSE</div>
       </div>
       <div class="sheet-actions sell-row" id="sheetSellRow">
-        <div class="sheet-btn fav" id="sheetFavBtn">☆ LOCK</div>
+        <div class="sheet-btn fav" id="sheetFavBtn">🔓 LOCK</div>
         <div class="sheet-btn sell" id="sheetSellBtn">SELL</div>
         <div class="sheet-btn sell" id="sheetSellAllBtn">SELL ALL</div>
       </div>
@@ -4710,7 +4768,7 @@
     <div class="sheet pixel-frame">
       <div class="sheet-handle"></div>
       <div class="sheet-name" style="margin-bottom:6px;">EXPAND INVENTORY</div>
-      <div class="sheet-desc" style="margin-top:0; border-top:none; padding-top:0;" id="slotExpandDesc">Add 5 more inventory slots (60 → 65) using Crystal.</div>
+      <div class="sheet-desc" style="margin-top:0; border-top:none; padding-top:0;" id="slotExpandDesc">Your bag already holds the maximum 200 slots.</div>
       <div class="sheet-actions">
         <div class="sheet-btn buy-ticket" id="slotExpandBuyBtn"><span class="icon-img" style="width:12px; height:12px; margin-right:4px; vertical-align:middle; background-image:url('assets/top_crystal.webp')"></span>BUY · <span id="slotExpandPrice">5</span></div>
         <div class="sheet-btn close" id="slotExpandSheetClose">CANCEL</div>
@@ -6164,7 +6222,7 @@
     renderDaily();
   }));
 
-  const BASE_INVENTORY_CAPACITY = 60;
+  const BASE_INVENTORY_CAPACITY = 200;
   const MAX_INVENTORY_CAPACITY = 200;
   const INVENTORY_EXPAND_STEP = 5;
   const INVENTORY_EXPAND_BASE_COST = 5;
@@ -8786,7 +8844,7 @@
     const favBtn = document.getElementById('sheetFavBtn');
     const sellBtn = document.getElementById('sheetSellBtn');
     const allBtn = document.getElementById('sheetSellAllBtn');
-    favBtn.textContent = item.favorite ? '⭐ LOCKED' : '☆ LOCK';
+    favBtn.textContent = item.favorite ? '🔒 LOCKED' : '🔓 LOCK';
     favBtn.classList.toggle('on', !!item.favorite);
 
     const q = sellQuote(item);
@@ -9258,7 +9316,7 @@
           playerGold += total;
           if(typeof updateGoldDisplays === 'function') updateGoldDisplays();
           if(typeof saveGame === 'function') saveGame();
-          showSellToast('JUNK SOLD', 'Mira bought ' + count + ' junk for +' + total + ' gold.', 'assets/gold_coin.webp');
+          showSellToast('JUNK SOLD', 'Mira bought ' + count + ' junk for +' + total + ' gold.', 'assets/top_gold.webp');
           renderInventory('material');
         }
       });
@@ -9288,7 +9346,7 @@
       // not-yet-owned gear, or a potion/material whose qty has run out:
       // just an empty slot box, no icon/name/"???" shown
       if(isItemUnowned(it)){
-        html += '<div class="item item-empty"></div>';
+        html += '<div class="item item-empty item-locked-slot"><span class="slot-lock">🔒</span></div>';
         continue;
       }
 
@@ -9311,7 +9369,7 @@
         + (it.junk ? '<span class="new-badge" style="background:#8a6d3b;">JUNK · SELL</span>' : '')
         + (it.isNew ? '<span class="new-badge">NEW</span>' : '')
         + (it.equipped ? '<span class="equip-badge">E</span>' : '')
-        + (it.favorite ? '<span class="fav-badge">⭐</span>' : '')
+        + (it.favorite ? '<span class="fav-badge" title="Locked">🔒</span>' : '')
         + (it.qty ? '<span class="qty-badge">x' + it.qty + '</span>' : '')
         + (!it.qty && it.extra > 0 ? '<span class="qty-badge">x' + (1 + it.extra) + '</span>' : '')
         + '<div class="name-bar">' + gearName(it) + '<span class="rarity-label">' + it.rarity.toUpperCase() + '</span></div>'
@@ -14224,7 +14282,7 @@
       { icon:'💨', title:'Dodge heavy attacks', text:'A warning shows when an enemy is charging a heavy attack. Tap <b>DODGE</b> to avoid it completely and fill your ULT gauge.' },
       { icon:'💥', title:'Ultimate and Auto', text:'Fight to fill the <b>ULT</b> gauge, then tap 💥 for a huge finisher that also heals you. <b>AUTO</b> fights for you while you grind and stops when your HP gets low.' },
       { icon:'🔨', title:'Craft and upgrade', text:'Monster materials are used in <b>CRAFT</b> to make gear. Enchant it, <b>reroll its bonus</b>, and wear 2 to 4 pieces of one element for a <b>set bonus</b>.' },
-      { icon:'🍲', title:'Cook, sell and lock', text:'Cook meals in <b>Craft → FOOD</b> for a one-hunt buff. Sell extras in your Inventory, and tap <b>☆ LOCK</b> on gear you want to keep.' },
+      { icon:'🍲', title:'Cook, sell and lock', text:'Cook meals in <b>Craft → FOOD</b> for a one-hunt buff. Sell extras in your Inventory, and tap <b>🔓 LOCK</b> on gear you want to keep.' },
       { icon:'🔥', title:'Choose your challenge', text:'On the Quest Board pick <b>HARD</b> or <b>NIGHTMARE</b> for elite monsters and bigger rewards. Win streaks add up to <b>+40%</b> gold and drops.' },
       { icon:'🎖', title:'Keep progressing', text:'Finish <b>Daily Quests</b> and <b>Weekly Missions</b>, climb the <b>Hunter Rank</b>, and use Settings → <b>EXPORT</b> to back up your save.' }
     ];
