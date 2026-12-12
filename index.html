@@ -3722,6 +3722,119 @@
   #screen-quest .list-label{ padding:9px 30px 2px; font-size:12.5px; }
   #screen-quest .quest-list{ padding:7px 28px 18px; gap:11px; min-height:0; }
   #screen-quest .quest-card{ flex:0 0 auto; padding:9px 12px 8px; }
+
+  /* ---------- ENDLESS TOWER front banner + screen (Carter 2026-12-12) ---------- */
+  #screen-quest .qb-entries{ position:relative; z-index:6; margin:7px 26px 0; display:flex; gap:8px; }
+  #screen-quest .qb-entries .world-map-entry{ flex:1 1 0; min-width:0; margin:0; }
+  #screen-quest .tower-entry{ flex:1 1 0; min-width:0; position:relative; overflow:hidden; cursor:pointer;
+    border-radius:6px; padding:6px 10px; display:flex; align-items:center; gap:7px; color:#f3e9ff;
+    border:1.5px solid rgba(201,179,255,0.8); touch-action:manipulation;
+    background:linear-gradient(90deg, rgba(24,10,44,0.92) 30%, rgba(24,10,44,0.25)), url('assets/tower_art.webp') center 18%/cover no-repeat #1a0b33;
+    box-shadow:0 6px 14px rgba(0,0,0,0.55), 0 0 16px -4px rgba(155,123,224,0.9), inset 0 1px 0 rgba(255,230,180,0.35); }
+  #screen-quest .tower-entry:active{ transform:scale(0.985); }
+  #screen-quest .tower-entry .te-icon{ font-size:20px; filter:drop-shadow(0 2px 4px #000); }
+  #screen-quest .tower-entry .te-title{ font-family:'Press Start 2P',monospace; font-size:8px; line-height:1.5;
+    letter-spacing:0.5px; text-shadow:0 2px 0 rgba(0,0,0,0.85); white-space:nowrap; }
+  #screen-quest .tower-entry .te-sub{ font-size:12.5px; color:#d9c8ff; margin-top:1px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px #000; }
+  #screen-quest .tower-entry .te-arrow{ margin-left:auto; color:#ffd166; font-size:14px; text-shadow:0 1px 3px #000; }
+  #screen-tower{ background:#12071f; }
+  #screen-tower .header{ padding:14px 14px 0; position:relative; z-index:3; }
+  #screen-tower .header .chip{ margin-left:auto; }
+  .tower-stage{ position:relative; flex:1 1 auto; min-height:0; margin:10px 14px 0; border-radius:22px; overflow:hidden;
+    border:2px solid rgba(201,179,255,0.65);
+    background:url('assets/tower_art.webp') center 22%/cover no-repeat #1a0b33;
+    box-shadow:0 16px 34px rgba(0,0,0,0.6), 0 0 30px -8px rgba(155,123,224,0.8); }
+  .tower-stage::after{ content:''; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(10,4,24,0.42), transparent 26%, transparent 46%, rgba(10,4,24,0.88) 88%); }
+  .tower-best{ position:absolute; top:12px; right:12px; z-index:2; padding:6px 11px; border-radius:999px;
+    background:rgba(16,6,34,0.78); border:1.5px solid rgba(255,209,102,0.75); color:#ffd166;
+    font-family:'Press Start 2P',monospace; font-size:8px; text-shadow:0 1px 2px #000; }
+  .tower-ladder{ position:absolute; left:12px; top:52px; z-index:2; display:flex; flex-direction:column-reverse; gap:5px; }
+  .tower-ladder .rung{ width:30px; height:22px; border-radius:6px; display:flex; align-items:center; justify-content:center;
+    background:rgba(16,6,34,0.72); border:1px solid rgba(201,179,255,0.45); color:#cbb8ff; font-size:12px; }
+  .tower-ladder .rung.done{ background:rgba(95,69,163,0.85); color:#fff; border-color:#c9b3ff; }
+  .tower-ladder .rung.now{ background:linear-gradient(180deg,#ffd166,#e09a2b); color:#3a2200; font-weight:bold;
+    border-color:#ffe9bd; box-shadow:0 0 14px rgba(255,209,102,0.85); animation:towerPulse 1.1s ease-in-out infinite alternate; }
+  .tower-ladder .rung.boss{ border-color:rgba(255,107,107,0.8); color:#ffb3b3; }
+  @keyframes towerPulse{ from{ transform:scale(1); } to{ transform:scale(1.14); } }
+  .tower-panel{ position:absolute; left:12px; right:12px; bottom:12px; z-index:2; padding:13px 14px 12px;
+    border-radius:18px; background:rgba(14,6,30,0.86); border:1.5px solid rgba(201,179,255,0.55);
+    box-shadow:0 10px 26px rgba(0,0,0,0.6); backdrop-filter:blur(3px); }
+  .tower-panel .tp-title{ font-family:'Press Start 2P',monospace; font-size:12px; color:#e9dcff;
+    text-shadow:0 2px 0 rgba(0,0,0,0.8), 0 0 16px rgba(155,123,224,0.9); line-height:1.6; }
+  .tower-panel .tp-desc{ color:#d9c8ff; font-size:14.5px; line-height:1.35; margin-top:5px; }
+  .tower-panel .tp-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+  .tower-panel .tp-chip{ padding:4px 9px; border-radius:999px; font-size:12.5px; color:#f3e9ff;
+    background:rgba(95,69,163,0.45); border:1px solid rgba(201,179,255,0.5); }
+  .tower-panel .tp-chip.gold{ background:rgba(224,154,43,0.28); border-color:rgba(255,209,102,0.7); color:#ffe9bd; }
+  .tower-panel .tp-summary{ margin-top:9px; padding:8px 11px; border-radius:12px; font-size:14px; line-height:1.4;
+    color:#ffe9bd; background:rgba(224,154,43,0.16); border:1px solid rgba(255,209,102,0.55); }
+  .tower-panel .tp-btns{ display:flex; gap:8px; margin-top:11px; }
+  .tower-panel .tp-btn{ flex:1; text-align:center; padding:13px 0; border-radius:999px; cursor:pointer;
+    font-family:'Press Start 2P',monospace; font-size:10px; touch-action:manipulation;
+    background:rgba(255,255,255,0.08); color:#e9dcff; border:1.5px solid rgba(201,179,255,0.6); }
+  .tower-panel .tp-btn.go{ flex:1.6; background:linear-gradient(180deg,#b18cff,#5f45a3); color:#fff;
+    border-color:#e9dcff; box-shadow:0 0 20px -4px rgba(155,123,224,0.95), inset 0 1px 0 rgba(255,255,255,0.5); }
+  .tower-panel .tp-btn:active{ transform:scale(0.97); }
+
+  /* hunt difficulty: one compact cycle pill in the mode row (Carter 2026-12-12) */
+  #screen-quest .qb-tab.diff-cycle{ flex:1.35 1 0; opacity:1; color:#ffe9bd;
+    background:linear-gradient(180deg, rgba(122,78,38,0.95), rgba(76,47,21,0.95));
+    border:1px solid rgba(255,209,102,0.65); }
+  #screen-quest .qb-tab.diff-cycle.hard{ background:linear-gradient(180deg,#a34a1d,#6e2c0e); border-color:#ffb38a; }
+  #screen-quest .qb-tab.diff-cycle.nightmare{ background:linear-gradient(180deg,#7b2d8b,#451457); border-color:#e0aaff;
+    box-shadow:0 0 12px -3px rgba(224,170,255,0.9); }
+
+  /* expedition front banner (Carter 2026-12-12) */
+  #screen-quest .exp-entry{ position:relative; z-index:6; margin:7px 26px 0; padding:6px 12px; cursor:pointer;
+    display:flex; align-items:center; gap:9px; border-radius:6px; color:#eaffef; touch-action:manipulation;
+    border:1.5px solid rgba(140,230,170,0.7);
+    background:linear-gradient(90deg, rgba(8,34,20,0.94) 42%, rgba(8,34,20,0.35)), url('assets/wall_camp.webp') center 30%/cover no-repeat #0c2a18;
+    box-shadow:0 6px 14px rgba(0,0,0,0.55), 0 0 16px -6px rgba(95,191,126,0.9), inset 0 1px 0 rgba(255,255,255,0.3); }
+  #screen-quest .exp-entry:active{ transform:scale(0.985); }
+  #screen-quest .exp-entry .ee-icon{ font-size:20px; filter:drop-shadow(0 2px 4px #000); }
+  #screen-quest .exp-entry .ee-title{ font-family:'Press Start 2P',monospace; font-size:8px; letter-spacing:0.5px;
+    text-shadow:0 2px 0 rgba(0,0,0,0.85); white-space:nowrap; }
+  #screen-quest .exp-entry .ee-sub{ font-size:12.5px; color:#bff0cd; margin-top:1px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px #000; }
+  #screen-quest .exp-entry .ee-arrow{ margin-left:auto; color:#ffd166; font-size:14px; text-shadow:0 1px 3px #000; }
+  #screen-quest .exp-entry.ready{ border-color:#ffd166; box-shadow:0 0 20px -4px rgba(255,209,102,0.95); }
+  #screen-quest #expBanner{ margin:6px 26px 0; border-radius:10px; padding:10px 12px;
+    background:linear-gradient(180deg, rgba(20,52,34,0.96), rgba(10,30,18,0.96));
+    border:1.5px solid rgba(140,230,170,0.6); box-shadow:0 8px 18px rgba(0,0,0,0.5); }
+  #screen-quest #expBanner .mod-title{ color:#bff0cd; }
+  #screen-quest #expBanner .mod-desc{ color:#eaffef; }
+  .exp-progress{ height:10px; border-radius:999px; background:rgba(0,0,0,0.55); margin-top:8px; overflow:hidden;
+    border:1px solid rgba(140,230,170,0.5); }
+  .exp-progress > div{ height:100%; border-radius:999px; background:linear-gradient(90deg,#2f7a49,#8ce6aa,#ffd166); }
+
+  /* weekly event boss front banner (Carter 2026-12-12) */
+  #screen-quest .event-entry{ position:relative; z-index:6; margin:7px 26px 0; padding:5px 12px 5px 6px; cursor:pointer;
+    display:flex; align-items:center; gap:9px; border-radius:6px; color:#fff3d6; touch-action:manipulation;
+    border:1.5px solid rgba(255,209,102,0.85);
+    background:linear-gradient(90deg, rgba(44,16,4,0.95) 48%, rgba(44,16,4,0.4)), url('assets/wall_fire.webp') center 35%/cover no-repeat #2c1004;
+    box-shadow:0 6px 14px rgba(0,0,0,0.55), 0 0 18px -5px rgba(255,154,43,0.95), inset 0 1px 0 rgba(255,255,255,0.3); }
+  #screen-quest .event-entry:active{ transform:scale(0.985); }
+  #screen-quest .event-entry img{ width:40px; height:40px; object-fit:contain; flex:0 0 auto;
+    filter:drop-shadow(0 3px 6px #000); }
+  #screen-quest .event-entry .ee-title{ font-family:'Press Start 2P',monospace; font-size:8px; letter-spacing:0.5px;
+    text-shadow:0 2px 0 rgba(0,0,0,0.85); white-space:nowrap; }
+  #screen-quest .event-entry .ee-sub{ font-size:12.5px; color:#ffd9a0; margin-top:1px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px #000; }
+  #screen-quest .event-entry .ee-arrow{ margin-left:auto; color:#ffd166; font-size:14px; text-shadow:0 1px 3px #000; }
+  #screen-quest #eventBanner{ margin:6px 26px 0; border-radius:10px; padding:10px 12px;
+    background:linear-gradient(180deg, rgba(58,26,8,0.97), rgba(34,14,4,0.97));
+    border:1.5px solid rgba(255,209,102,0.65); box-shadow:0 8px 18px rgba(0,0,0,0.5); }
+  #screen-quest #eventBanner .mod-title{ color:#ffd166; }
+  #screen-quest #eventBanner .mod-desc{ color:#fff3d6; }
+
+  #screen-quest #modBanner{ margin:6px 26px 0; border-radius:10px; padding:10px 12px;
+    background:linear-gradient(180deg, rgba(58,44,10,0.97), rgba(34,24,4,0.97));
+    border:1.5px solid rgba(255,209,102,0.55); box-shadow:0 8px 18px rgba(0,0,0,0.5); }
+  #screen-quest #modBanner .mod-title{ color:#ffd166; }
+  #screen-quest #modBanner .mod-desc{ color:#fff3d6; }
+  #screen-quest .qb-tab{ border-radius:999px; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
@@ -3942,6 +4055,7 @@
 <link rel="preload" as="image" href="assets/gacha_banner_pet.webp">
 <link rel="preload" as="image" href="assets/gacha_banner_weapon.webp">
 <link rel="preload" as="image" href="assets/world_map.webp">
+<link rel="preload" as="image" href="assets/tower_art.webp">
 <link rel="preload" as="image" href="assets/weapon_gacha_dragonfang.webp">
 <link rel="preload" as="image" href="assets/weapon_gacha_tidebow.webp">
 <link rel="preload" as="image" href="assets/weapon_gacha_stormtwin.webp">
@@ -3976,7 +4090,7 @@
   <script>
   window.addEventListener('DOMContentLoaded', function(){
     var ASSETS = [
-      "assets/loading_art.webp","assets/world_map.webp",
+      "assets/loading_art.webp","assets/world_map.webp","assets/tower_art.webp",
       "assets/accessory_hunters_ring.webp","assets/accessory_lucky_charm.webp","assets/accessory_void_amulet.webp",
       "assets/accessory_fire_common.webp","assets/accessory_fire_uncommon.webp","assets/accessory_fire_rare.webp",
       "assets/accessory_fire_epic.webp","assets/accessory_fire_legendary.webp",
@@ -4269,14 +4383,45 @@
       <div class="chip"><span class="icon icon-img" style="background-image:url('assets/top_ticket.webp')"></span><span class="ticket-amount" id="questTicketAmount">10</span></div>
     </div>
 
-    <div class="world-map-entry" data-goto="screen-map" role="button" aria-label="Open world map">
-      <img src="assets/ach_compass.webp" alt="">
-      <div>
-        <div class="wme-title">WORLD MAP</div>
-        <div class="wme-sub">Hunt by elemental region</div>
+    <div class="qb-entries">
+      <div class="world-map-entry" data-goto="screen-map" role="button" aria-label="Open world map">
+        <img src="assets/ach_compass.webp" alt="">
+        <div>
+          <div class="wme-title">WORLD MAP</div>
+          <div class="wme-sub">Hunt by elemental region</div>
+        </div>
+        <span class="wme-arrow">▶</span>
       </div>
-      <span class="wme-arrow">▶</span>
+      <div class="tower-entry" data-goto="screen-tower" role="button" aria-label="Open endless tower">
+        <span class="te-icon">🗼</span>
+        <div>
+          <div class="te-title">ENDLESS TOWER</div>
+          <div class="te-sub" id="towerEntrySub">Climb floor by floor</div>
+        </div>
+        <span class="te-arrow">▶</span>
+      </div>
     </div>
+
+    <div class="exp-entry" id="expEntry" role="button" aria-label="Open expedition">
+      <span class="ee-icon">🧭</span>
+      <div>
+        <div class="ee-title">EXPEDITION</div>
+        <div class="ee-sub" id="expEntrySub">Send your companion, bring back loot</div>
+      </div>
+      <span class="ee-arrow">▶</span>
+    </div>
+
+    <div class="tower-banner exp-banner" id="expBanner"></div>
+
+    <div class="event-entry" id="eventEntry" role="button" aria-label="Open weekly event boss">
+      <img id="eventEntryImg" src="assets/flareclaw.webp" alt="">
+      <div>
+        <div class="ee-title">👑 WEEKLY EVENT BOSS</div>
+        <div class="ee-sub" id="eventEntrySub">A great boss stalks Emberfall</div>
+      </div>
+      <span class="ee-arrow">▶</span>
+    </div>
+    <div class="tower-banner event-banner" id="eventBanner"></div>
 
     <div class="tabs">
       <div class="tab" data-tier="E">TIER E</div>
@@ -4289,10 +4434,6 @@
 
     <div class="qb-tabs" id="qbTabs"></div>
     <div class="mod-banner" id="modBanner"></div>
-    <div class="diff-banner" id="diffBanner"></div>
-    <div class="tower-banner" id="towerBanner"></div>
-    <div class="tower-banner exp-banner" id="expBanner"></div>
-    <div class="tower-banner event-banner" id="eventBanner"></div>
 
     <div class="featured pixel-frame">
       <span class="tag bounty" id="questTag">🏆 FEATURED BOUNTY</span>
@@ -4367,6 +4508,24 @@
       <div id="worldMapPins"></div>
     </div>
     <div class="map-detail" id="worldMapDetail"></div>
+  </div>
+
+  <!-- ================= SCREEN: ENDLESS TOWER ================= -->
+  <div class="screen" id="screen-tower">
+    <div class="header">
+      <div class="back-btn" data-goto="screen-quest">◀</div>
+      <div>
+        <div class="header-title">ENDLESS TOWER</div>
+        <div class="header-sub">How high can you climb?</div>
+      </div>
+      <div class="chip"><span class="icon icon-img" style="background-image:url('assets/top_ticket.webp')"></span><span class="ticket-amount" id="towerTicketAmount">10</span></div>
+    </div>
+    <div class="tower-stage">
+      <div class="tower-best" id="towerBestChip">🏆 BEST 0</div>
+      <div class="tower-ladder" id="towerLadder"></div>
+      <div class="tower-panel" id="towerPanel"></div>
+    </div>
+    <div style="height:74px; flex-shrink:0;"></div>
   </div>
 
   <!-- ================= SCREEN: INVENTORY ================= -->
@@ -5227,7 +5386,7 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     document.querySelectorAll('.nav-item').forEach(n => {
-      n.classList.toggle('active', n.dataset.goto === id || (id === 'screen-map' && n.dataset.goto === 'screen-quest'));
+      n.classList.toggle('active', n.dataset.goto === id || ((id === 'screen-map' || id === 'screen-tower') && n.dataset.goto === 'screen-quest'));
     });
     const bottomNavEl = document.getElementById('bottomNav');
     if(bottomNavEl) bottomNavEl.style.display = FULLSCREEN_IDS.indexOf(id) === -1 ? '' : 'none';
@@ -5241,6 +5400,7 @@
     if(id === 'screen-quest' && typeof renderModBanner === 'function') renderModBanner();
     if(id === 'screen-quest' && typeof renderQuestBoard === 'function') renderQuestBoard(currentTier); // refresh unlocks after kills/level-ups
     if(id === 'screen-map' && typeof renderWorldMap === 'function') renderWorldMap(); // refresh region unlocks after kills/level-ups
+    if(id === 'screen-tower' && typeof renderTowerScreen === 'function') renderTowerScreen();
     if(typeof updateCraftBadge === 'function') updateCraftBadge();
     // swap the soundtrack the instant a hunt starts or ends — screen-reward
     // (the loot screen right after a win) still counts as "not combat" so
@@ -6199,7 +6359,7 @@
   let huntModeWins = {}, huntElemWins = {};              // wins by mode and by monster element (for the charts)
   let huntLog = [];                                       // the last 12 hunts (newest first)
   let huntStats = { wins:0, losses:0, flees:0, bestStreak:0, biggestHit:0, totalGold:0 }; // lifetime numbers
-  let eventState = { week:'', kills:0 };                 // weekly event boss: kills this week
+  let eventState = { week:'', kills:0, attempts:0, best:0 }; // weekly event boss: kills/attempts this week + best-week record
   let eventFight = false, eventStartPending = false;   // is the current fight the event boss?
   let petState = { owned:{}, active:null, eggs:[], pity:0 }; // adopted pets { key: {lvl, xp} } and the one fighting with you
   let gachaState = { petPity:0, weaponPity:0 }; let gachaTab = 'pet';
@@ -7224,8 +7384,8 @@
       if(data.hstats && typeof data.hstats === 'object'){
         Object.keys(huntStats).forEach(k => { huntStats[k] = Math.max(0, parseInt(data.hstats[k], 10) || 0); });
       }
-      eventState = { week:'', kills:0 };
-      if(data.event && typeof data.event.week === 'string') eventState = { week: data.event.week, kills: Math.max(0, parseInt(data.event.kills, 10) || 0) };
+      eventState = { week:'', kills:0, attempts:0, best:0 };
+      if(data.event && typeof data.event.week === 'string') eventState = { week: data.event.week, kills: Math.max(0, parseInt(data.event.kills, 10) || 0), attempts: Math.max(0, parseInt(data.event.attempts, 10) || 0), best: Math.max(0, parseInt(data.event.best, 10) || 0) };
       petState = { owned:{}, active:null, eggs:[], pity:0 };
       gachaState = { petPity: Math.min(9, Math.max(0, parseInt(data.gacha && data.gacha.petPity, 10) || 0)), weaponPity: Math.min(19, Math.max(0, parseInt(data.gacha && data.gacha.weaponPity, 10) || 0)) };
       if(data.pets && typeof data.pets === 'object'){
@@ -12419,6 +12579,7 @@
       return true;
     });
     playerGold += loot.gold;
+    if(towerRun) towerRun.goldEarned = (towerRun.goldEarned || 0) + loot.gold;
     achStats.goldEarned += loot.gold; // counted toward achievements; checked in recordKill()
     dailyProgress('goldEarned', loot.gold);
     playerCrystal += loot.crystal || 0;
@@ -13600,9 +13761,10 @@
   if(btnFlee) btnFlee.addEventListener('click', ()=>{
     if(fightOver || (turn !== 'player' && turn !== 'action')) return; // 'action' = real-time mode
     logHunt('fled'); saveGame();
+    const wasTower = !!towerRun;
     if(towerRun){ endTower('fled'); }
     else if(huntDifficulty !== 'normal' && huntStreak > 0 && !eventFight){ huntStreak = 0; saveGame(); }
-    goTo('screen-quest');
+    goTo(wasTower ? 'screen-tower' : 'screen-quest');
   });
 
   // ---------- AUTO: a simple battle autopilot ----------
@@ -14077,7 +14239,7 @@
   document.getElementById('itemSheetClose').addEventListener('click', ()=> itemSheetOverlay.classList.remove('open'));
   itemSheetOverlay.addEventListener('click', (e)=>{ if(e.target === itemSheetOverlay) itemSheetOverlay.classList.remove('open'); });
 
-  document.getElementById('btnRetreat').addEventListener('click', ()=> goTo('screen-quest'));
+  document.getElementById('btnRetreat').addEventListener('click', ()=> goTo(lastTowerSummary && lastTowerSummary.reason === 'defeated' ? 'screen-tower' : 'screen-quest'));
 
   document.getElementById('btnGoReward').addEventListener('click', ()=> goTo('screen-reward'));
 
@@ -15252,13 +15414,14 @@
   }
   function eventEnsure(){
     const wk = weekKey();
-    if(eventState.week !== wk) eventState = { week: wk, kills: 0 };
+    if(eventState.week !== wk) eventState = { week: wk, kills: 0, attempts: 0, best: eventState.best || 0 };
   }
   function eventKillsNow(){ eventEnsure(); return eventState.kills; }
 
   function awardEventBoss(){
     eventEnsure();
     eventState.kills += 1;
+    eventState.best = Math.max(eventState.best || 0, eventState.kills);
     const first = eventState.kills === 1;
     const bundle = { gold: 0, crystal: 0, items: [] };
     let rune = null;
@@ -15271,6 +15434,11 @@
       if(Math.random() < 0.08) bundle.items.push({ category:'scroll', key:'recipe_scroll_legendary', qty:1 });
     }
     if(rune) runeAdd(rune + ':3', 1);
+    if(first && petState.eggs.length < petEggCost().max){
+      petState.eggs.push({ prog:0, tier:'rare' });
+      const et = petEggTiers()['rare'];
+      setTimeout(() => showAchToast({ icon:'🥚', img:et.img, name:'The boss guarded a ' + et.name + '!', toastTitle:'EVENT BOSS FIND', toastSub:'Incubate it in the PET menu — win hunts to warm it' }), 3200);
+    }
     if(bundle.gold || bundle.crystal || bundle.items.length) grantBundle(bundle);
     const parts = [];
     if(bundle.gold) parts.push('+' + bundle.gold + ' gold');
@@ -15282,7 +15450,17 @@
     }
   }
 
+  function renderEventEntry(){
+    const key = eventBossKey();
+    const sub = document.getElementById('eventEntrySub'), img = document.getElementById('eventEntryImg');
+    if(!sub || !key) return;
+    const m = MONSTERS[key];
+    if(img && m.icon) img.src = m.icon;
+    const kills = eventKillsNow();
+    sub.textContent = m.name + ' · Tier ' + m.tier + ' · ' + kills + '/5 kills · ' + weeklyResetText();
+  }
   function renderEventBanner(){
+    renderEventEntry();
     const el = document.getElementById('eventBanner');
     if(!el) return;
     const key = eventBossKey();
@@ -15293,8 +15471,8 @@
     el.innerHTML = '<div class="mod-title">👑 WEEKLY EVENT BOSS</div>'
       + '<div class="mod-desc"><b>' + m.name + '</b> · tier ' + m.tier + (m.element && DAILY_ELEM_LABELS[m.element] ? ' · ' + DAILY_ELEM_LABELS[m.element] : '') + '</div>'
       + '<div class="mod-note">Boss HP ×1.6, ATK ×1.35, plus affixes: ' + affixes + '. Gold ×1.5 and drops ×1.5.</div>'
-      + '<div class="mod-note">First kill each week: 2,000 gold, 3 Crystal and a Greater Rune. Kills 2 to 5: 500 gold, 25% Greater Rune, 8% Legendary Recipe Scroll.</div>'
-      + '<div class="mod-note">Kills this week: ' + kills + ' · ' + weeklyResetText() + ' · costs 1 hunt ticket</div>'
+      + '<div class="mod-note">First kill each week: 2,000 gold, 3 Crystal, a Greater Rune and a Rare Egg. Kills 2 to 5: 500 gold, 25% Greater Rune, 8% Legendary Recipe Scroll.</div>'
+      + '<div class="mod-note">Kills this week: ' + kills + '/5 rewarded · Attempts: ' + (eventState.attempts || 0) + '/10 · Best week: ' + (eventState.best || 0) + ' kills · ' + weeklyResetText() + ' · costs 1 hunt ticket</div>'
       + '<div class="save-btns"><div class="save-btn go" id="eventFightBtn">FIGHT</div></div>';
     document.getElementById('eventFightBtn').addEventListener('click', startEventBoss);
   }
@@ -15303,6 +15481,8 @@
     const key = eventBossKey();
     if(!key) return;
     if(towerRun){ showSellToast('TOWER RUN ACTIVE', 'Finish or abandon your tower run first.', null); return; }
+    eventEnsure();
+    if((eventState.attempts || 0) >= 10){ showSellToast('NO ATTEMPTS LEFT', 'You used all 10 event boss attempts this week. ' + weeklyResetText() + '.', null); return; }
     if(hasBrokenEquippedGear()){ gearBrokenSheetOverlay.classList.add('open'); return; }
     refreshDailyTickets();
     if(playerTickets <= 0){
@@ -15313,6 +15493,7 @@
       return;
     }
     playerTickets -= 1;
+    eventState.attempts = (eventState.attempts || 0) + 1;
     updateTicketChip();
     wearEquippedGear();
     saveGame();
@@ -15408,7 +15589,8 @@
     playerTickets -= 1;
     updateTicketChip();
     wearEquippedGear();
-    towerRun = { floor:1, relics:{}, monster:null, carryHp:null, cleared:0 };
+    towerRun = { floor:1, relics:{}, monster:null, carryHp:null, cleared:0, goldEarned:0 };
+    lastTowerSummary = null;
     saveGame();
     towerBeginFloor();
   }
@@ -15423,6 +15605,7 @@
         if(m % 5 !== 0) continue;
         const reward = towerMilestoneReward(m);
         grantBundle(reward);
+        towerRun.goldEarned = (towerRun.goldEarned || 0) + (reward.gold || 0);
         const text = bundleEntries(reward).map(e => e.label).join(' · ');
         setTimeout(() => showAchToast({ icon:'🗼', name:'Tower floor ' + m + ' reached', toastTitle:'TOWER MILESTONE', toastSub:text }), 1800);
       }
@@ -15430,10 +15613,13 @@
     }
   }
 
+  let lastTowerSummary = null;
   function endTower(reason){
     if(!towerRun) return;
     const cleared = towerRun.cleared || 0;
     const title = reason === 'defeated' ? 'TOWER RUN OVER' : (reason === 'fled' ? 'YOU FLED THE TOWER' : 'TOWER RUN ENDED');
+    lastTowerSummary = { reason:reason, cleared:cleared, best:towerBest, gold:towerRun.goldEarned || 0,
+      relics:Object.values(towerRun.relics).reduce((a,b) => a + b, 0) };
     towerRun = null;
     saveGame();
     renderQbTabs();
@@ -15472,28 +15658,72 @@
     if(end) end.style.display = inTower ? '' : 'none';
   }
 
-  function renderTowerBanner(){
-    const el = document.getElementById('towerBanner');
+  function towerNextFloorInfo(){
+    const floor = towerRun ? towerRun.floor : 1;
+    const order = ['E', 'D', 'C', 'B', 'A', 'S'];
+    const tier = order[Math.min(order.length - 1, Math.floor((floor - 1) / 6))];
+    return { floor:floor, tier:tier, boss: floor % 10 === 0 };
+  }
+  function renderTowerEntry(){
+    const el = document.getElementById('towerEntrySub');
     if(!el) return;
+    el.textContent = towerRun ? ('Floor ' + towerRun.floor + ' in progress!')
+      : (towerBest > 0 ? ('Best floor ' + towerBest) : 'Climb floor by floor');
+  }
+  function renderTowerScreen(){
+    renderTowerEntry();
+    const best = document.getElementById('towerBestChip');
+    if(best) best.textContent = '🏆 BEST ' + towerBest;
+    const tick = document.getElementById('towerTicketAmount');
+    if(tick) tick.textContent = playerTickets;
+    const info = towerNextFloorInfo();
+    const ladder = document.getElementById('towerLadder');
+    if(ladder){
+      const top = Math.max(info.floor + 4, towerBest + 2, 8);
+      const from = Math.max(1, Math.min(info.floor - 3, top - 7));
+      let lh = '';
+      for(let f = from; f <= from + 7; f++){
+        const cls = f === info.floor ? ' now' : (f <= towerBest ? ' done' : '');
+        lh += '<div class="rung' + cls + (f % 10 === 0 ? ' boss' : '') + '">' + (f % 10 === 0 ? '👹' : f) + '</div>';
+      }
+      ladder.innerHTML = lh;
+    }
+    const panel = document.getElementById('towerPanel');
+    if(!panel) return;
     const nextM = (Math.floor(towerBest / 5) + 1) * 5;
     const nextText = bundleEntries(towerMilestoneReward(nextM)).map(e => e.label).join(', ');
-    el.innerHTML = '<div class="mod-title">🗼 ENDLESS TOWER</div>'
-      + '<div class="mod-desc">' + (towerRun
-          ? 'Run in progress: <b>Floor ' + towerRun.floor + '</b>. HP carries over between floors.'
-          : 'Climb floor by floor. HP carries over, you pick a relic after each floor, and monsters get tougher. Costs 1 hunt ticket.') + '</div>'
-      + '<div class="mod-note">Best floor: ' + towerBest + ' · Next milestone: floor ' + nextM + ' (' + nextText + ')</div>'
-      + '<div class="save-btns">'
-      + (towerRun
-          ? '<div class="save-btn go" id="towerStartBtn">RESUME</div><div class="save-btn" id="towerAbandonBtn">ABANDON</div>'
-          : '<div class="save-btn go" id="towerStartBtn">START RUN</div>')
+    const mon = towerRun && towerRun.monster && MONSTERS[towerRun.monster] ? MONSTERS[towerRun.monster] : null;
+    const relicCount = towerRun ? Object.values(towerRun.relics).reduce((a,b) => a + b, 0) : 0;
+    let html = '<div class="tp-title">' + (towerRun ? ('FLOOR ' + towerRun.floor) : 'ENDLESS TOWER') + '</div>'
+      + '<div class="tp-desc">' + (towerRun
+          ? ('Next fight: <b>' + (mon ? mon.name : '???') + '</b>' + (info.boss ? ' — 👹 BOSS FLOOR!' : '') + '. HP carries over between floors.')
+          : 'Fight monster after monster, floor by floor. HP carries over, you pick a relic after each floor, and every 10th floor is a boss.') + '</div>'
+      + '<div class="tp-chips">'
+      + '<span class="tp-chip">🎟 1 ticket per run</span>'
+      + '<span class="tp-chip">⚔ Tier ' + info.tier + ' monsters</span>'
+      + '<span class="tp-chip gold">🏆 Floor ' + nextM + ': ' + nextText + '</span>'
+      + (towerRun ? '<span class="tp-chip">❤ ' + Math.max(1, Math.round(towerRun.carryHp || playerHp)) + ' HP</span><span class="tp-chip">✦ ' + relicCount + ' relics</span>' : '')
       + '</div>';
+    if(!towerRun && lastTowerSummary){
+      const sm = lastTowerSummary;
+      html += '<div class="tp-summary">' + (sm.reason === 'defeated' ? '💀 Run over' : '🏁 Run ended')
+        + ' — cleared <b>' + sm.cleared + ' floor' + (sm.cleared === 1 ? '' : 's') + '</b>'
+        + ' · earned <b>' + sm.gold + ' gold</b> · ' + sm.relics + ' relics · Best floor ' + sm.best + '</div>';
+    }
+    html += '<div class="tp-btns">'
+      + (towerRun
+          ? '<div class="tp-btn go" id="towerStartBtn">▶ RESUME FLOOR ' + towerRun.floor + '</div><div class="tp-btn" id="towerAbandonBtn">ABANDON</div>'
+          : '<div class="tp-btn go" id="towerStartBtn">🗼 START RUN</div>')
+      + '</div>';
+    panel.innerHTML = html;
     document.getElementById('towerStartBtn').addEventListener('click', startTower);
     const ab = document.getElementById('towerAbandonBtn');
-    if(ab) ab.addEventListener('click', () => endTower('ended'));
+    if(ab) ab.addEventListener('click', () => { endTower('ended'); renderTowerScreen(); });
   }
+  function renderTowerBanner(){ renderTowerEntry(); if(document.getElementById('screen-tower').classList.contains('active')) renderTowerScreen(); }
 
   document.getElementById('towerNextBtn').addEventListener('click', openRelicChoice);
-  document.getElementById('towerEndBtn').addEventListener('click', () => { endTower('ended'); goTo('screen-quest'); });
+  document.getElementById('towerEndBtn').addEventListener('click', () => { endTower('ended'); goTo('screen-tower'); });
 
   // ================= GEAR PRESETS =================
   // Three saved equipment sets (weapon, armor and accessory/talisman). Handy with set
@@ -15562,17 +15792,24 @@
       if(left <= 0){ expLabel = 'DONE ✓'; expCls = ' alert'; } else expLabel = fmtLeft(left);
     }
     const tabs = [
-      ['mod',   '🌟 DAILY', ''],
-      ['diff',  '🔥 ' + ({ normal:'NORMAL', hard:'HARD', nightmare:'NMARE' }[diff.key] || diff.label), ''],
-      ['tower', '🗼 TOWER' + (towerRun ? ' •' : ''), towerRun ? ' alert' : ''],
-      ['exp',   '🧭 ' + expLabel, expCls],
-      ['event', '👑 EVENT', (eventBossKey() && eventKillsNow() === 0) ? ' alert' : '']
+      ['mod',   '🌟 ' + (getDailyModifier().title || 'DAILY').toUpperCase(), ''],
     ];
-    el.innerHTML = tabs.map(t => '<div class="qb-tab' + (qbOpen === t[0] ? ' on' : '') + t[2] + '" data-qb="' + t[0] + '">' + t[1] + '</div>').join('');
+    el.innerHTML = tabs.map(t => '<div class="qb-tab' + (qbOpen === t[0] ? ' on' : '') + t[2] + '" data-qb="' + t[0] + '">' + t[1] + '</div>').join('')
+      + '<div class="qb-tab diff-cycle ' + diff.key + '" data-diffcycle="1" role="button" aria-label="Hunt difficulty, tap to change">🔥 '
+      + diff.label + (huntDifficulty !== 'normal' && huntStreak ? ' ×' + huntStreak : '') + ' ▸</div>';
     const qs = document.getElementById('screen-quest');
     if(qs) qs.dataset.qb = qbOpen || '';
   }
   document.getElementById('qbTabs').addEventListener('click', e => {
+    if(e.target.closest('[data-diffcycle]')){
+      const order = ['normal', 'hard', 'nightmare'];
+      huntDifficulty = order[(order.indexOf(huntDifficulty) + 1) % order.length];
+      saveGame();
+      renderQbTabs();
+      const dd = difficultyDefs()[huntDifficulty];
+      showSellToast('🔥 ' + dd.label, dd.desc + (huntDifficulty !== 'normal' ? ' Win streak: ' + huntStreak + ' (up to +40% gold & drops).' : ''), null);
+      return;
+    }
     const t = e.target.closest('[data-qb]');
     if(!t) return;
     qbOpen = (qbOpen === t.dataset.qb) ? null : t.dataset.qb;
@@ -15605,7 +15842,21 @@
     return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + 'm';
   }
 
+  function renderExpEntry(){
+    const sub = document.getElementById('expEntrySub'), entry = document.getElementById('expEntry');
+    if(!sub || !entry) return;
+    if(expedition){
+      const done = expeditionLeftMs() <= 0;
+      sub.textContent = done ? '🎁 Your companion is back — tap to collect!'
+        : DAILY_ELEM_LABELS[expedition.element] + ' expedition · returns in ' + fmtLeft(expeditionLeftMs());
+      entry.classList.toggle('ready', done);
+    } else {
+      sub.textContent = 'Send your companion, bring back loot';
+      entry.classList.remove('ready');
+    }
+  }
   function renderExpBanner(){
+    renderExpEntry();
     const el = document.getElementById('expBanner');
     if(!el) return;
     const durs = expeditionDurations();
@@ -15613,16 +15864,20 @@
     if(expedition){
       const d = durs[expedition.dur] || durs['30m'];
       const done = expeditionLeftMs() <= 0;
+      const pct = done ? 100 : Math.max(2, Math.min(98, Math.round((1 - expeditionLeftMs() / d.ms) * 100)));
       html += '<div class="mod-desc">' + DAILY_ELEM_LABELS[expedition.element] + ' expedition (' + d.label + '): '
-        + (done ? '<b>complete!</b> Your hero is back with the haul.' : 'returns in <b id="expTimer">' + fmtLeft(expeditionLeftMs()) + '</b>.') + '</div>'
+        + (done ? '<b>complete!</b> Your companion is back with the haul.' : 'returns in <b id="expTimer">' + fmtLeft(expeditionLeftMs()) + '</b>.') + '</div>'
+        + '<div class="exp-progress"><div style="width:' + pct + '%"></div></div>'
+        + '<div class="mod-note">Expected haul: ~' + d.gold + ' gold · ' + d.xp + ' XP · ' + expedition.element + ' materials'
+        + (d.crystal ? ' · ' + d.crystal + ' crystal' : '') + ' · 🥚 egg chance</div>'
         + '<div class="save-btns">' + (done ? '<div class="save-btn go" id="expCollectBtn">COLLECT</div>' : '<div class="save-btn" id="expCancelBtn">CANCEL</div>') + '</div>';
     } else {
       const els = expeditionElements();
       if(els.indexOf(expSel.element) === -1) expSel.element = els[0] || 'fire';
-      html += '<div class="mod-desc">Send your hero out while you are away. Pick an element to bring back its monster materials. No ticket needed.</div>'
+      html += '<div class="mod-desc">Send your companion pet out while you are away. Pick an element and duration — it returns with materials, gold, XP and maybe a mystery egg. No ticket needed.</div>'
         + '<div class="exp-chips">' + els.map(e => '<div class="exp-chip' + (expSel.element === e ? ' on' : '') + '" data-exp-el="' + e + '">' + DAILY_ELEM_LABELS[e] + '</div>').join('') + '</div>'
         + '<div class="exp-chips">' + Object.keys(durs).map(k => '<div class="exp-chip' + (expSel.dur === k ? ' on' : '') + '" data-exp-dur="' + k + '">' + durs[k].label + '</div>').join('') + '</div>'
-        + '<div class="save-btns"><div class="save-btn go" id="expStartBtn">SEND HERO</div></div>';
+        + '<div class="save-btns"><div class="save-btn go" id="expStartBtn">SEND COMPANION</div></div>';
     }
     el.innerHTML = html;
     el.querySelectorAll('[data-exp-el]').forEach(c => c.addEventListener('click', () => { expSel.element = c.dataset.expEl; renderExpBanner(); }));
@@ -15660,14 +15915,35 @@
       crystal: d.crystal,
       items: Object.keys(bag).filter(k => ITEMS.material.some(m => m.key === k)).map(k => ({ category:'material', key:k, qty:bag[k] }))
     };
+    const eggRoll = Math.random();
+    let eggTier = null;
+    if(expedition.dur === '8h'){ if(eggRoll < 0.04) eggTier = 'legendary'; else if(eggRoll < 0.25) eggTier = 'rare'; }
+    else if(expedition.dur === '2h'){ if(eggRoll < 0.03) eggTier = 'rare'; else if(eggRoll < 0.15) eggTier = 'common'; }
+    else if(eggRoll < 0.06) eggTier = 'common';
     expedition = null;
     grantBundle(bundle);
+    if(eggTier && petState.eggs.length < petEggCost().max){
+      petState.eggs.push({ prog:0, tier:eggTier });
+      const et = petEggTiers()[eggTier];
+      setTimeout(() => showAchToast({ icon:'🥚', img:et.img, name:'Your companion found a ' + et.name + '!', toastTitle:'EXPEDITION FIND', toastSub:'Incubate it in the PET menu — win hunts to warm it' }), 1600);
+    }
     const text = bundleEntries(bundle).slice(0, 4).map(e => e.label).join(' · ') + (bundle.items.length > 3 ? ' …' : '');
     saveGame();
     renderExpBanner();
     showSellToast('EXPEDITION COMPLETE', text, null);
     afterDailyClaim(grantBonusXp(d.xp));
   }
+
+  document.getElementById('eventEntry').addEventListener('click', () => {
+    qbOpen = (qbOpen === 'event') ? null : 'event';
+    renderQbTabs();
+    renderEventBanner();
+  });
+  document.getElementById('expEntry').addEventListener('click', () => {
+    qbOpen = (qbOpen === 'exp') ? null : 'exp';
+    renderQbTabs();
+    renderExpBanner();
+  });
 
   // keep the countdown ticking while the Quest Board is open, and flip to COLLECT when done
   setInterval(() => {
@@ -15676,7 +15952,7 @@
     if(!qs || !qs.classList.contains('active')) return;
     const t = document.getElementById('expTimer');
     if(expeditionLeftMs() <= 0) renderExpBanner();
-    else { if(t) t.textContent = fmtLeft(expeditionLeftMs()); renderQbTabs(); }
+    else { if(t) t.textContent = fmtLeft(expeditionLeftMs()); renderExpEntry(); }
   }, 1000);
 
   // ---------- daily quests: boot + midnight rollover ----------

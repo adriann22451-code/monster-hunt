@@ -6,7 +6,7 @@
      online session the game also starts offline
    - background music is streamed from another site and is never cached
    Bump VERSION when you want to throw the old caches away. */
-const VERSION = 'v97';
+const VERSION = 'v98';
 const CORE_CACHE = 'mh-core-' + VERSION;
 const RUNTIME_CACHE = 'mh-runtime-' + VERSION;
 const CORE = [
