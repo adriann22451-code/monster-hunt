@@ -2576,6 +2576,16 @@
   .screen .filter-row::-webkit-scrollbar{ display:none; }
   .screen .filter-chip{ border-radius:999px; border:1.5px solid rgba(255,255,255,0.18); background:rgba(0,0,0,0.4); color:var(--bone-dim); padding:6px 13px; white-space:nowrap; flex-shrink:0; }
   .screen .filter-chip.active{ border-color:var(--amber); color:#ffe2a8; background:rgba(242,169,59,0.16); }
+  /* sort-by pill row (craft / inventory / shop / codex) */
+  .screen .sort-row{ display:flex; align-items:center; gap:6px; padding:7px 12px 2px; overflow-x:auto; scrollbar-width:none; flex-shrink:0; }
+  .screen .sort-row::-webkit-scrollbar{ display:none; }
+  .sort-label{ flex-shrink:0; font-family:'Press Start 2P',monospace; font-size:7px; letter-spacing:0.6px; color:var(--amber); }
+  .sort-chip{ flex-shrink:0; font-size:12px; line-height:1; color:var(--bone-dim); background:rgba(0,0,0,0.4);
+    border:1.5px solid rgba(255,255,255,0.18); border-radius:999px; padding:7px 11px; white-space:nowrap; cursor:pointer;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .sort-chip.active{ border-color:var(--amber); color:#1a1006; font-weight:700;
+    background:linear-gradient(180deg,#f2c978,#c9781f); box-shadow:0 3px 10px rgba(242,169,59,0.35); }
+  .sort-chip:active{ transform:scale(0.96); }
   /* inventory grid */
   #screen-inventory .loadout{ border-radius:20px; border:1.5px solid rgba(242,201,120,0.4);
     background:linear-gradient(160deg,rgba(255,255,255,0.07),rgba(0,0,0,0.35)),radial-gradient(90% 90% at 50% 0%,#33224d,#171021); box-shadow:0 10px 24px rgba(0,0,0,0.45); }
@@ -4865,6 +4875,7 @@
       <div class="tab" data-category="rune">RUNE</div>
     </div>
 
+    <div class="sort-row" id="craftSortRow" data-sort-row="craft"><span class="sort-label">SORT BY</span><div class="sort-chip" data-sort-scope="craft" data-sort="ready">Ready</div><div class="sort-chip" data-sort-scope="craft" data-sort="rarity">Rarity</div><div class="sort-chip" data-sort-scope="craft" data-sort="power">ATK/DEF</div><div class="sort-chip" data-sort-scope="craft" data-sort="element">Element</div><div class="sort-chip" data-sort-scope="craft" data-sort="type">Type</div><div class="sort-chip" data-sort-scope="craft" data-sort="affinity">★ Affinity</div><div class="sort-chip" data-sort-scope="craft" data-sort="name">Name</div></div>
     <div class="craft-list" id="craftList"></div>
     <div class="craft-sheet-backdrop" id="craftSheetBackdrop"></div>
     <div class="craft-sheet" id="craftSheet"></div>
@@ -4929,6 +4940,7 @@
       <div class="filter-chip" data-filter="light">Light</div>
     </div>
 
+    <div class="sort-row" id="inventorySortRow" data-sort-row="inventory"><span class="sort-label">SORT BY</span><div class="sort-chip" data-sort-scope="inventory" data-sort="default">Default</div><div class="sort-chip" data-sort-scope="inventory" data-sort="rarity">Rarity</div><div class="sort-chip" data-sort-scope="inventory" data-sort="power">ATK/DEF</div><div class="sort-chip" data-sort-scope="inventory" data-sort="element">Element</div><div class="sort-chip" data-sort-scope="inventory" data-sort="type">Type</div><div class="sort-chip" data-sort-scope="inventory" data-sort="affinity">★ Affinity</div><div class="sort-chip" data-sort-scope="inventory" data-sort="name">Name</div></div>
     <div class="grid-wrap">
       <div class="grid" id="inventoryGrid"></div>
     </div>
@@ -4980,6 +4992,7 @@
       <div id="codexElementChartBody"></div>
       <div class="elem-chart-note">Attack a monster with the element it's weak to for bonus damage. Get hit with your own weak element and you'll take extra damage too — gear Resist stats to blunt that.</div>
     </div>
+    <div class="sort-row" id="codexSortRow" data-sort-row="codex"><span class="sort-label">SORT BY</span><div class="sort-chip" data-sort-scope="codex" data-sort="default">Default</div><div class="sort-chip" data-sort-scope="codex" data-sort="rarity">Rarity</div><div class="sort-chip" data-sort-scope="codex" data-sort="power">ATK/DEF</div><div class="sort-chip" data-sort-scope="codex" data-sort="element">Element</div><div class="sort-chip" data-sort-scope="codex" data-sort="type">Type</div><div class="sort-chip" data-sort-scope="codex" data-sort="affinity">★ Affinity</div><div class="sort-chip" data-sort-scope="codex" data-sort="name">Name</div></div>
     <div class="bestiary-list" id="bestiaryList"></div>
 
     <div style="height:64px; flex-shrink:0;"></div>
@@ -5326,6 +5339,7 @@
       <div class="tab" data-shop-category="pet">PET EGG</div>
     </div>
 
+    <div class="sort-row" id="shopSortRow" data-sort-row="shop"><span class="sort-label">SORT BY</span><div class="sort-chip" data-sort-scope="shop" data-sort="default">Default</div><div class="sort-chip" data-sort-scope="shop" data-sort="rarity">Rarity</div><div class="sort-chip" data-sort-scope="shop" data-sort="power">ATK/DEF</div><div class="sort-chip" data-sort-scope="shop" data-sort="element">Element</div><div class="sort-chip" data-sort-scope="shop" data-sort="type">Type</div><div class="sort-chip" data-sort-scope="shop" data-sort="affinity">★ Affinity</div><div class="sort-chip" data-sort-scope="shop" data-sort="name">Name</div></div>
     <div class="shop-list" id="shopList"></div>
 
     <div style="height:76px; flex-shrink:0;"></div>
@@ -7848,6 +7862,96 @@
     if(isAffinityArmor(it)) return '<span class="affinity-badge">' + (short ? '\u2605 +10%' : '\u2605 AFFINITY +10% DEF') + '</span>';
     return '';
   }
+  // ---------- sort-by (craft / inventory / shop / codex) ----------
+  // Weapon/armor counts exploded with the type/class overhaul, so every
+  // long gear list can be re-ordered: rarity, ATK/DEF power, element,
+  // type/class, affinity-first, or name. Craft keeps ready-to-craft as
+  // its default. The choice per screen is remembered between sessions.
+  const SORT_MODES = ['default','ready','rarity','power','element','type','affinity','name'];
+  const sortPrefs = { craft:'ready', inventory:'default', shop:'default', codex:'default' };
+  try {
+    const savedSort = JSON.parse(localStorage.getItem('pixelhunt_sort_prefs_v1') || '{}');
+    Object.keys(sortPrefs).forEach(function(k){
+      if(SORT_MODES.indexOf(savedSort[k]) !== -1) sortPrefs[k] = savedSort[k];
+    });
+  } catch(e){}
+  const SORT_RARITY_RANK = { common:0, uncommon:1, rare:2, epic:3, legendary:4 };
+  function sortRarity(it){ return SORT_RARITY_RANK[it && it.rarity] || 0; }
+  function sortElementName(it){
+    const txt = String((it && it.elem) || '').toLowerCase();
+    const els = ['fire','water','wind','earth','dark','light'];
+    for(let i=0;i<els.length;i++) if(txt.indexOf(els[i]) !== -1) return els[i];
+    return '';
+  }
+  function sortPower(it){
+    if(!it) return 0;
+    if(typeof it.atk === 'number') return it.atk;
+    const txt = String(it.elem || '');
+    const def = txt.match(/DEF\s*\+?(\d+)/i);
+    if(def) return parseInt(def[1], 10);
+    // accessories/materials: sum the stat numbers in the elem text
+    let sum = 0, m;
+    const re = /\+(\d+)/g;
+    while((m = re.exec(txt))) sum += parseInt(m[1], 10);
+    return sum;
+  }
+  function sortIsAffinity(it){ return isAffinityWeapon(it) || isAffinityArmor(it); }
+  function compareBySort(a, b, mode){
+    if(!mode || mode === 'default' || mode === 'ready') return 0;
+    const nameCmp = String(a.name || '').localeCompare(String(b.name || ''));
+    const rarityCmp = sortRarity(b) - sortRarity(a);
+    const powerCmp = sortPower(b) - sortPower(a);
+    if(mode === 'name') return nameCmp;
+    if(mode === 'rarity') return rarityCmp || powerCmp || nameCmp;
+    if(mode === 'power') return powerCmp || rarityCmp || nameCmp;
+    if(mode === 'affinity'){
+      const affCmp = (sortIsAffinity(b) ? 1 : 0) - (sortIsAffinity(a) ? 1 : 0);
+      return affCmp || rarityCmp || powerCmp || nameCmp;
+    }
+    if(mode === 'element'){
+      const ea = sortElementName(a), eb = sortElementName(b);
+      if(ea !== eb){
+        if(!ea) return 1;   // non-elemental trails behind
+        if(!eb) return -1;
+        return ea.localeCompare(eb);
+      }
+      return rarityCmp || powerCmp || nameCmp;
+    }
+    if(mode === 'type'){
+      const typeCmp = String(a.sub || '').localeCompare(String(b.sub || ''));
+      return typeCmp || rarityCmp || powerCmp || nameCmp;
+    }
+    return 0;
+  }
+  function sortItemList(items, scope){
+    const mode = sortPrefs[scope];
+    if(mode && mode !== 'default' && mode !== 'ready'){
+      items.sort(function(a, b){ return compareBySort(a, b, mode); });
+    }
+    return items;
+  }
+  function syncSortRows(){
+    document.querySelectorAll('[data-sort-row]').forEach(function(row){
+      const scope = row.dataset.sortRow;
+      row.querySelectorAll('.sort-chip').forEach(function(chip){
+        chip.classList.toggle('active', chip.dataset.sort === sortPrefs[scope]);
+      });
+    });
+  }
+  function setSortPref(scope, mode){
+    if(SORT_MODES.indexOf(mode) === -1 || !(scope in sortPrefs)) return;
+    sortPrefs[scope] = mode;
+    try { localStorage.setItem('pixelhunt_sort_prefs_v1', JSON.stringify(sortPrefs)); } catch(e){}
+    syncSortRows();
+    if(scope === 'craft' && typeof renderCraftList === 'function') renderCraftList();
+    else if(scope === 'inventory' && typeof renderInventory === 'function') renderInventory(currentCategory);
+    else if(scope === 'shop' && typeof renderShop === 'function') renderShop();
+    else if(scope === 'codex' && typeof renderCodex === 'function') renderCodex();
+  }
+  document.querySelectorAll('.sort-chip').forEach(function(chip){
+    chip.addEventListener('click', function(){ setSortPref(chip.dataset.sortScope, chip.dataset.sort); });
+  });
+  syncSortRows();
   function applyHeroVisuals(){
     const key = HEROES[heroId] ? heroId : 'hunter';
     const root = document.documentElement.style;
@@ -10457,6 +10561,9 @@
     if(isMonster && codexTierFilter !== 'all'){
       entries = entries.filter(function(it){ return it.tier === codexTierFilter; });
     }
+    const codexSortRow = document.getElementById('codexSortRow');
+    if(codexSortRow) codexSortRow.style.display = (isMonster || isPet) ? 'none' : '';
+    if(!isMonster && !isPet) entries = sortItemList(entries.slice(), 'codex');
     list.classList.toggle('codex-grid', isMonster || isPet);
 
     // the weakness chart is only relevant while browsing monsters — build it
@@ -11365,6 +11472,8 @@
 
   function renderInventory(category){
     currentCategory = category;
+    const invSortRow = document.getElementById('inventorySortRow');
+    if(invSortRow) invSortRow.style.display = (category === 'food' || category === 'rune') ? 'none' : '';
     if(category === 'food'){ renderFoodInventory(); return; }
     if(category === 'rune'){ renderRuneInventory(); return; }
     const grid = document.getElementById('inventoryGrid');
@@ -11400,8 +11509,12 @@
     }
     const allItems = ITEMS[category] || [];
     const items = allItems.filter(it => matchesFilter(it, currentFilter));
-    // owned items always show first; not-yet-owned (locked/empty) placeholders trail behind
-    items.sort((a, b) => (isItemUnowned(a) === isItemUnowned(b)) ? 0 : (isItemUnowned(a) ? 1 : -1));
+    // owned items always show first; not-yet-owned (locked/empty) placeholders
+    // trail behind — the chosen sort-by orders items within each group
+    items.sort((a, b) => {
+      const ownedCmp = (isItemUnowned(a) === isItemUnowned(b)) ? 0 : (isItemUnowned(a) ? 1 : -1);
+      return ownedCmp || compareBySort(a, b, sortPrefs.inventory);
+    });
 
     if(items.length === 0 && currentFilter !== 'all'){
       grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--bone-dim); font-size:14px; padding:30px 10px;">No items match this filter.</div>';
@@ -15803,6 +15916,8 @@
     if(goldAmountEl) goldAmountEl.textContent = playerGold;
 
     const list = document.getElementById('craftList');
+    const craftSortRow = document.getElementById('craftSortRow');
+    if(craftSortRow) craftSortRow.style.display = (currentCraftCategory === 'food' || currentCraftCategory === 'rune') ? 'none' : '';
     list.classList.toggle('craft-grid', currentCraftCategory !== 'enchant');
     if(currentCraftCategory === 'enchant'){ renderEnchantList(); return; }
     if(currentCraftCategory === 'food'){ renderFoodList(); return; }
@@ -15815,12 +15930,16 @@
       if(currentCraftCategory !== 'all' && info.recipe.category !== currentCraftCategory) return;
       infos.push(info);
     });
-    // ready-to-craft first, then closest to ready, finished one-time gear last
-    infos.sort((a, b) => {
-      const rank = i => i.canCraft ? 0 : (i.alreadyCrafted ? 2 : 1);
-      if(rank(a) !== rank(b)) return rank(a) - rank(b);
-      return b.progress - a.progress;
-    });
+    if(sortPrefs.craft === 'ready' || sortPrefs.craft === 'default'){
+      // ready-to-craft first, then closest to ready, finished one-time gear last
+      infos.sort((a, b) => {
+        const rank = i => i.canCraft ? 0 : (i.alreadyCrafted ? 2 : 1);
+        if(rank(a) !== rank(b)) return rank(a) - rank(b);
+        return b.progress - a.progress;
+      });
+    } else {
+      infos.sort((a, b) => compareBySort(a.item, b.item, sortPrefs.craft));
+    }
 
     // perf: render in batches — ALL is 236 recipes; building/painting every
     // card at once froze the screen on phones. First batch shows instantly,
@@ -15995,10 +16114,14 @@
     ['weapon', 'armor'].forEach(cat => {
       ITEMS[cat].forEach(it => { if(isEnchantable(it) && !it.locked) gear.push({ cat: cat, it: it }); });
     });
-    gear.sort((a, b) =>
-      ((b.it.equipped ? 1 : 0) - (a.it.equipped ? 1 : 0))
-      || (a.cat === b.cat ? 0 : (a.cat === 'weapon' ? -1 : 1))
-      || (rarityOrder[a.it.rarity] - rarityOrder[b.it.rarity]));
+    if(sortPrefs.craft === 'ready' || sortPrefs.craft === 'default'){
+      gear.sort((a, b) =>
+        ((b.it.equipped ? 1 : 0) - (a.it.equipped ? 1 : 0))
+        || (a.cat === b.cat ? 0 : (a.cat === 'weapon' ? -1 : 1))
+        || (rarityOrder[a.it.rarity] - rarityOrder[b.it.rarity]));
+    } else {
+      gear.sort((a, b) => compareBySort(a.it, b.it, sortPrefs.craft));
+    }
 
     let html = '<div class="enchant-hint">Feed a piece spare copies of itself plus Gold to raise it up to +' + MAX_ENCHANT
       + '. Get spare copies by crafting it again, or buying it again in the Shop (common &amp; uncommon).</div>';
@@ -16409,11 +16532,14 @@
     // rare, epic and legendary gear is craft-only (see screen-craft).
     // Scrolls are exempt from that rarity cap since all 5 scroll tiers are
     // meant to be shop-purchasable.
+    const shopSortRow = document.getElementById('shopSortRow');
+    if(shopSortRow) shopSortRow.style.display = currentShopCategory === 'pet' ? 'none' : '';
     const items = isCrystalTab
       ? (ITEMS.material || []).filter(it => typeof it.crystalPrice === 'number' && it.rarity !== 'legendary')
       : (ITEMS[currentShopCategory] || []).filter(it =>
           typeof it.shopPrice === 'number' && (!isGearTab || it.rarity === 'common' || it.rarity === 'uncommon')
         );
+    sortItemList(items, 'shop');
 
     let html = '';
     if(currentShopCategory === 'pet'){
