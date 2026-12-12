@@ -4188,6 +4188,12 @@
 <link rel="preload" as="image" href="assets/weapon_gacha_voidreaper.webp">
 <link rel="preload" as="image" href="assets/weapon_gacha_sunblade.webp">
 <link rel="preload" as="image" href="assets/weapon_gacha_terraaxe.webp">
+<link rel="preload" as="image" href="assets/weapon_gacha_nightfang.webp">
+<link rel="preload" as="image" href="assets/weapon_gacha_dawnbow.webp">
+<link rel="preload" as="image" href="assets/weapon_gacha_infernotwin.webp">
+<link rel="preload" as="image" href="assets/weapon_gacha_stormaxe.webp">
+<link rel="preload" as="image" href="assets/weapon_gacha_tideguard.webp">
+<link rel="preload" as="image" href="assets/weapon_gacha_mountainaxe.webp">
 <link rel="preload" as="image" href="assets/top_gold.webp">
 <link rel="preload" as="image" href="assets/top_crystal.webp">
 <link rel="preload" as="image" href="assets/top_ticket.webp">
@@ -4264,7 +4270,7 @@
       "assets/weapon_light_rare.webp","assets/weapon_light_uncommon.webp","assets/weapon_mystery.webp","assets/weapon_water_common.webp",
       "assets/weapon_water_epic.webp","assets/weapon_water_legendary.webp","assets/weapon_water_rare.webp","assets/weapon_water_uncommon.webp",
       "assets/weapon_wind_common.webp","assets/weapon_wind_epic.webp","assets/weapon_wind_legendary.webp","assets/weapon_wind_rare.webp",
-      "assets/weapon_wind_uncommon.webp"
+      "assets/weapon_wind_uncommon.webp","assets/weapon_fire_legendary_dagger.webp","assets/weapon_water_legendary_dagger.webp","assets/weapon_wind_legendary_dagger.webp","assets/weapon_earth_legendary_dagger.webp","assets/weapon_dark_legendary_dagger.webp","assets/weapon_light_legendary_dagger.webp","assets/weapon_fire_legendary_shield.webp","assets/weapon_water_legendary_shield.webp","assets/weapon_wind_legendary_shield.webp","assets/weapon_earth_legendary_shield.webp","assets/weapon_dark_legendary_shield.webp","assets/weapon_light_legendary_shield.webp","assets/weapon_fire_legendary_bow.webp","assets/weapon_water_legendary_bow.webp","assets/weapon_wind_legendary_bow.webp","assets/weapon_earth_legendary_bow.webp","assets/weapon_dark_legendary_bow.webp","assets/weapon_light_legendary_bow.webp","assets/weapon_fire_legendary_twin.webp","assets/weapon_water_legendary_twin.webp","assets/weapon_wind_legendary_twin.webp","assets/weapon_earth_legendary_twin.webp","assets/weapon_dark_legendary_twin.webp","assets/weapon_light_legendary_twin.webp","assets/weapon_fire_legendary_greataxe.webp","assets/weapon_water_legendary_greataxe.webp","assets/weapon_wind_legendary_greataxe.webp","assets/weapon_earth_legendary_greataxe.webp","assets/weapon_dark_legendary_greataxe.webp","assets/weapon_light_legendary_greataxe.webp"
     ];
     var TIPS = [
       "💡 Dodge the telegraphed attack, strike while it is tired!",
@@ -5920,12 +5926,168 @@
       { key:'weapon_light_rare', name:'Solis Twinfangs', sub:'Dual Blade', icon:'🗡', img:'assets/weapon_light_rare.webp', rarity:'rare', atk:46, elem:'Light +12', desc:'Twin blades that ring like glass and never cast a shadow of their own. Craft it from hunted materials.', locked:true },
       { key:'weapon_light_epic', name:'Solis Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_light_epic.webp', rarity:'epic', atk:60, elem:'Light +17', desc:'A bow that draws its own arrow from pure radiance when the string is pulled taut. Craft it from hunted materials.', locked:true },
       { key:'weapon_light_legendary', name:'Solvarion, the Dawnbreaker Greatsword', sub:'Greatsword', icon:'⚔', img:'assets/weapon_light_legendary.webp', rarity:'legendary', atk:78, elem:'Light +24', desc:'Legends call it the first sword ever raised against the dark — it has never stopped shining. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_common_shield', name:'Ember Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_fire_common_shield.webp', rarity:'common', atk:24, elem:'Fire +5', desc:'A common fire sword & shield for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_water_common_shield', name:'Tide Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_water_common_shield.webp', rarity:'common', atk:24, elem:'Water +5', desc:'A common water sword & shield for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_wind_common_shield', name:'Gale Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_wind_common_shield.webp', rarity:'common', atk:24, elem:'Wind +5', desc:'A common wind sword & shield for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_earth_common_shield', name:'Terra Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_earth_common_shield.webp', rarity:'common', atk:24, elem:'Earth +5', desc:'A common earth sword & shield for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_dark_common_shield', name:'Umbra Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_dark_common_shield.webp', rarity:'common', atk:24, elem:'Dark +5', desc:'A common dark sword & shield for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_light_common_shield', name:'Solis Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_light_common_shield.webp', rarity:'common', atk:24, elem:'Light +5', desc:'A common light sword & shield for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_fire_common_bow', name:'Ember Bow', sub:'Bow', icon:'🏹', img:'assets/weapon_fire_common_bow.webp', rarity:'common', atk:24, elem:'Fire +5', desc:'A common fire bow for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_water_common_bow', name:'Tide Bow', sub:'Bow', icon:'🏹', img:'assets/weapon_water_common_bow.webp', rarity:'common', atk:24, elem:'Water +5', desc:'A common water bow for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_wind_common_bow', name:'Gale Bow', sub:'Bow', icon:'🏹', img:'assets/weapon_wind_common_bow.webp', rarity:'common', atk:24, elem:'Wind +5', desc:'A common wind bow for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_earth_common_bow', name:'Terra Bow', sub:'Bow', icon:'🏹', img:'assets/weapon_earth_common_bow.webp', rarity:'common', atk:24, elem:'Earth +5', desc:'A common earth bow for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_dark_common_bow', name:'Umbra Bow', sub:'Bow', icon:'🏹', img:'assets/weapon_dark_common_bow.webp', rarity:'common', atk:24, elem:'Dark +5', desc:'A common dark bow for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_light_common_bow', name:'Solis Bow', sub:'Bow', icon:'🏹', img:'assets/weapon_light_common_bow.webp', rarity:'common', atk:24, elem:'Light +5', desc:'A common light bow for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_fire_common_twin', name:'Ember Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_fire_common_twin.webp', rarity:'common', atk:24, elem:'Fire +5', desc:'A common fire dual blade for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_water_common_twin', name:'Tide Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_water_common_twin.webp', rarity:'common', atk:24, elem:'Water +5', desc:'A common water dual blade for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_wind_common_twin', name:'Gale Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_wind_common_twin.webp', rarity:'common', atk:24, elem:'Wind +5', desc:'A common wind dual blade for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_earth_common_twin', name:'Terra Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_earth_common_twin.webp', rarity:'common', atk:24, elem:'Earth +5', desc:'A common earth dual blade for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_dark_common_twin', name:'Umbra Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_dark_common_twin.webp', rarity:'common', atk:24, elem:'Dark +5', desc:'A common dark dual blade for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_light_common_twin', name:'Solis Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_light_common_twin.webp', rarity:'common', atk:24, elem:'Light +5', desc:'A common light dual blade for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_fire_common_greatsword', name:'Ember Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_fire_common_greatsword.webp', rarity:'common', atk:24, elem:'Fire +5', desc:'A common fire greatsword for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_water_common_greatsword', name:'Tide Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_water_common_greatsword.webp', rarity:'common', atk:24, elem:'Water +5', desc:'A common water greatsword for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_wind_common_greatsword', name:'Gale Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_wind_common_greatsword.webp', rarity:'common', atk:24, elem:'Wind +5', desc:'A common wind greatsword for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_earth_common_greatsword', name:'Terra Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_earth_common_greatsword.webp', rarity:'common', atk:24, elem:'Earth +5', desc:'A common earth greatsword for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_dark_common_greatsword', name:'Umbra Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_dark_common_greatsword.webp', rarity:'common', atk:24, elem:'Dark +5', desc:'A common dark greatsword for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_light_common_greatsword', name:'Solis Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_light_common_greatsword.webp', rarity:'common', atk:24, elem:'Light +5', desc:'A common light greatsword for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_fire_common_greataxe', name:'Ember Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_fire_common_greataxe.webp', rarity:'common', atk:24, elem:'Fire +5', desc:'A common fire greataxe for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_water_common_greataxe', name:'Tide Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_water_common_greataxe.webp', rarity:'common', atk:24, elem:'Water +5', desc:'A common water greataxe for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_wind_common_greataxe', name:'Gale Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_wind_common_greataxe.webp', rarity:'common', atk:24, elem:'Wind +5', desc:'A common wind greataxe for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_earth_common_greataxe', name:'Terra Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_earth_common_greataxe.webp', rarity:'common', atk:24, elem:'Earth +5', desc:'A common earth greataxe for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_dark_common_greataxe', name:'Umbra Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_dark_common_greataxe.webp', rarity:'common', atk:24, elem:'Dark +5', desc:'A common dark greataxe for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_light_common_greataxe', name:'Solis Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_light_common_greataxe.webp', rarity:'common', atk:24, elem:'Light +5', desc:'A common light greataxe for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:110, locked:true },
+      { key:'weapon_fire_uncommon_dagger', name:'Emberforged Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_fire_uncommon_dagger.webp', rarity:'uncommon', atk:34, elem:'Fire +8', desc:'A uncommon fire dagger for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_water_uncommon_dagger', name:'Tideforged Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_water_uncommon_dagger.webp', rarity:'uncommon', atk:34, elem:'Water +8', desc:'A uncommon water dagger for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_wind_uncommon_dagger', name:'Galeforged Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_wind_uncommon_dagger.webp', rarity:'uncommon', atk:34, elem:'Wind +8', desc:'A uncommon wind dagger for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_earth_uncommon_dagger', name:'Terraforged Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_earth_uncommon_dagger.webp', rarity:'uncommon', atk:34, elem:'Earth +8', desc:'A uncommon earth dagger for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_dark_uncommon_dagger', name:'Umbraforged Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_dark_uncommon_dagger.webp', rarity:'uncommon', atk:34, elem:'Dark +8', desc:'A uncommon dark dagger for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_light_uncommon_dagger', name:'Solisforged Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_light_uncommon_dagger.webp', rarity:'uncommon', atk:34, elem:'Light +8', desc:'A uncommon light dagger for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_fire_uncommon_bow', name:'Emberforged Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_fire_uncommon_bow.webp', rarity:'uncommon', atk:34, elem:'Fire +8', desc:'A uncommon fire bow for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_water_uncommon_bow', name:'Tideforged Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_water_uncommon_bow.webp', rarity:'uncommon', atk:34, elem:'Water +8', desc:'A uncommon water bow for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_wind_uncommon_bow', name:'Galeforged Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_wind_uncommon_bow.webp', rarity:'uncommon', atk:34, elem:'Wind +8', desc:'A uncommon wind bow for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_earth_uncommon_bow', name:'Terraforged Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_earth_uncommon_bow.webp', rarity:'uncommon', atk:34, elem:'Earth +8', desc:'A uncommon earth bow for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_dark_uncommon_bow', name:'Umbraforged Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_dark_uncommon_bow.webp', rarity:'uncommon', atk:34, elem:'Dark +8', desc:'A uncommon dark bow for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_light_uncommon_bow', name:'Solisforged Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_light_uncommon_bow.webp', rarity:'uncommon', atk:34, elem:'Light +8', desc:'A uncommon light bow for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_fire_uncommon_twin', name:'Emberforged Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_fire_uncommon_twin.webp', rarity:'uncommon', atk:34, elem:'Fire +8', desc:'A uncommon fire dual blade for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_water_uncommon_twin', name:'Tideforged Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_water_uncommon_twin.webp', rarity:'uncommon', atk:34, elem:'Water +8', desc:'A uncommon water dual blade for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_wind_uncommon_twin', name:'Galeforged Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_wind_uncommon_twin.webp', rarity:'uncommon', atk:34, elem:'Wind +8', desc:'A uncommon wind dual blade for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_earth_uncommon_twin', name:'Terraforged Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_earth_uncommon_twin.webp', rarity:'uncommon', atk:34, elem:'Earth +8', desc:'A uncommon earth dual blade for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_dark_uncommon_twin', name:'Umbraforged Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_dark_uncommon_twin.webp', rarity:'uncommon', atk:34, elem:'Dark +8', desc:'A uncommon dark dual blade for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_light_uncommon_twin', name:'Solisforged Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_light_uncommon_twin.webp', rarity:'uncommon', atk:34, elem:'Light +8', desc:'A uncommon light dual blade for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_fire_uncommon_greatsword', name:'Emberforged Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_fire_uncommon_greatsword.webp', rarity:'uncommon', atk:34, elem:'Fire +8', desc:'A uncommon fire greatsword for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_water_uncommon_greatsword', name:'Tideforged Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_water_uncommon_greatsword.webp', rarity:'uncommon', atk:34, elem:'Water +8', desc:'A uncommon water greatsword for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_wind_uncommon_greatsword', name:'Galeforged Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_wind_uncommon_greatsword.webp', rarity:'uncommon', atk:34, elem:'Wind +8', desc:'A uncommon wind greatsword for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_earth_uncommon_greatsword', name:'Terraforged Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_earth_uncommon_greatsword.webp', rarity:'uncommon', atk:34, elem:'Earth +8', desc:'A uncommon earth greatsword for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_dark_uncommon_greatsword', name:'Umbraforged Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_dark_uncommon_greatsword.webp', rarity:'uncommon', atk:34, elem:'Dark +8', desc:'A uncommon dark greatsword for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_light_uncommon_greatsword', name:'Solisforged Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_light_uncommon_greatsword.webp', rarity:'uncommon', atk:34, elem:'Light +8', desc:'A uncommon light greatsword for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_fire_uncommon_greataxe', name:'Emberforged Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_fire_uncommon_greataxe.webp', rarity:'uncommon', atk:34, elem:'Fire +8', desc:'A uncommon fire greataxe for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_water_uncommon_greataxe', name:'Tideforged Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_water_uncommon_greataxe.webp', rarity:'uncommon', atk:34, elem:'Water +8', desc:'A uncommon water greataxe for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_wind_uncommon_greataxe', name:'Galeforged Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_wind_uncommon_greataxe.webp', rarity:'uncommon', atk:34, elem:'Wind +8', desc:'A uncommon wind greataxe for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_earth_uncommon_greataxe', name:'Terraforged Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_earth_uncommon_greataxe.webp', rarity:'uncommon', atk:34, elem:'Earth +8', desc:'A uncommon earth greataxe for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_dark_uncommon_greataxe', name:'Umbraforged Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_dark_uncommon_greataxe.webp', rarity:'uncommon', atk:34, elem:'Dark +8', desc:'A uncommon dark greataxe for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_light_uncommon_greataxe', name:'Solisforged Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_light_uncommon_greataxe.webp', rarity:'uncommon', atk:34, elem:'Light +8', desc:'A uncommon light greataxe for hunters who master it. Buy it from Mira at the Trading Post.', shopPrice:200, locked:true },
+      { key:'weapon_fire_rare_dagger', name:'Ember Rune Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_fire_rare_dagger.webp', rarity:'rare', atk:46, elem:'Fire +12', desc:'A rare fire dagger for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_rare_dagger', name:'Tide Rune Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_water_rare_dagger.webp', rarity:'rare', atk:46, elem:'Water +12', desc:'A rare water dagger for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_rare_dagger', name:'Gale Rune Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_wind_rare_dagger.webp', rarity:'rare', atk:46, elem:'Wind +12', desc:'A rare wind dagger for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_rare_dagger', name:'Terra Rune Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_earth_rare_dagger.webp', rarity:'rare', atk:46, elem:'Earth +12', desc:'A rare earth dagger for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_rare_dagger', name:'Umbra Rune Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_dark_rare_dagger.webp', rarity:'rare', atk:46, elem:'Dark +12', desc:'A rare dark dagger for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_rare_dagger', name:'Solis Rune Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_light_rare_dagger.webp', rarity:'rare', atk:46, elem:'Light +12', desc:'A rare light dagger for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_rare_shield', name:'Ember Rune Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_fire_rare_shield.webp', rarity:'rare', atk:46, elem:'Fire +12', desc:'A rare fire sword & shield for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_rare_shield', name:'Tide Rune Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_water_rare_shield.webp', rarity:'rare', atk:46, elem:'Water +12', desc:'A rare water sword & shield for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_rare_shield', name:'Gale Rune Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_wind_rare_shield.webp', rarity:'rare', atk:46, elem:'Wind +12', desc:'A rare wind sword & shield for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_rare_shield', name:'Terra Rune Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_earth_rare_shield.webp', rarity:'rare', atk:46, elem:'Earth +12', desc:'A rare earth sword & shield for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_rare_shield', name:'Umbra Rune Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_dark_rare_shield.webp', rarity:'rare', atk:46, elem:'Dark +12', desc:'A rare dark sword & shield for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_rare_shield', name:'Solis Rune Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_light_rare_shield.webp', rarity:'rare', atk:46, elem:'Light +12', desc:'A rare light sword & shield for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_rare_bow', name:'Ember Rune Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_fire_rare_bow.webp', rarity:'rare', atk:46, elem:'Fire +12', desc:'A rare fire bow for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_rare_bow', name:'Tide Rune Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_water_rare_bow.webp', rarity:'rare', atk:46, elem:'Water +12', desc:'A rare water bow for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_rare_bow', name:'Gale Rune Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_wind_rare_bow.webp', rarity:'rare', atk:46, elem:'Wind +12', desc:'A rare wind bow for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_rare_bow', name:'Terra Rune Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_earth_rare_bow.webp', rarity:'rare', atk:46, elem:'Earth +12', desc:'A rare earth bow for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_rare_bow', name:'Umbra Rune Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_dark_rare_bow.webp', rarity:'rare', atk:46, elem:'Dark +12', desc:'A rare dark bow for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_rare_bow', name:'Solis Rune Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_light_rare_bow.webp', rarity:'rare', atk:46, elem:'Light +12', desc:'A rare light bow for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_rare_greatsword', name:'Ember Rune Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_fire_rare_greatsword.webp', rarity:'rare', atk:46, elem:'Fire +12', desc:'A rare fire greatsword for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_rare_greatsword', name:'Tide Rune Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_water_rare_greatsword.webp', rarity:'rare', atk:46, elem:'Water +12', desc:'A rare water greatsword for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_rare_greatsword', name:'Gale Rune Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_wind_rare_greatsword.webp', rarity:'rare', atk:46, elem:'Wind +12', desc:'A rare wind greatsword for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_rare_greatsword', name:'Terra Rune Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_earth_rare_greatsword.webp', rarity:'rare', atk:46, elem:'Earth +12', desc:'A rare earth greatsword for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_rare_greatsword', name:'Umbra Rune Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_dark_rare_greatsword.webp', rarity:'rare', atk:46, elem:'Dark +12', desc:'A rare dark greatsword for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_rare_greatsword', name:'Solis Rune Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_light_rare_greatsword.webp', rarity:'rare', atk:46, elem:'Light +12', desc:'A rare light greatsword for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_rare_greataxe', name:'Ember Rune Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_fire_rare_greataxe.webp', rarity:'rare', atk:46, elem:'Fire +12', desc:'A rare fire greataxe for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_rare_greataxe', name:'Tide Rune Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_water_rare_greataxe.webp', rarity:'rare', atk:46, elem:'Water +12', desc:'A rare water greataxe for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_rare_greataxe', name:'Gale Rune Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_wind_rare_greataxe.webp', rarity:'rare', atk:46, elem:'Wind +12', desc:'A rare wind greataxe for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_rare_greataxe', name:'Terra Rune Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_earth_rare_greataxe.webp', rarity:'rare', atk:46, elem:'Earth +12', desc:'A rare earth greataxe for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_rare_greataxe', name:'Umbra Rune Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_dark_rare_greataxe.webp', rarity:'rare', atk:46, elem:'Dark +12', desc:'A rare dark greataxe for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_rare_greataxe', name:'Solis Rune Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_light_rare_greataxe.webp', rarity:'rare', atk:46, elem:'Light +12', desc:'A rare light greataxe for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_epic_dagger', name:'Ember Crystal Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_fire_epic_dagger.webp', rarity:'epic', atk:60, elem:'Fire +17', desc:'A epic fire dagger for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_epic_dagger', name:'Tide Crystal Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_water_epic_dagger.webp', rarity:'epic', atk:60, elem:'Water +17', desc:'A epic water dagger for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_epic_dagger', name:'Gale Crystal Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_wind_epic_dagger.webp', rarity:'epic', atk:60, elem:'Wind +17', desc:'A epic wind dagger for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_epic_dagger', name:'Terra Crystal Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_earth_epic_dagger.webp', rarity:'epic', atk:60, elem:'Earth +17', desc:'A epic earth dagger for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_epic_dagger', name:'Umbra Crystal Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_dark_epic_dagger.webp', rarity:'epic', atk:60, elem:'Dark +17', desc:'A epic dark dagger for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_epic_dagger', name:'Solis Crystal Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_light_epic_dagger.webp', rarity:'epic', atk:60, elem:'Light +17', desc:'A epic light dagger for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_epic_shield', name:'Ember Crystal Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_fire_epic_shield.webp', rarity:'epic', atk:60, elem:'Fire +17', desc:'A epic fire sword & shield for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_epic_shield', name:'Tide Crystal Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_water_epic_shield.webp', rarity:'epic', atk:60, elem:'Water +17', desc:'A epic water sword & shield for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_epic_shield', name:'Gale Crystal Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_wind_epic_shield.webp', rarity:'epic', atk:60, elem:'Wind +17', desc:'A epic wind sword & shield for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_epic_shield', name:'Terra Crystal Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_earth_epic_shield.webp', rarity:'epic', atk:60, elem:'Earth +17', desc:'A epic earth sword & shield for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_epic_shield', name:'Umbra Crystal Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_dark_epic_shield.webp', rarity:'epic', atk:60, elem:'Dark +17', desc:'A epic dark sword & shield for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_epic_shield', name:'Solis Crystal Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_light_epic_shield.webp', rarity:'epic', atk:60, elem:'Light +17', desc:'A epic light sword & shield for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_epic_twin', name:'Ember Crystal Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_fire_epic_twin.webp', rarity:'epic', atk:60, elem:'Fire +17', desc:'A epic fire dual blade for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_epic_twin', name:'Tide Crystal Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_water_epic_twin.webp', rarity:'epic', atk:60, elem:'Water +17', desc:'A epic water dual blade for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_epic_twin', name:'Gale Crystal Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_wind_epic_twin.webp', rarity:'epic', atk:60, elem:'Wind +17', desc:'A epic wind dual blade for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_epic_twin', name:'Terra Crystal Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_earth_epic_twin.webp', rarity:'epic', atk:60, elem:'Earth +17', desc:'A epic earth dual blade for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_epic_twin', name:'Umbra Crystal Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_dark_epic_twin.webp', rarity:'epic', atk:60, elem:'Dark +17', desc:'A epic dark dual blade for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_epic_twin', name:'Solis Crystal Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_light_epic_twin.webp', rarity:'epic', atk:60, elem:'Light +17', desc:'A epic light dual blade for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_epic_greatsword', name:'Ember Crystal Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_fire_epic_greatsword.webp', rarity:'epic', atk:60, elem:'Fire +17', desc:'A epic fire greatsword for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_epic_greatsword', name:'Tide Crystal Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_water_epic_greatsword.webp', rarity:'epic', atk:60, elem:'Water +17', desc:'A epic water greatsword for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_epic_greatsword', name:'Gale Crystal Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_wind_epic_greatsword.webp', rarity:'epic', atk:60, elem:'Wind +17', desc:'A epic wind greatsword for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_epic_greatsword', name:'Terra Crystal Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_earth_epic_greatsword.webp', rarity:'epic', atk:60, elem:'Earth +17', desc:'A epic earth greatsword for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_epic_greatsword', name:'Umbra Crystal Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_dark_epic_greatsword.webp', rarity:'epic', atk:60, elem:'Dark +17', desc:'A epic dark greatsword for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_epic_greatsword', name:'Solis Crystal Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_light_epic_greatsword.webp', rarity:'epic', atk:60, elem:'Light +17', desc:'A epic light greatsword for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_epic_greataxe', name:'Ember Crystal Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_fire_epic_greataxe.webp', rarity:'epic', atk:60, elem:'Fire +17', desc:'A epic fire greataxe for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_epic_greataxe', name:'Tide Crystal Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_water_epic_greataxe.webp', rarity:'epic', atk:60, elem:'Water +17', desc:'A epic water greataxe for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_epic_greataxe', name:'Gale Crystal Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_wind_epic_greataxe.webp', rarity:'epic', atk:60, elem:'Wind +17', desc:'A epic wind greataxe for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_epic_greataxe', name:'Terra Crystal Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_earth_epic_greataxe.webp', rarity:'epic', atk:60, elem:'Earth +17', desc:'A epic earth greataxe for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_epic_greataxe', name:'Umbra Crystal Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_dark_epic_greataxe.webp', rarity:'epic', atk:60, elem:'Dark +17', desc:'A epic dark greataxe for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_epic_greataxe', name:'Solis Crystal Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_light_epic_greataxe.webp', rarity:'epic', atk:60, elem:'Light +17', desc:'A epic light greataxe for hunters who master it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_legendary_dagger', name:'Pyrelord Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_fire_legendary_dagger.webp', rarity:'legendary', atk:78, elem:'Fire +24', desc:'A legendary fire dagger forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_legendary_dagger', name:'Abyssfang Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_water_legendary_dagger.webp', rarity:'legendary', atk:78, elem:'Water +24', desc:'A legendary water dagger forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_legendary_dagger', name:'Zephyrfang Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_wind_legendary_dagger.webp', rarity:'legendary', atk:78, elem:'Wind +24', desc:'A legendary wind dagger forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_legendary_dagger', name:'Mountainfang Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_earth_legendary_dagger.webp', rarity:'legendary', atk:78, elem:'Earth +24', desc:'A legendary earth dagger forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_legendary_dagger', name:'Voidfang Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_dark_legendary_dagger.webp', rarity:'legendary', atk:78, elem:'Dark +24', desc:'A legendary dark dagger forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_legendary_dagger', name:'Dawnfang Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_light_legendary_dagger.webp', rarity:'legendary', atk:78, elem:'Light +24', desc:'A legendary light dagger forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_legendary_shield', name:'Cinderwall Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_fire_legendary_shield.webp', rarity:'legendary', atk:78, elem:'Fire +24', desc:'A legendary fire sword & shield forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_legendary_shield', name:'Tidewall Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_water_legendary_shield.webp', rarity:'legendary', atk:78, elem:'Water +24', desc:'A legendary water sword & shield forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_legendary_shield', name:'Skywall Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_wind_legendary_shield.webp', rarity:'legendary', atk:78, elem:'Wind +24', desc:'A legendary wind sword & shield forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_legendary_shield', name:'Worldroot Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_earth_legendary_shield.webp', rarity:'legendary', atk:78, elem:'Earth +24', desc:'A legendary earth sword & shield forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_legendary_shield', name:'Hollow Aegis Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_dark_legendary_shield.webp', rarity:'legendary', atk:78, elem:'Dark +24', desc:'A legendary dark sword & shield forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_legendary_shield', name:'Sol Aegis Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_light_legendary_shield.webp', rarity:'legendary', atk:78, elem:'Light +24', desc:'A legendary light sword & shield forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_legendary_bow', name:'Emberstorm Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_fire_legendary_bow.webp', rarity:'legendary', atk:78, elem:'Fire +24', desc:'A legendary fire bow forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_legendary_bow', name:'Leviathan Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_water_legendary_bow.webp', rarity:'legendary', atk:78, elem:'Water +24', desc:'A legendary water bow forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_legendary_bow', name:'Stormcaller Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_wind_legendary_bow.webp', rarity:'legendary', atk:78, elem:'Wind +24', desc:'A legendary wind bow forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_legendary_bow', name:'Titanroot Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_earth_legendary_bow.webp', rarity:'legendary', atk:78, elem:'Earth +24', desc:'A legendary earth bow forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_legendary_bow', name:'Nyx Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_dark_legendary_bow.webp', rarity:'legendary', atk:78, elem:'Dark +24', desc:'A legendary dark bow forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_legendary_bow', name:'Radiant Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_light_legendary_bow.webp', rarity:'legendary', atk:78, elem:'Light +24', desc:'A legendary light bow forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_legendary_twin', name:'Inferno Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_fire_legendary_twin.webp', rarity:'legendary', atk:78, elem:'Fire +24', desc:'A legendary fire dual blade forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_legendary_twin', name:'Maelstrom Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_water_legendary_twin.webp', rarity:'legendary', atk:78, elem:'Water +24', desc:'A legendary water dual blade forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_legendary_twin', name:'Tempest Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_wind_legendary_twin.webp', rarity:'legendary', atk:78, elem:'Wind +24', desc:'A legendary wind dual blade forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_legendary_twin', name:'Quake Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_earth_legendary_twin.webp', rarity:'legendary', atk:78, elem:'Earth +24', desc:'A legendary earth dual blade forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_legendary_twin', name:'Eclipse Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_dark_legendary_twin.webp', rarity:'legendary', atk:78, elem:'Dark +24', desc:'A legendary dark dual blade forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_legendary_twin', name:'Aurora Twinfangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_light_legendary_twin.webp', rarity:'legendary', atk:78, elem:'Light +24', desc:'A legendary light dual blade forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_fire_legendary_greataxe', name:'Cinderfall Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_fire_legendary_greataxe.webp', rarity:'legendary', atk:78, elem:'Fire +24', desc:'A legendary fire greataxe forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_water_legendary_greataxe', name:'Tidal Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_water_legendary_greataxe.webp', rarity:'legendary', atk:78, elem:'Water +24', desc:'A legendary water greataxe forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_wind_legendary_greataxe', name:'Stormfall Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_wind_legendary_greataxe.webp', rarity:'legendary', atk:78, elem:'Wind +24', desc:'A legendary wind greataxe forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_earth_legendary_greataxe', name:'Mountainbreaker Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_earth_legendary_greataxe.webp', rarity:'legendary', atk:78, elem:'Earth +24', desc:'A legendary earth greataxe forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_dark_legendary_greataxe', name:'Hollow Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_dark_legendary_greataxe.webp', rarity:'legendary', atk:78, elem:'Dark +24', desc:'A legendary dark greataxe forged for the hero who masters it. Craft it from hunted materials.', locked:true },
+      { key:'weapon_light_legendary_greataxe', name:'Dawnbreaker Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_light_legendary_greataxe.webp', rarity:'legendary', atk:78, elem:'Light +24', desc:'A legendary light greataxe forged for the hero who masters it. Craft it from hunted materials.', locked:true },
       { key:'weapon_gacha_dragonfang', name:'Dragonfang Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_gacha_dragonfang.webp', rarity:'epic', atk:66, elem:'Fire +19', desc:'A dagger carved from a golden dragon fang. Gacha-exclusive — it cannot be crafted or bought.', locked:true },
       { key:'weapon_gacha_tidebow', name:'Tidecaller Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_gacha_tidebow.webp', rarity:'epic', atk:66, elem:'Water +19', desc:'Its arrows ride a living wave. Gacha-exclusive — it cannot be crafted or bought.', locked:true },
       { key:'weapon_gacha_stormtwin', name:'Stormtwin Blades', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_gacha_stormtwin.webp', rarity:'epic', atk:66, elem:'Wind +19', desc:'Twin blades that crackle with storm lightning. Gacha-exclusive — it cannot be crafted or bought.', locked:true },
       { key:'weapon_gacha_terraaxe', name:'Terraguard Greatsword', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_gacha_terraaxe.webp', rarity:'epic', atk:68, elem:'Earth +20', desc:'A greatsword of living crystal stone. Gacha-exclusive — it cannot be crafted or bought.', locked:true },
       { key:'weapon_gacha_voidreaper', name:'Voidreaper', sub:'Greatsword', icon:'⚔️', img:'assets/weapon_gacha_voidreaper.webp', rarity:'legendary', atk:86, elem:'Dark +27', desc:'A hollow greatsword that reaps light itself. Gacha-exclusive legendary.', locked:true },
-      { key:'weapon_gacha_sunblade', name:'Sunblade & Aegis', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_gacha_sunblade.webp', rarity:'legendary', atk:84, elem:'Light +27', desc:'Sword and shield of the first sunrise. Gacha-exclusive legendary.', locked:true },
+      { key:'weapon_gacha_sunblade', name:'Sunblade & Aegis', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_gacha_sunblade.webp', rarity:'legendary', atk:86, elem:'Light +27', desc:'Sword and shield of the first sunrise. Gacha-exclusive legendary.', locked:true },
+      { key:'weapon_gacha_nightfang', name:'Nightfang Dagger', sub:'Dagger', icon:'🗡️', img:'assets/weapon_gacha_nightfang.webp', rarity:'legendary', atk:86, elem:'Dark +27', desc:'A dagger cut from a moonless night. Gacha-exclusive legendary.', locked:true },
+      { key:'weapon_gacha_dawnbow', name:'Dawncaller Longbow', sub:'Bow', icon:'🏹', img:'assets/weapon_gacha_dawnbow.webp', rarity:'legendary', atk:86, elem:'Light +27', desc:'Its arrows are first light given an edge. Gacha-exclusive legendary.', locked:true },
+      { key:'weapon_gacha_infernotwin', name:'Inferno Twin Fangs', sub:'Dual Blade', icon:'⚔️', img:'assets/weapon_gacha_infernotwin.webp', rarity:'legendary', atk:86, elem:'Fire +27', desc:'Twin fangs that burn hotter with every strike. Gacha-exclusive legendary.', locked:true },
+      { key:'weapon_gacha_stormaxe', name:'Stormreaver Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_gacha_stormaxe.webp', rarity:'legendary', atk:86, elem:'Wind +27', desc:'A greataxe that splits thunderheads. Gacha-exclusive legendary.', locked:true },
+      { key:'weapon_gacha_tideguard', name:'Tideguard Sword & Shield', sub:'Sword & Shield', icon:'🛡️', img:'assets/weapon_gacha_tideguard.webp', rarity:'epic', atk:66, elem:'Water +19', desc:'Sword and shield blessed by the deep tide. Gacha-exclusive — it cannot be crafted or bought.', locked:true },
+      { key:'weapon_gacha_mountainaxe', name:'Mountainheart Greataxe', sub:'Greataxe', icon:'🪓', img:'assets/weapon_gacha_mountainaxe.webp', rarity:'epic', atk:66, elem:'Earth +19', desc:'A greataxe with a heart of living mountain. Gacha-exclusive — it cannot be crafted or bought.', locked:true },
       { key:'weapon_mystery', name:'???',                sub:'Locked',          icon:'🔒', img:'assets/weapon_mystery.webp',rarity:'legendary', atk:'?', elem:'?',          desc:'Requires material from Voidfang to unlock this recipe.', locked:true }
     ],
     armor: [
@@ -7367,7 +7529,7 @@
   const HEROES = {
     hunter:   { className:'HUNTER',   desc:'A young tracker with a great dagger. Balanced in every fight.', bonusText:'+5% ATK', bonus:{ atkPct:5 }, affinity:['Dagger','Sword & Shield'], affinityText:'★ Affinity: Dagger · Sword & Shield (+10% ATK)' },
     huntress: { className:'HUNTRESS', desc:'A swift twin-dagger huntress. Strikes fast, crits often.', bonusText:'+8% Crit chance', bonus:{ crit:8 }, affinity:['Bow','Dual Blade'], affinityText:'★ Affinity: Bow · Dual Blade (+10% ATK)' },
-    barbarian:{ className:'BARBARIAN', desc:'A huge fur-clad barbarian with a war axe. Hits like a landslide.', bonusText:'+12% Max HP · +5% ATK', bonus:{ hpPct:12, atkPct:5 }, affinity:['Greatsword','Axe','War Axe','Greataxe'], affinityText:'★ Affinity: Greatsword (+10% ATK)' }
+    barbarian:{ className:'BARBARIAN', desc:'A huge fur-clad barbarian with a war axe. Hits like a landslide.', bonusText:'+12% Max HP · +5% ATK', bonus:{ hpPct:12, atkPct:5 }, affinity:['Greatsword','Axe','War Axe','Greataxe'], affinityText:'★ Affinity: Greatsword · Greataxe (+10% ATK)' }
   };
   let heroId = null;    // 'hunter' | 'huntress' | 'barbarian' once chosen
   let heroName = null;  // player-given character name
@@ -7859,55 +8021,325 @@
     weapon_fire_rare: { category:'weapon', gold:140, materials:[
       { key:'material_claw', qty:3 }, { key:'material_emberfang_fang', qty:3 }, { key:'material_scale', qty:2 }
     ]},
+    weapon_fire_rare_dagger: { category:'weapon', gold:140, materials:[
+      { key:'material_claw', qty:3 }, { key:'material_emberfang_fang', qty:3 }, { key:'material_scale', qty:2 }
+    ]},
+    weapon_fire_rare_shield: { category:'weapon', gold:140, materials:[
+      { key:'material_claw', qty:3 }, { key:'material_emberfang_fang', qty:3 }, { key:'material_scale', qty:2 }
+    ]},
+    weapon_fire_rare_bow: { category:'weapon', gold:140, materials:[
+      { key:'material_claw', qty:3 }, { key:'material_emberfang_fang', qty:3 }, { key:'material_scale', qty:2 }
+    ]},
+    weapon_fire_rare_greatsword: { category:'weapon', gold:140, materials:[
+      { key:'material_claw', qty:3 }, { key:'material_emberfang_fang', qty:3 }, { key:'material_scale', qty:2 }
+    ]},
+    weapon_fire_rare_greataxe: { category:'weapon', gold:140, materials:[
+      { key:'material_claw', qty:3 }, { key:'material_emberfang_fang', qty:3 }, { key:'material_scale', qty:2 }
+    ]},
     weapon_fire_epic: { category:'weapon', gold:280, materials:[
+      { key:'material_scale', qty:4 }, { key:'material_ember_core', qty:1 }
+    ]},
+    weapon_fire_epic_dagger: { category:'weapon', gold:280, materials:[
+      { key:'material_scale', qty:4 }, { key:'material_ember_core', qty:1 }
+    ]},
+    weapon_fire_epic_shield: { category:'weapon', gold:280, materials:[
+      { key:'material_scale', qty:4 }, { key:'material_ember_core', qty:1 }
+    ]},
+    weapon_fire_epic_twin: { category:'weapon', gold:280, materials:[
+      { key:'material_scale', qty:4 }, { key:'material_ember_core', qty:1 }
+    ]},
+    weapon_fire_epic_greatsword: { category:'weapon', gold:280, materials:[
+      { key:'material_scale', qty:4 }, { key:'material_ember_core', qty:1 }
+    ]},
+    weapon_fire_epic_greataxe: { category:'weapon', gold:280, materials:[
       { key:'material_scale', qty:4 }, { key:'material_ember_core', qty:1 }
     ]},
     weapon_fire_legendary: { category:'weapon', gold:550, materials:[
       { key:'material_ember_core', qty:3 }, { key:'material_scale', qty:3 }, { key:'material_singularity_shard', qty:2 }
     ]},
+    weapon_fire_legendary_dagger: { category:'weapon', gold:550, materials:[
+      { key:'material_ember_core', qty:3 }, { key:'material_scale', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_fire_legendary_shield: { category:'weapon', gold:550, materials:[
+      { key:'material_ember_core', qty:3 }, { key:'material_scale', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_fire_legendary_bow: { category:'weapon', gold:550, materials:[
+      { key:'material_ember_core', qty:3 }, { key:'material_scale', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_fire_legendary_twin: { category:'weapon', gold:550, materials:[
+      { key:'material_ember_core', qty:3 }, { key:'material_scale', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_fire_legendary_greataxe: { category:'weapon', gold:550, materials:[
+      { key:'material_ember_core', qty:3 }, { key:'material_scale', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
     weapon_water_rare: { category:'weapon', gold:140, materials:[
+      { key:'material_aquafin_scale', qty:3 }, { key:'material_ripfin_fang', qty:3 }, { key:'material_aquafin_membrane', qty:2 }, { key:'material_brinefang_tooth', qty:2 }
+    ]},
+    weapon_water_rare_dagger: { category:'weapon', gold:140, materials:[
+      { key:'material_aquafin_scale', qty:3 }, { key:'material_ripfin_fang', qty:3 }, { key:'material_aquafin_membrane', qty:2 }, { key:'material_brinefang_tooth', qty:2 }
+    ]},
+    weapon_water_rare_shield: { category:'weapon', gold:140, materials:[
+      { key:'material_aquafin_scale', qty:3 }, { key:'material_ripfin_fang', qty:3 }, { key:'material_aquafin_membrane', qty:2 }, { key:'material_brinefang_tooth', qty:2 }
+    ]},
+    weapon_water_rare_bow: { category:'weapon', gold:140, materials:[
+      { key:'material_aquafin_scale', qty:3 }, { key:'material_ripfin_fang', qty:3 }, { key:'material_aquafin_membrane', qty:2 }, { key:'material_brinefang_tooth', qty:2 }
+    ]},
+    weapon_water_rare_greatsword: { category:'weapon', gold:140, materials:[
+      { key:'material_aquafin_scale', qty:3 }, { key:'material_ripfin_fang', qty:3 }, { key:'material_aquafin_membrane', qty:2 }, { key:'material_brinefang_tooth', qty:2 }
+    ]},
+    weapon_water_rare_greataxe: { category:'weapon', gold:140, materials:[
       { key:'material_aquafin_scale', qty:3 }, { key:'material_ripfin_fang', qty:3 }, { key:'material_aquafin_membrane', qty:2 }, { key:'material_brinefang_tooth', qty:2 }
     ]},
     weapon_water_epic: { category:'weapon', gold:280, materials:[
       { key:'material_aquafin_membrane', qty:3 }, { key:'material_brinefang_scale', qty:2 }, { key:'material_brinefang_spine', qty:1 }, { key:'material_monster_bone', qty:2 }
     ]},
+    weapon_water_epic_dagger: { category:'weapon', gold:280, materials:[
+      { key:'material_aquafin_membrane', qty:3 }, { key:'material_brinefang_scale', qty:2 }, { key:'material_brinefang_spine', qty:1 }, { key:'material_monster_bone', qty:2 }
+    ]},
+    weapon_water_epic_shield: { category:'weapon', gold:280, materials:[
+      { key:'material_aquafin_membrane', qty:3 }, { key:'material_brinefang_scale', qty:2 }, { key:'material_brinefang_spine', qty:1 }, { key:'material_monster_bone', qty:2 }
+    ]},
+    weapon_water_epic_twin: { category:'weapon', gold:280, materials:[
+      { key:'material_aquafin_membrane', qty:3 }, { key:'material_brinefang_scale', qty:2 }, { key:'material_brinefang_spine', qty:1 }, { key:'material_monster_bone', qty:2 }
+    ]},
+    weapon_water_epic_greatsword: { category:'weapon', gold:280, materials:[
+      { key:'material_aquafin_membrane', qty:3 }, { key:'material_brinefang_scale', qty:2 }, { key:'material_brinefang_spine', qty:1 }, { key:'material_monster_bone', qty:2 }
+    ]},
+    weapon_water_epic_greataxe: { category:'weapon', gold:280, materials:[
+      { key:'material_aquafin_membrane', qty:3 }, { key:'material_brinefang_scale', qty:2 }, { key:'material_brinefang_spine', qty:1 }, { key:'material_monster_bone', qty:2 }
+    ]},
     weapon_water_legendary: { category:'weapon', gold:550, materials:[
+      { key:'material_tidal_core', qty:1 }, { key:'material_deepmaw_plate', qty:3 }, { key:'material_abyssal_pearl', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_water_legendary_dagger: { category:'weapon', gold:550, materials:[
+      { key:'material_tidal_core', qty:1 }, { key:'material_deepmaw_plate', qty:3 }, { key:'material_abyssal_pearl', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_water_legendary_shield: { category:'weapon', gold:550, materials:[
+      { key:'material_tidal_core', qty:1 }, { key:'material_deepmaw_plate', qty:3 }, { key:'material_abyssal_pearl', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_water_legendary_bow: { category:'weapon', gold:550, materials:[
+      { key:'material_tidal_core', qty:1 }, { key:'material_deepmaw_plate', qty:3 }, { key:'material_abyssal_pearl', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_water_legendary_twin: { category:'weapon', gold:550, materials:[
+      { key:'material_tidal_core', qty:1 }, { key:'material_deepmaw_plate', qty:3 }, { key:'material_abyssal_pearl', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_water_legendary_greataxe: { category:'weapon', gold:550, materials:[
       { key:'material_tidal_core', qty:1 }, { key:'material_deepmaw_plate', qty:3 }, { key:'material_abyssal_pearl', qty:2 }, { key:'material_singularity_shard', qty:2 }
     ]},
     weapon_wind_rare: { category:'weapon', gold:140, materials:[
       { key:'material_stormwing_feather', qty:3 }, { key:'material_sparkmite_dust', qty:3 }, { key:'material_stormwing_crystal', qty:2 }, { key:'material_galehorn_horn', qty:2 }
     ]},
+    weapon_wind_rare_dagger: { category:'weapon', gold:140, materials:[
+      { key:'material_stormwing_feather', qty:3 }, { key:'material_sparkmite_dust', qty:3 }, { key:'material_stormwing_crystal', qty:2 }, { key:'material_galehorn_horn', qty:2 }
+    ]},
+    weapon_wind_rare_shield: { category:'weapon', gold:140, materials:[
+      { key:'material_stormwing_feather', qty:3 }, { key:'material_sparkmite_dust', qty:3 }, { key:'material_stormwing_crystal', qty:2 }, { key:'material_galehorn_horn', qty:2 }
+    ]},
+    weapon_wind_rare_bow: { category:'weapon', gold:140, materials:[
+      { key:'material_stormwing_feather', qty:3 }, { key:'material_sparkmite_dust', qty:3 }, { key:'material_stormwing_crystal', qty:2 }, { key:'material_galehorn_horn', qty:2 }
+    ]},
+    weapon_wind_rare_greatsword: { category:'weapon', gold:140, materials:[
+      { key:'material_stormwing_feather', qty:3 }, { key:'material_sparkmite_dust', qty:3 }, { key:'material_stormwing_crystal', qty:2 }, { key:'material_galehorn_horn', qty:2 }
+    ]},
+    weapon_wind_rare_greataxe: { category:'weapon', gold:140, materials:[
+      { key:'material_stormwing_feather', qty:3 }, { key:'material_sparkmite_dust', qty:3 }, { key:'material_stormwing_crystal', qty:2 }, { key:'material_galehorn_horn', qty:2 }
+    ]},
     weapon_wind_epic: { category:'weapon', gold:280, materials:[
+      { key:'material_stormwing_crystal', qty:3 }, { key:'material_tempest_fleece', qty:2 }, { key:'material_cyclone_heart', qty:1 }, { key:'material_monster_bone', qty:2 }
+    ]},
+    weapon_wind_epic_dagger: { category:'weapon', gold:280, materials:[
+      { key:'material_stormwing_crystal', qty:3 }, { key:'material_tempest_fleece', qty:2 }, { key:'material_cyclone_heart', qty:1 }, { key:'material_monster_bone', qty:2 }
+    ]},
+    weapon_wind_epic_shield: { category:'weapon', gold:280, materials:[
+      { key:'material_stormwing_crystal', qty:3 }, { key:'material_tempest_fleece', qty:2 }, { key:'material_cyclone_heart', qty:1 }, { key:'material_monster_bone', qty:2 }
+    ]},
+    weapon_wind_epic_twin: { category:'weapon', gold:280, materials:[
+      { key:'material_stormwing_crystal', qty:3 }, { key:'material_tempest_fleece', qty:2 }, { key:'material_cyclone_heart', qty:1 }, { key:'material_monster_bone', qty:2 }
+    ]},
+    weapon_wind_epic_greatsword: { category:'weapon', gold:280, materials:[
+      { key:'material_stormwing_crystal', qty:3 }, { key:'material_tempest_fleece', qty:2 }, { key:'material_cyclone_heart', qty:1 }, { key:'material_monster_bone', qty:2 }
+    ]},
+    weapon_wind_epic_greataxe: { category:'weapon', gold:280, materials:[
       { key:'material_stormwing_crystal', qty:3 }, { key:'material_tempest_fleece', qty:2 }, { key:'material_cyclone_heart', qty:1 }, { key:'material_monster_bone', qty:2 }
     ]},
     weapon_wind_legendary: { category:'weapon', gold:550, materials:[
       { key:'material_eye_of_the_storm', qty:1 }, { key:'material_skyrender_scale', qty:3 }, { key:'material_thunderglass_shard', qty:2 }, { key:'material_singularity_shard', qty:2 }
     ]},
+    weapon_wind_legendary_dagger: { category:'weapon', gold:550, materials:[
+      { key:'material_eye_of_the_storm', qty:1 }, { key:'material_skyrender_scale', qty:3 }, { key:'material_thunderglass_shard', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_wind_legendary_shield: { category:'weapon', gold:550, materials:[
+      { key:'material_eye_of_the_storm', qty:1 }, { key:'material_skyrender_scale', qty:3 }, { key:'material_thunderglass_shard', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_wind_legendary_bow: { category:'weapon', gold:550, materials:[
+      { key:'material_eye_of_the_storm', qty:1 }, { key:'material_skyrender_scale', qty:3 }, { key:'material_thunderglass_shard', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_wind_legendary_twin: { category:'weapon', gold:550, materials:[
+      { key:'material_eye_of_the_storm', qty:1 }, { key:'material_skyrender_scale', qty:3 }, { key:'material_thunderglass_shard', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_wind_legendary_greataxe: { category:'weapon', gold:550, materials:[
+      { key:'material_eye_of_the_storm', qty:1 }, { key:'material_skyrender_scale', qty:3 }, { key:'material_thunderglass_shard', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
     weapon_earth_rare: { category:'weapon', gold:140, materials:[
+      { key:'material_rockhide_plating', qty:4 }, { key:'material_thornmaw_thorn', qty:2 }, { key:'material_gravemole_claw', qty:2 }
+    ]},
+    weapon_earth_rare_dagger: { category:'weapon', gold:140, materials:[
+      { key:'material_rockhide_plating', qty:4 }, { key:'material_thornmaw_thorn', qty:2 }, { key:'material_gravemole_claw', qty:2 }
+    ]},
+    weapon_earth_rare_shield: { category:'weapon', gold:140, materials:[
+      { key:'material_rockhide_plating', qty:4 }, { key:'material_thornmaw_thorn', qty:2 }, { key:'material_gravemole_claw', qty:2 }
+    ]},
+    weapon_earth_rare_bow: { category:'weapon', gold:140, materials:[
+      { key:'material_rockhide_plating', qty:4 }, { key:'material_thornmaw_thorn', qty:2 }, { key:'material_gravemole_claw', qty:2 }
+    ]},
+    weapon_earth_rare_greatsword: { category:'weapon', gold:140, materials:[
+      { key:'material_rockhide_plating', qty:4 }, { key:'material_thornmaw_thorn', qty:2 }, { key:'material_gravemole_claw', qty:2 }
+    ]},
+    weapon_earth_rare_greataxe: { category:'weapon', gold:140, materials:[
       { key:'material_rockhide_plating', qty:4 }, { key:'material_thornmaw_thorn', qty:2 }, { key:'material_gravemole_claw', qty:2 }
     ]},
     weapon_earth_epic: { category:'weapon', gold:280, materials:[
       { key:'material_rockhide_core', qty:2 }, { key:'material_rockhide_plating', qty:4 }, { key:'material_quake_geode', qty:1 }
     ]},
+    weapon_earth_epic_dagger: { category:'weapon', gold:280, materials:[
+      { key:'material_rockhide_core', qty:2 }, { key:'material_rockhide_plating', qty:4 }, { key:'material_quake_geode', qty:1 }
+    ]},
+    weapon_earth_epic_shield: { category:'weapon', gold:280, materials:[
+      { key:'material_rockhide_core', qty:2 }, { key:'material_rockhide_plating', qty:4 }, { key:'material_quake_geode', qty:1 }
+    ]},
+    weapon_earth_epic_twin: { category:'weapon', gold:280, materials:[
+      { key:'material_rockhide_core', qty:2 }, { key:'material_rockhide_plating', qty:4 }, { key:'material_quake_geode', qty:1 }
+    ]},
+    weapon_earth_epic_greatsword: { category:'weapon', gold:280, materials:[
+      { key:'material_rockhide_core', qty:2 }, { key:'material_rockhide_plating', qty:4 }, { key:'material_quake_geode', qty:1 }
+    ]},
+    weapon_earth_epic_greataxe: { category:'weapon', gold:280, materials:[
+      { key:'material_rockhide_core', qty:2 }, { key:'material_rockhide_plating', qty:4 }, { key:'material_quake_geode', qty:1 }
+    ]},
     weapon_earth_legendary: { category:'weapon', gold:550, materials:[
+      { key:'material_worldroot_seed', qty:1 }, { key:'material_titanback_shard', qty:3 }, { key:'material_rockhide_core', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_earth_legendary_dagger: { category:'weapon', gold:550, materials:[
+      { key:'material_worldroot_seed', qty:1 }, { key:'material_titanback_shard', qty:3 }, { key:'material_rockhide_core', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_earth_legendary_shield: { category:'weapon', gold:550, materials:[
+      { key:'material_worldroot_seed', qty:1 }, { key:'material_titanback_shard', qty:3 }, { key:'material_rockhide_core', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_earth_legendary_bow: { category:'weapon', gold:550, materials:[
+      { key:'material_worldroot_seed', qty:1 }, { key:'material_titanback_shard', qty:3 }, { key:'material_rockhide_core', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_earth_legendary_twin: { category:'weapon', gold:550, materials:[
+      { key:'material_worldroot_seed', qty:1 }, { key:'material_titanback_shard', qty:3 }, { key:'material_rockhide_core', qty:2 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_earth_legendary_greataxe: { category:'weapon', gold:550, materials:[
       { key:'material_worldroot_seed', qty:1 }, { key:'material_titanback_shard', qty:3 }, { key:'material_rockhide_core', qty:2 }, { key:'material_singularity_shard', qty:2 }
     ]},
     weapon_dark_rare: { category:'weapon', gold:160, materials:[
       { key:'material_shadow_pelt', qty:6 }, { key:'material_monster_bone', qty:3 }
     ]},
+    weapon_dark_rare_dagger: { category:'weapon', gold:160, materials:[
+      { key:'material_shadow_pelt', qty:6 }, { key:'material_monster_bone', qty:3 }
+    ]},
+    weapon_dark_rare_shield: { category:'weapon', gold:160, materials:[
+      { key:'material_shadow_pelt', qty:6 }, { key:'material_monster_bone', qty:3 }
+    ]},
+    weapon_dark_rare_bow: { category:'weapon', gold:160, materials:[
+      { key:'material_shadow_pelt', qty:6 }, { key:'material_monster_bone', qty:3 }
+    ]},
+    weapon_dark_rare_greatsword: { category:'weapon', gold:160, materials:[
+      { key:'material_shadow_pelt', qty:6 }, { key:'material_monster_bone', qty:3 }
+    ]},
+    weapon_dark_rare_greataxe: { category:'weapon', gold:160, materials:[
+      { key:'material_shadow_pelt', qty:6 }, { key:'material_monster_bone', qty:3 }
+    ]},
     weapon_dark_epic: { category:'weapon', gold:300, materials:[
+      { key:'material_void_ichor', qty:3 }, { key:'material_shadow_pelt', qty:4 }
+    ]},
+    weapon_dark_epic_dagger: { category:'weapon', gold:300, materials:[
+      { key:'material_void_ichor', qty:3 }, { key:'material_shadow_pelt', qty:4 }
+    ]},
+    weapon_dark_epic_shield: { category:'weapon', gold:300, materials:[
+      { key:'material_void_ichor', qty:3 }, { key:'material_shadow_pelt', qty:4 }
+    ]},
+    weapon_dark_epic_twin: { category:'weapon', gold:300, materials:[
+      { key:'material_void_ichor', qty:3 }, { key:'material_shadow_pelt', qty:4 }
+    ]},
+    weapon_dark_epic_greatsword: { category:'weapon', gold:300, materials:[
+      { key:'material_void_ichor', qty:3 }, { key:'material_shadow_pelt', qty:4 }
+    ]},
+    weapon_dark_epic_greataxe: { category:'weapon', gold:300, materials:[
       { key:'material_void_ichor', qty:3 }, { key:'material_shadow_pelt', qty:4 }
     ]},
     weapon_dark_legendary: { category:'weapon', gold:600, materials:[
       { key:'material_voidfang_claw', qty:1 }, { key:'material_void_ichor', qty:3 }, { key:'material_singularity_shard', qty:2 }
     ]},
+    weapon_dark_legendary_dagger: { category:'weapon', gold:600, materials:[
+      { key:'material_voidfang_claw', qty:1 }, { key:'material_void_ichor', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_dark_legendary_shield: { category:'weapon', gold:600, materials:[
+      { key:'material_voidfang_claw', qty:1 }, { key:'material_void_ichor', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_dark_legendary_bow: { category:'weapon', gold:600, materials:[
+      { key:'material_voidfang_claw', qty:1 }, { key:'material_void_ichor', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_dark_legendary_twin: { category:'weapon', gold:600, materials:[
+      { key:'material_voidfang_claw', qty:1 }, { key:'material_void_ichor', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_dark_legendary_greataxe: { category:'weapon', gold:600, materials:[
+      { key:'material_voidfang_claw', qty:1 }, { key:'material_void_ichor', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
     weapon_light_rare: { category:'weapon', gold:160, materials:[
+      { key:'material_lumen_dust', qty:6 }, { key:'material_monster_bone', qty:3 }
+    ]},
+    weapon_light_rare_dagger: { category:'weapon', gold:160, materials:[
+      { key:'material_lumen_dust', qty:6 }, { key:'material_monster_bone', qty:3 }
+    ]},
+    weapon_light_rare_shield: { category:'weapon', gold:160, materials:[
+      { key:'material_lumen_dust', qty:6 }, { key:'material_monster_bone', qty:3 }
+    ]},
+    weapon_light_rare_bow: { category:'weapon', gold:160, materials:[
+      { key:'material_lumen_dust', qty:6 }, { key:'material_monster_bone', qty:3 }
+    ]},
+    weapon_light_rare_greatsword: { category:'weapon', gold:160, materials:[
+      { key:'material_lumen_dust', qty:6 }, { key:'material_monster_bone', qty:3 }
+    ]},
+    weapon_light_rare_greataxe: { category:'weapon', gold:160, materials:[
       { key:'material_lumen_dust', qty:6 }, { key:'material_monster_bone', qty:3 }
     ]},
     weapon_light_epic: { category:'weapon', gold:300, materials:[
       { key:'material_radiant_shard', qty:3 }, { key:'material_lumen_dust', qty:4 }
     ]},
+    weapon_light_epic_dagger: { category:'weapon', gold:300, materials:[
+      { key:'material_radiant_shard', qty:3 }, { key:'material_lumen_dust', qty:4 }
+    ]},
+    weapon_light_epic_shield: { category:'weapon', gold:300, materials:[
+      { key:'material_radiant_shard', qty:3 }, { key:'material_lumen_dust', qty:4 }
+    ]},
+    weapon_light_epic_twin: { category:'weapon', gold:300, materials:[
+      { key:'material_radiant_shard', qty:3 }, { key:'material_lumen_dust', qty:4 }
+    ]},
+    weapon_light_epic_greatsword: { category:'weapon', gold:300, materials:[
+      { key:'material_radiant_shard', qty:3 }, { key:'material_lumen_dust', qty:4 }
+    ]},
+    weapon_light_epic_greataxe: { category:'weapon', gold:300, materials:[
+      { key:'material_radiant_shard', qty:3 }, { key:'material_lumen_dust', qty:4 }
+    ]},
     weapon_light_legendary: { category:'weapon', gold:600, materials:[
+      { key:'material_seraph_feather', qty:1 }, { key:'material_radiant_shard', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_light_legendary_dagger: { category:'weapon', gold:600, materials:[
+      { key:'material_seraph_feather', qty:1 }, { key:'material_radiant_shard', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_light_legendary_shield: { category:'weapon', gold:600, materials:[
+      { key:'material_seraph_feather', qty:1 }, { key:'material_radiant_shard', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_light_legendary_bow: { category:'weapon', gold:600, materials:[
+      { key:'material_seraph_feather', qty:1 }, { key:'material_radiant_shard', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_light_legendary_twin: { category:'weapon', gold:600, materials:[
+      { key:'material_seraph_feather', qty:1 }, { key:'material_radiant_shard', qty:3 }, { key:'material_singularity_shard', qty:2 }
+    ]},
+    weapon_light_legendary_greataxe: { category:'weapon', gold:600, materials:[
       { key:'material_seraph_feather', qty:1 }, { key:'material_radiant_shard', qty:3 }, { key:'material_singularity_shard', qty:2 }
     ]},
 
@@ -8878,13 +9310,13 @@
     const pet = gachaTab === 'pet';
     const odds = pet
       ? 'Tier D 30% · C 32% · B 25% · A 10% · S 3%<br>🍀 Pity ' + gachaState.petPity + '/9 — the 10th summon without Tier B+ guarantees Tier B, A or S. Duplicates give +12 pet XP.'
-      : 'Epic 85% · Legendary 15% — 6 gacha-exclusive weapons<br>🍀 Pity ' + gachaState.weaponPity + '/19 — the 20th summon without a Legendary guarantees one. Duplicates become spare copies for enchanting.';
+      : 'Epic 85% · Legendary 15% — 12 gacha-exclusive weapons — every hero type covered<br>🍀 Pity ' + gachaState.weaponPity + '/19 — the 20th summon without a Legendary guarantees one. Duplicates become spare copies for enchanting.';
     el.innerHTML = '<div class="gacha-tabs">'
       + '<div class="gacha-tab' + (pet ? ' active' : '') + '" data-gacha-tab="pet">🐾 PET</div>'
       + '<div class="gacha-tab' + (!pet ? ' active' : '') + '" data-gacha-tab="weapon">⚔️ WEAPON</div></div>'
       + '<div class="gacha-banner"><img src="assets/gacha_banner_' + gachaTab + '.webp" alt="">'
       + '<div class="gacha-banner-title"><div class="t">' + (pet ? 'COMPANION SUMMON' : 'LEGENDARY ARMORY') + '</div>'
-      + '<div class="s">' + (pet ? 'Featuring Gildrake, the Tier S golden dragon!' : 'Featuring Voidreaper & Sunblade — gacha only!') + '</div></div></div>'
+      + '<div class="s">' + (pet ? 'Featuring Gildrake, the Tier S golden dragon!' : 'Legendary weapons for Hunter, Huntress & Barbarian — gacha only!') + '</div></div></div>'
       + '<div class="gacha-odds">' + odds + '<br>💎 You have ' + playerCrystal + ' crystal</div>'
       + '<div class="gacha-btns">'
       + '<div class="gacha-btn' + (playerCrystal >= gachaCost(1) ? '' : ' disabled') + '" data-gacha-pull="1">SUMMON ×1<br>' + gachaCost(1) + ' 💎</div>'
