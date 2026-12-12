@@ -2881,6 +2881,26 @@
   #screen-menu.dock-hidden .menu-row2 .btn,
   #screen-menu.dock-hidden .row2 .btn{ transform:translateX(86px); opacity:0; pointer-events:none; }
   #screen-menu.dock-hidden .dock-toggle{ color:#ffe9bb; }
+
+  /* ---------- HOME V4: dock actually on-screen + no black void ----------
+     Diagnosis: #screen-menu > *{position:relative} (specificity 1,0,0)
+     overrode .dock-toggle{position:absolute} (0,1,0), so the arrow sat in
+     flow at the LEFT edge; and the dock buttons were absolutely positioned
+     against .menu (also position:relative via that rule), so top:238-558px
+     measured from the menu box far down the screen pushed every icon past
+     the bottom edge. #screen-menu itself was position:relative, so its
+     height shrank to content and the key art stopped mid-screen, leaving
+     the black void above the navbar. */
+  #screen-menu{ position:absolute; inset:0; }
+  #screen-menu .menu{ position:static; }
+  #screen-menu .dock-toggle{ position:absolute; right:0; top:386px; z-index:6; }
+  /* key art fills the whole screen down to the navbar, gentler bottom fade */
+  #screen-menu::before{ background-image:linear-gradient(180deg, rgba(5,3,8,0.62) 0%, rgba(5,3,8,0.05) 26%, rgba(5,3,8,0.02) 55%, rgba(5,3,8,0.45) 84%, rgba(5,3,8,0.62) 100%), url('assets/loading_art.webp');
+    background-position:center 30%; }
+  /* breathing room goes to the monster: scene stretches, title/bounty/
+     START HUNTING/footer settle low, no empty band above the navbar */
+  #screen-menu .scene{ flex:1 1 auto; min-height:150px; }
+  #screen-menu .footer{ margin-top:0; }
 </style>
 <script>
   // auto-scale the 390x844 game canvas to fit any window size/orientation
