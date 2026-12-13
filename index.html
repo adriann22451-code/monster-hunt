@@ -2625,7 +2625,9 @@
 
   /* clip 2px inside sprite boxes so neighbouring sheet frames never bleed
      in as a dark edge line when the game canvas is scaled non-uniformly */
-  .arena-monster-sprite,.arena-hero-sprite,.arena-pet-sprite{ clip-path:inset(2px); }
+  .arena-monster-sprite,.arena-hero-sprite{ clip-path:inset(2px); }
+  /* pet sprite NOT clipped: its tier glow is a drop-shadow filter on the same
+     element and clip-path squared that glow into a visible box (Carter 2026-12-13) */
 
   /* sprite crossfade ghosts (Shardfall-style): LifeMotion snapshots the
      outgoing sheet frame into the ghost layer, which fades out over the new
@@ -3746,12 +3748,12 @@
 
   /* ---------- hero select (3 heroes) ---------- */
   :root{
-    --hero-idle-sheet:url('assets/hero2_hunter_idle_sheet.webp');
-    --hero-walk-sheet:url('assets/hero2_hunter_walk_sheet.webp');
-    --hero-attack-sheet:url('assets/hero2_hunter_attack_sheet.webp');
-    --hero-hit-sheet:url('assets/hero2_hunter_hit_sheet.webp');
-    --hero-defeat-sheet:url('assets/hero2_hunter_defeat_sheet.webp');
-    --hero-victory-sheet:url('assets/hero2_hunter_victory_sheet.webp');
+    --hero-idle-sheet:url('assets/hero2_hunter_idle_sheet.webp?v=dense138');
+    --hero-walk-sheet:url('assets/hero2_hunter_walk_sheet.webp?v=dense138');
+    --hero-attack-sheet:url('assets/hero2_hunter_attack_sheet.webp?v=dense138');
+    --hero-hit-sheet:url('assets/hero2_hunter_hit_sheet.webp?v=dense138');
+    --hero-defeat-sheet:url('assets/hero2_hunter_defeat_sheet.webp?v=dense138');
+    --hero-victory-sheet:url('assets/hero2_hunter_victory_sheet.webp?v=dense138');
     --hero-portrait:url('assets/hero2_hunter_portrait.webp');
     --hero-face:url('assets/hero2_hunter_face.webp');
   }
@@ -4673,7 +4675,7 @@
     border-radius:18px; border:1.5px solid rgba(242,201,120,0.65); overflow:hidden;
     background:radial-gradient(90% 55% at 50% 18%,rgba(255,209,102,0.28),transparent 65%),linear-gradient(180deg,#3a2a4a,#171021 78%);
     box-shadow:0 14px 28px rgba(0,0,0,0.55),0 0 24px -6px rgba(242,169,59,0.65),inset 0 1px 0 rgba(255,255,255,0.25); }
-  .loadout .hero-card .hero-portrait{ position:absolute; inset:6px 6px 44px; background:var(--hero-idle-sheet) 0 0/768px 512px no-repeat;
+  .loadout .hero-card .hero-portrait{ position:absolute; inset:6px 6px 44px; background:var(--hero-idle-sheet) -26px 0/1152px 768px no-repeat;
     filter:drop-shadow(0 8px 10px rgba(0,0,0,0.6)); }
   .loadout .hero-card .hero-plate{ position:absolute; left:0; right:0; bottom:0; padding:16px 6px 8px; text-align:center;
     background:linear-gradient(180deg,transparent,rgba(5,3,10,0.92) 45%); }
@@ -5231,7 +5233,7 @@
   #screen-hero .hero-banner::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:4px;
     background:linear-gradient(90deg,transparent,#ffd166,transparent); }
   #screen-hero .hero-banner-sprite{ left:8px; bottom:0; width:150px; height:192px; animation:none;
-    background:var(--hero-idle-sheet) 0 0/768px 512px no-repeat;
+    background:var(--hero-idle-sheet) -21px 0/1152px 768px no-repeat;
     filter:drop-shadow(0 10px 12px rgba(0,0,0,0.75)) drop-shadow(0 0 14px rgba(242,169,59,0.35)); }
   #screen-hero .hero-banner-info{ right:16px; max-width:52%; }
   .hero-banner-chips{ display:flex; gap:6px; justify-content:flex-end; margin-bottom:7px; }
@@ -5570,7 +5572,7 @@
       var hero='hunter';
       try{ var d=JSON.parse(localStorage.getItem('pixelhunt_save_v2')||'{}'); if(['hunter','huntress','barbarian'].indexOf(d.heroId)>-1) hero=d.heroId; }catch(e){}
       ASSETS.push('assets/hero2_'+hero+'_portrait.webp','assets/hero2_'+hero+'_face.webp',
-                  'assets/hero2_'+hero+'_idle_sheet.webp','assets/hero2_'+hero+'_walk_sheet.webp');
+                  'assets/hero2_'+hero+'_idle_sheet.webp?v=dense138','assets/hero2_'+hero+'_walk_sheet.webp?v=dense138');
     })();
     // preload ONLY the wallpaper the player actually selected (the other 7
     // load on demand from Settings) — home art must not queue behind them
@@ -5670,8 +5672,8 @@
           try{ var d=JSON.parse(localStorage.getItem('pixelhunt_save_v2')||'{}'); if(['hunter','huntress','barbarian'].indexOf(d.heroId)>-1) hero=d.heroId; }catch(e){}
           // hero battle sheets first: a fast first hunt must not swap to an
           // attack/hit sheet that is still downloading (blank sprite)
-          var queue=['assets/hero2_'+hero+'_attack_sheet.webp','assets/hero2_'+hero+'_hit_sheet.webp',
-            'assets/hero2_'+hero+'_defeat_sheet.webp','assets/hero2_'+hero+'_victory_sheet.webp',
+          var queue=['assets/hero2_'+hero+'_attack_sheet.webp?v=dense138','assets/hero2_'+hero+'_hit_sheet.webp?v=dense138',
+            'assets/hero2_'+hero+'_defeat_sheet.webp?v=dense138','assets/hero2_'+hero+'_victory_sheet.webp?v=dense138',
             'assets/arena5_fire.webp','assets/arena5_water.webp','assets/arena5_wind.webp',
             'assets/arena5_earth.webp','assets/arena5_dark.webp','assets/arena5_light.webp',
             'assets/quest_board.webp','assets/world_map.webp','assets/tower_art.webp'];
@@ -9516,7 +9518,7 @@
     const key = HEROES[heroId] ? heroId : 'hunter';
     const root = document.documentElement.style;
     ['idle','walk','attack','hit','defeat','victory'].forEach(a => {
-      root.setProperty('--hero-' + a + '-sheet', "url('assets/hero2_" + key + '_' + a + "_sheet.webp')");
+      root.setProperty('--hero-' + a + '-sheet', "url('assets/hero2_" + key + '_' + a + "_sheet.webp?v=dense138')");
     });
     document.documentElement.dataset.hero = key;
     root.setProperty('--hero-portrait', "url('assets/hero2_" + key + "_portrait.webp')");
