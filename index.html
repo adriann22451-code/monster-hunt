@@ -2752,6 +2752,187 @@
     72%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 14px),calc(var(--py,0px) + var(--idle-y,0px) + 4px),0) rotate(-3deg) scale(1.02,0.97); opacity:0.9; }
     100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); opacity:1; }
   }
+  /* ---------- per-button hero animations (Carter 2026-12-13) ----------
+     Every battle button now has its OWN movement identity, built from the
+     existing attack sheet (different frame subsets + timing) plus a distinct
+     body trajectory, so the hero reads alive instead of replaying one swing:
+       LIGHT   fast close slash combo (strike frames only, quick in/out)
+       HEAVY   long wind-up, leap slam / cross slash, landing hold
+       SKILL   plant feet, charge with weapon raised, thrust + elemental shot
+       SKILL 2 charge, dash strike up-lane, rebound strike down-lane
+       ULT     huge leap arc onto the monster, slam hold, dash back
+       ITEM    step back and drink the potion (icon rises to the mouth)
+       FLEE    turn and run off (walk sheet, flipped) before leaving
+       DODGE   lane leap / roll / slide (rules above)
+     No 360 spin anywhere. Contact peaks stay near the damage timers. */
+  html[data-hero] .arena-hero.act-light .arena-hero-sprite{ animation-name:heroSheetLight; }
+  html[data-hero] .arena-hero.act-heavy .arena-hero-sprite{ animation-name:heroSheetHeavy; animation-duration:calc(0.88s * var(--spd, 1)); }
+  html[data-hero] .arena-hero.act-skill1 .arena-hero-sprite{ animation-name:heroSheetSkill1; animation-duration:calc(0.82s * var(--spd, 1)); }
+  html[data-hero] .arena-hero.act-skill2 .arena-hero-sprite{ animation-name:heroSheetSkill2; animation-duration:calc(1.06s * var(--spd, 1)); }
+  html[data-hero] .arena-hero.act-ult .arena-hero-sprite{ animation-name:heroSheetUlt; animation-duration:calc(1.18s * var(--spd, 1)); }
+  html[data-hero="huntress"] .arena-hero.act-heavy .arena-hero-sprite{ animation-duration:calc(0.74s * var(--spd, 1)); }
+  html[data-hero="huntress"] .arena-hero.act-skill1 .arena-hero-sprite{ animation-duration:calc(0.70s * var(--spd, 1)); }
+  html[data-hero="huntress"] .arena-hero.act-skill2 .arena-hero-sprite{ animation-duration:calc(0.92s * var(--spd, 1)); }
+  html[data-hero="huntress"] .arena-hero.act-ult .arena-hero-sprite{ animation-duration:calc(1.02s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.act-heavy .arena-hero-sprite{ animation-duration:calc(1.02s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.act-skill1 .arena-hero-sprite{ animation-duration:calc(0.96s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.act-skill2 .arena-hero-sprite{ animation-duration:calc(1.20s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.act-ult .arena-hero-sprite{ animation-duration:calc(1.32s * var(--spd, 1)); }
+  /* LIGHT sheet: skip the slow raise, start mid-swing, snap through strikes */
+  @keyframes heroSheetLight{
+    0%{ background-position:-450px 0px; }
+    20%{ background-position:0px -150px; }
+    40%{ background-position:-150px -150px; }
+    58%{ background-position:-300px -150px; }
+    76%{ background-position:-450px -150px; }
+    100%{ background-position:-150px -300px; }
+  }
+  /* HEAVY sheet: weapon raised and HELD (wind-up), then slam frames + hold */
+  @keyframes heroSheetHeavy{
+    0%{ background-position:0px 0px; }
+    14%{ background-position:-150px 0px; }
+    28%{ background-position:-300px 0px; }
+    40%{ background-position:-450px 0px; }
+    50%{ background-position:0px -150px; }
+    60%{ background-position:-150px -150px; }
+    72%{ background-position:-300px -150px; }
+    84%{ background-position:-450px -150px; }
+    100%{ background-position:-450px -300px; }
+  }
+  /* SKILL 1 sheet: charge pose held while glowing, one clean thrust */
+  @keyframes heroSheetSkill1{
+    0%{ background-position:0px 0px; }
+    18%{ background-position:-150px 0px; }
+    36%{ background-position:-300px 0px; }
+    48%{ background-position:-300px 0px; }
+    60%{ background-position:0px -150px; }
+    72%{ background-position:-150px -150px; }
+    84%{ background-position:-300px -150px; }
+    100%{ background-position:-300px -300px; }
+  }
+  /* SKILL 2 sheet: charge, first strike run, second strike run, recover */
+  @keyframes heroSheetSkill2{
+    0%{ background-position:0px 0px; }
+    12%{ background-position:-150px 0px; }
+    24%{ background-position:-300px 0px; }
+    34%{ background-position:-450px 0px; }
+    44%{ background-position:0px -150px; }
+    54%{ background-position:-150px -150px; }
+    64%{ background-position:-300px -150px; }
+    74%{ background-position:-450px -150px; }
+    86%{ background-position:0px -300px; }
+    100%{ background-position:-450px -300px; }
+  }
+  /* ULT sheet: raised weapon held at the leap peak, slam, long recover */
+  @keyframes heroSheetUlt{
+    0%{ background-position:0px 0px; }
+    14%{ background-position:-150px 0px; }
+    28%{ background-position:-300px 0px; }
+    42%{ background-position:-450px 0px; }
+    52%{ background-position:-450px 0px; }
+    62%{ background-position:0px -150px; }
+    72%{ background-position:-150px -150px; }
+    82%{ background-position:-300px -150px; }
+    92%{ background-position:-450px -150px; }
+    100%{ background-position:-450px -300px; }
+  }
+  /* HEAVY body: crouch back, leap in an arc, slam down, hold, step back */
+  .arena-hero.act-heavy.atk-heavy-slam{ animation:heroActHeavySlam calc(0.88s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1); }
+  html[data-hero="barbarian"] .arena-hero.act-heavy.atk-heavy-slam{ animation-duration:calc(1.02s * var(--spd, 1)); }
+  @keyframes heroActHeavySlam{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+    24%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 16px),calc(var(--py,0px) + var(--idle-y,0px) + 7px),0) scale(0.95,1.03) rotate(5deg); }
+    44%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 30px),calc(var(--py,0px) + var(--idle-y,0px) - 52px),0) scale(1.04) rotate(-9deg); }
+    58%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 64px),calc(var(--py,0px) + var(--idle-y,0px) + 9px),0) scale(1.1,0.94) rotate(8deg); }
+    70%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 58px),calc(var(--py,0px) + var(--idle-y,0px) + 6px),0) scale(1.06,0.97) rotate(5deg); }
+    86%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 24px),calc(var(--py,0px) + var(--idle-y,0px) - 4px),0) scale(1.01) rotate(-2deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+  }
+  /* HEAVY Huntress: twin-dagger cross slash — dash up-lane, cut down-lane */
+  .arena-hero.act-heavy.atk-heavy-cross{ animation:heroActHeavyCross calc(0.74s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1); }
+  @keyframes heroActHeavyCross{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+    22%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 12px),calc(var(--py,0px) + var(--idle-y,0px) + 5px),0) scale(0.96) rotate(6deg); }
+    44%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 34px),calc(var(--py,0px) + var(--idle-y,0px) - 40px),0) scale(0.95) rotate(-10deg); }
+    60%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 66px),calc(var(--py,0px) + var(--idle-y,0px) + 24px),0) scale(1.07) rotate(9deg); }
+    72%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 58px),calc(var(--py,0px) + var(--idle-y,0px) + 16px),0) scale(1.04) rotate(5deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+  }
+  /* SKILL 1 body: step back, plant + rise while charging, thrust, recover.
+     The hero stays home — the elemental projectile does the travelling. */
+  .arena-hero.act-skill1.atk-skill-cast{ animation:heroActSkillCast calc(0.82s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1); }
+  html[data-hero="huntress"] .arena-hero.act-skill1.atk-skill-cast{ animation-duration:calc(0.70s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.act-skill1.atk-skill-cast{ animation-duration:calc(0.96s * var(--spd, 1)); }
+  @keyframes heroActSkillCast{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+    26%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 14px),calc(var(--py,0px) + var(--idle-y,0px) + 6px),0) scale(0.96,1.04) rotate(4deg); }
+    46%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 10px),calc(var(--py,0px) + var(--idle-y,0px) - 12px),0) scale(1.05,1.08) rotate(-3deg); }
+    62%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 30px),calc(var(--py,0px) + var(--idle-y,0px) - 4px),0) scale(1.06) rotate(-9deg); }
+    76%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 24px),calc(var(--py,0px) + var(--idle-y,0px) + 2px),0) scale(1.03) rotate(-5deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+  }
+  /* SKILL 2 body: charge crouch, dash strike upper lane, rebound lower lane */
+  .arena-hero.act-skill2.atk-skill2-dash{ animation:heroActSkill2Dash calc(1.06s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1); }
+  html[data-hero="huntress"] .arena-hero.act-skill2.atk-skill2-dash{ animation-duration:calc(0.92s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.act-skill2.atk-skill2-dash{ animation-duration:calc(1.20s * var(--spd, 1)); }
+  @keyframes heroActSkill2Dash{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+    22%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 16px),calc(var(--py,0px) + var(--idle-y,0px) + 8px),0) scale(0.94,1.04) rotate(6deg); }
+    42%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 40px),calc(var(--py,0px) + var(--idle-y,0px) - 44px),0) scale(0.96) rotate(-9deg); }
+    56%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 68px),calc(var(--py,0px) + var(--idle-y,0px) - 30px),0) scale(1.06) rotate(-6deg); }
+    72%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 62px),calc(var(--py,0px) + var(--idle-y,0px) + 26px),0) scale(1.08,0.95) rotate(8deg); }
+    86%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 26px),calc(var(--py,0px) + var(--idle-y,0px) + 8px),0) scale(1.02) rotate(2deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+  }
+  /* ULT body: deep crouch, huge leap arc onto the monster, slam, dash back */
+  .arena-hero.act-ult.atk-ult-leap{ animation:heroActUltLeap calc(1.18s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1); }
+  html[data-hero="huntress"] .arena-hero.act-ult.atk-ult-leap{ animation-duration:calc(1.02s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.act-ult.atk-ult-leap{ animation-duration:calc(1.32s * var(--spd, 1)); }
+  @keyframes heroActUltLeap{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+    20%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 18px),calc(var(--py,0px) + var(--idle-y,0px) + 9px),0) scale(0.93,1.05) rotate(6deg); }
+    42%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 42px),calc(var(--py,0px) + var(--idle-y,0px) - 78px),0) scale(1.08) rotate(-11deg); }
+    56%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 76px),calc(var(--py,0px) + var(--idle-y,0px) - 58px),0) scale(1.12) rotate(-7deg); }
+    70%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 82px),calc(var(--py,0px) + var(--idle-y,0px) + 10px),0) scale(1.14,0.92) rotate(9deg); }
+    82%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) + 70px),calc(var(--py,0px) + var(--idle-y,0px) + 6px),0) scale(1.08,0.97) rotate(5deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+  }
+  /* ITEM body: step back, tilt head back to drink, satisfied settle.
+     Idle sheet keeps playing underneath (no freeze), potion icon floats up. */
+  .arena-hero.act-item{ animation:heroActItem calc(0.85s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1); }
+  html[data-hero="huntress"] .arena-hero.act-item{ animation-duration:calc(0.74s * var(--spd, 1)); }
+  html[data-hero="barbarian"] .arena-hero.act-item{ animation-duration:calc(0.98s * var(--spd, 1)); }
+  @keyframes heroActItem{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+    28%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 12px),calc(var(--py,0px) + var(--idle-y,0px) + 4px),0) scale(0.98,1.02) rotate(3deg); }
+    52%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 14px),calc(var(--py,0px) + var(--idle-y,0px) - 7px),0) scale(1.02,1.05) rotate(-6deg); }
+    74%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 8px),calc(var(--py,0px) + var(--idle-y,0px) - 2px),0) scale(1.01) rotate(-2deg); }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) scale(1) rotate(0deg); }
+  }
+  .item-drink-fx{ position:absolute; left:0; top:0; width:44px; height:44px; z-index:9; pointer-events:none;
+    will-change:transform,opacity; animation:itemDrinkFx calc(0.85s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1) forwards; }
+  .item-drink-fx img{ width:100%; height:100%; object-fit:contain; display:block;
+    filter:drop-shadow(0 0 10px rgba(120,255,170,0.85)) drop-shadow(0 6px 6px rgba(0,0,0,0.55)); }
+  @keyframes itemDrinkFx{
+    0%{ opacity:0; transform:translate(0,26px) scale(0.6) rotate(0deg); }
+    30%{ opacity:1; transform:translate(10px,-6px) scale(1) rotate(-14deg); }
+    55%{ opacity:1; transform:translate(16px,-20px) scale(1.05) rotate(-38deg); }
+    80%{ opacity:1; transform:translate(12px,-8px) scale(0.95) rotate(-10deg); }
+    100%{ opacity:0; transform:translate(6px,10px) scale(0.7) rotate(0deg); }
+  }
+  /* FLEE body: turn (flip) and run off-screen on the walk sheet */
+  .arena-hero.act-flee{ animation:heroActFlee calc(0.55s * var(--spd, 1)) cubic-bezier(0.5,0,0.8,0.4) forwards; }
+  .arena-hero.act-flee .arena-hero-sprite{
+    background-image:var(--hero-walk-sheet); background-size:600px 600px;
+    animation:heroWalkSheet calc(0.5s * var(--spd, 1)) steps(1,end) infinite;
+    transform:scale(calc(var(--sq-x, 1) * -1), var(--sq-y, 1));
+  }
+  @keyframes heroActFlee{
+    0%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px)),calc(var(--py,0px) + var(--idle-y,0px)),0) rotate(0deg); opacity:1; }
+    30%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 26px),calc(var(--py,0px) + var(--idle-y,0px) + 4px),0) rotate(4deg); opacity:1; }
+    100%{ transform:translate3d(calc(var(--px,0px) + var(--idle-x,0px) - 150px),calc(var(--py,0px) + var(--idle-y,0px) - 6px),0) rotate(6deg); opacity:0; }
+  }
+
   /* camera punch for skills/ultimate: gentle zoom-in on the fighters with a
      small impact shake; the big version also carries the ult arena darkening */
   .combat-arena{ transform-origin:50% 62%; }
@@ -14634,8 +14815,8 @@
   const arenaHero = document.getElementById('arenaHero');
   // when the lunge finishes, drop the attack pose so the idle loop takes over again
   arenaHero.addEventListener('animationend', function(e){
-    if(e.target === arenaHero && (e.animationName.indexOf('heroLunge') === 0 || e.animationName.indexOf('heroAtk') === 0)){
-      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'cast-skill');
+    if(e.target === arenaHero && (e.animationName.indexOf('heroLunge') === 0 || e.animationName.indexOf('heroAtk') === 0 || e.animationName.indexOf('heroAct') === 0)){
+      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'atk-heavy-slam', 'atk-heavy-cross', 'atk-skill-cast', 'atk-skill2-dash', 'atk-ult-leap', 'act-light', 'act-heavy', 'act-skill1', 'act-skill2', 'act-ult', 'cast-skill');
     }
     // same for taking a hit / dodging: the class used to stay on until the fight reset,
     // which froze the hero on the hit pose and blocked the idle loop
@@ -15269,7 +15450,8 @@
         idleCheckAt = now + 500;
         const posed = arenaHero.classList.contains('attack-light') || arenaHero.classList.contains('attack-heavy')
           || arenaHero.classList.contains('hero-victory') || arenaHero.classList.contains('hero-defeated')
-          || arenaHero.classList.contains('walking') || arenaHero.classList.contains('hero-dodge');
+          || arenaHero.classList.contains('walking') || arenaHero.classList.contains('hero-dodge')
+          || arenaHero.classList.contains('act-item') || arenaHero.classList.contains('act-flee');
         if(!posed && getComputedStyle(heroSprite).animationName.indexOf('heroIdleSheet') === -1){
           arenaHero.classList.remove('flash-skill', 'cast-skill', 'hero-hit', 'show-slash');
           heroSprite.style.animation = 'none'; void heroSprite.offsetWidth; heroSprite.style.animation = '';
@@ -15447,7 +15629,7 @@
         comboAt = now;
         const lane = comboLaneUp ? 'atk-lane-up' : 'atk-lane-down';
         const seq = heroId === 'huntress' ? ['atk-zigzag', lane, 'atk-throw', 'atk-zigzag']
-          : heroId === 'barbarian' ? ['atk-overhead', 'atk-throw', lane]
+          : heroId === 'barbarian' ? [lane, 'atk-throw', 'atk-lane-down', lane]
           : ['', 'atk-feint', 'atk-throw', lane];
         const pat = seq[comboStep % seq.length];
         comboStep++;
@@ -15670,7 +15852,8 @@
       align:el === 'light' });
   }
 
-  const HERO_ATK_PATTERNS = ['atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint'];
+  const HERO_ATK_PATTERNS = ['atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'atk-heavy-slam', 'atk-heavy-cross', 'atk-skill-cast', 'atk-skill2-dash', 'atk-ult-leap'];
+  const HERO_ACT_CLASSES = ['act-light', 'act-heavy', 'act-skill1', 'act-skill2', 'act-ult', 'act-item', 'act-flee'];
   const MON_ATK_PATTERNS = ['mon-pounce', 'mon-swipe', 'mon-charge', 'mon-spit', 'mon-dive', 'mon-lane-up', 'mon-lane-down'];
   const DODGE_PATTERNS = ['dodge-up', 'dodge-down', 'dodge-roll', 'dodge-zigzag', 'dodge-slide'];
 
@@ -15683,8 +15866,8 @@
   function clearHeroActionPose(token, force){
     if(token && heroAtkToken !== token) return;
     const wasPosed = arenaHero.classList.contains('attack-light') || arenaHero.classList.contains('attack-heavy')
-      || arenaHero.classList.contains('cast-skill');
-    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'flash-skill', ...HERO_ATK_PATTERNS);
+      || arenaHero.classList.contains('cast-skill') || arenaHero.classList.contains('act-item');
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'flash-skill', ...HERO_ATK_PATTERNS, ...HERO_ACT_CLASSES);
     if(force) arenaHero.classList.remove('hero-hit');
     if(force || wasPosed){
       combatArena.classList.remove('hitstop'); hitstopUntil = 0;
@@ -15697,19 +15880,96 @@
       }
     }
   }
-  function heroAttackAnim(heavy, forcePattern){
+  // elemental shot launched by the SKILL buttons: Skill 1 fires one bolt from
+  // the raised weapon, Skill 2 fires a bigger bolt + a delayed second one.
+  // Impact syncs with the skill damage timer (~320ms).
+  function heroSkillProjectile(elementKey, slot){
+    const shape = { fire:'orb', water:'drop', wind:'crescent', earth:'rock', dark:'orb', light:'shard' }[elementKey] || 'orb';
+    const color = ELEMENT_SKILL_COLORS[elementKey] || 'rgba(255,209,102,0.95)';
+    const from = arenaPoint(arenaHero, 0.74, 0.26);
+    const to = arenaPoint(arenaMonster, 0.38, 0.42);
+    spawnProjectile({ from:from, to:to, shape:shape, color:color,
+      size:slot === 2 ? 62 : 48, windup:slot === 2 ? 300 : 260, flight:170,
+      hold:170, back:0, arc:elementKey === 'earth' ? 66 : (elementKey === 'wind' || elementKey === 'light' ? 20 : 44),
+      spin:elementKey === 'earth' ? 420 : (elementKey === 'wind' ? 640 : 160), charge:true,
+      align:elementKey === 'light' });
+    if(slot === 2){
+      spawnProjectile({ from:{ x:from.x - 8, y:from.y + 16 }, to:{ x:to.x, y:to.y + 18 },
+        shape:shape, color:color, size:46, windup:300, flight:170, hold:150, back:0,
+        arc:34, spin:480, charge:true, delay:190 });
+    }
+  }
+  // ITEM: step back and drink — potion icon floats up to the mouth and tilts,
+  // hero tilts back with it, green sparkles settle. Idle sheet keeps playing.
+  function heroItemAnim(item){
     const atkToken = ++heroAtkToken;
-    const pat = (!heavy && !forcePattern) ? LifeMotion.lightCombo()
-      : (LifeMotion.resetCombo(), LifeMotion.heroPattern(forcePattern));
-    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', ...HERO_ATK_PATTERNS);
+    LifeMotion.resetCombo();
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', ...HERO_ATK_PATTERNS, ...HERO_ACT_CLASSES);
     void arenaHero.offsetWidth;
-    arenaHero.classList.add(heavy ? 'attack-heavy' : 'attack-light', 'show-slash');
+    arenaHero.classList.add('act-item');
+    arenaHero.dataset.lastAction = 'item';
+    if(item && item.img){
+      const fx = document.createElement('div');
+      fx.className = 'item-drink-fx';
+      const p = arenaPoint(arenaHero, 0.62, 0.30);
+      fx.style.left = (p.x - 22) + 'px'; fx.style.top = (p.y - 22) + 'px';
+      const im = document.createElement('img'); im.src = item.img; im.alt = '';
+      fx.appendChild(im);
+      combatArena.appendChild(fx);
+      setTimeout(() => fx.remove(), sp(1050));
+    }
+    const holdMs = heroId === 'barbarian' ? 980 : heroId === 'huntress' ? 740 : 850;
+    setTimeout(() => clearHeroActionPose(atkToken), sp(holdMs));
+    setTimeout(() => clearHeroActionPose(atkToken, true), sp(holdMs + 450));
+    return atkToken;
+  }
+  // One movement identity per battle button (Carter 2026-12-13):
+  //   light  = fast slash combo (varied lanes/feint/throw, strike frames)
+  //   heavy  = signature leap slam (Huntress: twin cross slash)
+  //   skill1 = plant + charge + thrust, elemental bolt flies
+  //   skill2 = charge + dash strike up-lane, rebound down-lane, two bolts
+  //   ult    = huge leap arc onto the monster, slam hold, dash back
+  // Tempo differs per hero: Huntress quickest, Barbarian heaviest.
+  function heroAttackAnim(action, elementKey){
+    if(action === true) action = 'heavy';       // legacy callers
+    if(action === false || !action) action = 'light';
+    const atkToken = ++heroAtkToken;
+    let pat = '', holdMs = 620, dustAt = 300;
+    if(action === 'light'){
+      pat = LifeMotion.lightCombo();
+      holdMs = pat === 'atk-throw'
+        ? (heroId === 'barbarian' ? 820 : heroId === 'huntress' ? 620 : 700)
+        : (heroId === 'barbarian' ? 800 : heroId === 'huntress' ? 540 : 620);
+    } else {
+      LifeMotion.resetCombo();
+      if(action === 'heavy'){
+        pat = heroId === 'huntress' ? 'atk-heavy-cross' : 'atk-heavy-slam';
+        holdMs = heroId === 'barbarian' ? 1020 : heroId === 'huntress' ? 740 : 880;
+        dustAt = heroId === 'barbarian' ? 590 : heroId === 'huntress' ? 440 : 510;
+      } else if(action === 'skill1'){
+        pat = 'atk-skill-cast';
+        holdMs = heroId === 'barbarian' ? 960 : heroId === 'huntress' ? 700 : 820;
+        dustAt = 520;
+      } else if(action === 'skill2'){
+        pat = 'atk-skill2-dash';
+        holdMs = heroId === 'barbarian' ? 1200 : heroId === 'huntress' ? 920 : 1060;
+        dustAt = 760;
+      } else { // ult
+        action = 'ult';
+        pat = 'atk-ult-leap';
+        holdMs = heroId === 'barbarian' ? 1320 : heroId === 'huntress' ? 1020 : 1180;
+        dustAt = 820;
+      }
+    }
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', ...HERO_ATK_PATTERNS, ...HERO_ACT_CLASSES);
+    void arenaHero.offsetWidth;
+    arenaHero.classList.add(action === 'light' ? 'attack-light' : 'attack-heavy', 'show-slash', 'act-' + action);
     if(pat) arenaHero.classList.add(pat);
-    if(pat === 'atk-throw') heroThrowProjectile(heavy);
-    setTimeout(() => spawnDust(arenaHero), sp(heavy ? 400 : 300)); // landing dust
-    const holdMs = pat === 'atk-throw'
-      ? (heroId === 'barbarian' ? (heavy ? 980 : 820) : heroId === 'huntress' ? (heavy ? 760 : 620) : (heavy ? 860 : 700))
-      : (heroId === 'barbarian' ? (heavy ? 950 : 800) : heroId === 'huntress' ? (heavy ? 680 : 540) : (heavy ? 780 : 620));
+    arenaHero.dataset.lastAction = action;
+    if(pat === 'atk-throw') heroThrowProjectile(false);
+    if(action === 'skill1' || action === 'skill2') heroSkillProjectile(elementKey, action === 'skill2' ? 2 : 1);
+    setTimeout(() => spawnDust(arenaHero), sp(dustAt)); // landing dust
+    if(action === 'skill2' || action === 'ult') setTimeout(() => spawnDust(arenaHero), sp(dustAt + 180));
     setTimeout(() => clearHeroActionPose(atkToken), sp(holdMs));
     // Watchdog: even if animationend/timers race (ultimate + hitstop +
     // cast glow), the pose is force-cleared back to idle shortly after.
@@ -16162,7 +16422,7 @@
     playerHpNumber.textContent = playerMaxHp + '/' + playerMaxHp;
     victoryOverlay.classList.remove('show');
     defeatOverlay.classList.remove('show');
-    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'walking', 'flash-skill', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'dodge-up', 'dodge-down', 'dodge-roll', 'dodge-zigzag', 'dodge-slide');
+    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'hero-defeated', 'hero-victory', 'walking', 'flash-skill', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'atk-heavy-slam', 'atk-heavy-cross', 'atk-skill-cast', 'atk-skill2-dash', 'atk-ult-leap', 'act-light', 'act-heavy', 'act-skill1', 'act-skill2', 'act-ult', 'act-item', 'act-flee', 'dodge-up', 'dodge-down', 'dodge-roll', 'dodge-zigzag', 'dodge-slide');
     arenaMonster.classList.remove('hit', 'monster-dive', 'flash-skill', 'flash-hit', ...MON_ATK_PATTERNS);
     combatArena.classList.remove('cam-punch', 'cam-punch-big');
     arenaHero.style.transform = '';
@@ -16222,7 +16482,7 @@
 
     fightOver = true; turn = 'over';
     setButtonsEnabled(false);
-    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'flash-skill', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint');
+    arenaHero.classList.remove('hero-hit', 'hero-dodge', 'flash-skill', 'attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'atk-heavy-slam', 'atk-heavy-cross', 'atk-skill-cast', 'atk-skill2-dash', 'atk-ult-leap', 'act-light', 'act-heavy', 'act-skill1', 'act-skill2', 'act-ult', 'act-item', 'act-flee');
     void arenaHero.offsetWidth;
     arenaHero.classList.add('hero-defeated');
     logHunt('loss'); saveGame();
@@ -16304,7 +16564,7 @@
   function triggerVictory(){
     fightOver = true; turn = 'over';
     setButtonsEnabled(false);
-    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'flash-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint');
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'cast-skill', 'flash-skill', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'atk-heavy-slam', 'atk-heavy-cross', 'atk-skill-cast', 'atk-skill2-dash', 'atk-ult-leap', 'act-light', 'act-heavy', 'act-skill1', 'act-skill2', 'act-ult', 'act-item', 'act-flee');
     void arenaHero.offsetWidth;
     arenaHero.classList.add('hero-victory');
     animator.play('defeat', { onComplete: ()=>{} }); // stop on the last frame, don't return to idle
@@ -16434,12 +16694,12 @@
     monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
     monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
 
-    const ultAtkToken = heroAttackAnim(true, true);
+    const ultAtkToken = heroAttackAnim('ult', el);
     if(el) playSkillCastAnimation(el, '💥', 'ult'); else camPunch(true);
     // Ultimate freeze guard (Carter: Barbarian froze after ultimate):
     // whatever the cinematic/hitstop/cast-glow race did, force the hero
     // back to a clean idle once the finisher has played out.
-    setTimeout(() => clearHeroActionPose(ultAtkToken, true), sp(1300));
+    setTimeout(() => clearHeroActionPose(ultAtkToken, true), sp(1750));
     showSkillCutin('icon_ult.webp', 'ULTIMATE', 'DRAGON FINISHER', '#ffd166', true);
     setTimeout(()=>{ monsterKnockback(); flashMonsterHit(true); hitstop(monsterHp <= 0 ? 200 : 160); spawnDamage(total, anyCrit, superEffective); }, sp(320));
     consumeTiredBonus();
@@ -16538,7 +16798,7 @@
     monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
     monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
 
-    heroAttackAnim(isHeavyBtn, false);
+    heroAttackAnim(isHeavyBtn ? 'heavy' : 'light');
     setTimeout(()=>{ monsterKnockback(); flashMonsterHit(crit || isHeavyBtn); Vfx.hit(crit || isHeavyBtn); hitstop(monsterHp <= 0 ? 200 : (crit ? 120 : 65)); spawnDamage(finalDmg, crit, superEffective); }, sp(isHeavyBtn ? 320 : 240));
     consumeTiredBonus();
     SFX.swing();
@@ -16742,7 +17002,7 @@
     monsterHpFill.style.width = (monsterHp / monsterMaxHp * 100) + '%';
     monsterHpNumber.textContent = monsterHp + '/' + monsterMaxHp;
 
-    heroAttackAnim(true, true);
+    heroAttackAnim(slot === 2 ? 'skill2' : 'skill1', elementKey);
     playSkillCastAnimation(elementKey, skill.icon, slot);
     showSkillCutin('icon_skill_' + elementKey + '_' + slot + '.webp', skill.name, slot === 2 ? 'SKILL 2' : 'SKILL', ELEMENT_SKILL_COLORS[elementKey], false);
     setTimeout(()=>{ monsterKnockback(); hitstop(monsterHp <= 0 ? 200 : (anyCrit ? 140 : 120)); spawnDamage(totalDmg, anyCrit, superEffective); }, sp(320));
@@ -17109,13 +17369,26 @@
 
   // ---------- flee: bail out of the hunt any time it's your turn, no rewards ----------
   const btnFlee = document.getElementById('btnFlee');
+  let fleeing = false;
   if(btnFlee) btnFlee.addEventListener('click', ()=>{
-    if(fightOver || (turn !== 'player' && turn !== 'action')) return; // 'action' = real-time mode
-    logHunt('fled'); saveGame();
-    const wasTower = !!towerRun;
-    if(towerRun){ endTower('fled'); }
-    else if(huntDifficulty !== 'normal' && huntStreak > 0 && !eventFight){ huntStreak = 0; saveGame(); }
-    goTo(wasTower ? 'screen-tower' : 'screen-quest');
+    if(fleeing || fightOver || (turn !== 'player' && turn !== 'action')) return; // 'action' = real-time mode
+    fleeing = true;
+    setButtonsEnabled(false);
+    // turn and run off-screen on the walk sheet before leaving the arena
+    arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', ...HERO_ATK_PATTERNS, ...HERO_ACT_CLASSES);
+    void arenaHero.offsetWidth;
+    arenaHero.classList.add('act-flee');
+    spawnDust(arenaHero);
+    logMsg('You turn and run!');
+    setTimeout(() => {
+      fleeing = false;
+      arenaHero.classList.remove('act-flee');
+      logHunt('fled'); saveGame();
+      const wasTower = !!towerRun;
+      if(towerRun){ endTower('fled'); }
+      else if(huntDifficulty !== 'normal' && huntStreak > 0 && !eventFight){ huntStreak = 0; saveGame(); }
+      goTo(wasTower ? 'screen-tower' : 'screen-quest');
+    }, sp(560));
   });
 
   // ---------- AUTO: a simple battle autopilot ----------
@@ -17293,8 +17566,9 @@
       const cost = heavy ? 30 : 15;
       if(stamina < cost) return;
       stamina -= cost; atkCd = heavy ? 0.8 : 0.4;
-      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint'); void arenaHero.offsetWidth;
-      arenaHero.classList.add(heavy ? 'attack-heavy' : 'attack-light', 'show-slash');
+      arenaHero.classList.remove('attack-light', 'attack-heavy', 'show-slash', 'atk-throw', 'atk-lane-up', 'atk-lane-down', 'atk-zigzag', 'atk-overhead', 'atk-feint', 'atk-heavy-slam', 'atk-heavy-cross', 'atk-skill-cast', 'atk-skill2-dash', 'atk-ult-leap', 'act-light', 'act-heavy', 'act-skill1', 'act-skill2', 'act-ult', 'act-item', 'act-flee'); void arenaHero.offsetWidth;
+      arenaHero.classList.add(heavy ? 'attack-heavy' : 'attack-light', 'show-slash', heavy ? 'act-heavy' : 'act-light',
+        heavy ? (heroId === 'huntress' ? 'atk-heavy-cross' : 'atk-heavy-slam') : 'atk-feint');
       SFX.swing();
       const dx = (mx + arenaMonster.offsetWidth / 2) - (hx + 50), dy = my - hy;
       if(dx * face < -20 || Math.abs(dx) > (heavy ? 150 : 120) || Math.abs(dy) > 45) return; // whiff
@@ -17577,6 +17851,7 @@
       logMsg('You drink the ' + item.name + '. Elemental resistance +' + def.resistBuff.amount + '% for ' + def.resistBuff.turns + ' turns!');
     }
     renderStatusBadges();
+    heroItemAnim(item); // step back + drink the potion, icon floats to mouth
 
     saveGame();
     itemSheetOverlay.classList.remove('open');
