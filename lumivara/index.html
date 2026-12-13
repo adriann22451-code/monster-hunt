@@ -101,9 +101,9 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="../godot/index.js?v=lumi59"></script>
+		<script src="../godot/index.js?v=lumi60"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_lumi59.pck":20881824},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_lumi59.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_lumi60.pck":20883040},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_lumi60.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -370,8 +370,12 @@ animation:mh-rise linear infinite}
 <div class="panel"><div class="row"><span>LOADING</span>
 <span class="pct" id="mh-pct">0%</span></div>
 <div class="bar"><div class="fill" id="mh-fill"></div></div>
-<div class="tip" id="mh-tip"></div></div></div>
-<div class="ver">lumi59</div></div>
+<div class="tip" id="mh-tip"></div>
+<button id="mh-retry" style="display:none;margin-top:10px;padding:10px 22px;
+border:2px solid #ffd76a;border-radius:999px;background:rgba(20,36,70,.92);
+color:#ffe9a8;font-weight:800;font-size:15px;letter-spacing:.06em;cursor:pointer">
+</button></div></div>
+<div class="ver">lumi60</div></div>
 <script>
 (function(){
 /* lumi46: bungkus canvas+status+loading ke stage yang diputar
@@ -390,14 +394,40 @@ var tips=id?['Menyiapkan Emberfall...','Tip: AUTO menyeberang jembatan sendiri.'
 'Tip: sell junk for silver at Mira.','Tip: gear only fits its own job.',
 'Tip: passive skills are always on - learn them in Character & Job.'];
 var ti=0;tip.textContent=tips[0];
-setInterval(function(){ti=(ti+1)%tips.length;tip.style.opacity=0;
-setTimeout(function(){tip.textContent=tips[ti];tip.style.opacity=.96;},400);},3400);
+/* lumi60: teks fase loading (unduh MB/menyiapkan/stall)
+   tidak ditimpa rotasi tip lagi - status harus terbaca. */
 for(var i=0;i<26;i++){var e=document.createElement('div');e.className='ember';
 var sz=4+Math.random()*9;e.style.width=e.style.height=sz+'px';
 e.style.left=(Math.random()*100)+'%';e.style.opacity=.35+Math.random()*.6;
 e.style.animationDuration=(4.5+Math.random()*5.5)+'s';
 e.style.animationDelay=(-Math.random()*8)+'s';load.appendChild(e);}
-var shown=0;
+/* lumi60 LOADING JUJUR (Carter stuck 92%): progress lama
+   PALSU naik sendiri mentok 92% saat progress asli belum
+   terbaca -> unduhan/inisialisasi lama terlihat stuck.
+   Sekarang: % hanya dari progress asli Godot, fase unduh
+   MB / menyiapkan kota jelas, watchdog stall 25 dtk ->
+   pesan + tombol Coba Lagi (reload cache-bust), error
+   unduhan -> retry langsung. Cache pack lama dibersihkan
+   supaya service worker root tidak menyajikan pack basi. */
+var retry=document.getElementById('mh-retry');
+retry.textContent=id?'Coba Lagi':'Retry';
+retry.onclick=function(){
+ var u=new URL(location.href);
+ u.searchParams.set('v','lumi60');
+ u.searchParams.set('r',Date.now());
+ location.replace(u.toString());};
+try{
+ if(window.caches&&caches.keys){
+  caches.keys().then(function(names){
+   names.forEach(function(name){
+    caches.open(name).then(function(c){
+     c.keys().then(function(reqs){
+      reqs.forEach(function(req){
+       if(req.url.indexOf('/lumivara/index_lumi')>=0&&
+          req.url.indexOf('index_lumi60.pck')<0)c.delete(req);});});});});});}
+}catch(e){}
+var shown=-1,lastChange=Date.now(),started=Date.now(),stalled=false;
+function phase(txt){tip.style.opacity=.96;tip.textContent=txt;}
 var iv=setInterval(function(){
 var st=document.getElementById('status'),pr=document.getElementById('status-progress'),
 nt=document.getElementById('status-notice');
@@ -405,13 +435,30 @@ if(!st){clearInterval(iv);fill.style.width='100%';pct.textContent='100%';
 setTimeout(function(){load.classList.add('done');
 setTimeout(function(){load.remove();},700);},250);return;}
 if(nt&&nt.style.display==='block'&&nt.textContent){
-tip.textContent=nt.textContent;tip.style.color='#ffb3b3';}
-var target=shown;
-if(pr&&pr.max>0&&pr.value>0)target=Math.min(99,Math.round(pr.value/pr.max*100));
-else target=Math.min(92,shown+1);
-if(target>shown)shown=target;
-fill.style.width=Math.max(4,shown)+'%';pct.textContent=shown+'%';
-},160);
+tip.textContent=nt.textContent;tip.style.color='#ffb3b3';
+retry.style.display='inline-block';return;}
+var real=-1,cur=0,tot=0;
+if(pr&&pr.max>0){cur=pr.value;tot=pr.max;
+ if(cur>0)real=Math.min(99,Math.round(cur/tot*100));}
+if(real>shown){shown=real;lastChange=Date.now();stalled=false;
+ retry.style.display='none';tip.style.color='';}
+if(shown>=0){
+ fill.style.width=Math.max(4,shown)+'%';pct.textContent=shown+'%';
+ if(tot>0&&cur<tot)phase((id?'Mengunduh ':'Downloading ')+
+  (cur/1048576).toFixed(1)+' / '+(tot/1048576).toFixed(1)+' MB');
+ else phase(id?'Menyiapkan Emberfall...':'Preparing Emberfall...');
+}else{
+ /* belum ada progress asli: bar indeterminate, tanpa % palsu */
+ pct.textContent='...';
+ fill.style.width=(18+((Date.now()-started)/90)%55)+'%';
+ phase(id?'Menghubungi server...':'Contacting server...');
+}
+if(!stalled&&Date.now()-lastChange>25000){
+ stalled=true;
+ phase(id?'Loading berhenti - koneksi lambat atau cache lama. Ketuk Coba Lagi.'
+         :'Loading stalled - slow connection or stale cache. Tap Retry.');
+ tip.style.color='#ffb3b3';retry.style.display='inline-block';}
+},200);
 })();
 </script><!--/mh-loading--></body>
 </html>
