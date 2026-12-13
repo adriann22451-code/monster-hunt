@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
 		<title>Monster Hunt Online</title>
 		<style>
 html, body, #canvas {
@@ -95,9 +95,9 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="../godot/index.js?v=lumi10"></script>
+		<script src="../godot/index.js?v=lumi11"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_lumi10.pck":4275104},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_lumi10.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_lumi11.pck":4348720},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_lumi11.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -194,6 +194,33 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
-	</body>
+	<!--mh-fullscreen--><style>
+html,body{width:100%;height:100dvh;background:#5c9e57!important}
+#canvas{width:100dvw!important;height:100dvh!important}
+#mh-fs{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99;
+padding:10px 18px;border:2px solid #ffd76a;border-radius:999px;
+background:rgba(20,40,24,.88);color:#fff;font:700 15px system-ui,sans-serif;
+letter-spacing:.04em;cursor:pointer}
+@media (orientation:landscape){#mh-fs{top:auto;bottom:8px;opacity:.85}}
+</style><button id="mh-fs" type="button">&#9974; FULLSCREEN LANDSCAPE</button>
+<script>
+(function(){
+var btn=document.getElementById('mh-fs'),done=false;
+function hide(){if(btn)btn.style.display='none';}
+async function go(){
+ if(done)return;done=true;
+ try{await document.documentElement.requestFullscreen({navigationUI:'hide'});}catch(e){
+  try{await document.documentElement.requestFullscreen();}catch(e2){}}
+ try{await screen.orientation.lock('landscape');}catch(e){}
+ hide();
+}
+btn.addEventListener('click',function(e){e.stopPropagation();go();});
+document.addEventListener('pointerdown',function h(){
+ document.removeEventListener('pointerdown',h);go();},{once:true});
+document.addEventListener('fullscreenchange',function(){
+ if(document.fullscreenElement)hide();
+ else{done=false;if(btn)btn.style.display='';}});
+})();
+</script><!--/mh-fullscreen--></body>
 </html>
 
