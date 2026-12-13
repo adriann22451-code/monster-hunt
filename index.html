@@ -747,127 +747,239 @@
     transform-origin: bottom center;
     backface-visibility:hidden;
     background-image:var(--hero-idle-sheet);
-    background-size:600px 300px; background-repeat:no-repeat;
+    background-size:900px 600px; background-repeat:no-repeat;
     animation: heroIdleSheet 1.6s steps(1,end) infinite;
   }
   @keyframes heroIdleSheet{
     0.0000%{ background-position: 0px 0px; }
-    12.5000%{ background-position: -150px 0px; }
-    25.0000%{ background-position: -300px 0px; }
-    37.5000%{ background-position: -450px 0px; }
-    50.0000%{ background-position: 0px -150px; }
-    62.5000%{ background-position: -150px -150px; }
-    75.0000%{ background-position: -300px -150px; }
-    87.5000%{ background-position: -450px -150px; }
+    4.1667%{ background-position: -150px 0px; }
+    8.3333%{ background-position: -300px 0px; }
+    12.5000%{ background-position: -450px 0px; }
+    16.6667%{ background-position: -600px 0px; }
+    20.8333%{ background-position: -750px 0px; }
+    25.0000%{ background-position: 0px -150px; }
+    29.1667%{ background-position: -150px -150px; }
+    33.3333%{ background-position: -300px -150px; }
+    37.5000%{ background-position: -450px -150px; }
+    41.6667%{ background-position: -600px -150px; }
+    45.8333%{ background-position: -750px -150px; }
+    50.0000%{ background-position: 0px -300px; }
+    54.1667%{ background-position: -150px -300px; }
+    58.3333%{ background-position: -300px -300px; }
+    62.5000%{ background-position: -450px -300px; }
+    66.6667%{ background-position: -600px -300px; }
+    70.8333%{ background-position: -750px -300px; }
+    75.0000%{ background-position: 0px -450px; }
+    79.1667%{ background-position: -150px -450px; }
+    83.3333%{ background-position: -300px -450px; }
+    87.5000%{ background-position: -450px -450px; }
+    91.6667%{ background-position: -600px -450px; }
+    95.8333%{ background-position: -750px -450px; }
   }
   /* walk = 8-frame realistic sheet (4x2), looped while moving in action mode.
      Declared before attack/hit/defeat/victory so those still win. */
   .arena-hero.walking .arena-hero-sprite{
     background-image:var(--hero-walk-sheet);
-    background-size:600px 600px;
+    background-size:900px 900px;
     animation: heroWalkSheet 0.72s steps(1,end) infinite;
   }
   /* 16-frame walk (4x4): original poses + in-between blends, torso-aligned
      so the body no longer sways/jumps between frames (Carter 2026-12-12) */
   @keyframes heroWalkSheet{
     0.0000%{ background-position: 0px 0px; }
-    6.2500%{ background-position: -150px 0px; }
-    12.5000%{ background-position: -300px 0px; }
-    18.7500%{ background-position: -450px 0px; }
-    25.0000%{ background-position: 0px -150px; }
-    31.2500%{ background-position: -150px -150px; }
-    37.5000%{ background-position: -300px -150px; }
-    43.7500%{ background-position: -450px -150px; }
-    50.0000%{ background-position: 0px -300px; }
-    56.2500%{ background-position: -150px -300px; }
-    62.5000%{ background-position: -300px -300px; }
-    68.7500%{ background-position: -450px -300px; }
-    75.0000%{ background-position: 0px -450px; }
-    81.2500%{ background-position: -150px -450px; }
-    87.5000%{ background-position: -300px -450px; }
-    93.7500%{ background-position: -450px -450px; }
+    3.1250%{ background-position: -150px 0px; }
+    6.2500%{ background-position: -300px 0px; }
+    9.3750%{ background-position: -450px 0px; }
+    12.5000%{ background-position: -600px 0px; }
+    15.6250%{ background-position: -750px 0px; }
+    18.7500%{ background-position: 0px -150px; }
+    21.8750%{ background-position: -150px -150px; }
+    25.0000%{ background-position: -300px -150px; }
+    28.1250%{ background-position: -450px -150px; }
+    31.2500%{ background-position: -600px -150px; }
+    34.3750%{ background-position: -750px -150px; }
+    37.5000%{ background-position: 0px -300px; }
+    40.6250%{ background-position: -150px -300px; }
+    43.7500%{ background-position: -300px -300px; }
+    46.8750%{ background-position: -450px -300px; }
+    50.0000%{ background-position: -600px -300px; }
+    53.1250%{ background-position: -750px -300px; }
+    56.2500%{ background-position: 0px -450px; }
+    59.3750%{ background-position: -150px -450px; }
+    62.5000%{ background-position: -300px -450px; }
+    65.6250%{ background-position: -450px -450px; }
+    68.7500%{ background-position: -600px -450px; }
+    71.8750%{ background-position: -750px -450px; }
+    75.0000%{ background-position: 0px -600px; }
+    78.1250%{ background-position: -150px -600px; }
+    81.2500%{ background-position: -300px -600px; }
+    84.3750%{ background-position: -450px -600px; }
+    87.5000%{ background-position: -600px -600px; }
+    90.6250%{ background-position: -750px -600px; }
+    93.7500%{ background-position: 0px -750px; }
+    96.8750%{ background-position: -150px -750px; }
   }
   /* attack = 12-frame realistic sheet (4x3), played once over the lunge */
   .arena-hero.attack-light .arena-hero-sprite,
   .arena-hero.attack-heavy .arena-hero-sprite{
     background-image:var(--hero-attack-sheet);
-    background-size:600px 450px; background-position:0 0;
+    background-size:900px 900px; background-position:0 0;
     animation: heroAttackSheet calc(0.45s * var(--spd, 1)) steps(1,end) forwards;
   }
   .arena-hero.attack-heavy .arena-hero-sprite{ animation-duration:calc(0.65s * var(--spd, 1)); }
   @keyframes heroAttackSheet{
     0.0000%{ background-position: 0px 0px; }
-    8.3333%{ background-position: -150px 0px; }
-    16.6667%{ background-position: -300px 0px; }
-    25.0000%{ background-position: -450px 0px; }
-    33.3333%{ background-position: 0px -150px; }
-    41.6667%{ background-position: -150px -150px; }
-    50.0000%{ background-position: -300px -150px; }
-    58.3333%{ background-position: -450px -150px; }
-    66.6667%{ background-position: 0px -300px; }
-    75.0000%{ background-position: -150px -300px; }
-    83.3333%{ background-position: -300px -300px; }
-    91.6667%{ background-position: -450px -300px; }
-    100%{ background-position: -450px -300px; }
+    3.0303%{ background-position: -150px 0px; }
+    6.0606%{ background-position: -300px 0px; }
+    9.0909%{ background-position: -450px 0px; }
+    12.1212%{ background-position: -600px 0px; }
+    15.1515%{ background-position: -750px 0px; }
+    18.1818%{ background-position: 0px -150px; }
+    21.2121%{ background-position: -150px -150px; }
+    24.2424%{ background-position: -300px -150px; }
+    27.2727%{ background-position: -450px -150px; }
+    30.3030%{ background-position: -600px -150px; }
+    33.3333%{ background-position: -750px -150px; }
+    36.3636%{ background-position: 0px -300px; }
+    39.3939%{ background-position: -150px -300px; }
+    42.4242%{ background-position: -300px -300px; }
+    45.4545%{ background-position: -450px -300px; }
+    48.4848%{ background-position: -600px -300px; }
+    51.5152%{ background-position: -750px -300px; }
+    54.5455%{ background-position: 0px -450px; }
+    57.5758%{ background-position: -150px -450px; }
+    60.6061%{ background-position: -300px -450px; }
+    63.6364%{ background-position: -450px -450px; }
+    66.6667%{ background-position: -600px -450px; }
+    69.6970%{ background-position: -750px -450px; }
+    72.7273%{ background-position: 0px -600px; }
+    75.7576%{ background-position: -150px -600px; }
+    78.7879%{ background-position: -300px -600px; }
+    81.8182%{ background-position: -450px -600px; }
+    84.8485%{ background-position: -600px -600px; }
+    87.8788%{ background-position: -750px -600px; }
+    90.9091%{ background-position: 0px -750px; }
+    93.9394%{ background-position: -150px -750px; }
+    96.9697%{ background-position: -300px -750px; }
+    100.0000%{ background-position: -450px -750px; }
+    100%{ background-position: -450px -750px; }
   }
   /* hit = 8-frame realistic sheet (4x2): recoil, stagger, recover */
   .arena-hero.hero-hit .arena-hero-sprite{
     background-image:var(--hero-hit-sheet);
-    background-size:600px 300px; background-position:0 0;
+    background-size:900px 600px; background-position:0 0;
     animation: heroHitSheet calc(0.55s * var(--spd, 1)) steps(1,end) forwards, flashWhite calc(0.55s * var(--spd, 1)) ease;
   }
   @keyframes heroHitSheet{
     0.0000%{ background-position: 0px 0px; }
-    12.5000%{ background-position: -150px 0px; }
-    25.0000%{ background-position: -300px 0px; }
-    37.5000%{ background-position: -450px 0px; }
-    50.0000%{ background-position: 0px -150px; }
-    62.5000%{ background-position: -150px -150px; }
-    75.0000%{ background-position: -300px -150px; }
-    87.5000%{ background-position: -450px -150px; }
-    100%{ background-position: -450px -150px; }
+    4.7619%{ background-position: -150px 0px; }
+    9.5238%{ background-position: -300px 0px; }
+    14.2857%{ background-position: -450px 0px; }
+    19.0476%{ background-position: -600px 0px; }
+    23.8095%{ background-position: -750px 0px; }
+    28.5714%{ background-position: 0px -150px; }
+    33.3333%{ background-position: -150px -150px; }
+    38.0952%{ background-position: -300px -150px; }
+    42.8571%{ background-position: -450px -150px; }
+    47.6190%{ background-position: -600px -150px; }
+    52.3810%{ background-position: -750px -150px; }
+    57.1429%{ background-position: 0px -300px; }
+    61.9048%{ background-position: -150px -300px; }
+    66.6667%{ background-position: -300px -300px; }
+    71.4286%{ background-position: -450px -300px; }
+    76.1905%{ background-position: -600px -300px; }
+    80.9524%{ background-position: -750px -300px; }
+    85.7143%{ background-position: 0px -450px; }
+    90.4762%{ background-position: -150px -450px; }
+    95.2381%{ background-position: -300px -450px; }
+    100.0000%{ background-position: -450px -450px; }
+    100%{ background-position: -450px -450px; }
   }
   /* defeat = 12-frame realistic sheet (4x3), ends lying on the ground */
   .arena-hero.hero-defeated .arena-hero-sprite{
     background-image:var(--hero-defeat-sheet);
-    background-size:600px 450px; background-position:0 0;
+    background-size:900px 900px; background-position:0 0;
     animation: heroDefeatSheet 1.2s steps(1,end) forwards;
   }
   @keyframes heroDefeatSheet{
     0.0000%{ background-position: 0px 0px; }
-    8.3333%{ background-position: -150px 0px; }
-    16.6667%{ background-position: -300px 0px; }
-    25.0000%{ background-position: -450px 0px; }
-    33.3333%{ background-position: 0px -150px; }
-    41.6667%{ background-position: -150px -150px; }
-    50.0000%{ background-position: -300px -150px; }
-    58.3333%{ background-position: -450px -150px; }
-    66.6667%{ background-position: 0px -300px; }
-    75.0000%{ background-position: -150px -300px; }
-    83.3333%{ background-position: -300px -300px; }
-    91.6667%{ background-position: -450px -300px; }
-    100%{ background-position: -450px -300px; }
+    2.2957%{ background-position: -150px 0px; }
+    4.6373%{ background-position: -300px 0px; }
+    7.0248%{ background-position: -450px 0px; }
+    9.4582%{ background-position: -600px 0px; }
+    11.9376%{ background-position: -750px 0px; }
+    14.4628%{ background-position: 0px -150px; }
+    17.0340%{ background-position: -150px -150px; }
+    19.6511%{ background-position: -300px -150px; }
+    22.3140%{ background-position: -450px -150px; }
+    25.0230%{ background-position: -600px -150px; }
+    27.7778%{ background-position: -750px -150px; }
+    30.5785%{ background-position: 0px -300px; }
+    33.4252%{ background-position: -150px -300px; }
+    36.3177%{ background-position: -300px -300px; }
+    39.2562%{ background-position: -450px -300px; }
+    42.2406%{ background-position: -600px -300px; }
+    45.2709%{ background-position: -750px -300px; }
+    48.3471%{ background-position: 0px -450px; }
+    51.4692%{ background-position: -150px -450px; }
+    54.6373%{ background-position: -300px -450px; }
+    57.8512%{ background-position: -450px -450px; }
+    61.1111%{ background-position: -600px -450px; }
+    64.4169%{ background-position: -750px -450px; }
+    67.7686%{ background-position: 0px -600px; }
+    71.1662%{ background-position: -150px -600px; }
+    74.6097%{ background-position: -300px -600px; }
+    78.0992%{ background-position: -450px -600px; }
+    81.6345%{ background-position: -600px -600px; }
+    85.2158%{ background-position: -750px -600px; }
+    88.8430%{ background-position: 0px -750px; }
+    92.5161%{ background-position: -150px -750px; }
+    96.2351%{ background-position: -300px -750px; }
+    100.0000%{ background-position: -450px -750px; }
+    100%{ background-position: -450px -750px; }
   }
   /* victory = 12-frame realistic sheet (4x3): raises the dagger, holds, lowers */
   .arena-hero.hero-victory .arena-hero-sprite{
     background-image:var(--hero-victory-sheet);
-    background-size:600px 450px; background-position:0 0;
+    background-size:900px 900px; background-position:0 0;
     animation: heroVictorySheet 1.6s steps(1,end) forwards;
   }
   @keyframes heroVictorySheet{
     0.0000%{ background-position: 0px 0px; }
-    8.3333%{ background-position: -150px 0px; }
-    16.6667%{ background-position: -300px 0px; }
-    25.0000%{ background-position: -450px 0px; }
-    33.3333%{ background-position: 0px -150px; }
-    41.6667%{ background-position: -150px -150px; }
-    50.0000%{ background-position: -300px -150px; }
-    58.3333%{ background-position: -450px -150px; }
-    66.6667%{ background-position: 0px -300px; }
-    75.0000%{ background-position: -150px -300px; }
-    83.3333%{ background-position: -300px -300px; }
-    91.6667%{ background-position: -450px -300px; }
-    100%{ background-position: -450px -300px; }
+    3.0303%{ background-position: -150px 0px; }
+    6.0606%{ background-position: -300px 0px; }
+    9.0909%{ background-position: -450px 0px; }
+    12.1212%{ background-position: -600px 0px; }
+    15.1515%{ background-position: -750px 0px; }
+    18.1818%{ background-position: 0px -150px; }
+    21.2121%{ background-position: -150px -150px; }
+    24.2424%{ background-position: -300px -150px; }
+    27.2727%{ background-position: -450px -150px; }
+    30.3030%{ background-position: -600px -150px; }
+    33.3333%{ background-position: -750px -150px; }
+    36.3636%{ background-position: 0px -300px; }
+    39.3939%{ background-position: -150px -300px; }
+    42.4242%{ background-position: -300px -300px; }
+    45.4545%{ background-position: -450px -300px; }
+    48.4848%{ background-position: -600px -300px; }
+    51.5152%{ background-position: -750px -300px; }
+    54.5455%{ background-position: 0px -450px; }
+    57.5758%{ background-position: -150px -450px; }
+    60.6061%{ background-position: -300px -450px; }
+    63.6364%{ background-position: -450px -450px; }
+    66.6667%{ background-position: -600px -450px; }
+    69.6970%{ background-position: -750px -450px; }
+    72.7273%{ background-position: 0px -600px; }
+    75.7576%{ background-position: -150px -600px; }
+    78.7879%{ background-position: -300px -600px; }
+    81.8182%{ background-position: -450px -600px; }
+    84.8485%{ background-position: -600px -600px; }
+    87.8788%{ background-position: -750px -600px; }
+    90.9091%{ background-position: 0px -750px; }
+    93.9394%{ background-position: -150px -750px; }
+    96.9697%{ background-position: -300px -750px; }
+    100.0000%{ background-position: -450px -750px; }
+    100%{ background-position: -450px -750px; }
   }
 
   /* Barbarian: heavier axe swings get a touch more time so poses do not snap */
@@ -2849,72 +2961,183 @@
      strike frames pass quicker, recovery frames ease out; a short ghost
      crossfade between frames (LifeMotion) blends the remaining steps. */
   @keyframes heroSheetLight{
-    0%{ background-position:-150px 0px; }
-    10%{ background-position:-300px 0px; }
-    20%{ background-position:-450px 0px; }
-    30%{ background-position:0px -150px; }
-    40%{ background-position:-150px -150px; }
-    50%{ background-position:-300px -150px; }
-    60%{ background-position:-450px -150px; }
-    72%{ background-position:0px -300px; }
-    85%{ background-position:-150px -300px; }
-    100%{ background-position:-300px -300px; }
+    0.0000%{ background-position: 0px -150px; }
+    3.7037%{ background-position: -150px -150px; }
+    7.4074%{ background-position: -300px -150px; }
+    11.1111%{ background-position: -450px -150px; }
+    14.8148%{ background-position: -600px -150px; }
+    18.5185%{ background-position: -750px -150px; }
+    22.2222%{ background-position: 0px -300px; }
+    25.9259%{ background-position: -150px -300px; }
+    29.6296%{ background-position: -300px -300px; }
+    33.3333%{ background-position: -450px -300px; }
+    37.0370%{ background-position: -600px -300px; }
+    40.7407%{ background-position: -750px -300px; }
+    44.4444%{ background-position: 0px -450px; }
+    48.1481%{ background-position: -150px -450px; }
+    51.8519%{ background-position: -300px -450px; }
+    55.5556%{ background-position: -450px -450px; }
+    59.2593%{ background-position: -600px -450px; }
+    62.9630%{ background-position: -750px -450px; }
+    66.6667%{ background-position: 0px -600px; }
+    70.3704%{ background-position: -150px -600px; }
+    74.0741%{ background-position: -300px -600px; }
+    77.7778%{ background-position: -450px -600px; }
+    81.4815%{ background-position: -600px -600px; }
+    85.1852%{ background-position: -750px -600px; }
+    88.8889%{ background-position: 0px -750px; }
+    92.5926%{ background-position: -150px -750px; }
+    96.2963%{ background-position: -300px -750px; }
+    100.0000%{ background-position: -450px -750px; }
+    100%{ background-position: -450px -750px; }
   }
   @keyframes heroSheetHeavy{
-    0%{ background-position:0px 0px; }
-    12%{ background-position:-150px 0px; }
-    24%{ background-position:-300px 0px; }
-    36%{ background-position:-450px 0px; }
-    46%{ background-position:0px -150px; }
-    54%{ background-position:-150px -150px; }
-    62%{ background-position:-300px -150px; }
-    70%{ background-position:-450px -150px; }
-    78%{ background-position:0px -300px; }
-    85%{ background-position:-150px -300px; }
-    92%{ background-position:-300px -300px; }
-    100%{ background-position:-450px -300px; }
+    0.0000%{ background-position: 0px 0px; }
+    1.7080%{ background-position: -150px 0px; }
+    3.4986%{ background-position: -300px 0px; }
+    5.3719%{ background-position: -450px 0px; }
+    7.3278%{ background-position: -600px 0px; }
+    9.3664%{ background-position: -750px 0px; }
+    11.4876%{ background-position: 0px -150px; }
+    13.6915%{ background-position: -150px -150px; }
+    15.9780%{ background-position: -300px -150px; }
+    18.3471%{ background-position: -450px -150px; }
+    20.7989%{ background-position: -600px -150px; }
+    23.3333%{ background-position: -750px -150px; }
+    25.9504%{ background-position: 0px -300px; }
+    28.6501%{ background-position: -150px -300px; }
+    31.4325%{ background-position: -300px -300px; }
+    34.2975%{ background-position: -450px -300px; }
+    37.2452%{ background-position: -600px -300px; }
+    40.2755%{ background-position: -750px -300px; }
+    43.3884%{ background-position: 0px -450px; }
+    46.5840%{ background-position: -150px -450px; }
+    49.8623%{ background-position: -300px -450px; }
+    53.2231%{ background-position: -450px -450px; }
+    56.6667%{ background-position: -600px -450px; }
+    60.1928%{ background-position: -750px -450px; }
+    63.8017%{ background-position: 0px -600px; }
+    67.4931%{ background-position: -150px -600px; }
+    71.2672%{ background-position: -300px -600px; }
+    75.1240%{ background-position: -450px -600px; }
+    79.0634%{ background-position: -600px -600px; }
+    83.0854%{ background-position: -750px -600px; }
+    87.1901%{ background-position: 0px -750px; }
+    91.3774%{ background-position: -150px -750px; }
+    95.6474%{ background-position: -300px -750px; }
+    100.0000%{ background-position: -450px -750px; }
+    100%{ background-position: -450px -750px; }
   }
   @keyframes heroSheetSkill1{
-    0%{ background-position:0px 0px; }
-    14%{ background-position:-150px 0px; }
-    28%{ background-position:-300px 0px; }
-    42%{ background-position:-450px 0px; }
-    52%{ background-position:0px -150px; }
-    61%{ background-position:-150px -150px; }
-    70%{ background-position:-300px -150px; }
-    79%{ background-position:-450px -150px; }
-    86%{ background-position:0px -300px; }
-    92%{ background-position:-150px -300px; }
-    97%{ background-position:-300px -300px; }
-    100%{ background-position:-450px -300px; }
+    0.0000%{ background-position: 0px 0px; }
+    1.4141%{ background-position: -150px 0px; }
+    2.9293%{ background-position: -300px 0px; }
+    4.5455%{ background-position: -450px 0px; }
+    6.2626%{ background-position: -600px 0px; }
+    8.0808%{ background-position: -750px 0px; }
+    10.0000%{ background-position: 0px -150px; }
+    12.0202%{ background-position: -150px -150px; }
+    14.1414%{ background-position: -300px -150px; }
+    16.3636%{ background-position: -450px -150px; }
+    18.6869%{ background-position: -600px -150px; }
+    21.1111%{ background-position: -750px -150px; }
+    23.6364%{ background-position: 0px -300px; }
+    26.2626%{ background-position: -150px -300px; }
+    28.9899%{ background-position: -300px -300px; }
+    31.8182%{ background-position: -450px -300px; }
+    34.7475%{ background-position: -600px -300px; }
+    37.7778%{ background-position: -750px -300px; }
+    40.9091%{ background-position: 0px -450px; }
+    44.1414%{ background-position: -150px -450px; }
+    47.4747%{ background-position: -300px -450px; }
+    50.9091%{ background-position: -450px -450px; }
+    54.4444%{ background-position: -600px -450px; }
+    58.0808%{ background-position: -750px -450px; }
+    61.8182%{ background-position: 0px -600px; }
+    65.6566%{ background-position: -150px -600px; }
+    69.5960%{ background-position: -300px -600px; }
+    73.6364%{ background-position: -450px -600px; }
+    77.7778%{ background-position: -600px -600px; }
+    82.0202%{ background-position: -750px -600px; }
+    86.3636%{ background-position: 0px -750px; }
+    90.8081%{ background-position: -150px -750px; }
+    95.3535%{ background-position: -300px -750px; }
+    100.0000%{ background-position: -450px -750px; }
+    100%{ background-position: -450px -750px; }
   }
   @keyframes heroSheetSkill2{
-    0%{ background-position:0px 0px; }
-    10%{ background-position:-150px 0px; }
-    20%{ background-position:-300px 0px; }
-    30%{ background-position:-450px 0px; }
-    39%{ background-position:0px -150px; }
-    47%{ background-position:-150px -150px; }
-    55%{ background-position:-300px -150px; }
-    63%{ background-position:-450px -150px; }
-    71%{ background-position:0px -300px; }
-    79%{ background-position:-150px -300px; }
-    88%{ background-position:-300px -300px; }
-    100%{ background-position:-450px -300px; }
+    0.0000%{ background-position: 0px 0px; }
+    1.8549%{ background-position: -150px 0px; }
+    3.7833%{ background-position: -300px 0px; }
+    5.7851%{ background-position: -450px 0px; }
+    7.8604%{ background-position: -600px 0px; }
+    10.0092%{ background-position: -750px 0px; }
+    12.2314%{ background-position: 0px -150px; }
+    14.5271%{ background-position: -150px -150px; }
+    16.8962%{ background-position: -300px -150px; }
+    19.3388%{ background-position: -450px -150px; }
+    21.8549%{ background-position: -600px -150px; }
+    24.4444%{ background-position: -750px -150px; }
+    27.1074%{ background-position: 0px -300px; }
+    29.8439%{ background-position: -150px -300px; }
+    32.6538%{ background-position: -300px -300px; }
+    35.5372%{ background-position: -450px -300px; }
+    38.4940%{ background-position: -600px -300px; }
+    41.5243%{ background-position: -750px -300px; }
+    44.6281%{ background-position: 0px -450px; }
+    47.8053%{ background-position: -150px -450px; }
+    51.0560%{ background-position: -300px -450px; }
+    54.3802%{ background-position: -450px -450px; }
+    57.7778%{ background-position: -600px -450px; }
+    61.2489%{ background-position: -750px -450px; }
+    64.7934%{ background-position: 0px -600px; }
+    68.4114%{ background-position: -150px -600px; }
+    72.1028%{ background-position: -300px -600px; }
+    75.8678%{ background-position: -450px -600px; }
+    79.7062%{ background-position: -600px -600px; }
+    83.6180%{ background-position: -750px -600px; }
+    87.6033%{ background-position: 0px -750px; }
+    91.6621%{ background-position: -150px -750px; }
+    95.7943%{ background-position: -300px -750px; }
+    100.0000%{ background-position: -450px -750px; }
+    100%{ background-position: -450px -750px; }
   }
   @keyframes heroSheetUlt{
-    0%{ background-position:0px 0px; }
-    12%{ background-position:-150px 0px; }
-    24%{ background-position:-300px 0px; }
-    36%{ background-position:-450px 0px; }
-    46%{ background-position:0px -150px; }
-    55%{ background-position:-150px -150px; }
-    63%{ background-position:-300px -150px; }
-    71%{ background-position:-450px -150px; }
-    79%{ background-position:0px -300px; }
-    86%{ background-position:-150px -300px; }
-    93%{ background-position:-300px -300px; }
-    100%{ background-position:-450px -300px; }
+    0.0000%{ background-position: 0px 0px; }
+    1.5611%{ background-position: -150px 0px; }
+    3.2140%{ background-position: -300px 0px; }
+    4.9587%{ background-position: -450px 0px; }
+    6.7952%{ background-position: -600px 0px; }
+    8.7236%{ background-position: -750px 0px; }
+    10.7438%{ background-position: 0px -150px; }
+    12.8558%{ background-position: -150px -150px; }
+    15.0597%{ background-position: -300px -150px; }
+    17.3554%{ background-position: -450px -150px; }
+    19.7429%{ background-position: -600px -150px; }
+    22.2222%{ background-position: -750px -150px; }
+    24.7934%{ background-position: 0px -300px; }
+    27.4564%{ background-position: -150px -300px; }
+    30.2112%{ background-position: -300px -300px; }
+    33.0579%{ background-position: -450px -300px; }
+    35.9963%{ background-position: -600px -300px; }
+    39.0266%{ background-position: -750px -300px; }
+    42.1488%{ background-position: 0px -450px; }
+    45.3627%{ background-position: -150px -450px; }
+    48.6685%{ background-position: -300px -450px; }
+    52.0661%{ background-position: -450px -450px; }
+    55.5556%{ background-position: -600px -450px; }
+    59.1368%{ background-position: -750px -450px; }
+    62.8099%{ background-position: 0px -600px; }
+    66.5748%{ background-position: -150px -600px; }
+    70.4316%{ background-position: -300px -600px; }
+    74.3802%{ background-position: -450px -600px; }
+    78.4206%{ background-position: -600px -600px; }
+    82.5528%{ background-position: -750px -600px; }
+    86.7769%{ background-position: 0px -750px; }
+    91.0927%{ background-position: -150px -750px; }
+    95.5005%{ background-position: -300px -750px; }
+    100.0000%{ background-position: -450px -750px; }
+    100%{ background-position: -450px -750px; }
   }
   /* HEAVY body: crouch back, leap in an arc, slam down, hold, step back */
   .arena-hero.act-heavy.atk-heavy-slam{ animation:heroActHeavySlam calc(0.88s * var(--spd, 1)) cubic-bezier(0.22,1,0.36,1); }
@@ -3040,7 +3263,7 @@
   /* FLEE body: turn (flip) and run off-screen on the walk sheet */
   .arena-hero.act-flee{ animation:heroActFlee calc(0.55s * var(--spd, 1)) cubic-bezier(0.5,0,0.8,0.4) forwards; }
   .arena-hero.act-flee .arena-hero-sprite{
-    background-image:var(--hero-walk-sheet); background-size:600px 600px;
+    background-image:var(--hero-walk-sheet); background-size:900px 900px;
     animation:heroWalkSheet calc(0.5s * var(--spd, 1)) steps(1,end) infinite;
     transform:scale(calc(var(--sq-x, 1) * -1), var(--sq-y, 1));
   }
@@ -3154,11 +3377,34 @@
     background:linear-gradient(90deg,rgba(10,6,16,0.25),rgba(10,6,16,0.72) 62%), url('assets/village3d_default.webp') center 30%/cover;
     border:1.5px solid rgba(242,201,120,0.5); box-shadow:0 10px 24px rgba(0,0,0,0.5); }
   .hero-banner-sprite{ position:absolute; left:6px; bottom:-6px; width:128px; height:128px;
-    background:var(--hero-portrait) center bottom/contain no-repeat;
+    background:var(--hero-idle-sheet) 0 0/768px 512px no-repeat;
     filter:drop-shadow(0 6px 8px rgba(0,0,0,0.7)); animation:heroBannerIdle 1.6s steps(1,end) infinite; }
   @keyframes heroBannerIdle{
-    0%{background-position:0 0} 12.5%{background-position:-128px 0} 25%{background-position:-256px 0} 37.5%{background-position:-384px 0}
-    50%{background-position:0 -128px} 62.5%{background-position:-128px -128px} 75%{background-position:-256px -128px} 87.5%{background-position:-384px -128px} }
+    0.0000%{background-position:0px 0px}
+    4.1667%{background-position:-128px 0px}
+    8.3333%{background-position:-256px 0px}
+    12.5000%{background-position:-384px 0px}
+    16.6667%{background-position:-512px 0px}
+    20.8333%{background-position:-640px 0px}
+    25.0000%{background-position:0px -128px}
+    29.1667%{background-position:-128px -128px}
+    33.3333%{background-position:-256px -128px}
+    37.5000%{background-position:-384px -128px}
+    41.6667%{background-position:-512px -128px}
+    45.8333%{background-position:-640px -128px}
+    50.0000%{background-position:0px -256px}
+    54.1667%{background-position:-128px -256px}
+    58.3333%{background-position:-256px -256px}
+    62.5000%{background-position:-384px -256px}
+    66.6667%{background-position:-512px -256px}
+    70.8333%{background-position:-640px -256px}
+    75.0000%{background-position:0px -384px}
+    79.1667%{background-position:-128px -384px}
+    83.3333%{background-position:-256px -384px}
+    87.5000%{background-position:-384px -384px}
+    91.6667%{background-position:-512px -384px}
+    95.8333%{background-position:-640px -384px}
+  }
   .hero-banner-info{ position:absolute; right:16px; top:50%; transform:translateY(-50%); text-align:right; }
   .hero-banner-name{ font-family:'Press Start 2P',monospace; font-size:13px; color:#ffe9bb; text-shadow:2px 2px 0 #000; letter-spacing:1px; }
   .hero-banner-power{ margin-top:8px; color:var(--bone-dim); font-size:13px; letter-spacing:2px; }
@@ -3323,7 +3569,7 @@
 
   /* hero banner: static portrait (idle frames pulse in size), smaller element text */
   .hero-banner-sprite{ left:14px; bottom:0; width:96px; height:128px; animation:none;
-    background:var(--hero-portrait) center bottom/contain no-repeat; }
+    background:var(--hero-idle-sheet) 0 0/768px 512px no-repeat; }
   #screen-hero .hero-stat-value.small{ font-size:16px; line-height:1.35; margin-top:8px; }
   .hero-banner-elem{ font-size:11px; }
 
@@ -4123,7 +4369,7 @@
   @keyframes searchWalkAcross{ from{ transform:translateX(-78px); }
     to{ transform:translateX(50px); } }
   #searchHeroSprite{ width:150px; height:150px; background-image:var(--hero-walk-sheet);
-    background-size:600px 600px; background-repeat:no-repeat;
+    background-size:900px 900px; background-repeat:no-repeat;
     transform-origin:50% 97%;
     animation:heroWalkSheet var(--walk-dur) steps(1,end) infinite,
               searchBob calc(var(--walk-dur) / 2) ease-in-out infinite; }
@@ -4162,7 +4408,7 @@
     45%{ transform:translateX(8px) translateY(-14px); }
     100%{ transform:translateX(-4px) translateY(0); } }
   #searchOverlay.encounter #searchHeroSprite, #searchOverlay.found #searchHeroSprite{
-    background-image:var(--hero-idle-sheet); background-size:600px 300px;
+    background-image:var(--hero-idle-sheet); background-size:900px 600px;
     animation:heroIdleSheet 1.6s steps(1,end) infinite; }
   /* Encounter transition: one slow warm light swell only. No bars/streaks
      sweeping left-right and no double pulse — Carter 2026-12-12 said the
@@ -4427,7 +4673,7 @@
     border-radius:18px; border:1.5px solid rgba(242,201,120,0.65); overflow:hidden;
     background:radial-gradient(90% 55% at 50% 18%,rgba(255,209,102,0.28),transparent 65%),linear-gradient(180deg,#3a2a4a,#171021 78%);
     box-shadow:0 14px 28px rgba(0,0,0,0.55),0 0 24px -6px rgba(242,169,59,0.65),inset 0 1px 0 rgba(255,255,255,0.25); }
-  .loadout .hero-card .hero-portrait{ position:absolute; inset:6px 6px 44px; background:var(--hero-portrait) center bottom/contain no-repeat;
+  .loadout .hero-card .hero-portrait{ position:absolute; inset:6px 6px 44px; background:var(--hero-idle-sheet) 0 0/768px 512px no-repeat;
     filter:drop-shadow(0 8px 10px rgba(0,0,0,0.6)); }
   .loadout .hero-card .hero-plate{ position:absolute; left:0; right:0; bottom:0; padding:16px 6px 8px; text-align:center;
     background:linear-gradient(180deg,transparent,rgba(5,3,10,0.92) 45%); }
@@ -4985,7 +5231,7 @@
   #screen-hero .hero-banner::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:4px;
     background:linear-gradient(90deg,transparent,#ffd166,transparent); }
   #screen-hero .hero-banner-sprite{ left:8px; bottom:0; width:150px; height:192px; animation:none;
-    background:var(--hero-portrait) center bottom/contain no-repeat;
+    background:var(--hero-idle-sheet) 0 0/768px 512px no-repeat;
     filter:drop-shadow(0 10px 12px rgba(0,0,0,0.75)) drop-shadow(0 0 14px rgba(242,169,59,0.35)); }
   #screen-hero .hero-banner-info{ right:16px; max-width:52%; }
   .hero-banner-chips{ display:flex; gap:6px; justify-content:flex-end; margin-bottom:7px; }
