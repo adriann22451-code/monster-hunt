@@ -95,9 +95,9 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="../godot/index.js?v=lumi23"></script>
+		<script src="../godot/index.js?v=lumi24"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_lumi23.pck":6744416},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_lumi23.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_lumi24.pck":7588432},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_lumi24.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -206,6 +206,7 @@ letter-spacing:.04em;cursor:pointer}
 <script>
 (function(){
 var btn=document.getElementById('mh-fs'),done=false;
+try{if(localStorage.getItem('mh_language')==='id')btn.textContent='⛶ LAYAR PENUH LANDSCAPE';}catch(e){}
 function hide(){if(btn)btn.style.display='none';}
 async function go(){
  if(done)return;done=true;
