@@ -95,9 +95,9 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="../godot/index.js?v=lumi43"></script>
+		<script src="../godot/index.js?v=lumi44"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_lumi43.pck":17545824},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_lumi43.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_lumi44.pck":17926848},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_lumi44.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -222,6 +222,88 @@ document.addEventListener('fullscreenchange',function(){
  if(document.fullscreenElement)hide();
  else{done=false;if(btn)btn.style.display='';}});
 })();
-</script><!--/mh-fullscreen--></body>
+</script><!--/mh-fullscreen--><!--mh-loading--><style>
+#status{background:transparent!important}
+#status-splash,#status-progress{opacity:0!important}
+#mh-load{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
+align-items:center;justify-content:center;gap:2.2vmin;overflow:hidden;
+background:radial-gradient(120% 90% at 50% 110%,#3d1d5e 0%,#1b2a52 42%,#0a1428 75%,#050a18 100%);
+font-family:system-ui,sans-serif;color:#fff;transition:opacity .6s ease}
+#mh-load.done{opacity:0;pointer-events:none}
+#mh-load .stars{position:absolute;inset:0;opacity:.8;background-image:
+radial-gradient(2px 2px at 12% 22%,#fff8,transparent),radial-gradient(1.5px 1.5px at 78% 14%,#fff9,transparent),
+radial-gradient(2px 2px at 34% 66%,#ffe9a888,transparent),radial-gradient(1.5px 1.5px at 62% 38%,#fff7,transparent),
+radial-gradient(2px 2px at 90% 58%,#cfe8ff88,transparent),radial-gradient(1.5px 1.5px at 22% 84%,#fff6,transparent),
+radial-gradient(2px 2px at 48% 10%,#fff8,transparent),radial-gradient(1.5px 1.5px at 6% 48%,#ffe9a877,transparent)}
+#mh-load .portal{position:relative;width:24vmin;height:24vmin;border-radius:50%;
+background:conic-gradient(from 0deg,#ffd76a,#ff7a3c,#b45cff,#3cc8ff,#ffd76a);
+animation:mh-spin 3.2s linear infinite;
+box-shadow:0 0 6vmin #b45cff88,0 0 14vmin #3cc8ff44,inset 0 0 4vmin #000a}
+#mh-load .portal::before{content:"";position:absolute;inset:9%;border-radius:50%;
+background:radial-gradient(circle at 50% 42%,#2a1a4e 0%,#12092b 62%,#070313 100%)}
+#mh-load .portal::after{content:"94";position:absolute;inset:0;display:flex;
+align-items:center;justify-content:center;font-size:9vmin;color:#ffd76a;
+text-shadow:0 0 18px #ff9a3c,0 2px 0 #7a4a00;animation:mh-spinr 3.2s linear infinite}
+@keyframes mh-spin{to{transform:rotate(360deg)}}
+@keyframes mh-spinr{to{transform:rotate(-360deg)}}
+#mh-load h1{margin:0;font-size:6.4vmin;letter-spacing:.14em;text-align:center;line-height:1.05;
+background:linear-gradient(180deg,#fff3c4,#ffd76a 45%,#e08a1e 80%,#ffe9a8);
+-webkit-background-clip:text;background-clip:text;color:transparent;
+filter:drop-shadow(0 3px 0 #4a2a00) drop-shadow(0 0 22px #ff9a3c55)}
+#mh-load .sub{font-size:2.5vmin;letter-spacing:.42em;color:#bfe3ff;text-indent:.42em}
+#mh-load .bar{width:min(62vw,520px);height:16px;border:2px solid #ffd76a;border-radius:999px;
+background:#0a1428cc;overflow:hidden;box-shadow:0 0 18px #000a,inset 0 2px 6px #000}
+#mh-load .fill{height:100%;width:4%;border-radius:999px;transition:width .25s ease;
+background:linear-gradient(90deg,#ff7a3c,#ffd76a,#fff3c4);
+box-shadow:0 0 14px #ffb03c;position:relative}
+#mh-load .pct{font-size:3vmin;font-weight:800;color:#ffe9a8;letter-spacing:.08em}
+#mh-load .tip{font-size:2.4vmin;color:#d8e6ff;opacity:.92;text-align:center;
+max-width:86vw;min-height:1.4em;transition:opacity .4s}
+#mh-load .ver{position:absolute;right:14px;bottom:10px;font-size:12px;color:#9db8dd;letter-spacing:.1em}
+#mh-load .ember{position:absolute;bottom:-3vmin;border-radius:50%;pointer-events:none;
+background:radial-gradient(circle,#fff3c4,#ff9a3c 60%,transparent 72%);
+animation:mh-rise linear infinite}
+@keyframes mh-rise{to{transform:translateY(-112vh) translateX(4vw);opacity:0}}
+</style><div id="mh-load"><div class="stars"></div><div class="portal"></div>
+<h1>MONSTER HUNT</h1><div class="sub">O N L I N E</div>
+<div class="bar"><div class="fill" id="mh-fill"></div></div>
+<div class="pct" id="mh-pct">0%</div><div class="tip" id="mh-tip"></div>
+<div class="ver">lumi44</div></div>
+<script>
+(function(){
+var load=document.getElementById('mh-load'),fill=document.getElementById('mh-fill'),
+pct=document.getElementById('mh-pct'),tip=document.getElementById('mh-tip');
+var id=false;try{id=localStorage.getItem('mh_language')==='id';}catch(e){}
+var tips=id?['Menyiapkan Emberfall...','Tip: AUTO menyeberang jembatan sendiri.',
+'Tip: junk dijual jadi silver di Mira.','Tip: gear hanya bisa dipakai sesuai job.',
+'Tip: Abyss Dungeon Lv80+ drop Ascension Sigil, maks 1/hari.']
+:['Preparing Emberfall...','Tip: AUTO crosses bridges on its own.',
+'Tip: sell junk for silver at Mira.','Tip: gear only fits its own job.',
+'Tip: Abyss Dungeon Lv80+ drops Ascension Sigils, max 1/day.'];
+var ti=0;tip.textContent=tips[0];
+setInterval(function(){ti=(ti+1)%tips.length;tip.style.opacity=0;
+setTimeout(function(){tip.textContent=tips[ti];tip.style.opacity=.92;},400);},3400);
+for(var i=0;i<26;i++){var e=document.createElement('div');e.className='ember';
+var sz=4+Math.random()*9;e.style.width=e.style.height=sz+'px';
+e.style.left=(Math.random()*100)+'vw';e.style.opacity=.35+Math.random()*.6;
+e.style.animationDuration=(4.5+Math.random()*5.5)+'s';
+e.style.animationDelay=(-Math.random()*8)+'s';load.appendChild(e);}
+var shown=0;
+var iv=setInterval(function(){
+var st=document.getElementById('status'),pr=document.getElementById('status-progress'),
+nt=document.getElementById('status-notice');
+if(!st){clearInterval(iv);fill.style.width='100%';pct.textContent='100%';
+setTimeout(function(){load.classList.add('done');
+setTimeout(function(){load.remove();},700);},250);return;}
+if(nt&&nt.style.display==='block'&&nt.textContent){
+tip.textContent=nt.textContent;tip.style.color='#ffb3b3';}
+var target=shown;
+if(pr&&pr.max>0&&pr.value>0)target=Math.min(99,Math.round(pr.value/pr.max*100));
+else target=Math.min(92,shown+1);
+if(target>shown)shown=target;
+fill.style.width=Math.max(4,shown)+'%';pct.textContent=shown+'%';
+},160);
+})();
+</script><!--/mh-loading--></body>
 </html>
 
