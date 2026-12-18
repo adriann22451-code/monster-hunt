@@ -79,7 +79,7 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-<!--mh-head--><link rel="manifest" href="manifest.webmanifest">
+	<!--mh-head--><link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -103,7 +103,7 @@ body {
 
 		<script src="../godot/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_lumi155.pck":24973040},"mainPack":"index_lumi155.pck","focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_lumi156.pck":24977376},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_lumi156.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -375,7 +375,7 @@ animation:mh-rise linear infinite}
 border:2px solid #ffd76a;border-radius:999px;background:rgba(20,36,70,.92);
 color:#ffe9a8;font-weight:800;font-size:15px;letter-spacing:.06em;cursor:pointer">
 </button></div></div>
-<div class="ver">lumi155</div></div>
+<div class="ver">lumi156</div></div>
 <script>
 (function(){
 /* lumi46: bungkus canvas+status+loading ke stage yang diputar
@@ -413,7 +413,7 @@ var retry=document.getElementById('mh-retry');
 retry.textContent=id?'Coba Lagi':'Retry';
 retry.onclick=function(){
  var u=new URL(location.href);
- u.searchParams.set('v','lumi155');
+ u.searchParams.set('v','lumi156');
  u.searchParams.set('r',Date.now());
  location.replace(u.toString());};
 try{
@@ -424,7 +424,7 @@ try{
      c.keys().then(function(reqs){
       reqs.forEach(function(req){
        if(req.url.indexOf('/index_lumi')>=0&&
-          req.url.indexOf('index_lumi155.pck')<0)c.delete(req);});});});});});}
+          req.url.indexOf('index_lumi156.pck')<0)c.delete(req);});});});});});}
 }catch(e){}
 var shown=-1,lastChange=Date.now(),started=Date.now(),stalled=false;
 function phase(txt){tip.style.opacity=.96;tip.textContent=txt;}
