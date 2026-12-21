@@ -1,7 +1,7 @@
 {
-  "name": "Monster Hunt Online",
-  "short_name": "Monster Hunt",
-  "description": "MMORPG pixel 2D jalan bebas - hunting monster di 5 wilayah Emberfall.",
+  "name": "Emberfall",
+  "short_name": "Emberfall",
+  "description": "2D pixel MMORPG - hunt monsters across the lands of Emberfall.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
