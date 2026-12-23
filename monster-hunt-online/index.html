@@ -103,7 +103,7 @@ body {
 
 		<script src="../godot/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_emberfall16.pck":22806873},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_emberfall16.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_emberfall17.pck":22808196},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_emberfall17.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -405,7 +405,7 @@ animation:mh-rise linear infinite}
 <div class="barwrap"><div class="bar" id="mh-bar"><div class="track">
 <div class="fill" id="mh-fill"></div></div><div class="seg"></div>
 <div class="head"></div></div></div>
-<div class="verline">Emberfall v2.5</div>
+<div class="verline">Emberfall v2.6</div>
 <div class="tip" id="mh-tip"></div>
 <button id="mh-retry" style="display:none;margin-top:10px;padding:10px 22px;
 border:2px solid #ffd76a;border-radius:999px;background:rgba(20,36,70,.92);
@@ -450,7 +450,7 @@ var retry=document.getElementById('mh-retry');
 retry.textContent=id?'Coba Lagi':'Retry';
 retry.onclick=function(){
  var u=new URL(location.href);
- u.searchParams.set('v','emberfall16');
+ u.searchParams.set('v','emberfall17');
  u.searchParams.set('r',Date.now());
  location.replace(u.toString());};
 try{
@@ -461,7 +461,7 @@ try{
      c.keys().then(function(reqs){
       reqs.forEach(function(req){
        if((req.url.indexOf('/index_lumi')>=0||req.url.indexOf('/index_emberfall')>=0)&&
-          req.url.indexOf('index_emberfall16.pck')<0)c.delete(req);});});});});});}
+          req.url.indexOf('index_emberfall17.pck')<0)c.delete(req);});});});});});}
 }catch(e){}
 var shown=-1,lastChange=Date.now(),started=Date.now(),stalled=false;
 function phase(txt){tip.style.opacity=.96;tip.textContent=txt;}
@@ -511,7 +511,7 @@ if(shown>=0){
  /* belum ada progress asli: bar indeterminate, tanpa % palsu */
  pct.textContent='...';
  setP(18+((Date.now()-started)/90)%55);
- phase(id?'Menghubungi server...':'Contacting server...');
+ phase(id?'Mengunduh...':'Downloading...');
 }
 if(!stalled&&Date.now()-lastChange>25000){
  stalled=true;
