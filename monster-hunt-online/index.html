@@ -103,7 +103,7 @@ body {
 
 		<script src="../godot/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_emberfall15.pck":22806861},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_emberfall15.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"../godot/index","experimentalVK":false,"fileSizes":{"index.wasm":35376909,"index_emberfall16.pck":22806873},"focusCanvas":true,"gdextensionLibs":[],"mainPack":"index_emberfall16.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -336,45 +336,81 @@ text-shadow:0 2px 8px #000,0 0 16px #3cc8ff88}
 /* lumi54 hero loading tertutup (Carter): panel jadi strip
    tipis transparan di paling bawah, 6 hero wallpaper di
    tengah-bawah tetap terlihat penuh */
-#mh-load .panel{width:min(calc(var(--sw,844px)*.72),640px);box-sizing:border-box;
+#mh-load .panel{width:min(calc(var(--sw,844px)*.76),680px);box-sizing:border-box;
 padding:calc(var(--sh,390px)*.016) calc(var(--sw,844px)*.022) calc(var(--sh,390px)*.014);
 border:1px solid rgba(255,215,106,.55);border-radius:14px;
 background:linear-gradient(180deg,rgba(8,18,38,.34),rgba(5,12,28,.55));
 box-shadow:0 8px 24px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.14);
 backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+/* emberfall16 bar loading elegan (Carter): rel kaca emas
+   bersegmen + kristal bara di ujung isian, studio ZVX LABS
+   di atas bar, versi tepat di bawah bar. */
 #mh-load .row{display:flex;align-items:center;justify-content:space-between;gap:16px;
-margin-bottom:calc(var(--sh,390px)*.005);font-size:calc(var(--sh,390px)*.021);
+margin-bottom:calc(var(--sh,390px)*.009);font-size:calc(var(--sh,390px)*.021);
 font-weight:800;letter-spacing:.14em;color:#ffe9a8;text-shadow:0 2px 7px #000}
-#mh-load .pct{font-size:calc(var(--sh,390px)*.0315);letter-spacing:.04em}
-#mh-load .bar{height:12px;border:2px solid #ffd76a;border-radius:999px;
-background:rgba(4,10,24,.82);overflow:hidden;box-shadow:0 0 18px #000a,inset 0 2px 6px #000}
+#mh-load .studio{display:flex;align-items:center;gap:.55em;letter-spacing:.34em;
+font-size:calc(var(--sh,390px)*.023);color:#ffe9a8}
+#mh-load .studio i{width:.52em;height:.52em;flex:none;transform:rotate(45deg);
+background:linear-gradient(135deg,#fff3c4,#ffb03c 55%,#e06a1e);
+box-shadow:0 0 10px #ffb03c99,inset 0 0 0 1px #fff8d6}
+#mh-load .studio small{letter-spacing:.34em;font-size:.72em;color:#d9f1ff;opacity:.92}
+#mh-load .pct{font-size:calc(var(--sh,390px)*.03);letter-spacing:.04em;
+padding:.08em .55em;border:1px solid rgba(255,215,106,.65);border-radius:999px;
+background:rgba(8,18,38,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+#mh-load .barwrap{position:relative;padding:0 11px}
+#mh-load .barwrap::before,#mh-load .barwrap::after{content:"";position:absolute;
+top:50%;width:11px;height:11px;z-index:3;transform:translateY(-50%) rotate(45deg);
+background:linear-gradient(135deg,#fff8d6,#e8a83c 60%,#8a5410);
+box-shadow:0 0 0 1px rgba(255,233,168,.8),0 2px 8px #000a}
+#mh-load .barwrap::before{left:2px}
+#mh-load .barwrap::after{right:2px}
+#mh-load .bar{--p:4%;position:relative;height:16px;border:1px solid rgba(255,215,106,.9);
+border-radius:999px;background:linear-gradient(180deg,rgba(10,22,44,.92),rgba(3,8,20,.94));
+box-shadow:0 0 0 3px rgba(8,16,34,.45),0 6px 18px #000a,inset 0 2px 7px #000,
+inset 0 -1px 0 rgba(255,233,168,.22)}
+#mh-load .track{position:absolute;inset:3px;border-radius:999px;overflow:hidden}
 #mh-load .fill{height:100%;width:4%;border-radius:999px;transition:width .25s ease;
-background:linear-gradient(90deg,#ff7a3c,#ffd76a,#fff3c4);
-box-shadow:0 0 16px #ffb03c;position:relative}
+background:linear-gradient(90deg,#d64f16,#ff8a3c 38%,#ffd76a 76%,#fff6d8);
+box-shadow:0 0 18px #ffb03ccc;position:relative}
 #mh-load .fill::after{content:"";position:absolute;inset:0;
-background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.55) 48%,transparent 72%);
+background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.6) 48%,transparent 72%);
 animation:mh-shine 1.6s linear infinite}
+#mh-load .seg{position:absolute;inset:3px;border-radius:999px;pointer-events:none;
+background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),
+rgba(5,12,28,.5) calc(10% - 2px) 10%)}
+#mh-load .head{position:absolute;z-index:4;top:50%;left:var(--p);width:15px;height:15px;
+transform:translate(-50%,-50%) rotate(45deg);transition:left .25s ease;
+background:linear-gradient(135deg,#ffffff,#ffe9a8 38%,#ffb03c 72%,#e06a1e);
+box-shadow:0 0 0 1px #fff8d6,0 0 16px #ffb03c,0 0 34px #ff8a3c88}
 @keyframes mh-shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#mh-load .verline{display:flex;align-items:center;gap:12px;
+margin-top:calc(var(--sh,390px)*.009);color:#ffe9a8;
+font-size:calc(var(--sh,390px)*.022);font-weight:800;letter-spacing:.22em;
+text-indent:.22em;text-shadow:0 2px 7px #000}
+#mh-load .verline::before,#mh-load .verline::after{content:"";flex:1;height:1px;
+background:linear-gradient(90deg,transparent,rgba(255,215,106,.75))}
+#mh-load .verline::after{background:linear-gradient(90deg,rgba(255,215,106,.75),transparent)}
 #mh-load .tip{margin-top:calc(var(--sh,390px)*.005);
 font-size:calc(var(--sh,390px)*.02);line-height:1.25;color:#eef6ff;
 opacity:.96;text-shadow:0 2px 8px #000;min-height:1.25em;transition:opacity .4s}
-#mh-load .ver{position:absolute;z-index:3;right:14px;bottom:10px;font-size:12px;
-color:#d6e7ff;letter-spacing:.1em;text-shadow:0 1px 5px #000}
 #mh-load .ember{position:absolute;z-index:1;bottom:-3%;border-radius:50%;pointer-events:none;
 background:radial-gradient(circle,#fff3c4,#ff9a3c 60%,transparent 72%);
 animation:mh-rise linear infinite}
 @keyframes mh-rise{to{transform:translateY(calc(var(--sh,390px)*-1.12)) translateX(4%);opacity:0}}
 </style><div id="mh-load"><div class="wall"></div><div class="shade"></div>
 <div class="content">
-<div class="panel"><div class="row"><span>LOADING</span>
+<div class="panel"><div class="row"><span class="studio"><i></i>ZVX LABS
+<small>LOADING</small></span>
 <span class="pct" id="mh-pct">0%</span></div>
-<div class="bar"><div class="fill" id="mh-fill"></div></div>
+<div class="barwrap"><div class="bar" id="mh-bar"><div class="track">
+<div class="fill" id="mh-fill"></div></div><div class="seg"></div>
+<div class="head"></div></div></div>
+<div class="verline">Emberfall v2.5</div>
 <div class="tip" id="mh-tip"></div>
 <button id="mh-retry" style="display:none;margin-top:10px;padding:10px 22px;
 border:2px solid #ffd76a;border-radius:999px;background:rgba(20,36,70,.92);
 color:#ffe9a8;font-weight:800;font-size:15px;letter-spacing:.06em;cursor:pointer">
-</button></div></div>
-<div class="ver">Emberfall v2.4</div></div>
+</button></div></div></div>
 <script>
 (function(){
 /* lumi46: bungkus canvas+status+loading ke stage yang diputar
@@ -384,7 +420,9 @@ document.body.appendChild(stage);
 ['canvas','status','mh-load'].forEach(function(id){
  var el=document.getElementById(id);if(el)stage.appendChild(el);});
 var load=document.getElementById('mh-load'),fill=document.getElementById('mh-fill'),
-pct=document.getElementById('mh-pct'),tip=document.getElementById('mh-tip');
+pct=document.getElementById('mh-pct'),tip=document.getElementById('mh-tip'),
+bar=document.getElementById('mh-bar');
+function setP(v){fill.style.width=v+'%';if(bar)bar.style.setProperty('--p',v+'%');}
 var id=false;try{id=localStorage.getItem('mh_language')==='id';}catch(e){}
 var tips=id?['Menyiapkan Emberfall...','Tip: AUTO menyeberang jembatan sendiri.',
 'Tip: junk dijual jadi silver di Mira.','Tip: gear hanya bisa dipakai sesuai job.',
@@ -412,7 +450,7 @@ var retry=document.getElementById('mh-retry');
 retry.textContent=id?'Coba Lagi':'Retry';
 retry.onclick=function(){
  var u=new URL(location.href);
- u.searchParams.set('v','emberfall15');
+ u.searchParams.set('v','emberfall16');
  u.searchParams.set('r',Date.now());
  location.replace(u.toString());};
 try{
@@ -423,7 +461,7 @@ try{
      c.keys().then(function(reqs){
       reqs.forEach(function(req){
        if((req.url.indexOf('/index_lumi')>=0||req.url.indexOf('/index_emberfall')>=0)&&
-          req.url.indexOf('index_emberfall15.pck')<0)c.delete(req);});});});});});}
+          req.url.indexOf('index_emberfall16.pck')<0)c.delete(req);});});});});});}
 }catch(e){}
 var shown=-1,lastChange=Date.now(),started=Date.now(),stalled=false;
 function phase(txt){tip.style.opacity=.96;tip.textContent=txt;}
@@ -453,7 +491,7 @@ function mhMusicFade(){
 var iv=setInterval(function(){
 var st=document.getElementById('status'),pr=document.getElementById('status-progress'),
 nt=document.getElementById('status-notice');
-if(!st){clearInterval(iv);mhMusicFade();fill.style.width='100%';pct.textContent='100%';
+if(!st){clearInterval(iv);mhMusicFade();setP(100);pct.textContent='100%';
 setTimeout(function(){load.classList.add('done');
 setTimeout(function(){load.remove();},700);},250);return;}
 if(nt&&nt.style.display==='block'&&nt.textContent){
@@ -465,14 +503,14 @@ if(pr&&pr.max>0){cur=pr.value;tot=pr.max;
 if(real>shown){shown=real;lastChange=Date.now();stalled=false;
  retry.style.display='none';tip.style.color='';}
 if(shown>=0){
- fill.style.width=Math.max(4,shown)+'%';pct.textContent=shown+'%';
+ setP(Math.max(4,shown));pct.textContent=shown+'%';
  if(tot>0&&cur<tot)phase((id?'Mengunduh ':'Downloading ')+
   (cur/1048576).toFixed(1)+' / '+(tot/1048576).toFixed(1)+' MB');
  else phase(id?'Menyiapkan Emberfall...':'Preparing Emberfall...');
 }else{
  /* belum ada progress asli: bar indeterminate, tanpa % palsu */
  pct.textContent='...';
- fill.style.width=(18+((Date.now()-started)/90)%55)+'%';
+ setP(18+((Date.now()-started)/90)%55);
  phase(id?'Menghubungi server...':'Contacting server...');
 }
 if(!stalled&&Date.now()-lastChange>25000){
